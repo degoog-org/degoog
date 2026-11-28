@@ -201,6 +201,7 @@ exports[`every mounted router exposes the routes it did before pages route list 
 
 exports[`every mounted router exposes the routes it did before plugin-assets route list is unchanged 1`] = `
 [
+  "GET /engines/:folder/logo",
   "GET /plugins/:folder/*",
   "GET /themes/:folder/*",
 ]
@@ -418,7 +419,7 @@ exports[`the admin path is operator-defined, not hardcoded DEGOOG_SETTINGS_PATH 
 
 exports[`route shape invariants the mounted surface totals stay put 1`] = `
 {
-  "totalHandlers": 324,
-  "unique": 258,
+  "totalHandlers": 325,
+  "unique": 259,
 }
 `;
