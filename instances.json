@@ -104,5 +104,18 @@
       "country": "US",
       "cloudflare": false
     }
+        {
+      "id": "https://search.puffes.xyz",
+      "name": "puffes.xyz",
+      "clearnet": [
+        "https://search.puffes.xyz"
+      ],
+      "tor": [],
+      "i2p": [],
+      "appearance": "custom",
+      "theme": "Gruvbox",
+      "country": "SE",
+      "cloudflare": false
+    }
   ]
 }
