@@ -26,3 +26,5 @@ A machine readable version of this list lives in [instances.json](./instances.js
 [https://search.coffeelover.uk](https://search.coffeelover.uk) (kaosearch)
 
 [https://search2.drinker.beer](https://search2.drinker.beer) (Catppuccin)
+
+[https://search.puffes.xyz](https://search.puffes.xyz) (Gruvbox)
