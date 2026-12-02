@@ -1,5 +1,6 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { logger } from "../../../src/server/utils/logger";
 import { tmpdir } from "os";
 import { join } from "path";
 
@@ -72,6 +73,21 @@ describe("DEGOOG_SETTINGS_PASSWORDS_FILE", () => {
     expect(missing.explicitSettingsPasswords()).toEqual([]);
     const empty = await load({ file: secret("\n") });
     expect(empty.explicitSettingsPasswords()).toEqual([]);
+  });
+
+  test("a failed read is not repeated on every call, and is logged once", async () => {
+    const path = join(dir, "appears-later");
+    const errors = spyOn(logger, "error").mockImplementation(() => {});
+    try {
+      const mod = await load({ file: path });
+      expect(mod.explicitSettingsPasswords()).toEqual([]);
+      writeFileSync(path, "too-late");
+      expect(mod.explicitSettingsPasswords()).toEqual([]);
+      expect(mod.explicitSettingsPasswords()).toEqual([]);
+      expect(errors).toHaveBeenCalledTimes(1);
+    } finally {
+      errors.mockRestore();
+    }
   });
 
   test("with neither set there are no passwords, as before", async () => {

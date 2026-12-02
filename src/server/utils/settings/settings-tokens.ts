@@ -13,12 +13,12 @@ const _validTokens = new Map<string, number>();
 let _passwordsFingerprint: string | null = null;
 
 const _passwordsFileContents = new Map<string, string>();
-const _unreadablePasswordsFiles = new Set<string>();
 
 // DEGOOG_SETTINGS_PASSWORDS_FILE names a file holding the same comma-separated
-// list, for Docker and Kubernetes secrets. It is read once per path. A file
-// that cannot be read gives no passwords, so the gate falls back to the
-// generated one-off password, never to an open instance.
+// list, for Docker and Kubernetes secrets. It is read once per path, a failed
+// read included, since the gates ask on every request. A file that cannot be
+// read gives no passwords, so the gate falls back to the generated one-off
+// password, never to an open instance.
 const _passwordsFromFile = (path: string): string => {
   const cached = _passwordsFileContents.get(path);
   if (cached !== undefined) return cached;
@@ -27,10 +27,8 @@ const _passwordsFromFile = (path: string): string => {
     _passwordsFileContents.set(path, contents);
     return contents;
   } catch (err) {
-    if (!_unreadablePasswordsFiles.has(path)) {
-      _unreadablePasswordsFiles.add(path);
-      logger.error("settings-auth", `could not read DEGOOG_SETTINGS_PASSWORDS_FILE (${path})`, err);
-    }
+    _passwordsFileContents.set(path, "");
+    logger.error("settings-auth", `could not read DEGOOG_SETTINGS_PASSWORDS_FILE (${path})`, err);
     return "";
   }
 };
