@@ -105,7 +105,7 @@
       "cloudflare": false
     }
         {
-      "id": "https://search.puffes.xyz",
+      "id": "search-puffes-xyz",
       "name": "puffes.xyz",
       "clearnet": [
         "https://search.puffes.xyz"
