@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { readFile } from "fs/promises";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { logger } from "../logger";
@@ -11,8 +12,39 @@ const PASSWORDS_FINGERPRINT_KEY = "__passwords";
 const _validTokens = new Map<string, number>();
 let _passwordsFingerprint: string | null = null;
 
+const _passwordsFileContents = new Map<string, string>();
+const _unreadablePasswordsFiles = new Set<string>();
+
+// DEGOOG_SETTINGS_PASSWORDS_FILE names a file holding the same comma-separated
+// list, for Docker and Kubernetes secrets. It is read once per path. A file
+// that cannot be read gives no passwords, so the gate falls back to the
+// generated one-off password, never to an open instance.
+const _passwordsFromFile = (path: string): string => {
+  const cached = _passwordsFileContents.get(path);
+  if (cached !== undefined) return cached;
+  try {
+    const contents = readFileSync(path, "utf-8");
+    _passwordsFileContents.set(path, contents);
+    return contents;
+  } catch (err) {
+    if (!_unreadablePasswordsFiles.has(path)) {
+      _unreadablePasswordsFiles.add(path);
+      logger.error("settings-auth", `could not read DEGOOG_SETTINGS_PASSWORDS_FILE (${path})`, err);
+    }
+    return "";
+  }
+};
+
+// DEGOOG_SETTINGS_PASSWORDS wins when it is set and not blank.
+const _rawSettingsPasswords = (): string => {
+  const inline = process.env.DEGOOG_SETTINGS_PASSWORDS ?? "";
+  if (inline.trim()) return inline;
+  const path = (process.env.DEGOOG_SETTINGS_PASSWORDS_FILE ?? "").trim();
+  return path ? _passwordsFromFile(path) : "";
+};
+
 export const explicitSettingsPasswords = (): string[] =>
-  (process.env.DEGOOG_SETTINGS_PASSWORDS ?? "")
+  _rawSettingsPasswords()
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);

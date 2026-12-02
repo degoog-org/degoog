@@ -106,6 +106,8 @@ WantedBy=default.target
 docker run -d --name degoog -p 4444:4444 -v ./data:/app/data -e DEGOOG_SETTINGS_PASSWORDS=changeme --restart unless-stopped ghcr.io/degoog-org/degoog:latest
 ```
 
+To keep the password out of the environment, put it in a file (a Docker or Kubernetes secret, for example) and set `DEGOOG_SETTINGS_PASSWORDS_FILE` to its path instead. The file holds the same comma-separated list. `DEGOOG_SETTINGS_PASSWORDS` wins if both are set.
+
 </details>
 
 <details>
