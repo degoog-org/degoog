@@ -8,7 +8,6 @@ import { isolateRouteEnv } from "../helpers/route-modules";
 const PASSWORD = "mellon";
 const secretDir = mkdtempSync(join(tmpdir(), "degoog-passwords-file-route-"));
 const secretFile = join(secretDir, "settings_password");
-// A token store a developer might point at from their own environment.
 const developersTokens = join(secretDir, "developers-settings-tokens.json");
 const savedTokensFile = process.env.DEGOOG_SETTINGS_TOKENS_FILE;
 
