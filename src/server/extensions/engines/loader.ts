@@ -51,8 +51,7 @@ const isSearchEngine = (val: unknown): val is SearchEngine => {
   );
 };
 
-// Builtins are skipped because the logo route only serves from the user engines dir.
-const _logoOf =(
+const _userEngineLogoUrl = (
   entryPath: string,
   folderName: string,
   source?: RegistrySource,
@@ -105,7 +104,7 @@ const engineRegistry = createRegistry<PluginEntry>({
     entry.source = source;
     entry.instance.t = await bootCircuitFromPath(entryPath);
     entry.folder = folderName;
-    entry.logo = _logoOf(entryPath, folderName, source);
+    entry.logo = _userEngineLogoUrl(entryPath, folderName, source);
     for (const route of entry.routes ?? []) route.t = entry.instance.t;
     trackManifestId(entry);
     await configureEngine(entry);

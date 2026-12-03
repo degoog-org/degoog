@@ -34,7 +34,6 @@ const _statFile = (path: string): { size: number; mtimeMs: number } | null => {
   }
 };
 
-// Key order of ENGINE_LOGO_TYPES sets priority; an oversized match does not fall back to the next one.
 export const findEngineLogo = (dir: string): EngineLogoFile | null => {
   for (const [name, mime] of Object.entries(ENGINE_LOGO_TYPES)) {
     const path = join(dir, name);
@@ -49,6 +48,5 @@ export const findEngineLogo = (dir: string): EngineLogoFile | null => {
   return null;
 };
 
-// The mtime query param busts the browser cache when the logo file changes.
 export const engineLogoUrl = (folder: string, logo: EngineLogoFile): string =>
   `${getBasePath()}/engines/${encodeURIComponent(folder)}/logo?v=${Math.trunc(logo.mtimeMs)}`;

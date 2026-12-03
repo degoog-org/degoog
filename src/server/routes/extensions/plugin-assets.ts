@@ -1,11 +1,11 @@
 import { Hono } from "hono";
-import { resolve } from "path";
 import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import {
   enginesDir as getEnginesDir,
   pluginsDir as getPluginsDir,
   themesDir as getThemesDir,
+  resolveChild,
   resolveContained,
 } from "../../utils/paths";
 import {
@@ -75,15 +75,12 @@ router.get("/plugins/:folder/*", async (c) => {
 });
 
 router.get("/engines/:folder/logo", async (c) => {
-  const root = getEnginesDir();
-  const dir = resolveContained(root, c.req.param("folder"));
-  // Reject the engines root itself, since only an engine's own folder may serve a logo.
-  if (!dir || dir === resolve(root)) return c.notFound();
+  const dir = resolveChild(getEnginesDir(), c.req.param("folder"));
+  if (!dir) return c.notFound();
   const logo = findEngineLogo(dir);
   if (!logo) return c.notFound();
   c.header("Content-Type", logo.mime);
   c.header("Cache-Control", STATIC_ASSET_CACHE);
-  // SVGs can carry scripts, so lock them down with a CSP.
   if (logo.mime === MIME_TYPES[".svg"]) c.header(CSP_HEADER, SVG_CSP);
   return c.body(await Bun.file(logo.path).arrayBuffer());
 });
