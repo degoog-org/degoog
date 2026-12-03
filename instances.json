@@ -91,7 +91,7 @@
       "country": null,
       "cloudflare": true
     },
-        {
+    {
       "id": "search2-drinker-beer",
       "name": "drinker.beer",
       "clearnet": [
@@ -104,8 +104,8 @@
       "country": "US",
       "cloudflare": false
     },
-        {
-      "id": "puffes-search",
+    {
+      "id": "search-puffes-xyz",
       "name": "puffes.search",
       "clearnet": [
         "https://search.puffes.xyz"
@@ -116,6 +116,6 @@
       "theme": "Gruvbox",
       "country": "SE",
       "cloudflare": true
-    },
+    }
   ]
 }
