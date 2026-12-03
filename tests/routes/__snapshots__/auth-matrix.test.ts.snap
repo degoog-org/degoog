@@ -85,6 +85,7 @@ exports[`what an unauthenticated caller gets from every route pages unauthentica
 
 exports[`what an unauthenticated caller gets from every route plugin-assets unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
+  "GET /engines/:folder/logo -> 404",
   "GET /plugins/:folder/* -> 404",
   "GET /themes/:folder/* -> 404",
 ]

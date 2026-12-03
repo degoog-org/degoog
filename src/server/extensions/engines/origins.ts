@@ -93,10 +93,10 @@ export const storeOrigins = async (): Promise<OriginMap> => {
 };
 
 export const engineOrigin = (
-  entry: { id: string; compatibilityLayer?: string; site?: string },
+  entry: { id: string; compatibilityLayer?: string; site?: string; logo?: string },
   origins: OriginMap,
 ): EngineOrigin => {
-  const favicon = _faviconFor(entry);
+  const favicon = entry.logo ?? _faviconFor(entry);
   const layer = entry.compatibilityLayer as CompatLayerId | undefined;
   if (layer && COMPAT_ORIGIN_ICONS[layer]) {
     return {

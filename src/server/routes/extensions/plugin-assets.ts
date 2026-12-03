@@ -1,8 +1,11 @@
 import { Hono } from "hono";
 import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
+import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import {
+  enginesDir as getEnginesDir,
   pluginsDir as getPluginsDir,
   themesDir as getThemesDir,
+  resolveChild,
   resolveContained,
 } from "../../utils/paths";
 import {
@@ -69,6 +72,17 @@ router.get("/plugins/:folder/*", async (c) => {
   }
 
   return c.body(await file.arrayBuffer());
+});
+
+router.get("/engines/:folder/logo", async (c) => {
+  const dir = resolveChild(getEnginesDir(), c.req.param("folder"));
+  if (!dir) return c.notFound();
+  const logo = findEngineLogo(dir);
+  if (!logo) return c.notFound();
+  c.header("Content-Type", logo.mime);
+  c.header("Cache-Control", STATIC_ASSET_CACHE);
+  if (logo.mime === MIME_TYPES[".svg"]) c.header(CSP_HEADER, SVG_CSP);
+  return c.body(await Bun.file(logo.path).arrayBuffer());
 });
 
 router.get("/themes/:folder/*", async (c) => {
