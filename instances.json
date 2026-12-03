@@ -103,6 +103,19 @@
       "theme": "Catppuccin",
       "country": "US",
       "cloudflare": false
-    }
+    },
+        {
+      "id": "puffes-search",
+      "name": "puffes.search",
+      "clearnet": [
+        "https://search.puffes.xyz
+      ],
+      "tor": [],
+      "i2p": [],
+      "appearance": "custom",
+      "theme": "Gruvbox",
+      "country": "SE",
+      "cloudflare": true
+    },
   ]
 }
