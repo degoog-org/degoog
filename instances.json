@@ -108,7 +108,7 @@
       "id": "puffes-search",
       "name": "puffes.search",
       "clearnet": [
-        "https://search.puffes.xyz
+        "https://search.puffes.xyz"
       ],
       "tor": [],
       "i2p": [],
