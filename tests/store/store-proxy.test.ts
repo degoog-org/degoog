@@ -1,0 +1,128 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm } from "fs/promises";
+import net from "node:net";
+import { tmpdir } from "os";
+import { join } from "path";
+import { cloneRepo, fetchRef } from "../../src/server/extensions/store/git";
+import { clearRoster } from "../../src/server/utils/net/proxy-roster";
+import {
+  clearServerSettingsCache,
+  updateInstanceSettings,
+} from "../../src/server/utils/settings/server-settings";
+
+const ENV_KEYS = ["DEGOOG_DATA_DIR", "DEGOOG_SERVER_SETTINGS_FILE"] as const;
+const UNRESOLVABLE = "https://store.invalid/acme/extensions.git";
+const TUNNEL = "CONNECT store.invalid:443 HTTP/1.1";
+
+type Seen = { tunnel?: string };
+
+const servers: net.Server[] = [];
+let dir: string;
+let prev: Record<string, string | undefined>;
+
+const _git = (cwd: string, ...args: string[]): void => {
+  const r = Bun.spawnSync(["git", ...args], { cwd });
+  if (r.exitCode !== 0) throw new Error(r.stderr.toString());
+};
+
+const _listen = async (server: net.Server): Promise<number> => {
+  servers.push(server);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return (server.address() as net.AddressInfo).port;
+};
+
+const _connectProxy = async (): Promise<{ url: string; seen: Seen }> => {
+  const seen: Seen = {};
+  const port = await _listen(
+    net.createServer((sock) => {
+      let buf = "";
+      sock.on("data", (chunk: Buffer) => {
+        buf += chunk.toString("latin1");
+        if (!buf.includes("\r\n\r\n")) return;
+        seen.tunnel ??= buf.split("\r\n")[0];
+        sock.end("HTTP/1.1 502 Bad Gateway\r\n\r\n");
+      });
+    }),
+  );
+  return { url: `http://127.0.0.1:${port}`, seen };
+};
+
+const _socks5Proxy = async (scheme: string): Promise<{ url: string; seen: Seen }> => {
+  const seen: Seen = {};
+  const port = await _listen(
+    net.createServer((sock) => {
+      let greeted = false;
+      sock.on("data", (chunk: Buffer) => {
+        if (!greeted) {
+          greeted = true;
+          sock.write(Buffer.from([5, 0]));
+          return;
+        }
+        const named = chunk[3] === 3;
+        const end = named ? 5 + chunk[4] : 8;
+        const host = named ? chunk.subarray(5, end).toString() : [...chunk.subarray(4, 8)].join(".");
+        seen.tunnel ??= `${host}:${chunk.readUInt16BE(end)}`;
+        sock.end(Buffer.from([5, 1, 0, 1, 0, 0, 0, 0, 0, 0]));
+      });
+    }),
+  );
+  return { url: `${scheme}://127.0.0.1:${port}`, seen };
+};
+
+const _useProxy = async (url: string, enabled = "true"): Promise<void> => {
+  await updateInstanceSettings({ proxyEnabled: enabled, proxyUrls: url });
+};
+
+beforeEach(async () => {
+  prev = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
+  dir = await mkdtemp(join(tmpdir(), "degoog-store-proxy-"));
+  process.env.DEGOOG_DATA_DIR = dir;
+  process.env.DEGOOG_SERVER_SETTINGS_FILE = join(dir, "server-settings.json");
+  await mkdir(join(dir, "store"), { recursive: true });
+  clearServerSettingsCache();
+  clearRoster();
+});
+
+afterEach(async () => {
+  for (const s of servers.splice(0)) s.close();
+  for (const key of ENV_KEYS) {
+    if (prev[key] === undefined) delete process.env[key];
+    else process.env[key] = prev[key];
+  }
+  clearServerSettingsCache();
+  clearRoster();
+  await rm(dir, { recursive: true, force: true });
+});
+
+describe("store git and the instance proxy", () => {
+  test("a clone tunnels through the http proxy instead of resolving the host itself", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test.each(["socks5", "socks"])("a %s proxy is handed the host name to resolve", async (scheme) => {
+    const proxy = await _socks5Proxy(scheme);
+    await _useProxy(proxy.url);
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBe("store.invalid:443");
+  });
+
+  test("a refresh fetches through the proxy too", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    const repo = join(dir, "store", "repo");
+    _git(dir, "init", "-q", repo);
+    _git(repo, "remote", "add", "origin", UNRESOLVABLE);
+    expect((await fetchRef(repo, "main")).ok).toBe(false);
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test("a disabled proxy is left alone", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url, "false");
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBeUndefined();
+  });
+});
