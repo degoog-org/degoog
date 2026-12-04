@@ -13,6 +13,17 @@ import {
 const ENV_KEYS = ["DEGOOG_DATA_DIR", "DEGOOG_SERVER_SETTINGS_FILE", "NO_PROXY", "no_proxy"] as const;
 const UNRESOLVABLE = "https://store.invalid/acme/extensions.git";
 const TUNNEL = "CONNECT store.invalid:443 HTTP/1.1";
+const _gitQuotesRejectedProxy = Bun.spawnSync(["git", "ls-remote", UNRESOLVABLE], {
+  env: {
+    ...process.env,
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: "http.proxy",
+    GIT_CONFIG_VALUE_0: "http://probe@127.0.0.1:9/path",
+    GIT_TERMINAL_PROMPT: "0",
+  },
+})
+  .stderr.toString()
+  .includes("Invalid proxy URL");
 
 type Seen = { tunnel?: string };
 
@@ -146,12 +157,14 @@ describe("store git and the instance proxy", () => {
     expect(proxy.seen.tunnel).toBe(TUNNEL);
   });
 
-  test("a proxy password stays out of the error git reports", async () => {
-    await _useProxy("http://alice:s3cret@127.0.0.1:9/path");
-    const err = await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e);
-    expect(String(err)).toContain("Invalid proxy URL");
-    expect(String(err)).not.toContain("s3cret");
-    expect(String(err)).not.toContain("alice");
+  describe.skipIf(!_gitQuotesRejectedProxy)("when git quotes a rejected proxy URL", () => {
+    test.each(["s3cret", "it's-s3cret"])("the password %s stays out of the error", async (password) => {
+      await _useProxy(`http://alice:${password}@127.0.0.1:9/path`);
+      const err = String(await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
+      expect(err).toContain("Invalid proxy URL 'http://***@127.0.0.1:9/path'");
+      expect(err).not.toContain(password);
+      expect(err).not.toContain("alice");
+    });
   });
 
   test("a disabled proxy is left alone", async () => {
