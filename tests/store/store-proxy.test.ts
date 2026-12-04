@@ -10,7 +10,7 @@ import {
   updateInstanceSettings,
 } from "../../src/server/utils/settings/server-settings";
 
-const ENV_KEYS = ["DEGOOG_DATA_DIR", "DEGOOG_SERVER_SETTINGS_FILE"] as const;
+const ENV_KEYS = ["DEGOOG_DATA_DIR", "DEGOOG_SERVER_SETTINGS_FILE", "NO_PROXY", "no_proxy"] as const;
 const UNRESOLVABLE = "https://store.invalid/acme/extensions.git";
 const TUNNEL = "CONNECT store.invalid:443 HTTP/1.1";
 
@@ -51,17 +51,22 @@ const _socks5Proxy = async (scheme: string): Promise<{ url: string; seen: Seen }
   const seen: Seen = {};
   const port = await _listen(
     net.createServer((sock) => {
+      let buf = Buffer.alloc(0);
       let greeted = false;
       sock.on("data", (chunk: Buffer) => {
+        buf = Buffer.concat([buf, chunk]);
         if (!greeted) {
+          if (buf.length < 2 || buf.length < 2 + buf[1]) return;
+          buf = buf.subarray(2 + buf[1]);
           greeted = true;
           sock.write(Buffer.from([5, 0]));
-          return;
         }
-        const named = chunk[3] === 3;
-        const end = named ? 5 + chunk[4] : 8;
-        const host = named ? chunk.subarray(5, end).toString() : [...chunk.subarray(4, 8)].join(".");
-        seen.tunnel ??= `${host}:${chunk.readUInt16BE(end)}`;
+        if (buf.length < 5) return;
+        const named = buf[3] === 3;
+        const end = named ? 5 + buf[4] : 8;
+        if (buf.length < end + 2) return;
+        const host = named ? buf.subarray(5, end).toString() : [...buf.subarray(4, 8)].join(".");
+        seen.tunnel ??= `${host}:${buf.readUInt16BE(end)}`;
         sock.end(Buffer.from([5, 1, 0, 1, 0, 0, 0, 0, 0, 0]));
       });
     }),
@@ -71,6 +76,13 @@ const _socks5Proxy = async (scheme: string): Promise<{ url: string; seen: Seen }
 
 const _useProxy = async (url: string, enabled = "true"): Promise<void> => {
   await updateInstanceSettings({ proxyEnabled: enabled, proxyUrls: url });
+};
+
+const _originRepo = (): string => {
+  const repo = join(dir, "store", "repo");
+  _git(dir, "init", "-q", repo);
+  _git(repo, "remote", "add", "origin", UNRESOLVABLE);
+  return repo;
 };
 
 beforeEach(async () => {
@@ -112,11 +124,34 @@ describe("store git and the instance proxy", () => {
   test("a refresh fetches through the proxy too", async () => {
     const proxy = await _connectProxy();
     await _useProxy(proxy.url);
-    const repo = join(dir, "store", "repo");
-    _git(dir, "init", "-q", repo);
-    _git(repo, "remote", "add", "origin", UNRESOLVABLE);
+    expect((await fetchRef(_originRepo(), "main")).ok).toBe(false);
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test("an inherited NO_PROXY does not route around the proxy", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    process.env.NO_PROXY = "store.invalid";
+    process.env.no_proxy = "*";
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test("a remote.origin.proxy left in a clone does not override the proxy", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    const repo = _originRepo();
+    _git(repo, "config", "remote.origin.proxy", "");
     expect((await fetchRef(repo, "main")).ok).toBe(false);
     expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test("a proxy password stays out of the error git reports", async () => {
+    await _useProxy("http://alice:s3cret@127.0.0.1:9/path");
+    const err = await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e);
+    expect(String(err)).toContain("Invalid proxy URL");
+    expect(String(err)).not.toContain("s3cret");
+    expect(String(err)).not.toContain("alice");
   });
 
   test("a disabled proxy is left alone", async () => {

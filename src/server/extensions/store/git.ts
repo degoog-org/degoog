@@ -18,6 +18,7 @@ const SAFE_BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
 const STALE_LOCK_FILES = ["shallow.lock", "index.lock"];
 const PRUNE_MARKER = "degoog-prune-pending";
 const SOCKS_LOCAL_DNS = /^socks(4|5)?:\/\//i;
+const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@'"]+@/gi;
 
 export const isGlobalBetaStore = (): boolean => process.env.DEGOOG_BETA_STORE === "1";
 
@@ -90,14 +91,16 @@ const _httpHost = (url: string): string | null => {
   }
 };
 
-const _withGitConfig = (key: string, value: string): GitEnv => {
-  const index = Number(process.env.GIT_CONFIG_COUNT) || 0;
-  return {
-    ...process.env,
-    GIT_CONFIG_COUNT: String(index + 1),
-    [`GIT_CONFIG_KEY_${index}`]: key,
-    [`GIT_CONFIG_VALUE_${index}`]: value,
-  };
+const _withGitConfig = (entries: Record<string, string>): GitEnv => {
+  const env: GitEnv = { ...process.env };
+  let index = Number(env.GIT_CONFIG_COUNT) || 0;
+  for (const [key, value] of Object.entries(entries)) {
+    env[`GIT_CONFIG_KEY_${index}`] = key;
+    env[`GIT_CONFIG_VALUE_${index}`] = value;
+    index++;
+  }
+  env.GIT_CONFIG_COUNT = String(index);
+  return env;
 };
 
 const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
@@ -106,7 +109,11 @@ const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
   const proxy = await pickBatter(undefined, host);
   if (!proxy) return undefined;
   logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);
-  return _withGitConfig("http.proxy", _remoteDns(proxy.url));
+  const proxyUrl = _remoteDns(proxy.url);
+  const env = _withGitConfig({ "http.proxy": proxyUrl, "remote.origin.proxy": proxyUrl });
+  delete env.NO_PROXY;
+  delete env.no_proxy;
+  return env;
 };
 
 const _originProxyEnv = async (repoPath: string): Promise<GitEnv | undefined> => {
@@ -119,6 +126,7 @@ const _originProxyEnv = async (repoPath: string): Promise<GitEnv | undefined> =>
 const sanitizeGitError = (raw: string): string => {
   if (!raw) return raw;
   return raw
+    .replace(URL_USERINFO, "$1***@")
     .replaceAll(getStoreDir(), "<store>")
     .replaceAll(process.cwd(), "<workdir>")
     .replace(/'\/[^'\n]*'/g, "'<path>'")
