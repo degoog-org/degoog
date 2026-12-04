@@ -18,7 +18,7 @@ const SAFE_BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
 const STALE_LOCK_FILES = ["shallow.lock", "index.lock"];
 const PRUNE_MARKER = "degoog-prune-pending";
 const SOCKS_LOCAL_DNS = /^socks(4|5)?:\/\//i;
-const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@"]+@/gi;
+const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+@/gi;
 
 export const isGlobalBetaStore = (): boolean => process.env.DEGOOG_BETA_STORE === "1";
 

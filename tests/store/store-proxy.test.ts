@@ -158,7 +158,7 @@ describe("store git and the instance proxy", () => {
   });
 
   describe.skipIf(!_gitQuotesRejectedProxy)("when git quotes a rejected proxy URL", () => {
-    test.each(["s3cret", "it's-s3cret"])("the password %s stays out of the error", async (password) => {
+    test.each(["s3cret", "it's-s3cret", 'say-"s3cret"', "p@ss-s3cret"])("the password %s stays out of the error", async (password) => {
       await _useProxy(`http://alice:${password}@127.0.0.1:9/path`);
       const err = String(await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
       expect(err).toContain("Invalid proxy URL 'http://***@127.0.0.1:9/path'");
