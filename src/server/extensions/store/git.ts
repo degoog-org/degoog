@@ -3,6 +3,8 @@ import { rm, realpath, stat, writeFile } from "fs/promises";
 import { join, relative, isAbsolute } from "path";
 import { logger } from "../../utils/logger";
 import { maskProxy, pickBatter } from "../../utils/net/outgoing";
+import { getInstanceSettings } from "../../utils/settings/server-settings";
+import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getStoreDir } from "./persistence";
 
 const CLONE_TIMEOUT_MS = 60_000;
@@ -122,6 +124,7 @@ const _withGitConfig = (entries: Record<string, string>): GitEnv => {
 const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
   const host = _httpHost(url);
   if (!host) return undefined;
+  if (!asBoolean((await getInstanceSettings()).proxyStoreEnabled)) return undefined;
   const proxy = await pickBatter(undefined, host);
   if (!proxy) return undefined;
   logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);

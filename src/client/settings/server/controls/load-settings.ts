@@ -44,6 +44,7 @@ export async function loadServerSettings(
     };
 
     setToggle("proxy-enabled", data.proxyEnabled);
+    setToggle("proxy-store-enabled", data.proxyStoreEnabled);
     loadProxyRows(data.proxyUrls ?? "");
     setVal("proxy-cooldown-minutes", data.proxyCooldownMinutes);
     setVal("proxy-cooldown-triggers", data.proxyCooldownTriggers);

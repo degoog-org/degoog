@@ -238,6 +238,8 @@
       "proxy-heading": "Proxys",
       "proxy-desc": "Fait passer les recherches côté serveur par des proxys, en parcourant la liste à tour de rôle.",
       "proxy-enable": "Utiliser un proxy pour la recherche",
+      "proxy-store-enable": "Utiliser un proxy pour la boutique",
+      "proxy-store-desc": "Installe et met à jour les extensions de la boutique via ces proxys aussi. Désactivé, la boutique se connecte directement.",
       "proxy-urls-label": "URLs de proxy (une par ligne)",
       "proxy-url-aria": "Proxy {n}",
       "proxy-remove-aria": "Retirer le proxy",

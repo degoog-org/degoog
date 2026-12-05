@@ -26,6 +26,7 @@ const COMPAT_TOGGLES = ["searx-compat-enabled", "fourget-compat-enabled"];
 
 const TOGGLE_KEYS = [
   "proxy-enabled",
+  "proxy-store-enabled",
   "image-proxy-allow-local",
   "block-client-leaks",
   "languages-enabled",

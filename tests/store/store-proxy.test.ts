@@ -94,7 +94,7 @@ const _socks5Proxy = async (scheme: string): Promise<{ url: string; seen: Seen }
 };
 
 const _useProxy = async (url: string, enabled = "true"): Promise<void> => {
-  await updateInstanceSettings({ proxyEnabled: enabled, proxyUrls: url });
+  await updateInstanceSettings({ proxyEnabled: enabled, proxyUrls: url, proxyStoreEnabled: "true" });
 };
 
 const _originRepo = (): string => {
@@ -185,6 +185,16 @@ describe("store git and the instance proxy", () => {
       expect(err).not.toContain(password);
       expect(err).not.toContain("alice");
     });
+  });
+
+  test.each([
+    ["by default", {}],
+    ["with the store switch off", { proxyStoreEnabled: "false" }],
+  ])("proxies for search leave the store direct %s", async (_when, store) => {
+    const proxy = await _connectProxy();
+    await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: proxy.url, ...store });
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBeUndefined();
   });
 
   test("a disabled proxy is left alone", async () => {
