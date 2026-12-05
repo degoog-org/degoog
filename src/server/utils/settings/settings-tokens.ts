@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { readFile } from "fs/promises";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { logger } from "../logger";
@@ -11,8 +12,31 @@ const PASSWORDS_FINGERPRINT_KEY = "__passwords";
 const _validTokens = new Map<string, number>();
 let _passwordsFingerprint: string | null = null;
 
+const _passwordsFileContents = new Map<string, string>();
+
+const _passwordsFromFile = (path: string): string => {
+  const cached = _passwordsFileContents.get(path);
+  if (cached !== undefined) return cached;
+  try {
+    const contents = readFileSync(path, "utf-8");
+    _passwordsFileContents.set(path, contents);
+    return contents;
+  } catch (err) {
+    _passwordsFileContents.set(path, "");
+    logger.error("settings-auth", `could not read DEGOOG_SETTINGS_PASSWORDS_FILE path=${path}`, err);
+    return "";
+  }
+};
+
+const _rawSettingsPasswords = (): string => {
+  const inline = process.env.DEGOOG_SETTINGS_PASSWORDS ?? "";
+  if (inline.trim()) return inline;
+  const path = (process.env.DEGOOG_SETTINGS_PASSWORDS_FILE ?? "").trim();
+  return path ? _passwordsFromFile(path) : "";
+};
+
 export const explicitSettingsPasswords = (): string[] =>
-  (process.env.DEGOOG_SETTINGS_PASSWORDS ?? "")
+  _rawSettingsPasswords()
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);

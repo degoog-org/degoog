@@ -12,6 +12,7 @@ export interface PluginEntry {
   searchTypes: string[];
   description?: string;
   site?: string;
+  logo?: string;
   instance: SearchEngine;
   folder?: string;
   routes?: PluginRoute[];

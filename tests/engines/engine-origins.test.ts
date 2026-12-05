@@ -86,6 +86,16 @@ describe("engine origins", () => {
     expect(origin.favicon).toStartWith("/api/proxy/favicon?domain=example.org&sig=");
   });
 
+  test("an engine shipping its own logo shows that instead of the proxied favicon", () => {
+    const logo = "/engines/startpage/logo?v=1";
+    const origin = engineOrigin(
+      { id: "startpage-engine", site: "https://www.startpage.com", logo },
+      origins,
+    );
+    expect(origin.kind).toBe(EngineOriginKind.Store);
+    expect(origin.favicon).toBe(logo);
+  });
+
   test("a junk site never becomes a favicon url", () => {
     const origin = engineOrigin({ id: "startpage-engine", site: "not a url" }, origins);
     expect(origin.favicon).toBeUndefined();

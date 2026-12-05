@@ -31,7 +31,10 @@ export const ListField = ({
   ext: ExtensionMeta;
 }): JSX.Element => {
   const itemSchema = field.itemSchema ?? [];
-  const rows = parseListValue(ext.settings[field.key], itemSchema);
+  const rows = parseListValue(
+    ext.settings[field.key] ?? field.default,
+    itemSchema,
+  );
   return (
     <ExtField
       fieldKey={field.key}

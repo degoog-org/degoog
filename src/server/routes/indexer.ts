@@ -10,6 +10,7 @@ import { discoverTypes } from "../indexer/db/lifecycle";
 import { clearTypeCache } from "../extensions/engines/search-types";
 import { importFromBuffer, importFromFile } from "../indexer/import/importer";
 import { buildSqliteExportFile, exportStream } from "../indexer/export/builder";
+import { isSqliteWalEnabled } from "../indexer/adapters/sqlite/journal";
 import {
   openExportSession,
   getExportSession,
@@ -52,7 +53,7 @@ const _cooldownLeft = (key: string, now: number): number | null => {
 const _exportSource = async (
   type: string,
 ): Promise<{ path: string; temporary: boolean; hold: string }> => {
-  if (isPostgresMode()) {
+  if (isPostgresMode() || !isSqliteWalEnabled()) {
     return { path: await buildSqliteExportFile(type), temporary: true, hold: "" };
   }
   const hold = getAdapter().holdExport(type);

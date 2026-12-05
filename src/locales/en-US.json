@@ -238,6 +238,8 @@
       "proxy-heading": "Proxies",
       "proxy-desc": "Send server-side searches through proxies, rotating through the list.",
       "proxy-enable": "Use proxies for search",
+      "proxy-store-enable": "Use proxies for the store",
+      "proxy-store-desc": "Install and update store extensions through these proxies too. When this is off, the store connects directly.",
       "proxy-urls-label": "Proxy URLs",
       "proxy-url-aria": "Proxy {n}",
       "proxy-remove-aria": "Remove proxy",

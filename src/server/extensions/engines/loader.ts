@@ -3,13 +3,14 @@ import { isPluginManifest } from "../plugin-manifest";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { enginesDir } from "../../utils/paths";
 import { join } from "path";
-import { createRegistry } from "../registry-factory";
+import { createRegistry, type RegistrySource } from "../registry-factory";
 import { logger } from "../../utils/logger";
 import {
   loadCompatEngines,
   type CompatEntry,
 } from "../compatibility-layer/registry";
 import { primeEngineHosts } from "./engine-hosts";
+import { engineLogoUrl, findEngineLogo } from "./engine-logo";
 import { manifestOf, type AnyEngineEntry, type PluginEntry } from "./entries";
 import { configureEngine } from "./engine-settings";
 import { extractRoutes } from "../plugin-routes/registry";
@@ -48,6 +49,16 @@ const isSearchEngine = (val: unknown): val is SearchEngine => {
     "executeSearch" in val &&
     typeof (val as SearchEngine).executeSearch === "function"
   );
+};
+
+const _userEngineLogoUrl = (
+  entryPath: string,
+  folderName: string,
+  source?: RegistrySource,
+): string | undefined => {
+  if (source === "builtin") return undefined;
+  const logo = findEngineLogo(entryPath);
+  return logo ? engineLogoUrl(folderName, logo) : undefined;
 };
 
 const engineRegistry = createRegistry<PluginEntry>({
@@ -93,6 +104,7 @@ const engineRegistry = createRegistry<PluginEntry>({
     entry.source = source;
     entry.instance.t = await bootCircuitFromPath(entryPath);
     entry.folder = folderName;
+    entry.logo = _userEngineLogoUrl(entryPath, folderName, source);
     for (const route of entry.routes ?? []) route.t = entry.instance.t;
     trackManifestId(entry);
     await configureEngine(entry);
