@@ -2,6 +2,7 @@ export type BoolSetting = boolean | string;
 
 export type ServerSettingsData = {
   proxyEnabled?: BoolSetting;
+  proxyStoreEnabled?: BoolSetting;
   proxyUrls?: string;
   proxyCooldownMinutes?: string;
   proxyCooldownTriggers?: string;

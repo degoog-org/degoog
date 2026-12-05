@@ -238,6 +238,8 @@
       "proxy-heading": "Proxyer",
       "proxy-desc": "Skicka serversökningar via proxyer, med rotation genom listan.",
       "proxy-enable": "Använd proxyer för sökning",
+      "proxy-store-enable": "Använd proxyer för butiken",
+      "proxy-store-desc": "Installera och uppdatera tillägg från butiken via dessa proxyer också. När det är av ansluter butiken direkt.",
       "proxy-urls-label": "Proxy-URL:er",
       "proxy-url-aria": "Proxy {n}",
       "proxy-remove-aria": "Ta bort proxy",

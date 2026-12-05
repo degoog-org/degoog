@@ -20,6 +20,7 @@ interface SettingDef {
 
 export const SETTINGS_SCHEMA = {
   proxyEnabled:                 { kind: "boolean", default: false },
+  proxyStoreEnabled:            { kind: "boolean", default: false },
   proxyUrls:                    { kind: "lines",   default: "" },
   proxyCooldownMinutes:         { kind: "number",  default: "10", min: 0, max: 1440 },
   proxyCooldownTriggers:        { kind: "lines",   default: "rate_limited\ncaptcha\nblocked\nconnect" },
