@@ -14,7 +14,7 @@ const savedWal = process.env.DEGOOG_SQLITE_WAL;
 let dir = "";
 
 const _journalMode = (path: string): string => {
-  const db = new Database(path, { readonly: true });
+  const db = new Database(path, { readwrite: true, create: false });
   const statement = db.prepare("PRAGMA journal_mode");
   const { journal_mode: mode } = statement.get() as { journal_mode: string };
   statement.finalize();
