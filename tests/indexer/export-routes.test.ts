@@ -60,6 +60,22 @@ describe("indexer export routes", () => {
     closeExportSession(sessionId);
   });
 
+  test("with write-ahead logging off, an export session sends a copy instead of the live db", async () => {
+    process.env.DEGOOG_SQLITE_WAL = "false";
+    try {
+      const res = await call("POST", "/api/indexer/export/start", "tok-no-wal", { type: TYPE });
+      expect(res.status).toBe(200);
+      const { sessionId } = await res.json();
+      const session = getExportSession(sessionId);
+      expect(session?.path).not.toBe(indexerDbForType(TYPE));
+      expect(session?.cleanup).toBe(true);
+      expect(session?.hold).toBe("");
+      closeExportSession(sessionId);
+    } finally {
+      delete process.env.DEGOOG_SQLITE_WAL;
+    }
+  });
+
   test("a second export from the same client inside the cooldown is refused", async () => {
     const first = await call("POST", "/api/indexer/export/start", "tok-cool", { type: TYPE });
     expect(first.status).toBe(200);

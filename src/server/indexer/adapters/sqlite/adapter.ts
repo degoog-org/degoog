@@ -26,6 +26,7 @@ import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike } from "../../sh
 import { pruneOrphans, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
+import { applySqliteJournal } from "./journal";
 
 export class SqliteAdapter implements IndexerAdapter {
   private readonly _dbs = new Map<string, Database>();
@@ -53,8 +54,7 @@ export class SqliteAdapter implements IndexerAdapter {
     if (existing) return existing;
     mkdirSync(indexerDir(), { recursive: true });
     const db = new Database(indexerDbForType(key), { create: true });
-    db.exec("PRAGMA journal_mode = WAL");
-    db.exec("PRAGMA synchronous = NORMAL");
+    applySqliteJournal(db);
     db.exec("PRAGMA foreign_keys = ON");
     if (this._holds.isHeld(key)) setAutoCheck(db, 0);
     try {
