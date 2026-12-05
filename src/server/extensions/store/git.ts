@@ -42,6 +42,22 @@ const killProcessGroup = (proc: Subprocess, signal: NodeJS.Signals): void => {
 
 type GitEnv = Record<string, string | undefined>;
 
+const _proxyUserinfo = (env?: GitEnv): string[] => {
+  const found: string[] = [];
+  const count = Number(env?.GIT_CONFIG_COUNT ?? 0);
+  for (let i = 0; i < count; i++) {
+    if (!/proxy$/i.test(env?.[`GIT_CONFIG_KEY_${i}`] ?? "")) continue;
+    const value = env?.[`GIT_CONFIG_VALUE_${i}`] ?? "";
+    const start = value.indexOf("://") + 3;
+    const at = value.lastIndexOf("@");
+    if (start >= 3 && at > start) found.push(value.slice(start, at));
+  }
+  return found;
+};
+
+const _hideProxyUserinfo = (text: string, env?: GitEnv): string =>
+  _proxyUserinfo(env).reduce((out, userinfo) => out.replaceAll(`://${userinfo}@`, "://***@"), text);
+
 const runGit = async (
   args: string[],
   opts: { cwd?: string; timeoutMs?: number; env?: GitEnv } = {},
@@ -69,7 +85,7 @@ const runGit = async (
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
     ]);
-    return { exit, stdout, stderr, timedOut };
+    return { exit, stdout, stderr: _hideProxyUserinfo(stderr, opts.env), timedOut };
   } finally {
     clearTimeout(timer);
     clearTimeout(killTimer);
