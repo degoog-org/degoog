@@ -250,7 +250,7 @@ const _advancedFieldDiffersFromDefault = (
   }
 
   if (field.type === "list") {
-    const val = typeof raw === "string" ? raw.trim() : "";
+    const val = typeof raw === "string" ? raw.trim() : defaultStr;
     const normalized = val === "[]" ? "" : val;
     const def = defaultStr === "[]" ? "" : defaultStr;
     return normalized !== def;
