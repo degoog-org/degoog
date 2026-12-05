@@ -19,6 +19,7 @@ const ENV_KEYS = [
   "no_proxy",
 ] as const;
 const UNRESOLVABLE = "https://store.invalid/acme/extensions.git";
+const SSH_UNRESOLVABLE = "ssh://git@store.invalid/acme/extensions.git";
 const TUNNEL = "CONNECT store.invalid:443 HTTP/1.1";
 const _gitQuotesRejectedProxy = Bun.spawnSync(["git", "ls-remote", UNRESOLVABLE], {
   env: {
@@ -195,6 +196,29 @@ describe("store git and the instance proxy", () => {
     await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: proxy.url, ...store });
     await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
     expect(proxy.seen.tunnel).toBeUndefined();
+  });
+
+  test.each([SSH_UNRESOLVABLE, "git@store.invalid:acme/extensions.git"])("an ssh repo %s is refused instead of going around the proxy", async (url) => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    await expect(cloneRepo(url, join(dir, "store", "clone"))).rejects.toThrow("Add it with its https URL instead");
+    expect(proxy.seen.tunnel).toBeUndefined();
+  });
+
+  test("a refresh of an ssh repo is refused with the same reason", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    const repo = _originRepo();
+    _git(repo, "remote", "set-url", "origin", SSH_UNRESOLVABLE);
+    await expect(fetchRef(repo, "main")).rejects.toThrow("Add it with its https URL instead");
+    expect(proxy.seen.tunnel).toBeUndefined();
+  });
+
+  test("an ssh repo is not refused with the store switch off", async () => {
+    const proxy = await _connectProxy();
+    await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: proxy.url });
+    const err = String(await cloneRepo(SSH_UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
+    expect(err).not.toContain("https URL instead");
   });
 
   test("a disabled proxy is left alone", async () => {
