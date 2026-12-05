@@ -292,8 +292,8 @@ export class SqliteAdapter implements IndexerAdapter {
     try {
       stmt = this._db(type).prepare(EXPORT_SELECT_SQL);
     } catch (err) {
-      logger.warn("indexer", `exportBatches failed for type=${type}`, err);
-      return;
+      logger.error("indexer", `exportBatches failed for type=${type}`, err);
+      throw err;
     }
     let batch: ExportRow[] = [];
     try {
