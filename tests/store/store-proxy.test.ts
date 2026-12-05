@@ -10,7 +10,14 @@ import {
   updateInstanceSettings,
 } from "../../src/server/utils/settings/server-settings";
 
-const ENV_KEYS = ["DEGOOG_DATA_DIR", "DEGOOG_SERVER_SETTINGS_FILE", "NO_PROXY", "no_proxy"] as const;
+const ENV_KEYS = [
+  "DEGOOG_DATA_DIR",
+  "DEGOOG_SERVER_SETTINGS_FILE",
+  "DEGOOG_BETA_STORE",
+  "GIT_CONFIG_GLOBAL",
+  "NO_PROXY",
+  "no_proxy",
+] as const;
 const UNRESOLVABLE = "https://store.invalid/acme/extensions.git";
 const TUNNEL = "CONNECT store.invalid:443 HTTP/1.1";
 const _gitQuotesRejectedProxy = Bun.spawnSync(["git", "ls-remote", UNRESOLVABLE], {
@@ -25,7 +32,7 @@ const _gitQuotesRejectedProxy = Bun.spawnSync(["git", "ls-remote", UNRESOLVABLE]
   .stderr.toString()
   .includes("Invalid proxy URL");
 
-type Seen = { tunnel?: string };
+type Seen = { tunnel?: string; tunnels?: number };
 
 const servers: net.Server[] = [];
 let dir: string;
@@ -51,6 +58,7 @@ const _connectProxy = async (): Promise<{ url: string; seen: Seen }> => {
         buf += chunk.toString("latin1");
         if (!buf.includes("\r\n\r\n")) return;
         seen.tunnel ??= buf.split("\r\n")[0];
+        seen.tunnels = (seen.tunnels ?? 0) + 1;
         sock.end("HTTP/1.1 502 Bad Gateway\r\n\r\n");
       });
     }),
@@ -146,6 +154,18 @@ describe("store git and the instance proxy", () => {
     process.env.no_proxy = "*";
     await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
     expect(proxy.seen.tunnel).toBe(TUNNEL);
+  });
+
+  test("a URL-specific proxy in the global git config does not route the beta probe around the proxy", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    const globalConfig = join(dir, "gitconfig");
+    await Bun.write(globalConfig, '[http "https://store.invalid/"]\n\tproxy =\n');
+    process.env.GIT_CONFIG_GLOBAL = globalConfig;
+    process.env.DEGOOG_BETA_STORE = "1";
+    await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
+    expect(proxy.seen.tunnels).toBe(2);
   });
 
   test("a remote.origin.proxy left in a clone does not override the proxy", async () => {

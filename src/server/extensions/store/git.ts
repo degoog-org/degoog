@@ -126,7 +126,11 @@ const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
   if (!proxy) return undefined;
   logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);
   const proxyUrl = _remoteDns(proxy.url);
-  const env = _withGitConfig({ "http.proxy": proxyUrl, "remote.origin.proxy": proxyUrl });
+  const env = _withGitConfig({
+    "http.proxy": proxyUrl,
+    [`http.${url}.proxy`]: proxyUrl,
+    "remote.origin.proxy": proxyUrl,
+  });
   delete env.NO_PROXY;
   delete env.no_proxy;
   return env;
