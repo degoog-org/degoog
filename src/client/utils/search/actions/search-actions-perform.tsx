@@ -396,6 +396,7 @@ async function _performBangCommand(
       const isMedia = isImageSearchType(engineType);
       state.currentResults = data.results ?? [];
       state.currentData = data as unknown as SearchResponse;
+      state.currentDataSeq = seq;
       state.currentType = engineType;
       state.lastPage = declaredPages(data.totalPages);
       const mediaLastPage =

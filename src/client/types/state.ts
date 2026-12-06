@@ -11,6 +11,7 @@ export interface AppState {
   lastPage: number | null;
   currentResults: ScoredResult[];
   currentData: SearchResponse | null;
+  currentDataSeq: number;
   currentRelatedSearches: string[];
   imagePage: number;
   imageLastPage: number;

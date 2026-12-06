@@ -57,6 +57,7 @@ import {
   updateResults,
 } from "./streaming-search-dom";
 import { feedSearchStream } from "./stream-feed";
+import { syncPageTimings } from "../engine-stats/page-timings";
 import type { StreamDone, StreamingTiming } from "../../../../shared/search-stream";
 import { openSearchStream, streamsProgressively } from "./stream-request";
 import {
@@ -298,6 +299,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
     };
 
     state.currentData = searchData;
+    state.currentDataSeq = seq;
     state.currentPage = page;
     state.lastPage = declaredPages(data.totalPages);
 
@@ -314,6 +316,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
     );
 
     if (isImageType) {
+      syncPageTimings(seq, page, data.engineTimings);
       renderImgEngines(data.engineTimings);
       if (sidebar) clear(sidebar);
       if (currentResults.length > 0) setupMediaObserver("images");

@@ -31,6 +31,17 @@ export const ensurePageTimings = (
   );
 };
 
+export const syncPageTimings = (
+  seq: number,
+  page: number,
+  timings: EngineTiming[],
+): void => {
+  store = {
+    seq,
+    pages: new Map([[page, timings.map((timing) => ({ ...timing }))]]),
+  };
+};
+
 export const recordPageTimings = (
   seq: number,
   page: number,

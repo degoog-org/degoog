@@ -8,6 +8,7 @@ import { state } from "../../../src/client/state";
 import {
   aggregatePageTimings,
   recordPageTimings,
+  syncPageTimings,
 } from "../../../src/client/utils/search/engine-stats/page-timings";
 import { installClientEnv } from "../../helpers/client-env";
 
@@ -174,5 +175,56 @@ describe("retryEngine on image pages", () => {
     expect(
       renderedTimings.at(-1)?.find((t) => t.id === "beta")?.resultCount,
     ).toBe(7);
+  });
+
+  test("does not seed page timings from a previous search", async () => {
+    const previousSeq = 43802;
+    const seq = 43803;
+    state.currentQuery = "cats";
+    state.currentType = "images";
+    state.searchSeq = seq;
+    state.currentPage = 1;
+    state.postMethodEnabled = false;
+    state.currentResults = [image("https://example.com/shared")];
+    state.currentData = {
+      results: state.currentResults,
+      query: "cats",
+      totalTime: 4,
+      type: "images",
+      engineTimings: [
+        { name: "Gamma", id: "gamma", time: 5, resultCount: 3, status: "ok" },
+      ],
+      relatedSearches: [],
+    };
+    state.currentDataSeq = previousSeq;
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify(retryResponse()), {
+        headers: { "Content-Type": "application/json" },
+      })) as unknown as typeof fetch;
+
+    await retryEngine("Beta", 1);
+
+    expect(
+      state.currentData?.engineTimings.find((t) => t.id === "gamma"),
+    ).toBeUndefined();
+
+    state.currentData = {
+      results: state.currentResults,
+      query: "cats",
+      totalTime: 4,
+      type: "images",
+      engineTimings: [
+        { name: "Gamma", id: "gamma", time: 6, resultCount: 5, status: "ok" },
+      ],
+      relatedSearches: [],
+    };
+    state.currentDataSeq = seq;
+    syncPageTimings(seq, 1, state.currentData.engineTimings);
+
+    await retryEngine("Beta", 1);
+
+    const gamma = state.currentData?.engineTimings.find((t) => t.id === "gamma");
+    expect(gamma?.resultCount).toBe(5);
   });
 });

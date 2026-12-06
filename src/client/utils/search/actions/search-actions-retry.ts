@@ -66,7 +66,8 @@ export async function retryEngine(
     const mergeResults = infinite || isImage;
     if (state.currentData) {
       if (isImage) {
-        ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
+        if (state.currentDataSeq === seq)
+          ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
         if (data.timing) replacePageTiming(seq, page, data.timing);
         state.currentData.engineTimings = aggregatePageTimings(seq);
       } else if (infinite && data.timing) {

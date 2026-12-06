@@ -11,6 +11,7 @@ export const state: AppState = {
   lastPage: null,
   currentResults: [],
   currentData: null,
+  currentDataSeq: 0,
   currentRelatedSearches: [],
   imagePage: 1,
   imageLastPage: 10,

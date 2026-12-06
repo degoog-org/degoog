@@ -196,6 +196,7 @@ export const renderSearchResponse = (
   if (currentSearchImage()) noteImageQuery(query, data.imageQuery, data.imageQueryError);
   state.currentResults = data.results;
   state.currentData = data;
+  state.currentDataSeq = state.searchSeq;
   state.lastPage = declaredPages(data.totalPages);
 
   const metaText = t("search-templates.status.done", {

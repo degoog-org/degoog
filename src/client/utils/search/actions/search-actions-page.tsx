@@ -53,6 +53,7 @@ export async function goToPage(pageNum: number): Promise<void> {
     if (!isCurrentSearch(seq)) return;
     state.currentResults = data.results;
     state.currentData = data;
+    state.currentDataSeq = seq;
     state.currentPage = pageNum;
     state.lastPage = declaredPages(data.totalPages);
     const pageHistoryState = {
