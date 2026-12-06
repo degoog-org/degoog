@@ -56,15 +56,21 @@ export async function retryEngine(
     };
     if (!isCurrentSearch(seq)) return;
 
-    const infinite = infiniteScrollOn() && !isImageSearchType(state.currentType);
+    const isImage = isImageSearchType(state.currentType);
+    const infinite = infiniteScrollOn() && !isImage;
+    const mergePages = infinite || isImage;
     if (state.currentData) {
-      state.currentData.engineTimings = infinite && data.timing
-        ? mergeEngineTimings(state.currentData.engineTimings, [data.timing], page)
+      state.currentData.engineTimings = mergePages && data.timing
+        ? mergeEngineTimings(
+            state.currentData.engineTimings ?? [],
+            [data.timing],
+            page,
+          )
         : data.engineTimings;
     }
 
-    if (data.results && (data.results.length > state.currentResults.length || infinite)) {
-      state.currentResults = infinite
+    if (data.results && (mergePages || data.results.length > state.currentResults.length)) {
+      state.currentResults = mergePages
         ? mergeScoredResults(state.currentResults, data.results)
         : data.results;
       if (state.currentData) {
@@ -81,8 +87,7 @@ export async function retryEngine(
       renderResults(state.currentResults, { paginate: !infinite });
     }
 
-    const isMediaType = isImageSearchType(state.currentType);
-    if (isMediaType && state.currentData) {
+    if (isImage && state.currentData) {
       renderImgEngines(state.currentData.engineTimings ?? []);
     } else if (state.currentData) {
       renderSidebar(state.currentData, (q) => void performSearch(q));
