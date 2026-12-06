@@ -56,7 +56,10 @@ beforeAll(async () => {
   restoreEnv = installClientEnv();
   Object.assign(globalThis, {
     document: {
-      getElementById: (id: string) => (id === "results-list" || id === "results-sidebar" || id === "results-meta" ? { innerHTML: "", textContent: "", appendChild: () => {}, querySelector: () => null, querySelectorAll: () => [] } : null),
+      getElementById: (id: string) => {
+        if (id === "results-meta") return { textContent: "" };
+        return null;
+      },
       querySelector: () => null,
       querySelectorAll: () => [],
     },
