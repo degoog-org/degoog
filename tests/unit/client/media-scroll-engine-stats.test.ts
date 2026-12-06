@@ -100,4 +100,36 @@ describe("loadMoreMedia engine stats", () => {
     expect(state.currentData?.engineTimings[0].resultCount).toBe(7);
     expect(state.currentData?.engineTimings[0].time).toBe(30);
   });
+
+  test("merges into an image command response that omits engine timings", async () => {
+    state.currentQuery = "cats";
+    state.currentType = "images";
+    state.searchSeq = 1;
+    state.imagePage = 1;
+    state.imageLastPage = 10;
+    state.currentResults = [image("https://example.com/1")];
+    state.currentData = {
+      results: state.currentResults,
+      query: "cats",
+      totalTime: 4,
+      type: "images",
+      relatedSearches: [],
+    } as unknown as SearchResponse;
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify(pageResponse()), {
+        headers: { "Content-Type": "application/json" },
+      })) as unknown as typeof fetch;
+
+    const rendered: number[] = [];
+    registerMediaTimings((timings) => rendered.push(timings[0]?.resultCount ?? 0));
+
+    await loadMoreMedia("images");
+
+    expect(rendered).toEqual([4]);
+    expect(state.imagePage).toBe(2);
+    expect(state.currentData?.engineTimings).toHaveLength(1);
+    expect(state.currentData?.engineTimings[0].resultCount).toBe(4);
+    expect(state.currentData?.engineTimings[0].time).toBe(20);
+  });
 });

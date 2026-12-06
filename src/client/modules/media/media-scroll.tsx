@@ -102,7 +102,7 @@ export async function loadMoreMedia(type: string): Promise<void> {
     if (!isCurrentSearch(seq)) return;
     if (isImage && state.currentData) {
       state.currentData.engineTimings = mergeEngineTimings(
-        state.currentData.engineTimings,
+        state.currentData.engineTimings ?? [],
         raw.engineTimings ?? [],
         nextPage,
       );
