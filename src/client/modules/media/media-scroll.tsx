@@ -1,8 +1,13 @@
 import { clear, render } from "../../../shared/ui/tribute/dom";
 import { LoadingDots } from "../../../shared/ui/components/feedback/loading-dots";
 import { isCurrentSearch, state } from "../../state";
-import { isImageSearchType, type ScoredResult } from "../../../shared/search-types";
+import {
+  isImageSearchType,
+  type EngineTiming,
+  type ScoredResult,
+} from "../../../shared/search-types";
 import { fetchResultsPage } from "../../utils/net/url";
+import { mergeEngineTimings } from "../../utils/search/engine-stats/engine-stats";
 import { RESULTS_READY } from "../renderer/media/result-ranking";
 
 let mediaObserver: IntersectionObserver | null = null;
@@ -13,6 +18,7 @@ let appendMediaCardsRef:
       type: "image" | "video",
     ) => void)
   | null = null;
+let renderMediaTimingsRef: ((timings: EngineTiming[]) => void) | null = null;
 
 export function registerAppendMediaCards(
   fn: (
@@ -22,6 +28,12 @@ export function registerAppendMediaCards(
   ) => void,
 ): void {
   appendMediaCardsRef = fn;
+}
+
+export function registerMediaTimings(
+  fn: (timings: EngineTiming[]) => void,
+): void {
+  renderMediaTimingsRef = fn;
 }
 
 export function destroyMediaObserver(): void {
@@ -85,8 +97,17 @@ export async function loadMoreMedia(type: string): Promise<void> {
     const raw = (await res.json()) as {
       results?: ScoredResult[];
       type?: string;
+      engineTimings?: EngineTiming[];
     };
     if (!isCurrentSearch(seq)) return;
+    if (isImage && state.currentData) {
+      state.currentData.engineTimings = mergeEngineTimings(
+        state.currentData.engineTimings,
+        raw.engineTimings ?? [],
+        nextPage,
+      );
+      renderMediaTimingsRef?.(state.currentData.engineTimings);
+    }
     const fetched = raw.results ?? [];
     const seen = new Set(state.currentResults.map((r) => r.url));
     const data = { results: fetched.filter((r) => !seen.has(r.url)) };
