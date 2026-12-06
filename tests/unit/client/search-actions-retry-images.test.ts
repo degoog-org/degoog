@@ -35,11 +35,11 @@ const image = (url: string): ScoredResult => ({
   score: 1,
 });
 
-const pageTwoTiming: EngineTiming = {
+const pageOneRetryTiming: EngineTiming = {
   name: "Beta",
   id: "beta",
   time: 30,
-  resultCount: 5,
+  resultCount: 3,
   status: "ok",
 };
 
@@ -49,8 +49,8 @@ const retryResponse = (): SearchResponse & { timing: EngineTiming } =>
     query: "cats",
     totalTime: 6,
     type: "images",
-    engineTimings: [pageTwoTiming],
-    timing: pageTwoTiming,
+    engineTimings: [pageOneRetryTiming],
+    timing: pageOneRetryTiming,
     relatedSearches: [],
   }) as SearchResponse & { timing: EngineTiming };
 
@@ -104,7 +104,7 @@ afterAll(() => {
 });
 
 describe("retryEngine on image pages", () => {
-  test("merges the recovered page into cumulative results and timings", async () => {
+  test("replaces the retried page timing and clears an initial-page error", async () => {
     state.currentQuery = "cats";
     state.currentType = "images";
     state.searchSeq = 1;
@@ -120,7 +120,15 @@ describe("retryEngine on image pages", () => {
       totalTime: 4,
       type: "images",
       engineTimings: [
-        { name: "Beta", id: "beta", time: 10, resultCount: 3, status: "ok" },
+        {
+          name: "Beta",
+          id: "beta",
+          time: 10,
+          resultCount: 3,
+          status: "error",
+          errorReason: "upstream",
+          httpStatus: 502,
+        },
       ],
       relatedSearches: [],
     };
@@ -130,7 +138,7 @@ describe("retryEngine on image pages", () => {
         headers: { "Content-Type": "application/json" },
       })) as unknown as typeof fetch;
 
-    await retryEngine("Beta", 2);
+    await retryEngine("Beta", 1);
 
     expect(state.currentResults).toHaveLength(3);
     expect(state.currentResults.map((r) => r.url)).toEqual([
@@ -138,9 +146,12 @@ describe("retryEngine on image pages", () => {
       "https://example.com/shared",
       "https://example.com/2",
     ]);
-    expect(state.currentData?.engineTimings[0].time).toBe(40);
-    expect(state.currentData?.engineTimings[0].resultCount).toBe(8);
+    expect(state.currentData?.engineTimings[0].time).toBe(30);
+    expect(state.currentData?.engineTimings[0].resultCount).toBe(3);
+    expect(state.currentData?.engineTimings[0].status).toBe("ok");
+    expect(state.currentData?.engineTimings[0].errorReason).toBeUndefined();
+    expect(state.currentData?.engineTimings[0].httpStatus).toBeUndefined();
     expect(renderedResults.at(-1)).toHaveLength(3);
-    expect(renderedTimings.at(-1)?.[0].resultCount).toBe(8);
+    expect(renderedTimings.at(-1)?.[0].resultCount).toBe(3);
   });
 });

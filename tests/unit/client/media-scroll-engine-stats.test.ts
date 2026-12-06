@@ -116,10 +116,16 @@ describe("loadMoreMedia engine stats", () => {
       relatedSearches: [],
     } as unknown as SearchResponse;
 
-    globalThis.fetch = (async () =>
-      new Response(JSON.stringify(pageResponse()), {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/engines")) {
+        return new Response(JSON.stringify({ engines: [], defaults: {} }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(pageResponse()), {
         headers: { "Content-Type": "application/json" },
-      })) as unknown as typeof fetch;
+      });
+    }) as typeof fetch;
 
     const rendered: number[] = [];
     registerMediaTimings((timings) => rendered.push(timings[0]?.resultCount ?? 0));
