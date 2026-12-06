@@ -57,7 +57,10 @@ import {
   updateResults,
 } from "./streaming-search-dom";
 import { feedSearchStream } from "./stream-feed";
-import { syncPageTimings } from "../engine-stats/page-timings";
+import {
+  aggregatePageTimings,
+  recordPageTimings,
+} from "../engine-stats/page-timings";
 import type { StreamDone, StreamingTiming } from "../../../../shared/search-stream";
 import { openSearchStream, streamsProgressively } from "./stream-request";
 import {
@@ -316,8 +319,10 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
     );
 
     if (isImageType) {
-      syncPageTimings(seq, page, data.engineTimings);
-      renderImgEngines(data.engineTimings);
+      recordPageTimings(seq, page, data.engineTimings);
+      const timings = aggregatePageTimings(seq);
+      searchData.engineTimings = timings;
+      renderImgEngines(timings);
       if (sidebar) clear(sidebar);
       if (currentResults.length > 0) setupMediaObserver("images");
     } else if (navigation) {

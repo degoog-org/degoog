@@ -8,7 +8,6 @@ import { state } from "../../../src/client/state";
 import {
   aggregatePageTimings,
   recordPageTimings,
-  syncPageTimings,
 } from "../../../src/client/utils/search/engine-stats/page-timings";
 import { installClientEnv } from "../../helpers/client-env";
 
@@ -220,11 +219,25 @@ describe("retryEngine on image pages", () => {
       relatedSearches: [],
     };
     state.currentDataSeq = seq;
-    syncPageTimings(seq, 1, state.currentData.engineTimings);
+    recordPageTimings(seq, 1, state.currentData.engineTimings);
 
     await retryEngine("Beta", 1);
 
     const gamma = state.currentData?.engineTimings.find((t) => t.id === "gamma");
     expect(gamma?.resultCount).toBe(5);
+  });
+
+  test("keeps pages recorded before the stream finishes", () => {
+    const seq = 43804;
+    recordPageTimings(seq, 2, [
+      { name: "Beta", id: "beta", time: 20, resultCount: 4, status: "ok" },
+    ]);
+    recordPageTimings(seq, 1, [
+      { name: "Beta", id: "beta", time: 10, resultCount: 3, status: "ok" },
+    ]);
+
+    const beta = aggregatePageTimings(seq).find((t) => t.id === "beta");
+    expect(beta?.time).toBe(30);
+    expect(beta?.resultCount).toBe(7);
   });
 });

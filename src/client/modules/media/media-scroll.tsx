@@ -7,8 +7,8 @@ import {
   type ScoredResult,
 } from "../../../shared/search-types";
 import { fetchResultsPage } from "../../utils/net/url";
-import { mergeEngineTimings } from "../../utils/search/engine-stats/engine-stats";
 import {
+  aggregatePageTimings,
   ensurePageTimings,
   recordPageTimings,
 } from "../../utils/search/engine-stats/page-timings";
@@ -107,11 +107,7 @@ export async function loadMoreMedia(type: string): Promise<void> {
     if (isImage && state.currentData) {
       ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
       recordPageTimings(seq, nextPage, raw.engineTimings ?? []);
-      state.currentData.engineTimings = mergeEngineTimings(
-        state.currentData.engineTimings ?? [],
-        raw.engineTimings ?? [],
-        nextPage,
-      );
+      state.currentData.engineTimings = aggregatePageTimings(seq);
       renderMediaTimingsRef?.(state.currentData.engineTimings);
     }
     const fetched = raw.results ?? [];
