@@ -8,6 +8,10 @@ import {
 } from "../../../shared/search-types";
 import { fetchResultsPage } from "../../utils/net/url";
 import { mergeEngineTimings } from "../../utils/search/engine-stats/engine-stats";
+import {
+  ensurePageTimings,
+  recordPageTimings,
+} from "../../utils/search/engine-stats/page-timings";
 import { RESULTS_READY } from "../renderer/media/result-ranking";
 
 let mediaObserver: IntersectionObserver | null = null;
@@ -101,6 +105,8 @@ export async function loadMoreMedia(type: string): Promise<void> {
     };
     if (!isCurrentSearch(seq)) return;
     if (isImage && state.currentData) {
+      ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
+      recordPageTimings(seq, nextPage, raw.engineTimings ?? []);
       state.currentData.engineTimings = mergeEngineTimings(
         state.currentData.engineTimings ?? [],
         raw.engineTimings ?? [],

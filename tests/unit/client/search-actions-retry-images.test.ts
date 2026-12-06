@@ -5,6 +5,10 @@ import type {
   SearchResponse,
 } from "../../../src/shared/search-types";
 import { state } from "../../../src/client/state";
+import {
+  aggregatePageTimings,
+  recordPageTimings,
+} from "../../../src/client/utils/search/engine-stats/page-timings";
 import { installClientEnv } from "../../helpers/client-env";
 
 const savedFetch = globalThis.fetch;
@@ -104,32 +108,41 @@ afterAll(() => {
 });
 
 describe("retryEngine on image pages", () => {
-  test("replaces the retried page timing and clears an initial-page error", async () => {
+  test("replaces one page and keeps the other pages and engines", async () => {
+    const seq = 43801;
     state.currentQuery = "cats";
     state.currentType = "images";
-    state.searchSeq = 1;
+    state.searchSeq = seq;
     state.currentPage = 1;
     state.postMethodEnabled = false;
     state.currentResults = [
       image("https://example.com/1"),
       image("https://example.com/shared"),
     ];
+
+    recordPageTimings(seq, 1, [
+      {
+        name: "Beta",
+        id: "beta",
+        time: 10,
+        resultCount: 3,
+        status: "error",
+        errorReason: "upstream",
+        httpStatus: 502,
+      },
+      { name: "Gamma", id: "gamma", time: 5, resultCount: 2, status: "ok" },
+    ]);
+    recordPageTimings(seq, 2, [
+      { name: "Beta", id: "beta", time: 20, resultCount: 4, status: "ok" },
+      { name: "Gamma", id: "gamma", time: 6, resultCount: 1, status: "ok" },
+    ]);
+
     state.currentData = {
       results: state.currentResults,
       query: "cats",
       totalTime: 4,
       type: "images",
-      engineTimings: [
-        {
-          name: "Beta",
-          id: "beta",
-          time: 10,
-          resultCount: 3,
-          status: "error",
-          errorReason: "upstream",
-          httpStatus: 502,
-        },
-      ],
+      engineTimings: aggregatePageTimings(seq),
       relatedSearches: [],
     };
 
@@ -146,12 +159,20 @@ describe("retryEngine on image pages", () => {
       "https://example.com/shared",
       "https://example.com/2",
     ]);
-    expect(state.currentData?.engineTimings[0].time).toBe(30);
-    expect(state.currentData?.engineTimings[0].resultCount).toBe(3);
-    expect(state.currentData?.engineTimings[0].status).toBe("ok");
-    expect(state.currentData?.engineTimings[0].errorReason).toBeUndefined();
-    expect(state.currentData?.engineTimings[0].httpStatus).toBeUndefined();
+
+    const beta = state.currentData?.engineTimings.find((t) => t.id === "beta");
+    const gamma = state.currentData?.engineTimings.find((t) => t.id === "gamma");
+    expect(beta?.time).toBe(50);
+    expect(beta?.resultCount).toBe(7);
+    expect(beta?.status).toBe("ok");
+    expect(beta?.errorReason).toBeUndefined();
+    expect(beta?.httpStatus).toBeUndefined();
+    expect(gamma?.time).toBe(11);
+    expect(gamma?.resultCount).toBe(3);
+
     expect(renderedResults.at(-1)).toHaveLength(3);
-    expect(renderedTimings.at(-1)?.[0].resultCount).toBe(3);
+    expect(
+      renderedTimings.at(-1)?.find((t) => t.id === "beta")?.resultCount,
+    ).toBe(7);
   });
 });

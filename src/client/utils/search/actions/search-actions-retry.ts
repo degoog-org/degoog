@@ -18,6 +18,11 @@ import {
 import { searchAuthHeaders, appendSearchAuthParams } from "../../net/request";
 import { infiniteScrollOn } from "../streaming/streaming-config";
 import { mergeEngineTimings, mergeScoredResults } from "../engine-stats/engine-stats";
+import {
+  aggregatePageTimings,
+  ensurePageTimings,
+  replacePageTiming,
+} from "../engine-stats/page-timings";
 
 const t = window.scopedT("themes/degoog");
 
@@ -60,13 +65,19 @@ export async function retryEngine(
     const infinite = infiniteScrollOn() && !isImage;
     const mergeResults = infinite || isImage;
     if (state.currentData) {
-      state.currentData.engineTimings = infinite && data.timing
-        ? mergeEngineTimings(
-            state.currentData.engineTimings ?? [],
-            [data.timing],
-            page,
-          )
-        : data.engineTimings;
+      if (isImage) {
+        ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
+        if (data.timing) replacePageTiming(seq, page, data.timing);
+        state.currentData.engineTimings = aggregatePageTimings(seq);
+      } else if (infinite && data.timing) {
+        state.currentData.engineTimings = mergeEngineTimings(
+          state.currentData.engineTimings ?? [],
+          [data.timing],
+          page,
+        );
+      } else {
+        state.currentData.engineTimings = data.engineTimings;
+      }
     }
 
     if (data.results && (mergeResults || data.results.length > state.currentResults.length)) {
