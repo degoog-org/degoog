@@ -57,7 +57,7 @@ export const getEnabledPluginCss = async (): Promise<string> => {
   return parts.join("\n");
 };
 
-export const pluginCssVersion = (css: string): string =>
+export const cssVersion = (css: string): string =>
   createHash("sha256").update(css).digest("hex").slice(0, 12);
 
 export function getPluginScriptFolders(): string[] {

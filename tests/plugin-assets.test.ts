@@ -12,7 +12,7 @@ import {
   prunePluginAssets,
   addPluginCss,
   getEnabledPluginCss,
-  pluginCssVersion,
+  cssVersion,
   registerPluginScript,
   getPluginScriptFolders,
   getScriptFolderSource,
@@ -53,16 +53,16 @@ describe("plugin-assets", () => {
   });
 
   test("stylesheet version follows plugins being added and disabled", async () => {
-    const before = pluginCssVersion(await getEnabledPluginCss());
+    const before = cssVersion(await getEnabledPluginCss());
     addPluginCss("late-plugin-slot", ".late { color: green; }");
     const added = await getEnabledPluginCss();
     expect(added).toContain(".late { color: green; }");
-    expect(pluginCssVersion(added)).not.toBe(before);
+    expect(cssVersion(added)).not.toBe(before);
 
     await setSettings("late-plugin-slot", { disabled: true });
     const disabled = await getEnabledPluginCss();
     expect(disabled).not.toContain(".late { color: green; }");
-    expect(pluginCssVersion(disabled)).toBe(before);
+    expect(cssVersion(disabled)).toBe(before);
   });
 
   test("registered script folders are listed and keep their source", () => {

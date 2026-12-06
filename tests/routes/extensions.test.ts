@@ -1,4 +1,8 @@
 import { describe, test, expect, beforeAll } from "bun:test";
+import {
+  addPluginCss,
+  cssVersion,
+} from "../../src/server/utils/extension-support/plugin-assets";
 
 let extensionsRouter: {
   request: (req: Request | string) => Response | Promise<Response>;
@@ -59,5 +63,20 @@ describe("routes/extensions", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/css");
     expect(res.headers.get("Cache-Control")).toBe("no-cache");
+  });
+
+  test("GET /api/plugins/styles.css is kept by the browser at its current version", async () => {
+    addPluginCss("cache-test-slot", ".cache-test { color: red; }");
+    const url = "http://localhost/api/plugins/styles.css";
+    const css = await (await extensionsRouter.request(url)).text();
+    expect(css).toContain(".cache-test");
+    const current = await extensionsRouter.request(
+      `${url}?v=${cssVersion(css)}`,
+    );
+    expect(current.headers.get("Cache-Control")).toBe(
+      "private, max-age=31536000, immutable",
+    );
+    const stale = await extensionsRouter.request(`${url}?v=000000000000`);
+    expect(stale.headers.get("Cache-Control")).toBe("no-cache");
   });
 });
