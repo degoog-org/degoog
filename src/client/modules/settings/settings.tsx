@@ -24,6 +24,7 @@ import { initServerTab } from "../../settings/server/tab";
 import { initStoreTab } from "../../settings/store/tab";
 import { initIndexerTab } from "../../settings/indexer/tab";
 import { initShortcutsTab } from "../../settings/shortcuts/tab";
+import { initApiPlaygroundTab } from "../../settings/api-playground/tab";
 import { initGlobalSearch } from "../../settings/shared/settings-search";
 import {
   getStoredToken,
@@ -186,6 +187,8 @@ async function _initSettings(): Promise<void> {
   void initGeneralTab(getStoredToken);
   void initServerTab(getStoredToken);
   void initShortcutsTab(getStoredToken);
+  const apiEl = document.getElementById("api-content");
+  if (apiEl) initApiPlaygroundTab(apiEl, getStoredToken);
 
   try {
     const [extRes, themesRes] = await Promise.all([

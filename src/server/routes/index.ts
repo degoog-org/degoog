@@ -35,6 +35,7 @@ import store from "./extensions/store";
 import suggest from "./search/suggest";
 import sw from "./sw";
 import themes from "./extensions/themes";
+import { registerCoreRoutes } from "../utils/api-docs/core-routes";
 
 const globalRouter = new Hono();
 
@@ -92,5 +93,7 @@ globalRouter.route("/", store);
 globalRouter.route("/", suggest);
 globalRouter.route("/", sw);
 globalRouter.route("/", themes);
+
+registerCoreRoutes(globalRouter);
 
 export default globalRouter;

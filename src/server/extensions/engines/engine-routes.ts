@@ -15,6 +15,8 @@ const _withRoutes = (): PluginEntry[] =>
       ((e as PluginEntry).routes?.length ?? 0) > 0,
   );
 
+export const listEngineRouteEntries = (): PluginEntry[] => _withRoutes();
+
 export const findEngineRouteEntry = (folder: string): PluginEntry | null =>
   _withRoutes().find((e) => e.folder === folder) ?? null;
 

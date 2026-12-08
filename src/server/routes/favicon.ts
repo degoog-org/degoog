@@ -6,6 +6,8 @@ import { buildFaviconUrl } from "../utils/net/proxy-sign";
 import { getClientIp } from "../utils/net/request";
 import { checkRateLimit } from "../utils/security/rate-limit";
 import { settingsAuth } from "./_guards";
+import { apiDoc } from "../utils/api-docs/api-doc";
+import { FAVICON_REFRESH_BODY, FAVICON_REFRESH_RESPONSE } from "../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
@@ -30,15 +32,26 @@ const refreshRateLimit: MiddlewareHandler = async (c, next) => {
   return next();
 };
 
-router.post("/api/favicon/refresh", settingsAuth(REFRESH_ROUTE), refreshRateLimit, async (c) => {
-  const body = await readObjectBody<{ domain?: unknown }>(c);
-  if (!body) return c.json({ error: "Invalid JSON" }, 400);
-  if (typeof body.domain !== "string") return c.json({ error: "Missing domain" }, 400);
-  const host = normalizeFaviconHost(body.domain);
-  if (!host) return c.json({ error: "Invalid domain" }, 400);
-  const icon = await resolveFaviconBytes(host, { refresh: true });
-  const url = icon ? buildFaviconUrl(host, Date.now()) : "";
-  return c.json({ url: url || null });
-});
+router.post(
+  "/api/favicon/refresh",
+  apiDoc({
+    access: "admin",
+    body: FAVICON_REFRESH_BODY,
+    response: "json",
+    responseSchema: FAVICON_REFRESH_RESPONSE,
+  }),
+  settingsAuth(REFRESH_ROUTE),
+  refreshRateLimit,
+  async (c) => {
+    const body = await readObjectBody<{ domain?: unknown }>(c);
+    if (!body) return c.json({ error: "Invalid JSON" }, 400);
+    if (typeof body.domain !== "string") return c.json({ error: "Missing domain" }, 400);
+    const host = normalizeFaviconHost(body.domain);
+    if (!host) return c.json({ error: "Invalid domain" }, 400);
+    const icon = await resolveFaviconBytes(host, { refresh: true });
+    const url = icon ? buildFaviconUrl(host, Date.now()) : "";
+    return c.json({ url: url || null });
+  },
+);
 
 export default router;

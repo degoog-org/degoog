@@ -47,6 +47,12 @@ import {
   getTranslator,
   isFullDocument,
 } from "./render";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import {
+  CACHE_CLEAR_QUERY,
+  CACHE_CLEAR_RESPONSE,
+  ENGINES_RESPONSE,
+} from "../../utils/api-docs/shapes/misc";
 
 
 const BASE_URL = getBaseUrl();
@@ -238,14 +244,18 @@ for (const ap of _adminPaths) {
   });
 }
 
-router.get("/api/engines", async (c) => {
-  return c.json({
-    engines: await listEngines(),
-    defaults: getDefaultEngineConfig(),
-    bangDefaults: getDefaultEngineBangConfig(),
-    imageQuery: await canQueryImages(),
-  });
-});
+router.get(
+  "/api/engines",
+  apiDoc({ access: "public", response: "json", responseSchema: ENGINES_RESPONSE }),
+  async (c) => {
+    return c.json({
+      engines: await listEngines(),
+      defaults: getDefaultEngineConfig(),
+      bangDefaults: getDefaultEngineBangConfig(),
+      imageQuery: await canQueryImages(),
+    });
+  },
+);
 
 router.get("/opensearch.xml", (c) => {
   return c.body(buildOpenSearchXml(getPublicUrl(c)), 200, {
@@ -253,19 +263,30 @@ router.get("/opensearch.xml", (c) => {
   });
 });
 
-router.post("/api/cache/clear", settingsAuth("POST /api/cache/clear"), async (c) => {
-  const requested = c.req.query("scope") ?? cache.CACHE_SCOPE.ALL;
-  if (!cache.isCacheScope(requested)) {
-    return c.json(
-      {
-        error: `Invalid scope. Expected one of: ${Object.values(cache.CACHE_SCOPE).join(", ")}`,
-      },
-      400,
-    );
-  }
-  const cleared = await cache.clearByScope(requested);
-  return c.json({ ok: true, scope: requested, cleared });
-});
+router.post(
+  "/api/cache/clear",
+  apiDoc({
+    access: "admin",
+    query: CACHE_CLEAR_QUERY,
+    response: "json",
+    responseSchema: CACHE_CLEAR_RESPONSE,
+    destructive: true,
+  }),
+  settingsAuth("POST /api/cache/clear"),
+  async (c) => {
+    const requested = c.req.query("scope") ?? cache.CACHE_SCOPE.ALL;
+    if (!cache.isCacheScope(requested)) {
+      return c.json(
+        {
+          error: `Invalid scope. Expected one of: ${Object.values(cache.CACHE_SCOPE).join(", ")}`,
+        },
+        400,
+      );
+    }
+    const cleared = await cache.clearByScope(requested);
+    return c.json({ ok: true, scope: requested, cleared });
+  },
+);
 
 const renderTakeoverResults = (): string =>
   FAKE_RESULTS.map((result) =>

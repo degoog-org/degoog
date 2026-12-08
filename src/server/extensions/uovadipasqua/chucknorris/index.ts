@@ -17,6 +17,11 @@ export const uovadipasqua: Uovadipasqua = {
     {
       method: "get",
       path: "/joke",
+      doc: {
+        summary: "api-playground.eggs.chucknorris-joke",
+        response: "json",
+        responseSchema: { type: "object", properties: { value: { type: "string", nullable: true } } },
+      },
       handler: async () => {
         const res = await outgoingFetch(CHUCK_API);
         if (!res.ok) return new Response(null, { status: 502 });

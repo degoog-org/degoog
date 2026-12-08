@@ -84,6 +84,7 @@ const GATED_APIS: Array<{ method: Method; path: string; routerKey: RouterKey; bo
   { method: "GET", path: "/api/settings/update-check", routerKey: "settings" },
   { method: "GET", path: "/api/settings/logos", routerKey: "settings" },
   { method: "POST", path: "/api/settings/logos/refresh", routerKey: "settings" },
+  { method: "GET", path: "/api/settings/api-playground", routerKey: "settings" },
 
   { method: "GET", path: "/api/settings/export", routerKey: "settings-backup" },
   { method: "POST", path: "/api/settings/import", routerKey: "settings-backup" },

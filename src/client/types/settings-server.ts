@@ -43,6 +43,7 @@ export type ServerSettingsData = {
   customCss?: string;
   apiKeySearchEnabled?: BoolSetting;
   apiKeySuggestEnabled?: BoolSetting;
+  apiPlaygroundEnabled?: BoolSetting;
   honeypotEnabled?: BoolSetting;
   logosEnabled?: BoolSetting;
   honeypotCssCheck?: BoolSetting;

@@ -8,6 +8,13 @@ import { getClientIp } from "../../utils/net/request";
 import { getSuggestionsFromProviders } from "../../extensions/autocomplete/registry";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { publicBodyLimit } from "../_guards";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import {
+  OPENSEARCH_SUGGESTIONS,
+  SUGGESTIONS,
+  SUGGEST_BODY,
+  SUGGEST_QUERY,
+} from "../../utils/api-docs/shapes/search";
 
 const SUGGEST_LIMIT_PREFIX = "suggest:";
 const OPENSEARCH_SUGGEST_HEADERS = {
@@ -45,43 +52,66 @@ async function _applySuggestRateLimit(c: Parameters<typeof getClientIp>[0]) {
 
 const router = new Hono();
 
-router.get("/api/suggest", async (c) => {
-  const limitRes = await _applySuggestRateLimit(c);
-  if (limitRes) return limitRes;
-  const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
-  if (authRes) return authRes;
-  const query = c.req.query("q") ?? "";
-  if (!query.trim()) return c.json([]);
-  return c.json(await getSuggestionsFromProviders(query));
-});
+router.get(
+  "/api/suggest",
+  apiDoc({
+    access: "api-key",
+    query: SUGGEST_QUERY,
+    response: "json",
+    responseSchema: SUGGESTIONS,
+  }),
+  async (c) => {
+    const limitRes = await _applySuggestRateLimit(c);
+    if (limitRes) return limitRes;
+    const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
+    if (authRes) return authRes;
+    const query = c.req.query("q") ?? "";
+    if (!query.trim()) return c.json([]);
+    return c.json(await getSuggestionsFromProviders(query));
+  },
+);
 
-router.post("/api/suggest", publicBodyLimit, async (c) => {
-  const limitRes = await _applySuggestRateLimit(c);
-  if (limitRes) return limitRes;
-  const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
-  if (authRes) return authRes;
-  const body = await readObjectBody<SuggestPostBody>(c);
-  if (!body) return c.json({ error: "Invalid JSON" }, 400);
-  const query = body.query ?? "";
-  if (!query.trim()) return c.json([]);
-  return c.json(await getSuggestionsFromProviders(query));
-});
+router.post(
+  "/api/suggest",
+  apiDoc({ access: "api-key", body: SUGGEST_BODY, response: "json", responseSchema: SUGGESTIONS }),
+  publicBodyLimit,
+  async (c) => {
+    const limitRes = await _applySuggestRateLimit(c);
+    if (limitRes) return limitRes;
+    const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
+    if (authRes) return authRes;
+    const body = await readObjectBody<SuggestPostBody>(c);
+    if (!body) return c.json({ error: "Invalid JSON" }, 400);
+    const query = body.query ?? "";
+    if (!query.trim()) return c.json([]);
+    return c.json(await getSuggestionsFromProviders(query));
+  },
+);
 
-router.get("/api/suggest/opensearch", async (c) => {
-  const limitRes = await _applySuggestRateLimit(c);
-  if (limitRes) return limitRes;
-  const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
-  if (authRes) return authRes;
-  const query = c.req.query("q") ?? "";
-  if (!query.trim()) {
-    return c.json([query, []], 200, OPENSEARCH_SUGGEST_HEADERS);
-  }
-  const results = await getSuggestionsFromProviders(query);
-  return c.json(
-    [query, results.map((r) => r.text)],
-    200,
-    OPENSEARCH_SUGGEST_HEADERS,
-  );
-});
+router.get(
+  "/api/suggest/opensearch",
+  apiDoc({
+    access: "api-key",
+    query: SUGGEST_QUERY,
+    response: "json",
+    responseSchema: OPENSEARCH_SUGGESTIONS,
+  }),
+  async (c) => {
+    const limitRes = await _applySuggestRateLimit(c);
+    if (limitRes) return limitRes;
+    const authRes = await guardApiKey(c, "apiKeySuggestEnabled");
+    if (authRes) return authRes;
+    const query = c.req.query("q") ?? "";
+    if (!query.trim()) {
+      return c.json([query, []], 200, OPENSEARCH_SUGGEST_HEADERS);
+    }
+    const results = await getSuggestionsFromProviders(query);
+    return c.json(
+      [query, results.map((r) => r.text)],
+      200,
+      OPENSEARCH_SUGGEST_HEADERS,
+    );
+  },
+);
 
 export default router;

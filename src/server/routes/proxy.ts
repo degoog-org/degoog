@@ -13,6 +13,8 @@ import { createConcurrencyGate } from "../utils/net/concurrency-gate";
 import { fetchEngineRoute, isEngineRouteUrl } from "../extensions/engines/engine-routes";
 import { withTimeout } from "../utils/net/with-timeout";
 import { _applyRateLimit } from "../utils/search";
+import { apiDoc } from "../utils/api-docs/api-doc";
+import { SIGNED_FAVICON_QUERY, SIGNED_IMAGE_QUERY } from "../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
@@ -101,128 +103,136 @@ const ALLOWED_CONTENT_TYPES = [
   "image/x-icon",
 ];
 
-router.get("/api/proxy/image", async (c) => {
-  const url = c.req.query("url");
-  if (!url) return c.body("Missing url parameter", 400);
+router.get(
+  "/api/proxy/image",
+  apiDoc({ access: "public", query: SIGNED_IMAGE_QUERY, response: "image" }),
+  async (c) => {
+    const url = c.req.query("url");
+    if (!url) return c.body("Missing url parameter", 400);
 
-  const engineRoute = isEngineRouteUrl(url);
-  let parsed: URL | null = null;
-  if (!engineRoute) {
+    const engineRoute = isEngineRouteUrl(url);
+    let parsed: URL | null = null;
+    if (!engineRoute) {
+      try {
+        parsed = new URL(url);
+      } catch (err) {
+        logger.debug("proxy", `invalid proxy URL ${url}`, err);
+        return c.body("Invalid URL", 400);
+      }
+
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return c.body("Invalid protocol", 400);
+      }
+    }
+
+    const sig = c.req.query("sig");
+    if (!sig || !verifyProxyUrl(url, sig)) {
+      return c.body("Invalid or missing signature", 403);
+    }
+    const headers: Record<string, string> = {
+      "User-Agent": getRandomHintlessUserAgent(),
+      Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Sec-Fetch-Dest": "image",
+      "Sec-Fetch-Mode": "no-cors",
+      "Sec-Fetch-Site": "cross-site",
+      ...(parsed ? { Referer: parsed.origin + "/" } : {}),
+    };
+
+    const release = await imageProxyGate.acquire();
+    if (!release) return c.body("Image proxy busy", 503, { "Retry-After": "5" });
+
+    const deadlineAt = Date.now() + PROXY_DEADLINE_MS;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
+    let streaming = false;
+
     try {
-      parsed = new URL(url);
+      const res = engineRoute
+        ? await withTimeout(
+            fetchEngineRoute(url, {
+              signal: controller.signal,
+              rateLimit: (bucket) => _applyRateLimit(c, bucket),
+            }),
+            PROXY_TIMEOUT_MS,
+            "engine route",
+          )
+        : await fetchWithSafeRedirects(
+            outgoingFetch,
+            url,
+            { signal: controller.signal, headers },
+            await localImageAccess(),
+          );
+      clearTimeout(timeout);
+
+      if (!res) return c.body("Blocked redirect", 502);
+      if (!res.ok) return c.body("Upstream error", 502);
+
+      const contentType =
+        res.headers.get("content-type")?.split(";")[0]?.trim() ?? "";
+      if (!ALLOWED_CONTENT_TYPES.some((t) => contentType.startsWith(t))) {
+        return c.body("Not an image", 400);
+      }
+
+      const contentLength = Number(res.headers.get("content-length") || 0);
+      if (contentLength > MAX_CONTENT_LENGTH) {
+        return c.body("Image too large", 413);
+      }
+
+      if (!res.body) return c.body("Empty upstream body", 502);
+      const body = streamBodyCapped(res.body, MAX_CONTENT_LENGTH, PROXY_TIMEOUT_MS, deadlineAt, release);
+      streaming = true;
+
+      return c.body(body, 200, {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+        [CSP_HEADER]: SANDBOXED_IMAGE_CSP,
+        "Content-Disposition": `inline; filename="${getProxyFilename(url, contentType)}"`,
+      });
     } catch (err) {
-      logger.debug("proxy", `invalid proxy URL ${url}`, err);
-      return c.body("Invalid URL", 400);
+      logger.warn("proxy", "image proxy fetch failed", err);
+      clearTimeout(timeout);
+      return c.body("Proxy failed", 502);
+    } finally {
+      if (!streaming) release();
     }
-
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return c.body("Invalid protocol", 400);
-    }
-  }
-
-  const sig = c.req.query("sig");
-  if (!sig || !verifyProxyUrl(url, sig)) {
-    return c.body("Invalid or missing signature", 403);
-  }
-  const headers: Record<string, string> = {
-    "User-Agent": getRandomHintlessUserAgent(),
-    Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Sec-Fetch-Dest": "image",
-    "Sec-Fetch-Mode": "no-cors",
-    "Sec-Fetch-Site": "cross-site",
-    ...(parsed ? { Referer: parsed.origin + "/" } : {}),
-  };
-
-  const release = await imageProxyGate.acquire();
-  if (!release) return c.body("Image proxy busy", 503, { "Retry-After": "5" });
-
-  const deadlineAt = Date.now() + PROXY_DEADLINE_MS;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
-  let streaming = false;
-
-  try {
-    const res = engineRoute
-      ? await withTimeout(
-          fetchEngineRoute(url, {
-            signal: controller.signal,
-            rateLimit: (bucket) => _applyRateLimit(c, bucket),
-          }),
-          PROXY_TIMEOUT_MS,
-          "engine route",
-        )
-      : await fetchWithSafeRedirects(
-          outgoingFetch,
-          url,
-          { signal: controller.signal, headers },
-          await localImageAccess(),
-        );
-    clearTimeout(timeout);
-
-    if (!res) return c.body("Blocked redirect", 502);
-    if (!res.ok) return c.body("Upstream error", 502);
-
-    const contentType =
-      res.headers.get("content-type")?.split(";")[0]?.trim() ?? "";
-    if (!ALLOWED_CONTENT_TYPES.some((t) => contentType.startsWith(t))) {
-      return c.body("Not an image", 400);
-    }
-
-    const contentLength = Number(res.headers.get("content-length") || 0);
-    if (contentLength > MAX_CONTENT_LENGTH) {
-      return c.body("Image too large", 413);
-    }
-
-    if (!res.body) return c.body("Empty upstream body", 502);
-    const body = streamBodyCapped(res.body, MAX_CONTENT_LENGTH, PROXY_TIMEOUT_MS, deadlineAt, release);
-    streaming = true;
-
-    return c.body(body, 200, {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      [CSP_HEADER]: SANDBOXED_IMAGE_CSP,
-      "Content-Disposition": `inline; filename="${getProxyFilename(url, contentType)}"`,
-    });
-  } catch (err) {
-    logger.warn("proxy", "image proxy fetch failed", err);
-    clearTimeout(timeout);
-    return c.body("Proxy failed", 502);
-  } finally {
-    if (!streaming) release();
-  }
-});
+  },
+);
 
 const FAVICON_MAX_ACTIVE = 64;
 const FAVICON_MAX_QUEUED = 1024;
 
 export const faviconProxyGate = createConcurrencyGate(FAVICON_MAX_ACTIVE, FAVICON_MAX_QUEUED);
 
-router.get("/api/proxy/favicon", async (c) => {
-  const domain = c.req.query("domain")?.trim() ?? "";
-  if (!isFaviconHost(domain)) return c.body("Invalid domain", 400);
+router.get(
+  "/api/proxy/favicon",
+  apiDoc({ access: "public", query: SIGNED_FAVICON_QUERY, response: "image" }),
+  async (c) => {
+    const domain = c.req.query("domain")?.trim() ?? "";
+    if (!isFaviconHost(domain)) return c.body("Invalid domain", 400);
 
-  const sig = c.req.query("sig");
-  if (!sig || !verifyFaviconSig(domain, sig)) {
-    return c.body("Invalid or missing signature", 403);
-  }
+    const sig = c.req.query("sig");
+    if (!sig || !verifyFaviconSig(domain, sig)) {
+      return c.body("Invalid or missing signature", 403);
+    }
 
-  const release = await faviconProxyGate.acquire();
-  if (!release) return c.body("Favicon proxy busy", 503, { "Retry-After": "5" });
+    const release = await faviconProxyGate.acquire();
+    if (!release) return c.body("Favicon proxy busy", 503, { "Retry-After": "5" });
 
-  try {
-    const icon = await resolveFaviconBytes(domain);
-    if (!icon) return c.body("Favicon not found", 404);
-    return c.body(new Uint8Array(icon.data), 200, {
-      "Content-Type": icon.contentType,
-      "Cache-Control": "public, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      [CSP_HEADER]: SANDBOXED_IMAGE_CSP,
-    });
-  } finally {
-    release();
-  }
-});
+    try {
+      const icon = await resolveFaviconBytes(domain);
+      if (!icon) return c.body("Favicon not found", 404);
+      return c.body(new Uint8Array(icon.data), 200, {
+        "Content-Type": icon.contentType,
+        "Cache-Control": "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+        [CSP_HEADER]: SANDBOXED_IMAGE_CSP,
+      });
+    } finally {
+      release();
+    }
+  },
+);
 
 export default router;

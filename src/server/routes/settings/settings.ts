@@ -6,6 +6,7 @@ import proxyTest from "./general/proxy-test";
 import shortcuts from "./general/shortcuts";
 import updateCheck from "./general/update-check";
 import logos from "./general/logos";
+import apiPlayground from "./general/api-playground";
 
 const router = new Hono();
 
@@ -16,5 +17,6 @@ router.route("/", proxyTest);
 router.route("/", shortcuts);
 router.route("/", updateCheck);
 router.route("/", logos);
+router.route("/", apiPlayground);
 
 export default router;

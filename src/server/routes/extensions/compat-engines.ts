@@ -11,6 +11,14 @@ import { ReloadMode, reloadSync } from "../../extensions/store/reload-sync";
 import { ExtensionStoreType } from "../../types/extension";
 import { scrubLog } from "../../extensions/compatibility-layer/scrub-log";
 import { logger } from "../../utils/logger";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { OK_RESPONSE } from "../../utils/api-docs/shapes/common";
+import {
+  COMPAT_CODE_BODY,
+  COMPAT_ENGINES_RESPONSE,
+  COMPAT_LAYER_PARAMS,
+  COMPAT_SOURCE_BODY,
+} from "../../utils/api-docs/shapes/store";
 
 const NS = "compat-engines";
 
@@ -58,11 +66,20 @@ const FAILURES: Record<CompatAction, string> = {
   [CompatAction.Uninstall]: "Uninstall failed",
 };
 
-router.get("/api/compat/:layer/engines", async (c) => {
-  const result = await _guard(c);
-  if (_isDenied(result)) return result;
-  return c.json({ engines: await result.layer.listItems() });
-});
+router.get(
+  "/api/compat/:layer/engines",
+  apiDoc({
+    access: "admin",
+    params: COMPAT_LAYER_PARAMS,
+    response: "json",
+    responseSchema: COMPAT_ENGINES_RESPONSE,
+  }),
+  async (c) => {
+    const result = await _guard(c);
+    if (_isDenied(result)) return result;
+    return c.json({ engines: await result.layer.listItems() });
+  },
+);
 
 const _mutate = (action: CompatAction) => async (c: Context) => {
   const result = await _guard(c);
@@ -85,7 +102,18 @@ const _mutate = (action: CompatAction) => async (c: Context) => {
 };
 
 for (const action of Object.values(CompatAction)) {
-  router.post(`/api/compat/:layer/${action}`, _mutate(action));
+  router.post(
+    `/api/compat/:layer/${action}`,
+    apiDoc({
+      access: "admin",
+      params: COMPAT_LAYER_PARAMS,
+      body: COMPAT_CODE_BODY,
+      response: "json",
+      responseSchema: OK_RESPONSE,
+      destructive: action === CompatAction.Uninstall,
+    }),
+    _mutate(action),
+  );
 }
 
 const _sourceFrom = async (c: Context): Promise<string> => {
@@ -93,25 +121,34 @@ const _sourceFrom = async (c: Context): Promise<string> => {
   return typeof body?.source === "string" ? body.source.trim() : "";
 };
 
-router.post(`/api/compat/:layer/${COMPAT_ADD_PATH}`, async (c) => {
-  const result = await _guard(c);
-  if (_isDenied(result)) return result;
-  const { layer } = result;
-  const add = layer.add;
-  if (!add) return c.json({ error: `${layer.label} engines can only be installed from the list` }, 404);
-  const source = await _sourceFrom(c);
-  if (!source) return c.json({ error: "Missing source" }, 400);
-  try {
-    const code = await layer.lock(async () => {
-      const added = await add(source);
-      await _refresh(added);
-      return added;
-    });
-    return c.json({ ok: true, code });
-  } catch (e) {
-    logger.warn(NS, `${layer.label} add from ${scrubLog(source)} failed`, e);
-    return c.json({ error: e instanceof Error ? e.message : "Add failed" }, 400);
-  }
-});
+router.post(
+  `/api/compat/:layer/${COMPAT_ADD_PATH}`,
+  apiDoc({
+    access: "admin",
+    params: COMPAT_LAYER_PARAMS,
+    body: COMPAT_SOURCE_BODY,
+    response: "json",
+  }),
+  async (c) => {
+    const result = await _guard(c);
+    if (_isDenied(result)) return result;
+    const { layer } = result;
+    const add = layer.add;
+    if (!add) return c.json({ error: `${layer.label} engines can only be installed from the list` }, 404);
+    const source = await _sourceFrom(c);
+    if (!source) return c.json({ error: "Missing source" }, 400);
+    try {
+      const code = await layer.lock(async () => {
+        const added = await add(source);
+        await _refresh(added);
+        return added;
+      });
+      return c.json({ ok: true, code });
+    } catch (e) {
+      logger.warn(NS, `${layer.label} add from ${scrubLog(source)} failed`, e);
+      return c.json({ error: e instanceof Error ? e.message : "Add failed" }, 400);
+    }
+  },
+);
 
 export default router;
