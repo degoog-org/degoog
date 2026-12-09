@@ -32,14 +32,14 @@ export const ListFieldRow = ({
           class="ext-list-row-edit"
           aria-label={t("settings-page.modal.field-edit-aria")}
         >
-          ✎
+          <i class="fa-solid fa-pen-to-square"></i>
         </button>
         <button
           type="button"
           class="ext-list-row-remove"
           aria-label={t("settings-page.modal.field-remove-aria")}
         >
-          ×
+          <i class="fa-solid fa-trash"></i>
         </button>
       </div>
       <div class="ext-list-row-editor" hidden={true}>

@@ -11,11 +11,10 @@ export interface AppState {
   lastPage: number | null;
   currentResults: ScoredResult[];
   currentData: SearchResponse | null;
+  currentDataSeq: number;
   currentRelatedSearches: string[];
   imagePage: number;
   imageLastPage: number;
-  videoPage: number;
-  videoLastPage: number;
   currentTimeFilter: string;
   customDateFrom: string;
   customDateTo: string;

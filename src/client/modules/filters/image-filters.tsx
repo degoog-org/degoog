@@ -18,6 +18,7 @@ import {
 } from "./ids";
 import { getEngines, getRegistry } from "../../utils/search/engines";
 import { setupRetryLinks } from "../renderer/sidebar/render-sidebar";
+import { registerMediaTimings } from "../media/media-scroll";
 import { EngineStatsPanel } from "../renderer/sidebar/engine-stats-panel";
 import { paintOrigins } from "../../utils/search/engine-stats/engine-origins";
 
@@ -232,6 +233,8 @@ export const renderImgEngines = (timings: EngineTiming[]): void => {
     wireAccordions(bar);
   }
 };
+
+registerMediaTimings(renderImgEngines);
 
 export const initImgFilters = (onSearch: SearchFn): void => {
   const bar = ensureShell();

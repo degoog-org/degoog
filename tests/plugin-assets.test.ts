@@ -12,13 +12,13 @@ import {
   prunePluginAssets,
   addPluginCss,
   getEnabledPluginCss,
-  pluginCssVersion,
   registerPluginScript,
   getPluginScriptFolders,
   getScriptFolderSource,
   buildRouteUrl,
   initPlugin,
 } from "../src/server/utils/extension-support/plugin-assets";
+import { cssVersion } from "../src/server/utils/net/cache-control";
 import type { PluginContext } from "../src/server/types/extension";
 
 const settingsDir = mkdtempSync(join(tmpdir(), "degoog-plugin-css-"));
@@ -53,16 +53,16 @@ describe("plugin-assets", () => {
   });
 
   test("stylesheet version follows plugins being added and disabled", async () => {
-    const before = pluginCssVersion(await getEnabledPluginCss());
+    const before = cssVersion(await getEnabledPluginCss());
     addPluginCss("late-plugin-slot", ".late { color: green; }");
     const added = await getEnabledPluginCss();
     expect(added).toContain(".late { color: green; }");
-    expect(pluginCssVersion(added)).not.toBe(before);
+    expect(cssVersion(added)).not.toBe(before);
 
     await setSettings("late-plugin-slot", { disabled: true });
     const disabled = await getEnabledPluginCss();
     expect(disabled).not.toContain(".late { color: green; }");
-    expect(pluginCssVersion(disabled)).toBe(before);
+    expect(cssVersion(disabled)).toBe(before);
   });
 
   test("registered script folders are listed and keep their source", () => {

@@ -11,7 +11,8 @@ export type EngineTimingWithPage = EngineTiming & {
 const _failed = (timing: EngineTiming): boolean =>
   !!timing.status && timing.status !== "ok";
 
-const _rowKey = (timing: EngineTiming): string => timing.id || timing.name;
+export const engineRowKey = (timing: EngineTiming): string =>
+  timing.id || timing.name;
 
 export const mergeEngineTimings = (
   existing: EngineTimingWithPage[],
@@ -20,14 +21,14 @@ export const mergeEngineTimings = (
 ): EngineTimingWithPage[] => {
   const merged = new Map<string, EngineTimingWithPage>();
   existing.forEach((timing) => {
-    merged.set(_rowKey(timing), { ...timing });
+    merged.set(engineRowKey(timing), { ...timing });
   });
 
   incoming.forEach((timing) => {
-    const prev = merged.get(_rowKey(timing));
+    const prev = merged.get(engineRowKey(timing));
     const failed = _failed(timing);
     const recovered = prev?.failedPage === page && !failed;
-    merged.set(_rowKey(timing), {
+    merged.set(engineRowKey(timing), {
       ...prev,
       ...timing,
       time: (prev?.time ?? 0) + timing.time,

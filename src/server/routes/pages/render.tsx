@@ -18,8 +18,8 @@ import {
   getEnabledPluginCss,
   getPluginScriptFolders,
   getPluginSettingsIds,
-  pluginCssVersion,
 } from "../../utils/extension-support/plugin-assets";
+import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
@@ -105,7 +105,7 @@ async function pluginAssetsPlaceholder(): Promise<string> {
   const css = await getEnabledPluginCss();
   if (css)
     parts.push(
-      `<link rel="stylesheet" href="/api/plugins/styles.css?v=${pluginCssVersion(css)}">`,
+      `<link rel="stylesheet" href="/api/plugins/styles.css?v=${cssVersion(css)}">`,
     );
   for (const folder of getPluginScriptFolders()) {
     const settingsIds = getPluginSettingsIds(folder);

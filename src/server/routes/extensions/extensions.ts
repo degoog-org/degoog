@@ -9,6 +9,10 @@ import {
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { getEnabledPluginCss } from "../../utils/extension-support/plugin-assets";
+import {
+  cssVersion,
+  versionedCacheControl,
+} from "../../utils/net/cache-control";
 import { getTransport } from "../../extensions/transports/registry";
 import { outgoingFetch } from "../../utils/net/outgoing";
 import { readFile } from "fs/promises";
@@ -518,9 +522,13 @@ router.get(
   "/api/plugins/styles.css",
   apiDoc({ access: "public", response: "css" }),
   async (c) => {
+    const css = await getEnabledPluginCss();
     c.header("Content-Type", "text/css");
-    c.header("Cache-Control", "no-cache");
-    return c.body(await getEnabledPluginCss());
+    c.header(
+      "Cache-Control",
+      versionedCacheControl(c.req.query("v"), cssVersion(css)),
+    );
+    return c.body(css);
   },
 );
 

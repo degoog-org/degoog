@@ -91,8 +91,6 @@ export async function performTabSearch(
   state.currentPage = page;
   state.imagePage = page;
   state.imageLastPage = MAX_PAGE;
-  state.videoPage = page;
-  state.videoLastPage = MAX_PAGE;
   destroyMediaObserver();
   teardownInfinite();
 
@@ -199,6 +197,7 @@ export async function performTabSearch(
       relatedSearches: [],
     };
     state.currentData = currentData;
+    state.currentDataSeq = seq;
 
     if (isImageType) {
       renderImgEngines(timings);
