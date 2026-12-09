@@ -7,6 +7,7 @@ import {
   setActiveTheme,
 } from "../../extensions/themes/registry";
 import { settingsAuth } from "../_guards";
+import { versionedCacheControl } from "../../utils/net/cache-control";
 
 const router = new Hono();
 
@@ -37,7 +38,7 @@ router.get("/theme/style.css", async (c) => {
   if (!theme?.compiledCss) return c.notFound();
   return c.body(theme.compiledCss, 200, {
     "Content-Type": "text/css; charset=utf-8",
-    "Cache-Control": "no-cache",
+    "Cache-Control": versionedCacheControl(c.req.query("v"), theme.cssVersion),
   });
 });
 

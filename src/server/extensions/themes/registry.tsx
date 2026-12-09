@@ -44,6 +44,7 @@ interface LoadedTheme {
   manifest: ThemeManifest;
   dir: string;
   compiledCss?: string;
+  cssVersion?: string;
   t?: Translate;
 }
 
@@ -52,6 +53,7 @@ import { bootCircuitFromPath } from "../../utils/extension-support/translation-c
 import { refreshModules } from "../../utils/cache/module-cache";
 import { buildExtensionMeta } from "../extension-meta";
 import { makeExtID, rewriteThemePaths } from "../../utils/extension-support/extension-id";
+import { cssVersion } from "../../utils/net/cache-control";
 
 let themes: LoadedTheme[] = [];
 
@@ -123,6 +125,7 @@ export async function initThemes(): Promise<void> {
         };
 
         theme.compiledCss = await compileThemeCss(theme);
+        if (theme.compiledCss) theme.cssVersion = cssVersion(theme.compiledCss);
         await refreshModules(manifestPath, themeDir, true);
         theme.t = await bootCircuitFromPath(themeDir);
 
