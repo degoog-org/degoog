@@ -19,7 +19,8 @@
       "themes": "Themes",
       "store": "Store",
       "indexer": "Indexer",
-      "shortcuts": "Shortcuts"
+      "shortcuts": "Shortcuts",
+      "api": "API playground"
     },
     "tab-search": {
       "placeholder": "Search settings...",
@@ -224,6 +225,8 @@
       "api-key-search-tooltip": "/api/search, /api/search/stream and /api/search/retry",
       "api-key-suggest-enable": "Protect suggestion routes",
       "api-key-suggest-tooltip": "/api/suggest and /api/suggest/opensearch",
+      "api-playground-enable": "API playground",
+      "api-playground-desc": "Adds an API tab to settings where you can try every endpoint, the ones extensions add included. Off by default.",
       "search-options-heading": "Search options",
       "search-options-desc": "Streaming, languages and how results are paged.",
       "streaming-desc": "Show results as each engine answers instead of waiting for the slowest. Does not work with POST search.",
@@ -1079,5 +1082,539 @@
   },
   "daily-logo": {
     "credit-prefix": "Today's dedoodle by:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Every HTTP endpoint degoog {version} answers, including the ones your extensions add. Requests are real: they hit this instance with your settings session, so a delete deletes.",
+      "options-heading": "Options",
+      "options-desc": "Filter the list and choose who the requests come from.",
+      "filter": "Filter",
+      "filter-placeholder": "Path, method, summary or extension",
+      "source": "Source",
+      "source-all": "Everything",
+      "source-core": "Core",
+      "source-plugin": "Plugins",
+      "source-engine": "Engines",
+      "source-plugin-desc": "Routes the {id} plugin declares.",
+      "source-engine-desc": "Routes the {id} engine declares.",
+      "source-uovadipasqua-desc": "Routes the {id} easter egg declares.",
+      "paesant-test": "Send as a visitor",
+      "paesant-test-desc": "Leave your settings session and API key out, to see what somebody without them gets.",
+      "use-api-key": "Send the API key",
+      "use-api-key-desc": "Add the API key as a Bearer token on routes that accept it.",
+      "access-public": "Public",
+      "access-public-desc": "Anyone can call this.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Needs a settings session.",
+      "access-api-key": "API key",
+      "access-api-key-desc": "Open, unless the API key is required for this kind of route.",
+      "destructive": "Destructive",
+      "destructive-title": "Send this request?",
+      "destructive-confirm": "{method} {path} deletes or overwrites data on this instance and cannot be undone.",
+      "disabled": "Disabled",
+      "undocumented": "No schema",
+      "undocumented-desc": "This extension does not describe this route yet, fill in the request by hand.",
+      "extra-query": "Extra query string",
+      "extra-query-desc": "Appended as is, for parameters the form does not list.",
+      "body": "Body",
+      "copy-curl": "Copy as curl",
+      "curl-copied": "curl command copied, secrets replaced with placeholders",
+      "curl-copy-failed": "Could not copy the curl command",
+      "send": "Send",
+      "stop": "Stop",
+      "no-matches": "Nothing matches that filter.",
+      "no-content-type": "no content type",
+      "truncated": "Truncated, the response is longer than this.",
+      "stream-closed": "Stream closed.",
+      "stream-stopped": "Stream stopped.",
+      "request-cancelled": "Request cancelled.",
+      "request-failed": "The request did not get a response.",
+      "redirect-opaque": "The server answered with a redirect. Browsers hide where it points.",
+      "empty-response": "No content.",
+      "binary-response": "{size} bytes of binary data.",
+      "download": "Download",
+      "load-disabled": "The API playground is turned off. Turn it on in Server, under API key.",
+      "load-failed": "The API catalogue could not be loaded.",
+      "eggs-unlocked": "Easter eggs unlocked"
+    },
+    "groups": {
+      "search": {
+        "title": "Search",
+        "desc": "Searching, retries, streaming, suggestions, tabs and slot panels."
+      },
+      "commands": {
+        "title": "Commands",
+        "desc": "Bang commands, the !help, !ip, !uuid kind."
+      },
+      "extensions": {
+        "title": "Extensions",
+        "desc": "Installed extensions, their settings, themes, shortcuts and compatibility layers."
+      },
+      "store": {
+        "title": "Store",
+        "desc": "Repos, installs, updates and uninstalls."
+      },
+      "indexer": {
+        "title": "Indexer",
+        "desc": "Stats, browsing, exports, imports and clearing the local index."
+      },
+      "settings": {
+        "title": "Settings",
+        "desc": "Server settings, auth, backups, proxies, shortcuts and restarts."
+      },
+      "media": {
+        "title": "Media",
+        "desc": "Signed image and favicon proxies, and daily logos."
+      },
+      "misc": {
+        "title": "Other",
+        "desc": "Everything that fits nowhere else."
+      },
+      "easter-eggs": {
+        "title": "Easter eggs",
+        "desc": "You found them. Well done."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "A random Chuck Norris fact. Probably true."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Delete a custom shortcut you wrote"
+      },
+      "delete-store-repos": {
+        "summary": "Remove a community store repo"
+      },
+      "delete-store-untracked": {
+        "summary": "Delete an extension folder the store does not track"
+      },
+      "get-command": {
+        "summary": "Run a bang command"
+      },
+      "get-commands": {
+        "summary": "List every bang command and its aliases"
+      },
+      "get-compat-layer-engines": {
+        "summary": "List the engines a compatibility layer can install"
+      },
+      "get-engines": {
+        "summary": "List engines with their defaults and bang defaults"
+      },
+      "get-extensions": {
+        "summary": "List installed extensions, grouped by kind"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Read an extension's README"
+      },
+      "get-indexer-export": {
+        "summary": "Download an indexer type as a database file"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Download one chunk of a running indexer export"
+      },
+      "get-indexer-rows": {
+        "summary": "Browse indexed rows"
+      },
+      "get-indexer-sample": {
+        "summary": "Sample a few rows from an indexer type"
+      },
+      "get-indexer-stats": {
+        "summary": "Indexer totals and database size"
+      },
+      "get-indexer-types": {
+        "summary": "List the indexed result types"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Serve a cached daily logo image"
+      },
+      "get-lucky": {
+        "summary": "Jump straight to the first result"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Combined stylesheet of every enabled plugin"
+      },
+      "get-privacy-policy": {
+        "summary": "The instance privacy policy as markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Serve a signed favicon through the proxy"
+      },
+      "get-proxy-image": {
+        "summary": "Serve a signed image through the proxy"
+      },
+      "get-rate-limit-test": {
+        "summary": "Check your current rate limit standing (debug logging only)"
+      },
+      "get-search": {
+        "summary": "Search every enabled engine and get merged results"
+      },
+      "get-search-bar-actions": {
+        "summary": "Buttons extensions add to the search bar"
+      },
+      "get-search-retry": {
+        "summary": "Retry a single engine for a query"
+      },
+      "get-search-stream": {
+        "summary": "Search with results streamed as each engine answers"
+      },
+      "get-search-tabs": {
+        "summary": "List the tabs shown on the results page"
+      },
+      "get-server-settings": {
+        "summary": "Whether the setup wizard should show"
+      },
+      "get-settings-api-key": {
+        "summary": "Read the API key and what it unlocks"
+      },
+      "get-settings-api-playground": {
+        "summary": "The catalogue this playground is built from"
+      },
+      "get-settings-appearance": {
+        "summary": "The instance default theme"
+      },
+      "get-settings-auth": {
+        "summary": "Whether settings need a password and if you are signed in"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Return point for a middleware login flow"
+      },
+      "get-settings-default-engines": {
+        "summary": "Read the instance default engine toggles"
+      },
+      "get-settings-export": {
+        "summary": "Download a backup of every setting"
+      },
+      "get-settings-general": {
+        "summary": "Read every server setting"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IPs the honeypot has banned"
+      },
+      "get-settings-languages": {
+        "summary": "Languages offered in the search filters"
+      },
+      "get-settings-logos": {
+        "summary": "Status of today's daily logo"
+      },
+      "get-settings-restart-state": {
+        "summary": "Whether a restart is pending and why"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Keyboard shortcut bindings and custom shortcuts"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Starter source for a new custom shortcut"
+      },
+      "get-settings-streaming": {
+        "summary": "Streaming and infinite scroll settings"
+      },
+      "get-settings-tab-order": {
+        "summary": "Order of the result tabs"
+      },
+      "get-settings-update-check": {
+        "summary": "Newest degoog release on GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Valkey connection status"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Serve a shortcut module to the browser"
+      },
+      "get-store-installed": {
+        "summary": "Extensions installed through the store"
+      },
+      "get-store-items": {
+        "summary": "Every item from every store repo"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Items from one store repo"
+      },
+      "get-store-repos": {
+        "summary": "List store repos"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Refresh every repo with streamed progress"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Serve an image from a store repo"
+      },
+      "get-store-repos-status": {
+        "summary": "Which repos have updates waiting"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Serve a store item screenshot"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Update every extension with streamed progress"
+      },
+      "get-suggest": {
+        "summary": "Autocomplete suggestions from every provider"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Autocomplete in the OpenSearch format browsers use"
+      },
+      "get-tab-search": {
+        "summary": "Search a single plugin tab"
+      },
+      "get-themes": {
+        "summary": "List themes and the active one"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Easter eggs that keep state in the browser"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Which easter eggs a query triggers"
+      },
+      "get-whodis": {
+        "summary": "Who is this?"
+      },
+      "patch-server-settings": {
+        "summary": "Turn the setup wizard on or off"
+      },
+      "post-cache-clear": {
+        "summary": "Clear a cache scope"
+      },
+      "post-command": {
+        "summary": "Run a bang command, from a JSON body"
+      },
+      "post-compat-layer-add": {
+        "summary": "Add an engine to a compatibility layer from source"
+      },
+      "post-compat-layer-install": {
+        "summary": "Install an engine from a compatibility layer"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Uninstall a compatibility layer engine"
+      },
+      "post-compat-layer-update": {
+        "summary": "Update a compatibility layer engine"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Load the options for a dynamic extension setting"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Save an extension's settings"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Upload a file for an extension setting"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Test a transport against example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "Fetch a fresh favicon for a domain"
+      },
+      "post-indexer-clear": {
+        "summary": "Wipe the whole index"
+      },
+      "post-indexer-export-end": {
+        "summary": "Close an indexer export session"
+      },
+      "post-indexer-export-start": {
+        "summary": "Start a chunked indexer export"
+      },
+      "post-indexer-import": {
+        "summary": "Import an indexer database file in one go"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Send one chunk of a chunked import"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Finish a chunked import and merge it"
+      },
+      "post-indexer-import-start": {
+        "summary": "Start a chunked indexer import"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Delete specific indexed rows"
+      },
+      "post-lucky": {
+        "summary": "Jump straight to the first result, from a form"
+      },
+      "post-search": {
+        "summary": "Search every enabled engine, from a JSON or form body"
+      },
+      "post-search-retry": {
+        "summary": "Retry a single engine, from a JSON body"
+      },
+      "post-search-stream": {
+        "summary": "Streamed search, from a JSON body"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Generate a new API key"
+      },
+      "post-settings-auth": {
+        "summary": "Sign in to settings with a password"
+      },
+      "post-settings-default-engines": {
+        "summary": "Save the instance default engine toggles"
+      },
+      "post-settings-domain-action": {
+        "summary": "Block, redirect or score a domain"
+      },
+      "post-settings-field": {
+        "summary": "Save one server setting"
+      },
+      "post-settings-general": {
+        "summary": "Save several server settings at once"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Ban an IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Lift an IP ban"
+      },
+      "post-settings-import": {
+        "summary": "Restore settings from a backup"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Fetch today's daily logo again"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Ping proxies and report their exit IPs"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Test the proxy setup before saving it"
+      },
+      "post-settings-restart": {
+        "summary": "Restart the server"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Save keyboard shortcut bindings"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Save a custom shortcut's source"
+      },
+      "post-settings-sync": {
+        "summary": "Publish instance defaults for visitors"
+      },
+      "post-settings-tab-order": {
+        "summary": "Save the order of the result tabs"
+      },
+      "post-slots": {
+        "summary": "Panels plugins show around the results"
+      },
+      "post-slots-glance": {
+        "summary": "The at a glance panel above the results"
+      },
+      "post-store-install": {
+        "summary": "Install an extension from the store"
+      },
+      "post-store-repos": {
+        "summary": "Add a community store repo"
+      },
+      "post-store-repos-beta": {
+        "summary": "Follow or leave a repo's beta branch"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Refresh one repo or all of them"
+      },
+      "post-store-uninstall": {
+        "summary": "Uninstall a store extension"
+      },
+      "post-store-update": {
+        "summary": "Update a store extension"
+      },
+      "post-store-update-all": {
+        "summary": "Update every store extension"
+      },
+      "post-suggest": {
+        "summary": "Autocomplete suggestions, from a JSON body"
+      },
+      "post-tab-search": {
+        "summary": "Search a single plugin tab, from a JSON body"
+      },
+      "post-theme-active": {
+        "summary": "Switch the active theme"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Which easter eggs a query triggers, from a JSON body"
+      }
+    },
+    "fields": {
+      "bangs": "Comma separated engine IDs allowed as engine bangs",
+      "cache-scope": "Which cache to clear",
+      "chunk-end": "Byte offset to stop at, exclusive",
+      "chunk-start": "Byte offset to start from",
+      "command": "The full command, bang included",
+      "compat-code": "Engine code from the compatibility layer list",
+      "compat-layer": "Compatibility layer",
+      "compat-source": "Engine source code or URL",
+      "confirm": "Must be true, it is a safety catch",
+      "date-from": "Start of a custom date range",
+      "date-to": "End of a custom date range",
+      "default-engines": "Engine ID to enabled, or a map of search types to enabled",
+      "domain": "A hostname",
+      "domain-action": "What to do with the domain",
+      "domain-score": "Score to give the domain, for score",
+      "domain-target": "Where to send the domain, for replace",
+      "engine-name": "Engine name or ID",
+      "engine-toggle": "Any engine ID set to false turns that engine off for this request",
+      "engines": "Engine IDs to use, leave out for the instance defaults",
+      "extension-id": "Canonical extension ID, folder plus kind",
+      "extension-settings": "Setting keys and values, as the extension schema defines them",
+      "extension-type": "Only return this kind of extension",
+      "folder-name": "Folder name inside the data directory",
+      "fresh": "Set to 1 to skip the cached answer",
+      "image": "Image to search with, as a data URL",
+      "image-query": "Text description of the image, skips the describer",
+      "img-color": "Image colour filter",
+      "img-layout": "Image layout filter",
+      "img-size": "Image size filter",
+      "img-type": "Image type filter",
+      "index-chunk": "Raw bytes of this chunk",
+      "index-file": "Database file exported from an indexer",
+      "index-filter": "Text to match in queries, URLs and titles",
+      "index-row-id": "Row ID",
+      "index-rows": "Rows to delete",
+      "index-session": "Session ID from the start call",
+      "index-type": "Indexed result type",
+      "ip": "IPv4 or IPv6 address",
+      "item-folder": "Item folder name",
+      "item-path": "Item path inside the repo",
+      "lang": "Language code",
+      "limit": "How many rows to return",
+      "logo-date": "Logo day",
+      "logo-id": "Logo ID",
+      "page": "Results page",
+      "password": "One of the settings passwords",
+      "proxy-enabled": "Whether the proxy is on, as true or false",
+      "proxy-signature": "Signature the server issued for this URL",
+      "proxy-url": "URL to fetch through the proxy",
+      "proxy-url-lines": "Proxy URLs, one per line",
+      "proxy-urls": "Proxy URLs to ping",
+      "q": "Search query",
+      "region": "Region code",
+      "repo-asset-path": "File path inside the repo",
+      "repo-beta": "Follow the beta branch",
+      "repo-slug": "Repo slug, as the repo list shows it",
+      "repo-url": "Git URL of the repo",
+      "safe-mode": "Safe search level",
+      "screenshot-file": "Screenshot file name",
+      "sealed-results": "Results from a search response, with their seals intact",
+      "search-type": "Search type, which is also the tab",
+      "searx-format": "Answer in the SearXNG JSON format, when the SearX API is on",
+      "setting-key": "Setting key from the extension schema",
+      "setting-name": "Server setting key",
+      "setting-value": "Value as a string",
+      "settings-backup": "A backup file as exported",
+      "settings-map": "Server setting keys and values",
+      "shortcut-bindings": "Shortcut ID to key binding",
+      "shortcut-id": "Custom shortcut ID",
+      "shortcut-module": "Shortcut module file, ID plus .js",
+      "shortcut-name": "Name for the shortcut",
+      "shortcut-source": "JavaScript module source",
+      "slots-accept": "Ask for JSON or for a stream of panels",
+      "store-type": "Extension kind",
+      "synced-defaults": "Visitor preference keys and their instance defaults",
+      "tab-id": "Tab ID from the search tabs list",
+      "tab-order": "Tab IDs in display order",
+      "theme-id": "Theme ID, null for the built-in theme",
+      "time": "Time range",
+      "transport-name": "Transport ID",
+      "transport-settings": "Unsaved transport settings to test with",
+      "upload-file": "The file",
+      "wizard": "Show the setup wizard"
+    }
   }
 }

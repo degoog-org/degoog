@@ -63,6 +63,7 @@ export const SETTINGS_SCHEMA = {
   customCss:                    { kind: "string",  default: "" },
   apiKeySearchEnabled:          { kind: "boolean", default: false },
   apiKeySuggestEnabled:         { kind: "boolean", default: false },
+  apiPlaygroundEnabled:         { kind: "boolean", default: false },
   honeypotEnabled:              { kind: "boolean", default: true },
   honeypotCssCheck:             { kind: "boolean", default: true },
   honeypotBanDuration:          { kind: "string",  default: "24h" },

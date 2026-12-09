@@ -11,6 +11,7 @@ import {
 import type { FieldOptionsResult } from "../../shared/field-options";
 import type { ProxyScoreboard } from "../utils/net/proxy-scoreboard";
 import type { SettingField } from "../../shared/setting-field";
+import type { ApiDoc } from "../../shared/api-doc";
 
 export type TranslationVars = string | number | boolean;
 export type TranslationRecord = {
@@ -352,6 +353,7 @@ export interface PluginRoute {
   ) => Response | Promise<Response>;
   rateLimit?: boolean;
   auth?: boolean;
+  doc?: ApiDoc;
   t?: Translate;
 }
 

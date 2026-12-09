@@ -102,7 +102,7 @@ type PluginLike = {
 
 const _initedPlugins = new WeakSet<object>();
 
-const PLUGIN_API_PREFIX = "/api/plugin";
+export const PLUGIN_API_PREFIX = "/api/plugin";
 
 const buildApiBase = (pluginId: string): string =>
   `${PLUGIN_API_PREFIX}/${pluginId}`;

@@ -10,6 +10,7 @@ export const SETTINGS_TABS = [
   "store",
   "indexer",
   "shortcuts",
+  "api",
 ] as const;
 
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
@@ -31,6 +32,7 @@ export const SETTINGS_NAV: readonly SettingsNavItem[] = [
   { id: "favicon", icon: "fa-icons" },
   { id: "shortcuts", icon: "fa-arrow-down-a-z" },
   { id: "themes", icon: "fa-palette" },
+  { id: "api", icon: "fa-code", hiddenUntilEnabled: true },
   { id: "store", icon: "fa-store" },
 ];
 

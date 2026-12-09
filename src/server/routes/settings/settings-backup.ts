@@ -26,6 +26,8 @@ import {
   backupFilename,
 } from "../../../shared/settings-backup";
 import { settingsAuth } from "../_guards";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { BACKUP_BODY } from "../../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
@@ -44,26 +46,31 @@ type RestoreTally = {
 const _tooLarge = (bytes: number): boolean =>
   bytes > MAX_SETTINGS_BACKUP_BYTES;
 
-router.get("/api/settings/export", settingsAuth("GET /api/settings/export"), async (c) => {
+router.get(
+  "/api/settings/export",
+  apiDoc({ access: "admin", response: "json", responseSchema: BACKUP_BODY }),
+  settingsAuth("GET /api/settings/export"),
+  async (c) => {
 
-  const body = JSON.stringify(await buildBackup(), null, 2);
-  const bytes = weigh(body);
-  if (_tooLarge(bytes)) {
-    logger.error(
-      TAG,
-      `refusing to export ${bytes} bytes; the limit both ends agree on is ${MAX_SETTINGS_BACKUP_BYTES}`,
-    );
-    return c.json({ error: "Backup too large", code: BackupError.TooLarge }, 413);
-  }
+    const body = JSON.stringify(await buildBackup(), null, 2);
+    const bytes = weigh(body);
+    if (_tooLarge(bytes)) {
+      logger.error(
+        TAG,
+        `refusing to export ${bytes} bytes; the limit both ends agree on is ${MAX_SETTINGS_BACKUP_BYTES}`,
+      );
+      return c.json({ error: "Backup too large", code: BackupError.TooLarge }, 413);
+    }
 
-  const name = backupFilename();
-  return c.body(body, 200, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Content-Disposition": `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
-    "Content-Length": String(bytes),
-    "Cache-Control": "no-store",
-  });
-});
+    const name = backupFilename();
+    return c.body(body, 200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      "Content-Length": String(bytes),
+      "Cache-Control": "no-store",
+    });
+  },
+);
 
 const _stage = async <T>(
   stage: BackupStage,
@@ -111,6 +118,7 @@ const _restoreRest = async (
 
 router.post(
   "/api/settings/import",
+  apiDoc({ access: "admin", body: BACKUP_BODY, response: "json", destructive: true }),
   bodyLimit({
     maxSize: MAX_SETTINGS_BACKUP_BYTES,
     onError: (c) =>

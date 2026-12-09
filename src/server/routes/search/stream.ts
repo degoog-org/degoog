@@ -45,6 +45,8 @@ import { parseSearchBody, parseSearchRequest } from "./parsers";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { tagIndexRelation } from "../../indexer/store/record";
 import { makeSettleWatch } from "../../search/engine-emit";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { SEARCH_BODY, SEARCH_QUERY } from "../../utils/api-docs/shapes/search";
 
 interface RawEngineRun {
   results: SearchResult[];
@@ -60,25 +62,34 @@ const MISSING_QUERY = { error: "Missing or invalid query parameter 'q'" };
 const _guard = async (c: Context): Promise<Response | null> =>
   (await _applyRateLimit(c)) ?? (await guardApiKey(c, "apiKeySearchEnabled"));
 
-router.get("/api/search/stream", async (c) => {
-  const blocked = await _guard(c);
-  if (blocked) return blocked;
-  const { origQ, ...params } = parseSearchRequest(c);
-  if (!hasSearchInput(origQ)) return c.json(MISSING_QUERY, 400);
-  return _streamSearch({ query: origQ, ...params });
-});
+router.get(
+  "/api/search/stream",
+  apiDoc({ access: "api-key", query: SEARCH_QUERY, response: "sse" }),
+  async (c) => {
+    const blocked = await _guard(c);
+    if (blocked) return blocked;
+    const { origQ, ...params } = parseSearchRequest(c);
+    if (!hasSearchInput(origQ)) return c.json(MISSING_QUERY, 400);
+    return _streamSearch({ query: origQ, ...params });
+  },
+);
 
-router.post("/api/search/stream", publicBodyLimit, async (c) => {
-  const blocked = await _guard(c);
-  if (blocked) return blocked;
-  const body = await readObjectBody<SearchBody>(c);
-  if (!body) return c.json({ error: "Invalid JSON" }, 400);
-  const parsed = parseSearchBody(body);
-  if (rejectsImage(body, parsed)) return c.json(INVALID_IMAGE, 400);
-  const query = body.query ?? "";
-  if (!hasSearchInput(query, parsed.image)) return c.json(MISSING_QUERY, 400);
-  return _streamSearch({ query, ...parsed });
-});
+router.post(
+  "/api/search/stream",
+  apiDoc({ access: "api-key", body: SEARCH_BODY, response: "sse" }),
+  publicBodyLimit,
+  async (c) => {
+    const blocked = await _guard(c);
+    if (blocked) return blocked;
+    const body = await readObjectBody<SearchBody>(c);
+    if (!body) return c.json({ error: "Invalid JSON" }, 400);
+    const parsed = parseSearchBody(body);
+    if (rejectsImage(body, parsed)) return c.json(INVALID_IMAGE, 400);
+    const query = body.query ?? "";
+    if (!hasSearchInput(query, parsed.image)) return c.json(MISSING_QUERY, 400);
+    return _streamSearch({ query, ...parsed });
+  },
+);
 
 async function _streamSearch(params: SearchParams): Promise<Response> {
   const { query: origQ, engines, searchType, page, timeFilter, lang, region, dateFrom, dateTo, imageFilter } = params;

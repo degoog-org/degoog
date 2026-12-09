@@ -147,6 +147,7 @@ exports[`what an unauthenticated caller gets from every route settings unauthent
 [
   "DELETE /api/settings/shortcuts/source/:id -> 401",
   "GET /api/settings/api-key -> 401",
+  "GET /api/settings/api-playground -> 401",
   "GET /api/settings/appearance -> 200",
   "GET /api/settings/default-engines -> 401",
   "GET /api/settings/general -> 401",

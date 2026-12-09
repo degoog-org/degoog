@@ -9,6 +9,8 @@ import type { SearchBody } from "../../types/search";
 import { parseSearchBody, parseSearchRequest } from "./parsers";
 import { publicBodyLimit } from "../_guards";
 import { gandalfAtTheGate } from "../settings/settings-auth";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { TAB_SEARCH_BODY, TAB_SEARCH_QUERY } from "../../utils/api-docs/shapes/search";
 
 type TabSearchBody = SearchBody & { tab?: string };
 
@@ -37,23 +39,32 @@ const _runTabSearch = async (
 };
 
 export function registerTabSearchRoute(router: Hono): void {
-  router.get("/api/tab-search", async (c) => {
-    const limitRes = await _applyRateLimit(c);
-    if (limitRes) return limitRes;
-    const authRes = await guardApiKey(c, "apiKeySearchEnabled");
-    if (authRes) return authRes;
-    const { origQ, searchType: _searchType, ...request } = parseSearchRequest(c);
-    return _runTabSearch(c, c.req.query("tab"), origQ, request);
-  });
+  router.get(
+    "/api/tab-search",
+    apiDoc({ access: "api-key", query: TAB_SEARCH_QUERY, response: "json" }),
+    async (c) => {
+      const limitRes = await _applyRateLimit(c);
+      if (limitRes) return limitRes;
+      const authRes = await guardApiKey(c, "apiKeySearchEnabled");
+      if (authRes) return authRes;
+      const { origQ, searchType: _searchType, ...request } = parseSearchRequest(c);
+      return _runTabSearch(c, c.req.query("tab"), origQ, request);
+    },
+  );
 
-  router.post("/api/tab-search", publicBodyLimit, async (c) => {
-    const limitRes = await _applyRateLimit(c);
-    if (limitRes) return limitRes;
-    const authRes = await guardApiKey(c, "apiKeySearchEnabled");
-    if (authRes) return authRes;
-    const body = await readObjectBody<TabSearchBody>(c);
-    if (!body) return c.json({ error: "Invalid JSON" }, 400);
-    const { searchType: _searchType, ...request } = parseSearchBody(body);
-    return _runTabSearch(c, body.tab, body.query, request);
-  });
+  router.post(
+    "/api/tab-search",
+    apiDoc({ access: "api-key", body: TAB_SEARCH_BODY, response: "json" }),
+    publicBodyLimit,
+    async (c) => {
+      const limitRes = await _applyRateLimit(c);
+      if (limitRes) return limitRes;
+      const authRes = await guardApiKey(c, "apiKeySearchEnabled");
+      if (authRes) return authRes;
+      const body = await readObjectBody<TabSearchBody>(c);
+      if (!body) return c.json({ error: "Invalid JSON" }, 400);
+      const { searchType: _searchType, ...request } = parseSearchBody(body);
+      return _runTabSearch(c, body.tab, body.query, request);
+    },
+  );
 }

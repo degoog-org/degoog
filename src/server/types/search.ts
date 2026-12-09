@@ -115,14 +115,9 @@ export interface SearchImage {
 
 export type SearchType = string;
 
-export type TimeFilter =
-  | "any"
-  | "hour"
-  | "day"
-  | "week"
-  | "month"
-  | "year"
-  | "custom";
+export const TIME_FILTERS = ["any", "hour", "day", "week", "month", "year", "custom"] as const;
+
+export type TimeFilter = (typeof TIME_FILTERS)[number];
 export type EngineConfig = Record<string, boolean>;
 
 type EngineFetch = (
