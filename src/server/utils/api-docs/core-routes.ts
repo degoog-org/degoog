@@ -18,7 +18,7 @@ let _coreRoutes: CoreRoute[] = [];
 const _isHoneypotPath = (path: string): boolean =>
   getTraps().some((trap) => trap.paths.includes(path));
 
-export const isDocumentableRoute = (method: string, path: string): boolean =>
+const _isDocumentableRoute = (method: string, path: string): boolean =>
   method !== DISPATCH_METHOD &&
   path.startsWith(API_PATH_PREFIX) &&
   !_isHoneypotPath(path);
@@ -26,7 +26,7 @@ export const isDocumentableRoute = (method: string, path: string): boolean =>
 export const collectCoreRoutes = (router: Hono): CoreRoute[] => {
   const byKey = new Map<string, CoreRoute>();
   for (const { method, path, handler } of router.routes) {
-    if (!isDocumentableRoute(method, path)) continue;
+    if (!_isDocumentableRoute(method, path)) continue;
     const key = `${method} ${path}`;
     const doc = byKey.get(key)?.doc ?? readApiDoc(handler);
     byKey.set(key, { method, path, doc });

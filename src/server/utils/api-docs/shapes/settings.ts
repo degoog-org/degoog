@@ -11,7 +11,7 @@ export const TAB_ORDER = shape({ engineTabsOrder: list(text(), "tab-order") }, [
 
 export const SYNC_BODY = shape({ settings: anything("synced-defaults") }, ["settings"]);
 
-export const DEFAULT_ENGINES_BODY = record(flag(), "default-engines");
+export const DEFAULT_ENGINES_BODY = record({ oneOf: [flag(), record(flag())] }, "default-engines");
 
 export const STREAMING_RESPONSE = shape({
   enabled: flag(),
@@ -22,7 +22,7 @@ export const STREAMING_RESPONSE = shape({
   panelsMaxWaitMs: integer(),
 });
 
-export const LANGUAGES_RESPONSE = shape({ languages: list(anything()) });
+export const LANGUAGES_RESPONSE = shape({ languages: list(text()) });
 
 export const APPEARANCE_RESPONSE = shape({ theme: text() });
 

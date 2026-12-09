@@ -163,7 +163,7 @@ const _runCommand = async (
 router.get(
   "/api/command",
   apiDoc({
-    access: "public",
+    access: "api-key",
     query: COMMAND_QUERY,
     response: "json",
     responseSchema: COMMAND_RESPONSE,
@@ -183,7 +183,7 @@ router.get(
 router.post(
   "/api/command",
   apiDoc({
-    access: "public",
+    access: "api-key",
     body: COMMAND_BODY,
     response: "json",
     responseSchema: COMMAND_RESPONSE,

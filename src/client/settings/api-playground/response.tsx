@@ -15,10 +15,11 @@ const _blobUrls = new WeakMap<HTMLElement, string>();
 const _contentType = (res: Response): string =>
   (res.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
 
-export const responseKindOf = (res: Response): ResponseKind => {
+const _responseKindOf = (res: Response): ResponseKind => {
   if (res.type === "opaqueredirect") return "redirect";
   const type = _contentType(res);
-  if (res.status === 204 || !type) return "empty";
+  if (res.status === 204) return "empty";
+  if (!type) return "binary";
   if (type === EVENT_STREAM_MIME) return "sse";
   if (type.includes("json")) return "json";
   if (type.startsWith("image/")) return "image";
@@ -50,6 +51,14 @@ const _swapBlobUrl = (target: HTMLElement, blob: Blob): string => {
   _blobUrls.set(target, url);
   return url;
 };
+
+export function releaseResponses(container: HTMLElement): void {
+  container.querySelectorAll<HTMLElement>("[data-api-response]").forEach((target) => {
+    const url = _blobUrls.get(target);
+    if (url) URL.revokeObjectURL(url);
+    _blobUrls.delete(target);
+  });
+}
 
 const _statusModifier = (status: number): string =>
   status >= 500 ? "api-error" : status >= 400 ? "api-warn" : "api-ok";
@@ -88,7 +97,7 @@ export async function showResponse(
   target: HTMLElement,
   startedAt: number,
 ): Promise<void> {
-  const kind = responseKindOf(res);
+  const kind = _responseKindOf(res);
   const meta = _meta(res, startedAt);
   if (kind === "sse") {
     render(<ResponseView kind={kind} meta={meta} text="" />, target);
@@ -97,6 +106,10 @@ export async function showResponse(
   }
   if (kind === "image" || kind === "binary") {
     const blob = await res.blob();
+    if (!blob.size) {
+      render(<ResponseView kind="empty" meta={meta} />, target);
+      return;
+    }
     const url = _swapBlobUrl(target, blob);
     render(
       <ResponseView kind={kind} meta={meta} url={url} size={blob.size} filename={_filenameOf(res, op)} />,

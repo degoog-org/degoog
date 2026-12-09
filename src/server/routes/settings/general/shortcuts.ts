@@ -84,7 +84,7 @@ router.get(
 
 router.post(
   "/api/settings/shortcuts/source",
-  apiDoc({ access: "admin", body: SHORTCUT_SOURCE_BODY, response: "json" }),
+  apiDoc({ access: "admin", body: SHORTCUT_SOURCE_BODY, response: "json", destructive: true }),
   settingsAuth("POST /api/settings/shortcuts/source"),
   async (c) => {
     const body = await readObjectBody<{ name?: unknown; source?: unknown }>(c);

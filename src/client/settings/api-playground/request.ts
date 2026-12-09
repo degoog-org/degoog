@@ -1,7 +1,7 @@
 import type { ApiOperation } from "../../../shared/api-doc";
 import { JSON_MIME } from "../../../shared/event-stream";
 
-export const SETTINGS_TOKEN_HEADER = "x-settings-token";
+const SETTINGS_TOKEN_HEADER = "x-settings-token";
 
 const FORM_MIME = "application/x-www-form-urlencoded";
 const OCTET_MIME = "application/octet-stream";

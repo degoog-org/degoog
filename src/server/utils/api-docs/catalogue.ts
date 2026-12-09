@@ -9,11 +9,11 @@ import {
 } from "../../../shared/api-doc";
 import type { Translate } from "../../types/extension";
 import { getCoreTranslator } from "../../render/theme-assets";
-import { getBasePath } from "../net/base-url";
+import { logger } from "../logger";
 import { API_PATH_PREFIX, listCoreRoutes, type CoreRoute } from "./core-routes";
 import { listExtensionRoutes, type ExtensionRoute } from "./extension-routes";
 
-export const CORE_OPERATIONS_KEY = "api-playground.operations";
+const CORE_OPERATIONS_KEY = "api-playground.operations";
 
 const METHOD_ORDER = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
@@ -22,14 +22,14 @@ type Say = (text: string) => string;
 const _sayWith = (t: Translate | undefined, locale: string): Say =>
   t ? (text) => t(text, undefined, locale) : (text) => text;
 
-export const operationSlug = (method: string, path: string): string =>
+const _operationSlug = (method: string, path: string): string =>
   `${method}-${path.replace(API_PATH_PREFIX, "")}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
 export const coreOperationKey = (method: string, path: string): string =>
-  `${CORE_OPERATIONS_KEY}.${operationSlug(method, path)}`;
+  `${CORE_OPERATIONS_KEY}.${_operationSlug(method, path)}`;
 
 const CORE_GROUPS: Readonly<Record<string, string>> = {
   search: "search",
@@ -127,7 +127,7 @@ const _coreOperation = (route: CoreRoute, say: Say): ApiOperation => {
     params: _withPathParams(route.path, translated.params),
     summary: _optionalKey(say, `${key}.summary`),
     description: _optionalKey(say, `${key}.description`),
-    id: operationSlug(route.method, route.path),
+    id: _operationSlug(route.method, route.path),
     method: route.method,
     path: route.path,
     group,
@@ -138,19 +138,31 @@ const _coreOperation = (route: CoreRoute, say: Say): ApiOperation => {
   };
 };
 
+const _extensionDoc = (entry: ExtensionRoute, coreT: Translate, locale: string): ApiDoc | null => {
+  const { doc, t } = entry.route;
+  if (!doc) return null;
+  try {
+    return _translateDoc(doc, _sayWith(t ?? coreT, locale));
+  } catch (err) {
+    logger.warn("api-playground", `ignoring unreadable doc source=${entry.source} id=${entry.sourceId}`, err);
+    return null;
+  }
+};
+
 const _extensionOperation = (entry: ExtensionRoute, coreT: Translate, locale: string): ApiOperation => {
   const { route } = entry;
   const method = route.method.toUpperCase();
+  const doc = _extensionDoc(entry, coreT, locale);
   return {
-    ...(route.doc ? _translateDoc(route.doc, _sayWith(route.t ?? coreT, locale)) : {}),
-    id: `${entry.source}-${entry.sourceId}-${operationSlug(method, route.path)}`,
+    ...doc,
+    id: `${entry.source}-${entry.sourceId}-${_operationSlug(method, route.path)}`,
     method,
     path: entry.path,
     group: entry.sourceId,
     source: entry.source,
     sourceId: entry.sourceId,
     access: route.auth ? "admin" : "public",
-    documented: route.doc !== undefined,
+    documented: doc !== null,
     disabled: entry.disabled,
     easterEgg: entry.source === "uovadipasqua",
   };
@@ -158,6 +170,15 @@ const _extensionOperation = (entry: ExtensionRoute, coreT: Translate, locale: st
 
 const _byPathThenMethod = (a: ApiOperation, b: ApiOperation): number =>
   a.path.localeCompare(b.path) || METHOD_ORDER.indexOf(a.method) - METHOD_ORDER.indexOf(b.method);
+
+const _withUniqueIds = (operations: ApiOperation[]): ApiOperation[] => {
+  const seen = new Map<string, number>();
+  return operations.map((op) => {
+    const count = (seen.get(op.id) ?? 0) + 1;
+    seen.set(op.id, count);
+    return count === 1 ? op : { ...op, id: `${op.id}-${count}` };
+  });
+};
 
 export const buildApiCatalogue = async (locale: string): Promise<ApiCatalogue> => {
   const coreT = await getCoreTranslator();
@@ -168,7 +189,6 @@ export const buildApiCatalogue = async (locale: string): Promise<ApiCatalogue> =
   );
   return {
     version: pkg.version,
-    basePath: getBasePath(),
-    operations: [...core.sort(_byPathThenMethod), ...extensions.sort(_byPathThenMethod)],
+    operations: _withUniqueIds([...core.sort(_byPathThenMethod), ...extensions.sort(_byPathThenMethod)]),
   };
 };

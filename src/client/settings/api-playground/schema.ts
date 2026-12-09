@@ -42,7 +42,7 @@ export const sampleOf = (schema: ApiSchema | undefined, depth = 0): ApiJson => {
   if (schema.type !== "object" || !schema.properties || depth > MAX_DEPTH) return _scalarSample(schema);
   return Object.fromEntries(
     fieldsOf(schema)
-      .filter((field) => depth === 0 || field.required)
+      .filter((field) => field.required || (depth === 0 && field.schema.default !== undefined))
       .filter((field) => !isBinary(field.schema))
       .map((field) => [field.name, sampleOf(field.schema, depth + 1)]),
   );

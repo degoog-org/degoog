@@ -124,7 +124,7 @@ export const SUGGEST_BODY = shape({ query: QUERY_PARAM }, ["query"]);
 
 export const SUGGESTIONS = list(shape({ text: text(), source: text() }));
 
-export const OPENSEARCH_SUGGESTIONS = list(text());
+export const OPENSEARCH_SUGGESTIONS = list({ oneOf: [text(), list(text())] });
 
 export const SLOTS_HEADERS = shape({
   Accept: oneOf("slots-accept", [JSON_MIME, EVENT_STREAM_MIME], { default: JSON_MIME }),

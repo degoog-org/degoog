@@ -30,7 +30,7 @@ export const FieldInput = ({ id, location, name, schema, required }: FieldInputP
   }
   const choices = _choices(schema);
   if (choices) {
-    const initial = sampleText(schema);
+    const initial = required ? sampleText(schema) : "";
     return (
       <span class="degoog-select-wrap settings-select-wrap">
         <select id={id} class="degoog-input" {...data}>

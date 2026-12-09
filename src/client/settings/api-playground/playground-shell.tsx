@@ -19,7 +19,7 @@ export const PLAYGROUND_IDS = {
   empty: "api-playground-empty",
 } as const;
 
-export const SOURCE_FILTERS = ["all", "core", "plugin", "engine"] as const;
+const SOURCE_FILTERS = ["all", "core", "plugin", "engine"] as const;
 
 export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]; version: string }): JSX.Element => (
   <>

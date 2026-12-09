@@ -93,7 +93,6 @@ export interface ApiOperation extends ApiDoc {
 
 export interface ApiCatalogue {
   version: string;
-  basePath: string;
   operations: ApiOperation[];
 }
 

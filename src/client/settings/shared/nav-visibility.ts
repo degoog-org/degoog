@@ -27,7 +27,10 @@ function _syncTabSelectWithNav(): void {
     existing.delete(tab);
   }
   existing.forEach((opt) => opt.remove());
+  const active = document.querySelector<HTMLElement>(".settings-nav .settings-nav-item.active[data-tab]")?.dataset.tab;
+  const fallback = active && tabs.includes(active) ? active : null;
   if (tabs.includes(selected)) select.value = selected;
+  else if (fallback) select.value = fallback;
 }
 
 export function setNavTabVisible(tab: SettingsTab, visible: boolean): void {

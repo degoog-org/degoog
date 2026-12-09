@@ -6,11 +6,10 @@ import {
   listEngineRouteEntries,
 } from "../../extensions/engines/engine-routes";
 import { listUovadipasquaRoutes } from "../../extensions/uovadipasqua/registry";
-import { getPluginSettingsIds } from "../extension-support/plugin-assets";
+import { PLUGIN_API_PREFIX, getPluginSettingsIds } from "../extension-support/plugin-assets";
 import { isDisabled } from "../settings/plugin-settings";
 
-export const PLUGIN_ROUTE_PREFIX = "/api/plugin";
-export const UOVADIPASQUA_ROUTE_PREFIX = "/api/uovadipasqua";
+const UOVADIPASQUA_ROUTE_PREFIX = "/api/uovadipasqua";
 
 export interface ExtensionRoute {
   source: Exclude<ApiSourceKind, "core">;
@@ -48,7 +47,7 @@ export const listExtensionRoutes = async (): Promise<ExtensionRoute[]> => {
       _expand(
         "plugin",
         pluginId,
-        PLUGIN_ROUTE_PREFIX,
+        PLUGIN_API_PREFIX,
         routes,
         await _anyDisabled(getPluginSettingsIds(pluginId)),
       ),

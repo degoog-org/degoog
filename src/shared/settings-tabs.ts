@@ -32,8 +32,8 @@ export const SETTINGS_NAV: readonly SettingsNavItem[] = [
   { id: "favicon", icon: "fa-icons" },
   { id: "shortcuts", icon: "fa-arrow-down-a-z" },
   { id: "themes", icon: "fa-palette" },
-  { id: "store", icon: "fa-store" },
   { id: "api", icon: "fa-code", hiddenUntilEnabled: true },
+  { id: "store", icon: "fa-store" },
 ];
 
 const PUBLIC_TABS: readonly SettingsTab[] = ["general", "engines"];

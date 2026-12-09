@@ -13,13 +13,13 @@ export const SIGNED_FAVICON_QUERY = shape(
 
 export const FAVICON_REFRESH_BODY = shape({ domain: text("domain", { example: "example.com" }) }, ["domain"]);
 
-export const FAVICON_REFRESH_RESPONSE = shape({ ok: flag(), url: text() });
+export const FAVICON_REFRESH_RESPONSE = shape({ url: text(undefined, { nullable: true }) });
 
 export const CACHE_CLEAR_QUERY = shape({
   scope: oneOf("cache-scope", Object.values(CACHE_SCOPE), { default: CACHE_SCOPE.ALL }),
 });
 
-export const CACHE_CLEAR_RESPONSE = shape({ ok: flag(), scope: text(), cleared: integer() });
+export const CACHE_CLEAR_RESPONSE = shape({ ok: flag(), scope: text(), cleared: list(text()) });
 
 export const ENGINES_RESPONSE = shape({
   engines: list(anything()),

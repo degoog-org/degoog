@@ -1,4 +1,4 @@
-import type { ApiOperation, ApiSourceKind } from "../../../shared/api-doc";
+import { EASTER_EGG_GROUP, type ApiOperation, type ApiSourceKind } from "../../../shared/api-doc";
 import type { PlaygroundGroup } from "./group-section";
 
 const t = window.scopedT("core");
@@ -14,7 +14,7 @@ const CORE_ICONS: Readonly<Record<string, string>> = {
   indexer: "fa-solid fa-database",
   settings: "fa-solid fa-gear",
   media: "fa-solid fa-image",
-  "easter-eggs": "fa-solid fa-egg",
+  [EASTER_EGG_GROUP]: "fa-solid fa-egg",
 };
 
 const SOURCE_ICONS: Readonly<Record<Exclude<ApiSourceKind, "core">, string>> = {

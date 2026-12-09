@@ -15,7 +15,7 @@ import { listenForKonami } from "./konami";
 import { OperationForm } from "./operation-form";
 import { PLAYGROUND_IDS, PlaygroundShell } from "./playground-shell";
 import { curlOf, prepareRequest, type PlaygroundAuth } from "./request";
-import { showFailure, showResponse } from "./response";
+import { releaseResponses, showFailure, showResponse } from "./response";
 import { SendLabel } from "./send-label";
 import { API_PLAYGROUND_VISIBILITY_EVENT } from "./visibility";
 
@@ -164,7 +164,11 @@ function _wire(container: HTMLElement, state: PlaygroundState, getToken: () => s
   });
 }
 
-export const initApiPlaygroundTab = (container: HTMLElement, getToken: () => string | null): void => {
+function _abortAll(state: PlaygroundState): void {
+  state.inFlight.forEach((controller) => controller.abort());
+}
+
+export function initApiPlaygroundTab(container: HTMLElement, getToken: () => string | null): void {
   const state: PlaygroundState = {
     catalogue: null,
     groups: [],
@@ -173,37 +177,47 @@ export const initApiPlaygroundTab = (container: HTMLElement, getToken: () => str
     inFlight: new Map(),
   };
   let loading: Promise<void> | null = null;
+  let generation = 0;
   let wired = false;
 
-  const load = async (): Promise<void> => {
+  const load = async (current: number): Promise<void> => {
     render(<LoadingDots />, container);
-    const result = await fetchCatalogue(getToken);
+    const [result, apiKey] = await Promise.all([fetchCatalogue(getToken), fetchApiKey(getToken)]);
+    if (current !== generation) return;
     if ("error" in result) {
+      loading = null;
       render(<Desc text={t(`api-playground.ui.load-${result.error}`)} />, container);
       return;
     }
     state.catalogue = result.catalogue;
     state.groups = groupsOf(result.catalogue.operations);
+    state.apiKey = apiKey;
     render(<PlaygroundShell groups={state.groups} version={result.catalogue.version} />, container);
     if (!wired) _wire(container, state, getToken);
     wired = true;
     _applyFilters(state);
-    state.apiKey = await fetchApiKey(getToken);
     const keyRow = document.getElementById(PLAYGROUND_IDS.apiKeyRow);
     if (keyRow) keyRow.hidden = !state.apiKey;
   };
 
-  const loadOnce = (): void => {
-    loading ??= load();
-  };
+  function loadOnce(): void {
+    loading ??= load(generation);
+  }
 
   window.addEventListener("settings-tab-changed", (event) => {
     if ((event as CustomEvent<string>).detail === API_TAB) loadOnce();
   });
   window.addEventListener(API_PLAYGROUND_VISIBILITY_EVENT, (event) => {
-    if ((event as CustomEvent<boolean>).detail) return;
+    if ((event as CustomEvent<boolean>).detail) {
+      if (_isTabActive()) loadOnce();
+      return;
+    }
+    generation++;
     loading = null;
+    _abortAll(state);
+    releaseResponses(container);
     clear(container);
+    if (_isTabActive()) render(<Desc text={t("api-playground.ui.load-disabled")} />, container);
   });
   listenForKonami(_isTabActive, () => {
     if (state.eggsUnlocked) return;
@@ -212,4 +226,4 @@ export const initApiPlaygroundTab = (container: HTMLElement, getToken: () => str
     flashSuccess(t("api-playground.ui.eggs-unlocked"));
   });
   if (_isTabActive()) loadOnce();
-};
+}
