@@ -57,9 +57,6 @@ export const getEnabledPluginCss = async (): Promise<string> => {
   return parts.join("\n");
 };
 
-export const cssVersion = (css: string): string =>
-  createHash("sha256").update(css).digest("hex").slice(0, 12);
-
 export function getPluginScriptFolders(): string[] {
   return Array.from(scriptFolderSource.keys());
 }
@@ -82,7 +79,6 @@ export function getScriptFolderSource(
   return scriptFolderSource.get(folder) ?? null;
 }
 
-import { createHash } from "crypto";
 import { existsSync } from "fs";
 import { join } from "path";
 import type { PluginContext } from "../../types/extension";

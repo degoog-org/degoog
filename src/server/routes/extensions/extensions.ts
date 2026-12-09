@@ -8,11 +8,11 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
+import { getEnabledPluginCss } from "../../utils/extension-support/plugin-assets";
 import {
   cssVersion,
-  getEnabledPluginCss,
-} from "../../utils/extension-support/plugin-assets";
-import { versionedCacheControl } from "../../utils/net/cache-control";
+  versionedCacheControl,
+} from "../../utils/net/cache-control";
 import { getTransport } from "../../extensions/transports/registry";
 import { outgoingFetch } from "../../utils/net/outgoing";
 import { readFile } from "fs/promises";

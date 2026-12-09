@@ -53,7 +53,7 @@ import { bootCircuitFromPath } from "../../utils/extension-support/translation-c
 import { refreshModules } from "../../utils/cache/module-cache";
 import { buildExtensionMeta } from "../extension-meta";
 import { makeExtID, rewriteThemePaths } from "../../utils/extension-support/extension-id";
-import { cssVersion } from "../../utils/extension-support/plugin-assets";
+import { cssVersion } from "../../utils/net/cache-control";
 
 let themes: LoadedTheme[] = [];
 

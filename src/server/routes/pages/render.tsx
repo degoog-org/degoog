@@ -18,8 +18,8 @@ import {
   getEnabledPluginCss,
   getPluginScriptFolders,
   getPluginSettingsIds,
-  cssVersion,
 } from "../../utils/extension-support/plugin-assets";
+import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,

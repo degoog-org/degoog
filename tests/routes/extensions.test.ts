@@ -1,8 +1,6 @@
 import { describe, test, expect, beforeAll } from "bun:test";
-import {
-  addPluginCss,
-  cssVersion,
-} from "../../src/server/utils/extension-support/plugin-assets";
+import { addPluginCss } from "../../src/server/utils/extension-support/plugin-assets";
+import { cssVersion } from "../../src/server/utils/net/cache-control";
 
 let extensionsRouter: {
   request: (req: Request | string) => Response | Promise<Response>;
