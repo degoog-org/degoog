@@ -66,12 +66,3 @@ export const aggregatePageTimings = (seq: number): EngineTimingWithPage[] =>
       (merged, [page, timings]) => mergeEngineTimings(merged, timings, page),
       [],
     );
-
-export const completePageTimings = (
-  seq: number,
-  page: number,
-  timings: EngineTiming[],
-): EngineTimingWithPage[] => {
-  recordPageTimings(seq, page, timings);
-  return aggregatePageTimings(seq);
-};

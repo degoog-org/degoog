@@ -7,7 +7,6 @@ import type {
 import { state } from "../../../src/client/state";
 import {
   aggregatePageTimings,
-  completePageTimings,
   recordPageTimings,
 } from "../../../src/client/utils/search/engine-stats/page-timings";
 import { installClientEnv } from "../../helpers/client-env";
@@ -226,21 +225,5 @@ describe("retryEngine on image pages", () => {
 
     const gamma = state.currentData?.engineTimings.find((t) => t.id === "gamma");
     expect(gamma?.resultCount).toBe(5);
-  });
-
-  test("keeps pages recorded before the stream finishes", () => {
-    const seq = 43804;
-    recordPageTimings(seq, 2, [
-      { name: "Beta", id: "beta", time: 20, resultCount: 4, status: "ok" },
-    ]);
-    const timings = completePageTimings(seq, 1, [
-      { name: "Beta", id: "beta", time: 10, resultCount: 3, status: "ok" },
-    ]);
-
-    const beta = timings.find((t) => t.id === "beta");
-    expect(beta?.time).toBe(30);
-    expect(beta?.resultCount).toBe(7);
-    const stored = aggregatePageTimings(seq).find((t) => t.id === "beta");
-    expect(stored?.resultCount).toBe(7);
   });
 });
