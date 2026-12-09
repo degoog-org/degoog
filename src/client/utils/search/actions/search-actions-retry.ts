@@ -18,6 +18,11 @@ import {
 import { searchAuthHeaders, appendSearchAuthParams } from "../../net/request";
 import { infiniteScrollOn } from "../streaming/streaming-config";
 import { mergeEngineTimings, mergeScoredResults } from "../engine-stats/engine-stats";
+import {
+  aggregatePageTimings,
+  ensurePageTimings,
+  replacePageTiming,
+} from "../engine-stats/page-timings";
 
 const t = window.scopedT("themes/degoog");
 
@@ -56,15 +61,28 @@ export async function retryEngine(
     };
     if (!isCurrentSearch(seq)) return;
 
-    const infinite = infiniteScrollOn() && !isImageSearchType(state.currentType);
+    const isImage = isImageSearchType(state.currentType);
+    const infinite = infiniteScrollOn() && !isImage;
+    const mergeResults = infinite || isImage;
     if (state.currentData) {
-      state.currentData.engineTimings = infinite && data.timing
-        ? mergeEngineTimings(state.currentData.engineTimings, [data.timing], page)
-        : data.engineTimings;
+      if (isImage) {
+        if (state.currentDataSeq === seq)
+          ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
+        if (data.timing) replacePageTiming(seq, page, data.timing);
+        state.currentData.engineTimings = aggregatePageTimings(seq);
+      } else if (infinite && data.timing) {
+        state.currentData.engineTimings = mergeEngineTimings(
+          state.currentData.engineTimings ?? [],
+          [data.timing],
+          page,
+        );
+      } else {
+        state.currentData.engineTimings = data.engineTimings;
+      }
     }
 
-    if (data.results && (data.results.length > state.currentResults.length || infinite)) {
-      state.currentResults = infinite
+    if (data.results && (mergeResults || data.results.length > state.currentResults.length)) {
+      state.currentResults = mergeResults
         ? mergeScoredResults(state.currentResults, data.results)
         : data.results;
       if (state.currentData) {
@@ -81,8 +99,7 @@ export async function retryEngine(
       renderResults(state.currentResults, { paginate: !infinite });
     }
 
-    const isMediaType = isImageSearchType(state.currentType);
-    if (isMediaType && state.currentData) {
+    if (isImage && state.currentData) {
       renderImgEngines(state.currentData.engineTimings ?? []);
     } else if (state.currentData) {
       renderSidebar(state.currentData, (q) => void performSearch(q));

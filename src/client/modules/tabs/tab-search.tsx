@@ -199,6 +199,7 @@ export async function performTabSearch(
       relatedSearches: [],
     };
     state.currentData = currentData;
+    state.currentDataSeq = seq;
 
     if (isImageType) {
       renderImgEngines(timings);
