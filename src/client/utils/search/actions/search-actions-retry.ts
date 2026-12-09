@@ -63,7 +63,7 @@ export async function retryEngine(
 
     const isImage = isImageSearchType(state.currentType);
     const infinite = infiniteScrollOn() && !isImage;
-    const mergeResults = infinite || isImage;
+    const shouldMergeResults = infinite || isImage;
     if (state.currentData) {
       if (isImage) {
         if (state.currentDataSeq === seq)
@@ -81,8 +81,8 @@ export async function retryEngine(
       }
     }
 
-    if (data.results && (mergeResults || data.results.length > state.currentResults.length)) {
-      state.currentResults = mergeResults
+    if (data.results && (shouldMergeResults || data.results.length > state.currentResults.length)) {
+      state.currentResults = shouldMergeResults
         ? mergeScoredResults(state.currentResults, data.results)
         : data.results;
       if (state.currentData) {

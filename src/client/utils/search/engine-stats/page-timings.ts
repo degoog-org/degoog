@@ -1,6 +1,7 @@
 import type { EngineTiming } from "../../../../shared/search-types";
 import {
   type EngineTimingWithPage,
+  engineRowKey,
   mergeEngineTimings,
 } from "./engine-stats";
 
@@ -10,8 +11,6 @@ interface PageTimings {
 }
 
 let store: PageTimings | null = null;
-
-const _rowKey = (timing: EngineTiming): string => timing.id || timing.name;
 
 const _current = (seq: number): PageTimings => {
   if (!store || store.seq !== seq) store = { seq, pages: new Map() };
@@ -48,9 +47,9 @@ export const replacePageTiming = (
   timing: EngineTiming,
 ): void => {
   const current = _current(seq);
-  const key = _rowKey(timing);
+  const key = engineRowKey(timing);
   const timings = current.pages.get(page) ?? [];
-  const index = timings.findIndex((stored) => _rowKey(stored) === key);
+  const index = timings.findIndex((stored) => engineRowKey(stored) === key);
   current.pages.set(
     page,
     index >= 0

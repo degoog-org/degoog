@@ -119,8 +119,6 @@ function _resetPaging(page: number): void {
   state.lastPage = null;
   state.imagePage = page;
   state.imageLastPage = MAX_PAGE;
-  state.videoPage = page;
-  state.videoLastPage = MAX_PAGE;
 }
 
 export async function performStreamingSearch(

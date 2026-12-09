@@ -15,8 +15,6 @@ export interface AppState {
   currentRelatedSearches: string[];
   imagePage: number;
   imageLastPage: number;
-  videoPage: number;
-  videoLastPage: number;
   currentTimeFilter: string;
   customDateFrom: string;
   customDateTo: string;

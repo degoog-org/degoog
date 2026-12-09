@@ -170,8 +170,6 @@ export async function performSearch(
   state.lastPage = null;
   state.imagePage = resolvedPage;
   state.imageLastPage = MAX_PAGE;
-  state.videoPage = resolvedPage;
-  state.videoLastPage = MAX_PAGE;
   destroyMediaObserver();
 
   const engines = await getEngines();
@@ -403,8 +401,6 @@ async function _performBangCommand(
         data.type === "engine" ? MAX_PAGE : Math.max(1, data.totalPages ?? 1);
       state.imagePage = page;
       state.imageLastPage = mediaLastPage;
-      state.videoPage = page;
-      state.videoLastPage = mediaLastPage;
       destroyMediaObserver();
       if (engineType !== requestedType) {
         history.replaceState(

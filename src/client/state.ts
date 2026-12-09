@@ -15,8 +15,6 @@ export const state: AppState = {
   currentRelatedSearches: [],
   imagePage: 1,
   imageLastPage: 10,
-  videoPage: 1,
-  videoLastPage: 10,
   currentTimeFilter: "any",
   customDateFrom: "",
   customDateTo: "",

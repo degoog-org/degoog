@@ -2,7 +2,6 @@ import { clear, render } from "../../../shared/ui/tribute/dom";
 import { LoadingDots } from "../../../shared/ui/components/feedback/loading-dots";
 import { isCurrentSearch, state } from "../../state";
 import {
-  isImageSearchType,
   type EngineTiming,
   type ScoredResult,
 } from "../../../shared/search-types";
@@ -76,11 +75,9 @@ const _rearmMediaObserver = (): void => {
 };
 
 export async function loadMoreMedia(type: string): Promise<void> {
-  const isImage = isImageSearchType(type);
-  const page = isImage ? state.imagePage : state.videoPage;
-  const lastPg = isImage ? state.imageLastPage : state.videoLastPage;
+  const page = state.imagePage;
   const nextPage = page + 1;
-  if (nextPage > lastPg || state.mediaLoading) return;
+  if (nextPage > state.imageLastPage || state.mediaLoading) return;
 
   state.mediaLoading = true;
   const seq = state.searchSeq;
@@ -104,7 +101,7 @@ export async function loadMoreMedia(type: string): Promise<void> {
       engineTimings?: EngineTiming[];
     };
     if (!isCurrentSearch(seq)) return;
-    if (isImage && state.currentData) {
+    if (state.currentData) {
       ensurePageTimings(seq, page, state.currentData.engineTimings ?? []);
       recordPageTimings(seq, nextPage, raw.engineTimings ?? []);
       state.currentData.engineTimings = aggregatePageTimings(seq);
@@ -114,23 +111,18 @@ export async function loadMoreMedia(type: string): Promise<void> {
     const seen = new Set(state.currentResults.map((r) => r.url));
     const data = { results: fetched.filter((r) => !seen.has(r.url)) };
     if (fetched.length === 0) {
-      if (isImage) state.imageLastPage = page;
-      else state.videoLastPage = page;
+      state.imageLastPage = page;
     } else if (data.results.length === 0) {
-      if (isImage) state.imagePage = nextPage;
-      else state.videoPage = nextPage;
+      state.imagePage = nextPage;
       advanced = true;
     } else {
       state.currentResults = state.currentResults.concat(data.results);
-      if (isImage) state.imagePage = nextPage;
-      else state.videoPage = nextPage;
+      state.imagePage = nextPage;
 
       const container = document.getElementById("results-list");
-      const grid = container?.querySelector<HTMLElement>(
-        isImage ? ".image-grid" : ".video-grid",
-      );
+      const grid = container?.querySelector<HTMLElement>(".image-grid");
       if (grid && appendMediaCardsRef) {
-        appendMediaCardsRef(grid, data.results, isImage ? "image" : "video");
+        appendMediaCardsRef(grid, data.results, "image");
       }
       advanced = true;
       window.dispatchEvent(new CustomEvent(RESULTS_READY));
