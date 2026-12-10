@@ -8,7 +8,7 @@ import {
 } from "../../../extensions/logos/daily";
 import { localizedLogoTitle } from "../../../extensions/logos/present";
 import type { LogoDay } from "../../../types/logos";
-import { getLocale } from "../../../utils/hono";
+import { getLocale } from "../../../utils/net/hono";
 import { settingsAuth } from "../../_guards";
 import { apiDoc } from "../../../utils/api-docs/api-doc";
 import { LOGO_STATUS_RESPONSE } from "../../../utils/api-docs/shapes/settings";

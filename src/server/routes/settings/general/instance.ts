@@ -2,10 +2,10 @@ import { readFile } from "fs/promises";
 import { writeJsonAtomic } from "../../../utils/storage/atomic-json";
 import { Hono } from "hono";
 import { defaultEnginesFile } from "../../../utils/paths";
-import { asBoolean, asString, type SettingValue } from "../../../utils/settings/plugin-settings";
-import { resolveLanguages } from "../../../utils/search";
+import { asBoolean, asString } from "../../../utils/settings/plugin-settings";
+import { resolveLanguages } from "../../../utils/settings/languages";
 import { syncBlocklist } from "../../../utils/security/bot-trap";
-import { readObjectBody } from "../../../utils/hono";
+import { readObjectBody } from "../../../utils/net/hono";
 import {
   getInstanceSettings,
   updateInstanceSettings,
@@ -15,6 +15,7 @@ import { COMPAT_SETTING_KEYS } from "../../../extensions/compatibility-layer/reg
 import {
   SETTINGS_SCHEMA,
   coerceSetting,
+  numberSetting,
   type SettingKey,
 } from "../../../utils/settings/settings-schema";
 import {
@@ -31,7 +32,7 @@ import { readDomainLists } from "../../../utils/filtering/domain-lists";
 import { logger } from "../../../utils/logger";
 import { getRestartState } from "../../../utils/extension-support/restart-state";
 import { getValkeyStatus } from "../../../utils/cache/cache-valkey";
-import { requestRestart } from "../../../utils/server-lifecycle";
+import { requestRestart } from "../../../utils/runtime/server-lifecycle";
 import { settingsAuth } from "../../_guards";
 import { trimBigFields } from "./trim-big-fields";
 import type { DefaultEngines } from "../../../types/search";
@@ -48,17 +49,9 @@ import {
   TAB_ORDER,
   VALKEY_STATUS_RESPONSE,
 } from "../../../utils/api-docs/shapes/settings";
+import { isRecord } from "../../../../shared/utils/is-record";
 
 const router = new Hono();
-
-const PANELS_MAX_WAIT = SETTINGS_SCHEMA.streamingPanelsMaxWaitMs;
-
-const _panelsMaxWait = (raw: SettingValue | undefined): number => {
-  const parsed = parseInt(asString(raw), 10);
-  return Number.isFinite(parsed) && parsed >= PANELS_MAX_WAIT.min
-    ? Math.min(parsed, PANELS_MAX_WAIT.max)
-    : Number(PANELS_MAX_WAIT.default);
-};
 
 router.get(
   "/api/settings/streaming",
@@ -71,7 +64,11 @@ router.get(
       maxRetries: parseInt(asString(settings.streamingMaxRetries) || "2", 10),
       disabledTypes: asString(settings.streamingDisabledTypes ?? "").split("\n").map(s => s.trim()).filter(Boolean),
       infiniteScroll: asBoolean(settings.infiniteScrollEnabled),
-      panelsMaxWaitMs: _panelsMaxWait(settings.streamingPanelsMaxWaitMs),
+      panelsMaxWaitMs: numberSetting(
+        "streamingPanelsMaxWaitMs",
+        settings.streamingPanelsMaxWaitMs,
+        { fallbackBelowMin: true },
+      ),
     });
   },
 );
@@ -193,7 +190,7 @@ router.post(
   async (c) => {
     const body = await readObjectBody<{ settings?: unknown }>(c);
     if (!body) return c.json({ error: "Invalid JSON" }, 400);
-    if (!body.settings || typeof body.settings !== "object" || Array.isArray(body.settings)) {
+    if (!isRecord(body.settings)) {
       return c.json({ error: "Missing settings" }, 400);
     }
     if (JSON.stringify(body.settings).length > 64_000) {

@@ -20,7 +20,7 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
 import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
 import { logger } from "../../utils/logger";
@@ -30,9 +30,13 @@ import {
   getExtensionMetaGroups,
 } from "../../extensions/resolve";
 import { syncExtSettings } from "../../extensions/settings-sync";
-import { type ExtensionMeta, ExtensionStoreType } from "../../types/extension";
-import type { FieldOption } from "../../../shared/field-options";
-import type { SettingField } from "../../../shared/setting-field";
+import {
+  type ExtensionMeta,
+  ExtensionStoreType,
+  OUTGOING_TRANSPORT_SETTING_KEY,
+} from "../../types/extension";
+import type { FieldOption } from "../../../shared/settings/field-options";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { settingsAuth } from "../_guards";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { anything } from "../../utils/api-docs/schema";
@@ -292,10 +296,10 @@ router.post(
     schemaKeys.add("priority");
     if (ext.type === ExtensionStoreType.Engine) {
       schemaKeys.add("score");
-      schemaKeys.add("outgoingTransport");
+      schemaKeys.add(OUTGOING_TRANSPORT_SETTING_KEY);
     }
     if (ext.type === ExtensionStoreType.Favicon) {
-      schemaKeys.add("outgoingTransport");
+      schemaKeys.add(OUTGOING_TRANSPORT_SETTING_KEY);
     }
     const filtered: Record<string, SettingValue> = {};
     for (const [key, value] of Object.entries(body)) {

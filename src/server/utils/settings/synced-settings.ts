@@ -1,6 +1,6 @@
 import { getInstanceSettings, updateInstanceSettings } from "./server-settings";
 import { logger } from "../logger";
-import { SYNC_KEYS, isValidSyncValue } from "../../../shared/sync";
+import { SYNC_KEYS, isValidSyncValue } from "../../../shared/settings/sync";
 
 export type SyncedDefaults = Record<string, unknown>;
 

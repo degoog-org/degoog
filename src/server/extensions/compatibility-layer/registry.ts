@@ -1,11 +1,11 @@
 import type { SearchEngine } from "../../types/extension";
-import type { EngineFilters } from "../../../shared/engine-filters";
+import type { EngineFilters } from "../../../shared/engines/engine-filters";
 import {
   COMPAT_LAYER_LABELS,
   CompatLayerId,
   type CompatCatalogItem,
   type CompatLayerInfo,
-} from "../../../shared/compat-layers";
+} from "../../../shared/engines/compat-layers";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { buildFaviconUrl } from "../../utils/net/proxy-sign";

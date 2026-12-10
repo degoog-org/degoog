@@ -11,6 +11,7 @@ import {
   publishInvalidate,
 } from "../cache/cache-valkey";
 import type { SettingValue } from "./plugin-settings";
+import { isRecord } from "../../../shared/utils/is-record";
 
 const WIZARD_ENV_VAR = "DEGOOG_WIZARD";
 
@@ -78,7 +79,7 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
     Partial<ServerSettings>
   >("server-settings", serverSettingsFile());
 
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+  if (!isRecord(parsed)) {
     const fresh = _defaults();
     if (existed) {
       const backup =
@@ -120,9 +121,7 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
         ? parsed.instanceId
         : _defaults().instanceId,
     settings:
-      parsed.settings &&
-      typeof parsed.settings === "object" &&
-      !Array.isArray(parsed.settings)
+      isRecord(parsed.settings)
         ? (parsed.settings as Record<string, ServerSettingValue>)
         : {},
     ...(typeof parsed.corruptRecoveredAt === "string"
@@ -154,9 +153,7 @@ export const writeServerSettings = async (
         ? patch.instanceId
         : current.instanceId,
     settings:
-      patch.settings &&
-      typeof patch.settings === "object" &&
-      !Array.isArray(patch.settings)
+      isRecord(patch.settings)
         ? patch.settings
         : current.settings,
     corruptRecoveredAt:

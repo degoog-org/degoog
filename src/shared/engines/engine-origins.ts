@@ -42,3 +42,39 @@ export interface EngineOrigin {
   favicon?: string;
   siteLabel?: string;
 }
+
+export interface OriginLookup {
+  byId: Map<string, EngineOrigin>;
+  byName: Map<string, EngineOrigin>;
+}
+
+interface OriginSource {
+  id: string;
+  displayName: string;
+  origin?: EngineOrigin;
+}
+
+export const emptyOriginLookup = (): OriginLookup => ({
+  byId: new Map<string, EngineOrigin>(),
+  byName: new Map<string, EngineOrigin>(),
+});
+
+export const buildOriginLookup = (
+  engines: Iterable<OriginSource>,
+): OriginLookup => {
+  const lookup = emptyOriginLookup();
+  for (const engine of engines) {
+    if (!engine.origin) continue;
+    lookup.byId.set(engine.id, engine.origin);
+    lookup.byName.set(engine.displayName.toLowerCase(), engine.origin);
+  }
+  return lookup;
+};
+
+export const findOrigin = (
+  origins: OriginLookup,
+  engineId: string | undefined,
+  engineName: string,
+): EngineOrigin | undefined =>
+  (engineId ? origins.byId.get(engineId) : undefined) ??
+  origins.byName.get(engineName.toLowerCase());

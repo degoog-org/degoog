@@ -18,8 +18,8 @@ import {
   EngineOriginKind,
   isOriginDisplay,
   type EngineOrigin,
-} from "../../src/shared/engine-origins";
-import { ENGINE_ORIGIN_DISPLAY, isValidSyncValue } from "../../src/shared/sync";
+} from "../../src/shared/engines/engine-origins";
+import { ENGINE_ORIGIN_DISPLAY, isValidSyncValue } from "../../src/shared/settings/sync";
 import { SETTINGS_SCHEMA, coerceSetting } from "../../src/server/utils/settings/settings-schema";
 import { initServerKey } from "../../src/server/utils/security/server-key";
 import { verifyFaviconSig } from "../../src/server/utils/net/proxy-sign";

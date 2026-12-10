@@ -3,7 +3,7 @@ import {
   buildSettingsNav,
   buildSettingsTabSelect,
 } from "../../src/server/routes/pages/settings-nav";
-import { SETTINGS_NAV } from "../../src/shared/settings-tabs";
+import { SETTINGS_NAV } from "../../src/shared/settings/settings-tabs";
 
 const tabOrder = (html: string, pattern: RegExp): string[] =>
   [...html.matchAll(pattern)].map((m) => m[1]);

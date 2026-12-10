@@ -1,12 +1,12 @@
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
   ENGINE_ORIGIN_DISPLAY_VALUES,
-} from "../../../shared/engine-origins";
+} from "../../../shared/engines/engine-origins";
 import {
   DEFAULT_FAVICON_SHAPE,
   FAVICON_SHAPE_VALUES,
 } from "../../../shared/favicon-shapes";
-import { asBoolean, type SettingValue } from "./plugin-settings";
+import { asBoolean, asString, type SettingValue } from "./plugin-settings";
 
 type SettingKind = "string" | "boolean" | "number" | "lines";
 
@@ -99,8 +99,34 @@ type BooleanSettingKey = {
   [K in SettingKey]: (typeof SETTINGS_SCHEMA)[K]["kind"] extends "boolean" ? K : never;
 }[SettingKey];
 
+type NumberSettingKey = {
+  [K in SettingKey]: (typeof SETTINGS_SCHEMA)[K]["kind"] extends "number" ? K : never;
+}[SettingKey];
+
+interface NumberSettingBounds {
+  fallback?: number;
+  min?: number;
+  max?: number;
+  fallbackBelowMin?: boolean;
+}
+
 export const booleanSetting = (key: BooleanSettingKey, raw: SettingValue | undefined): boolean =>
   raw === undefined || raw === "" ? Boolean(SETTINGS_SCHEMA[key].default) : asBoolean(raw);
+
+export const numberSetting = (
+  key: NumberSettingKey,
+  raw: SettingValue | undefined,
+  bounds: NumberSettingBounds = {},
+): number => {
+  const def: SettingDef = SETTINGS_SCHEMA[key];
+  const fallback = bounds.fallback ?? Number(def.default);
+  const min = bounds.min ?? def.min ?? -Infinity;
+  const max = bounds.max ?? def.max ?? Infinity;
+  const n = parseInt(asString(raw).trim(), 10);
+  if (!Number.isFinite(n)) return fallback;
+  if (n < min && bounds.fallbackBelowMin) return fallback;
+  return Math.min(max, Math.max(min, n));
+};
 
 export const coerceSetting = (def: SettingDef, raw: string): string | boolean => {
   switch (def.kind) {

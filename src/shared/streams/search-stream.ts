@@ -1,4 +1,4 @@
-import type { EngineTiming, ScoredResult } from "./search-types";
+import type { EngineTiming, ScoredResult } from "../search-types";
 
 export interface StreamingTiming extends EngineTiming {
   emitting?: { count: number; expected?: number };

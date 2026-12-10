@@ -1,6 +1,6 @@
 import { searchListsFile } from "../paths";
 import { createListStore } from "../storage/list-store";
-import { SEARCH_LIST_FIELDS } from "../../../shared/settings-lists";
+import { SEARCH_LIST_FIELDS } from "../../../shared/settings/settings-lists";
 
 type DomainListKey = (typeof SEARCH_LIST_FIELDS)[number];
 const store = createListStore<DomainListKey>({

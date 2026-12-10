@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { cssCheckOn, isBlocked } from "../utils/security/bot-trap";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
-import { getLocale } from "../utils/hono";
+import { getLocale } from "../utils/net/hono";
 import commands from "./extensions/commands";
 import health from "./health";
 import honeypot from "./security/honeypot";

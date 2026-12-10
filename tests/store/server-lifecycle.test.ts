@@ -1,5 +1,5 @@
 import { describe, test, expect, afterEach } from "bun:test";
-import { isDockerRuntime } from "../../src/server/utils/server-lifecycle";
+import { isDockerRuntime } from "../../src/server/utils/runtime/server-lifecycle";
 
 describe("isDockerRuntime", () => {
   afterEach(() => {

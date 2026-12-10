@@ -14,17 +14,18 @@ import {
   type ImageQueryOutcome,
   type ImageQueryProvider,
 } from "../../search/image-query";
-import { ENGINE_INPUT } from "../../../shared/engine-input";
+import { ENGINE_INPUT } from "../../../shared/engines/engine-input";
+import { EVENT_STREAM_MIME } from "../../../shared/streams/event-stream";
 import type {
   StreamDone,
   StreamEnginePartial,
   StreamEngineResult,
   StreamEngineRetry,
   StreamImageQuery,
-} from "../../../shared/search-stream";
+} from "../../../shared/streams/search-stream";
 import { hasSearchInput, INVALID_IMAGE, rejectsImage } from "../../search/search-image";
 import type { SearchBody, SearchImage, SearchParams } from "../../types/search";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { publicBodyLimit } from "../_guards";
 import { agreedPageTotal } from "../../search/page-counter";
 import {
@@ -35,7 +36,7 @@ import {
 } from "../../../shared/search-types";
 import { logger } from "../../utils/logger";
 import { asBoolean, asString } from "../../utils/settings/plugin-settings";
-import { _applyRateLimit } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
 import { guardApiKey } from "../../utils/security/api-key-guard";
@@ -60,7 +61,7 @@ const router = new Hono();
 const MISSING_QUERY = { error: "Missing or invalid query parameter 'q'" };
 
 const _guard = async (c: Context): Promise<Response | null> =>
-  (await _applyRateLimit(c)) ?? (await guardApiKey(c, "apiKeySearchEnabled"));
+  (await applyRateLimit(c)) ?? (await guardApiKey(c, "apiKeySearchEnabled"));
 
 router.get(
   "/api/search/stream",
@@ -413,7 +414,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
 
   return new Response(stream, {
     headers: {
-      "Content-Type": "text/event-stream",
+      "Content-Type": EVENT_STREAM_MIME,
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     },

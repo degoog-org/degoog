@@ -1,4 +1,4 @@
-import type { ImageFilter } from "./search";
+import type { ImageFilter } from "../../shared/image-filter";
 import type { ScoredResult, SearchResponse } from "../../shared/search-types";
 
 export type EngineRecord = Record<string, boolean>;

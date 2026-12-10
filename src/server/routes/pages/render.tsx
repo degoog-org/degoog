@@ -24,7 +24,7 @@ import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-set
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
   isOriginDisplay,
-} from "../../../shared/engine-origins";
+} from "../../../shared/engines/engine-origins";
 import {
   compileLexicons,
   syncVortexSignal,
@@ -36,12 +36,13 @@ import { logger } from "../../utils/logger";
 import { generateSearchNonce } from "../../utils/security/search-nonce";
 import { leakBufferScript } from "../../utils/security/content-policy";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
+import { numberSetting } from "../../utils/settings/settings-schema";
 import { readShortcutsSettings } from "../../utils/settings/shortcuts-settings";
 import { getClientShortcuts } from "../../extensions/shortcuts/registry";
 import { isPasswordRequired } from "../settings/settings-auth";
 import { readSyncedDefaults } from "../../utils/settings/synced-settings";
 import { buildSettingsNav, buildSettingsTabSelect } from "./settings-nav";
-import { PUBLIC_SETTINGS_NAV } from "../../../shared/settings-tabs";
+import { PUBLIC_SETTINGS_NAV } from "../../../shared/settings/settings-tabs";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { faviconShapeAttr } from "../../utils/settings/favicon-shape";
 import { ThemeTemplate } from "../../../shared/ui/components/layout/theme-template";
@@ -63,6 +64,7 @@ import { ApiKeyLocked } from "./api-key-locked";
 import { ApiKeySection } from "./api-key-section";
 
 const BASE_PREFIX = basePrefix();
+const AC_DEBOUNCE_FALLBACK_MS = 150;
 
 interface DefaultThemeManifest {
   templates?: Record<string, string>;
@@ -197,9 +199,11 @@ export async function applyPagePlaceholders(
     result = beforeHeadEnd(result, windowGlobalScript("__DEGOOG_PRIVACY_POLICY__", true));
   }
 
-  const acDebounceMs = parseInt(asString(pageSettings.acDebounceMs), 10);
-  const acDebounce =
-    Number.isFinite(acDebounceMs) && acDebounceMs >= 0 ? acDebounceMs : 150;
+  const acDebounce = numberSetting("acDebounceMs", pageSettings.acDebounceMs, {
+    fallback: AC_DEBOUNCE_FALLBACK_MS,
+    min: 0,
+    fallbackBelowMin: true,
+  });
   result = beforeHeadEnd(result, windowGlobalScript("__DEGOOG_AC_DEBOUNCE__", acDebounce));
 
   const rawOriginDisplay = asString(pageSettings.engineOriginDisplay);

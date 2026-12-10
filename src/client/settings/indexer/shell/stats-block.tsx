@@ -40,7 +40,6 @@ export const StatsBlock = (): JSX.Element => (
           {tr("clear-btn")}
         </Button>
       </div>
-      <p id="indexer-action-status" class="settings-row-desc"></p>
     </SettingGroup>
   </>
 );

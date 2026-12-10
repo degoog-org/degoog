@@ -1,62 +1,14 @@
 import type { EnginePagination, SearchResult } from "../../shared/search-types";
+import type { ImageFilter } from "../../shared/image-filter";
 
-
-export enum ImgColor {
-  ANY = "any",
-  BLACK = "black",
-  BLUE = "blue",
-  BROWN = "brown",
-  GRAY = "gray",
-  GREEN = "green",
-  MONOCHROME = "monochrome",
-  ORANGE = "orange",
-  PINK = "pink",
-  PURPLE = "purple",
-  RED = "red",
-  TEAL = "teal",
-  TRANSPARENT = "transparent",
-  WHITE = "white",
-  YELLOW = "yellow",
-}
-
-export enum ImgSize {
-  ANY = "any",
-  LARGE = "large",
-  MEDIUM = "medium",
-  SMALL = "small",
-  WALLPAPER = "wallpaper",
-}
-
-export enum ImgType {
-  ANIMATED = "animated",
-  ANY = "any",
-  CLIPART = "clipart",
-  LINEART = "lineart",
-  PHOTO = "photo",
-  TRANSPARENT = "transparent",
-}
-
-export enum ImgLayout {
-  ANY = "any",
-  SQUARE = "square",
-  TALL = "tall",
-  WIDE = "wide",
-}
-
-export enum ImgNsfw {
-  ANY = "any",
-  MODERATE = "moderate",
-  OFF = "off",
-  ON = "on",
-}
-
-export interface ImageFilter {
-  color?: ImgColor;
-  size?: ImgSize;
-  type?: ImgType;
-  layout?: ImgLayout;
-  nsfw?: ImgNsfw;
-}
+export {
+  ImgColor,
+  ImgLayout,
+  ImgNsfw,
+  ImgSize,
+  ImgType,
+  type ImageFilter,
+} from "../../shared/image-filter";
 
 export type DefaultEngines = Record<string, boolean | Record<string, boolean>>;
 

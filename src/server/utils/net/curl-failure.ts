@@ -1,4 +1,4 @@
-import { ProxyConnectError } from "../../../utils/net/proxy-error";
+import { ProxyConnectError } from "./proxy-error";
 
 const PROXY_EXIT_CODES = new Set([5, 7, 97]);
 

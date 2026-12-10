@@ -1,5 +1,5 @@
 import type { ApiOperation } from "../../../shared/api-doc";
-import { JSON_MIME } from "../../../shared/event-stream";
+import { JSON_MIME } from "../../../shared/streams/event-stream";
 
 const SETTINGS_TOKEN_HEADER = "x-settings-token";
 

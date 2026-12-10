@@ -7,7 +7,7 @@ import {
   ExtensionStoreType,
   type Translate,
 } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { logger } from "../../utils/logger";
 import {
   asString,

@@ -3,7 +3,7 @@ import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
 import { TakeoverResultItem } from "./takeover-result";
 import { Hono } from "hono";
-import { SETTINGS_TABS } from "../../../shared/settings-tabs";
+import { SETTINGS_TABS } from "../../../shared/settings/settings-tabs";
 import {
   getDefaultEngineBangConfig,
   getDefaultEngineConfig,
@@ -11,9 +11,9 @@ import {
 } from "../../extensions/engines/catalog";
 import { getThemeHtml } from "../../extensions/themes/registry";
 import * as cache from "../../utils/cache/cache";
-import { getLocale } from "../../utils/hono";
+import { getLocale } from "../../utils/net/hono";
 import { asBoolean } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/public-instance";
+import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
   gandalfAtTheGate,
   hasGeneratedDefaultSettingsPassword,

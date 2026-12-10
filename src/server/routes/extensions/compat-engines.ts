@@ -1,12 +1,12 @@
 import { Hono, type Context } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { gandalfAtTheGate } from "../settings/settings-auth";
 import {
   compatLayer,
   isLayerOn,
   type CompatLayerDef,
 } from "../../extensions/compatibility-layer/registry";
-import { COMPAT_ADD_PATH, CompatAction } from "../../../shared/compat-layers";
+import { COMPAT_ADD_PATH, CompatAction } from "../../../shared/engines/compat-layers";
 import { ReloadMode, reloadSync } from "../../extensions/store/reload-sync";
 import { ExtensionStoreType } from "../../types/extension";
 import { scrubLog } from "../../extensions/compatibility-layer/scrub-log";

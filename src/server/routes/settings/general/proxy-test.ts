@@ -5,7 +5,7 @@ import { fetchViaSocks, isSocksProxy } from "../../../utils/net/socks-fetch";
 import { createConcurrencyGate } from "../../../utils/net/concurrency-gate";
 import { asBoolean, asString } from "../../../utils/settings/plugin-settings";
 import { getRandomUserAgent } from "../../../utils/net/user-agents";
-import { readObjectBody } from "../../../utils/hono";
+import { readObjectBody } from "../../../utils/net/hono";
 import { getInstanceSettings } from "../../../utils/settings/server-settings";
 import { logger } from "../../../utils/logger";
 import { settingsAuth } from "../../_guards";

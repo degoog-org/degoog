@@ -12,7 +12,7 @@ import {
   sentinel,
   type ThreatLevel,
 } from "../utils/security/sentinel";
-import { extractImageUrl } from "../utils/extract-image";
+import { extractImageUrl } from "../utils/parsing/extract-image";
 import type { CachedEngineRun } from "../utils/cache/cache";
 import { getRandomUserAgent } from "../utils/net/user-agents";
 import {

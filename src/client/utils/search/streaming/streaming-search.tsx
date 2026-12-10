@@ -2,7 +2,6 @@ import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { TransText } from "../../../../shared/ui/components/primitives/trans-text";
 import { NoResults } from "../../../../shared/ui/components/feedback/no-results";
 import { NoEnginesLink } from "../engine-stats/no-engines-link";
-import { MAX_PAGE } from "../../../constants";
 import { destroyMediaObserver, setupMediaObserver } from "../../../modules/media/media-scroll";
 import {
   renderEngineStats,
@@ -15,7 +14,7 @@ import { renderImgEngines } from "../../../modules/filters/image-filters";
 import { clearSlotPanels } from "../../../modules/renderer/render-slots";
 import { SkeletonImageGrid } from "../../../animations/skeleton/skeleton-image-grid";
 import { SkeletonResults } from "../../../animations/skeleton/skeleton-results";
-import { beginSearch, isCurrentSearch, state } from "../../../state";
+import { beginSearch, isCurrentSearch, resetPaging, state } from "../../../state";
 import {
   isImageSearchType,
   type ScoredResult,
@@ -61,7 +60,7 @@ import {
   aggregatePageTimings,
   recordPageTimings,
 } from "../engine-stats/page-timings";
-import type { StreamDone, StreamingTiming } from "../../../../shared/search-stream";
+import type { StreamDone, StreamingTiming } from "../../../../shared/streams/search-stream";
 import { openSearchStream, streamsProgressively } from "./stream-request";
 import {
   abortActiveStream,
@@ -114,13 +113,6 @@ export function abortStreamingSearch(): void {
   abortActiveStream();
 }
 
-function _resetPaging(page: number): void {
-  state.currentPage = page;
-  state.lastPage = null;
-  state.imagePage = page;
-  state.imageLastPage = MAX_PAGE;
-}
-
 export async function performStreamingSearch(
   query: string,
   type: string,
@@ -136,7 +128,7 @@ export async function performStreamingSearch(
   state.currentQuery = query;
   state.currentBangQuery = "";
   state.currentType = type;
-  _resetPaging(page);
+  resetPaging(page);
   destroyMediaObserver();
   teardownInfinite();
 

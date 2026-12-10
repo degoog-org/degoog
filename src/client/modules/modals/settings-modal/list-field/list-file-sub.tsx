@@ -1,7 +1,7 @@
 import { SubLabel } from "./list-sub-label";
 import { basenameOf } from "../fields/field-widgets";
 import { FileUploadWidget } from "../../../../utils/file-upload/file-upload-widget";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 const t = window.scopedT("core");
 

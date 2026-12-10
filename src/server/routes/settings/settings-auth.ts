@@ -1,9 +1,10 @@
 import { Hono, type Context } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { randomBytes } from "node:crypto";
 import { getMiddleware } from "../../extensions/middleware/registry";
 import { asString, getSettings, isDisabled } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/public-instance";
+import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
+import { envTruthy } from "../../utils/runtime/env";
 import { logger } from "../../utils/logger";
 import { getBasePath } from "../../utils/net/base-url";
 import { getClientIp, isHttpsRequest } from "../../utils/net/request";
@@ -33,11 +34,6 @@ const COOKIE_NAME = "settings-token";
 const MIDDLEWARE_SETTINGS_ID = "middleware";
 const SETTINGS_GATE_KEY = "settingsGate";
 const GENERATED_PASSWORD = randomBytes(24).toString("base64url");
-
-export const envTruthy = (name: string): boolean => {
-  const value = (process.env[name] ?? "").trim().toLowerCase();
-  return value === "true" || value === "1" || value === "yes";
-};
 
 export const isDangerouslyNoPassword = (): boolean =>
   envTruthy("DEGOOG_DANGEROUSLY_NO_PASSWORD");

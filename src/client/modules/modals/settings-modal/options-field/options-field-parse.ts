@@ -1,4 +1,4 @@
-import type { FieldOption, FieldOptionsResult } from "../../../../../shared/field-options";
+import type { FieldOption, FieldOptionsResult } from "../../../../../shared/settings/field-options";
 import { isRecord } from "../../../../../shared/utils/is-record";
 
 const _asFieldOption = (entry: unknown): FieldOption | null => {

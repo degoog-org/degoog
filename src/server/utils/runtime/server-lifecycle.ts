@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "fs";
 import type { Subprocess, Server } from "bun";
-import { logger } from "./logger";
-import { closeAllDbs } from "../indexer/db/lifecycle";
-import { closeFaviconStore } from "../indexer/store/favicons";
-import { stopQueue } from "../indexer/queue/queue";
-import { clearRestartPending } from "./extension-support/restart-state";
-import { flushHosts } from "../extensions/engines/engine-hosts";
-import { envTruthy } from "../routes/settings/settings-auth";
+import { logger } from "../logger";
+import { closeAllDbs } from "../../indexer/db/lifecycle";
+import { closeFaviconStore } from "../../indexer/store/favicons";
+import { stopQueue } from "../../indexer/queue/queue";
+import { clearRestartPending } from "../extension-support/restart-state";
+import { flushHosts } from "../../extensions/engines/engine-hosts";
+import { envTruthy } from "./env";
 
 const RESTART_EXIT_DELAY_MS = 250;
 

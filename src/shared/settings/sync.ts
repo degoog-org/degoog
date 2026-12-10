@@ -1,5 +1,5 @@
-import { isOriginDisplay } from "./engine-origins";
-import { isRegion } from "./region";
+import { isOriginDisplay } from "../engines/engine-origins";
+import { isRegion } from "../region";
 
 export const ENGINES_KEY = "engines";
 export const ENGINE_BANGS_KEY = "engine_bangs";

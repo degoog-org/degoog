@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { existsSync } from "fs";
 import { resolve, relative } from "path";
 

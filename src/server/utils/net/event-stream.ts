@@ -1,4 +1,4 @@
-import { EVENT_STREAM_MIME } from "../../../shared/event-stream";
+import { EVENT_STREAM_MIME } from "../../../shared/streams/event-stream";
 import { logger } from "../logger";
 
 export type SseSend = (event: string, data: unknown) => void;

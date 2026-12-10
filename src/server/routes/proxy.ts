@@ -12,7 +12,7 @@ import { logger } from "../utils/logger";
 import { createConcurrencyGate } from "../utils/net/concurrency-gate";
 import { fetchEngineRoute, isEngineRouteUrl } from "../extensions/engines/engine-routes";
 import { withTimeout } from "../utils/net/with-timeout";
-import { _applyRateLimit } from "../utils/search";
+import { applyRateLimit } from "../utils/security/rate-limit";
 import { apiDoc } from "../utils/api-docs/api-doc";
 import { SIGNED_FAVICON_QUERY, SIGNED_IMAGE_QUERY } from "../utils/api-docs/shapes/misc";
 
@@ -152,7 +152,7 @@ router.get(
         ? await withTimeout(
             fetchEngineRoute(url, {
               signal: controller.signal,
-              rateLimit: (bucket) => _applyRateLimit(c, bucket),
+              rateLimit: (bucket) => applyRateLimit(c, bucket),
             }),
             PROXY_TIMEOUT_MS,
             "engine route",

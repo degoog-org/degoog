@@ -17,7 +17,7 @@ import {
   buildTabsContext,
   buildToolsContext,
 } from "./context";
-import { resolveLanguages } from "../utils/search";
+import { resolveLanguages } from "../utils/settings/languages";
 import {
   addClassById,
   addClassWhereClass,
@@ -41,7 +41,7 @@ import {
 import { renderNojsDailyLogoMini } from "./daily-logo";
 import { ResultsForm } from "./results-form";
 import { buildNojsDocument, loadNojsPartial, loadNojsShell } from "./render";
-import { SLOT_CONTAINER_IDS } from "./slots";
+import { NOJS_SLOT_CONTAINER_IDS } from "./slots";
 import { listNojsTabs } from "./tabs";
 
 const RESULTS_BODY_CLASS = "nojs nojs-results";
@@ -235,7 +235,7 @@ export const buildNojsResultsPage = async (
   let html = await fillById(shell, "results-header", parts.header);
   html = await replaceElementById(html, "results-tabs", parts.tabs);
   html = await fillById(html, "results-meta", parts.meta);
-  for (const id of Object.values(SLOT_CONTAINER_IDS)) {
+  for (const id of Object.values(NOJS_SLOT_CONTAINER_IDS)) {
     html = await fillById(html, id, parts.slots[id] ?? "");
   }
   html = await fillById(html, "results-list", parts.list);

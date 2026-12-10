@@ -1,15 +1,12 @@
 import { asBoolean, asString } from "../../utils/settings/plugin-settings";
+import { numberSetting } from "../../utils/settings/settings-schema";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { readIndexerLists } from "./lists";
 import type { IndexerConfig } from "../types/config";
 
-let _cache: { settings: object; lists: object; cfg: IndexerConfig } | null = null;
+const INDEXER_QUERY_LIMIT_FALLBACK = 100;
 
-const clampInt = (raw: string | undefined, fallback: number, min: number, max: number): number => {
-  const n = parseInt((raw ?? "").trim(), 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
-};
+let _cache: { settings: object; lists: object; cfg: IndexerConfig } | null = null;
 
 const parseLines = (raw: string | undefined): string[] =>
   (raw ?? "")
@@ -29,12 +26,16 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
   const s = await getInstanceSettings();
   const lists = await readIndexerLists();
   if (_cache && _cache.settings === s && _cache.lists === lists) return _cache.cfg;
-  const maxPerSearch = clampInt(asString(s.degoogIndexerMaxPerSearch), 30, 0, 500);
-  const maxUrls = clampInt(asString(s.degoogIndexerMaxUrls), 0, 0, 100_000_000);
-  const maxHits = clampInt(asString(s.degoogIndexerMaxHits), 0, 0, 100_000_000);
-  const maxAgeDays = clampInt(asString(s.degoogIndexerMaxAgeDays), 0, 0, 3650);
-  const queryLimit = clampInt(asString(s.degoogIndexerQueryLimit), 100, 1, 500);
-  const rankingWindow = clampInt(asString(s.degoogIndexerRankingWindow), 20, 2, 10_000);
+  const maxPerSearch = numberSetting("degoogIndexerMaxPerSearch", s.degoogIndexerMaxPerSearch, { min: 0, max: 500 });
+  const maxUrls = numberSetting("degoogIndexerMaxUrls", s.degoogIndexerMaxUrls, { min: 0, max: 100_000_000 });
+  const maxHits = numberSetting("degoogIndexerMaxHits", s.degoogIndexerMaxHits, { min: 0, max: 100_000_000 });
+  const maxAgeDays = numberSetting("degoogIndexerMaxAgeDays", s.degoogIndexerMaxAgeDays, { min: 0, max: 3650 });
+  const queryLimit = numberSetting("degoogIndexerQueryLimit", s.degoogIndexerQueryLimit, {
+    fallback: INDEXER_QUERY_LIMIT_FALLBACK,
+    min: 1,
+    max: 500,
+  });
+  const rankingWindow = numberSetting("degoogIndexerRankingWindow", s.degoogIndexerRankingWindow, { min: 2, max: 10_000 });
   const limitsOn = maxUrls > 0 || maxHits > 0;
   const pruneSetting = asString(s.degoogIndexerPruneEnabled);
   const pruneEnabled =

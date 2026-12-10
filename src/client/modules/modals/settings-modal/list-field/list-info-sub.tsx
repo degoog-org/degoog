@@ -1,7 +1,7 @@
 import { RawDogIt } from "../../../../../shared/ui/tribute/rawdogit";
 import { SubLabel } from "./list-sub-label";
 import { renderMdInline } from "../../../../utils/dom/md";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 export const ListInfoSub = ({ sub }: { sub: SettingField }): JSX.Element => {
   const hasValue = sub.default != null && sub.default !== "";

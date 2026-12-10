@@ -3,7 +3,7 @@ import { getBase } from "../../utils/net/base-url";
 import {
   isRestartState,
   type RestartState,
-} from "../../../shared/restart-state";
+} from "../../../shared/settings/restart-state";
 
 // Server reasons read `plugin "Name" was installed`; this turns them into `Plugin - Name`.
 const REASON_RE = /^(\w+) "(.+)" was \w+$/;

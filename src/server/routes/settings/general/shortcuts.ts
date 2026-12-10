@@ -1,7 +1,7 @@
 import { mkdir, stat, unlink, writeFile } from "fs/promises";
 import { Hono } from "hono";
 import { shortcutsDir } from "../../../utils/paths";
-import { readObjectBody } from "../../../utils/hono";
+import { readObjectBody } from "../../../utils/net/hono";
 import { SHORTCUT_ACTIONS } from "../../../../shared/shortcuts";
 import {
   getEditableShortcutFile,

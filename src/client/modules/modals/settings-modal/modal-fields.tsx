@@ -14,13 +14,13 @@ import type { ExtensionMeta } from "../../../types/extension";
 import type {
   SettingField,
   VisibleWhenRule,
-} from "../../../../shared/setting-field";
+} from "../../../../shared/settings/setting-field";
 import {
   evaluateRule,
   isFieldVisible,
   SECRET_SET,
   visibleWhenRules,
-} from "../../../../shared/visible-when";
+} from "../../../../shared/settings/visible-when";
 
 const _wrapVisibleWhen = (
   field: SettingField,

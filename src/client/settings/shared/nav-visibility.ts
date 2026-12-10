@@ -1,4 +1,4 @@
-import type { SettingsTab } from "../../../shared/settings-tabs";
+import type { SettingsTab } from "../../../shared/settings/settings-tabs";
 
 const t = window.scopedT("core");
 

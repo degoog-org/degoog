@@ -1,7 +1,7 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { normalizeFaviconHost } from "../extensions/favicon/host";
 import { resolveFaviconBytes } from "../extensions/favicon/resolve";
-import { readObjectBody } from "../utils/hono";
+import { readObjectBody } from "../utils/net/hono";
 import { buildFaviconUrl } from "../utils/net/proxy-sign";
 import { getClientIp } from "../utils/net/request";
 import { checkRateLimit } from "../utils/security/rate-limit";

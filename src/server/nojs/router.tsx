@@ -19,18 +19,21 @@ import { handleTabSearch } from "../search/tab-search";
 import { sanePage } from "../search/page-counter";
 import {
   type EngineTiming,
+  isEngineTabId,
   isImageSearchType,
   resolveBuiltinSearchType,
   type ScoredResult,
+  stripTabTypePrefix,
 } from "../../shared/search-types";
 import type { SearchParams, SearchType, TimeFilter } from "../types/search";
-import { getLocale } from "../utils/hono";
+import { getLocale } from "../utils/net/hono";
 import { normalizeRegion, REGION_PARAM } from "../../shared/region";
 import { logger } from "../utils/logger";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
 import { gandalfAtTheGate } from "../routes/settings/settings-auth";
-import { _applyRateLimit, isValidQuery } from "../utils/search";
+import { applyRateLimit } from "../utils/security/rate-limit";
+import { isValidQuery } from "../search/valid-query";
 import { addClassWhereClass, fillById } from "./dom";
 import { nojsDailyLogo, renderNojsDailyLogo, renderNojsDailyLogoCredit } from "./daily-logo";
 import { nojsHome, RETRY_PARAM, type NojsQuery } from "./links";
@@ -48,7 +51,7 @@ import {
 import { isNojsCssCheckOn, isNojsEnabled } from "./settings";
 import { renderNojsKnowledgePanels, renderNojsSidebar } from "./sidebar/sidebar";
 import { renderNojsSlots } from "./slots";
-import { ENGINE_TYPE_PREFIX, WEB_TAB_ID, nojsTabType, stripTabTypePrefix } from "./tabs";
+import { WEB_TAB_ID, nojsTabType } from "./tabs";
 
 const router = new Hono();
 
@@ -72,7 +75,7 @@ const _disabled = async (c: Context): Promise<Response | null> =>
   (await isNojsEnabled()) ? null : _notFound(c);
 
 const _rateLimited = async (c: Context): Promise<Response | null> => {
-  const limited = await _applyRateLimit(c);
+  const limited = await applyRateLimit(c);
   if (!limited) return null;
   const retryAfter = limited.headers.get("Retry-After");
   const t = await getNojsTranslator();
@@ -177,7 +180,7 @@ const _runSearch = async (
 
   const tabId = stripTabTypePrefix(query.type ?? "");
 
-  if (tabId && tabId !== WEB_TAB_ID && !tabId.startsWith(ENGINE_TYPE_PREFIX)) {
+  if (tabId && tabId !== WEB_TAB_ID && !isEngineTabId(tabId)) {
     const { query: _text, searchType: _type, ...request } = _searchParams(
       query.q,
       query,

@@ -4,7 +4,7 @@ import { buildApiCatalogue } from "../../../utils/api-docs/catalogue";
 import { apiDoc } from "../../../utils/api-docs/api-doc";
 import { booleanSetting } from "../../../utils/settings/settings-schema";
 import { getInstanceSettings } from "../../../utils/settings/server-settings";
-import { getLocale } from "../../../utils/hono";
+import { getLocale } from "../../../utils/net/hono";
 import { logger } from "../../../utils/logger";
 import { settingsAuth } from "../../_guards";
 

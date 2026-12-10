@@ -4,7 +4,7 @@ import { logger } from "../../utils/logger";
 import { getPluginSettingsIds } from "../../utils/extension-support/plugin-assets";
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { routeSuffix } from "../../utils/net/route-path";
-import { _applyRateLimit } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { openRouteGate } from "../_guards";
 
 const router = new Hono();
@@ -24,7 +24,7 @@ router.all("/api/plugin/:pluginId/*", async (c) => {
 
   if (!route) return c.notFound();
   if (route.rateLimit) {
-    const limited = await _applyRateLimit(c, `ext:${pluginId}:`);
+    const limited = await applyRateLimit(c, `ext:${pluginId}:`);
     if (limited) return limited;
   }
   const gate = await openRouteGate(c, route, `${method} /api/plugin/${pluginId}${suffix}`);

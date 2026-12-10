@@ -1,7 +1,7 @@
 import {
   SETTINGS_TABS,
   type SettingsTab,
-} from "../../../shared/settings-tabs";
+} from "../../../shared/settings/settings-tabs";
 
 export function getSettingsRoot(): string {
   const path = window.location.pathname.replace(/\/$/, "");

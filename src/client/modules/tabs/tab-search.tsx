@@ -1,24 +1,21 @@
 import { teardownInfinite } from "../renderer/infinite-scroll/infinite-scroll";
-import { clear, render } from "../../../shared/ui/tribute/dom";
+import { render } from "../../../shared/ui/tribute/dom";
 import { NoResults } from "../../../shared/ui/components/feedback/no-results";
 import { PaginationWrap } from "../../utils/pagination/pagination-wrap";
-import { SkeletonImageGrid } from "../../animations/skeleton/skeleton-image-grid";
-import { SkeletonResults } from "../../animations/skeleton/skeleton-results";
-import { SkeletonSidebar } from "../../animations/skeleton/skeleton-sidebar";
-import { beginSearch, isCurrentSearch, state } from "../../state";
+import { beginSearch, isCurrentSearch, resetPaging, state } from "../../state";
 import {
+  isEngineTabId,
   isImageSearchType,
   type ScoredResult,
   type SearchResponse,
+  stripEngineTabPrefix,
+  toTabType,
 } from "../../../shared/search-types";
-import { hideAcDropdown } from "../../utils/autocomplete/autocomplete";
-import { setActiveTab, showAllTabs } from "../../utils/navigation/navigation";
 import { fetchStreamingConfig } from "../../utils/search/streaming/streaming-config";
 import { streamsProgressively } from "../../utils/search/streaming/stream-request";
 import { Pagination } from "../../utils/pagination/pagination";
 import {
   currentKnowledgePanels,
-  streamGlancePanels,
   streamSlotPanels,
 } from "../../utils/search/search-utils";
 import {
@@ -26,14 +23,8 @@ import {
   performStreamingSearch,
 } from "../../utils/search/streaming/streaming-search";
 import { renderTemplate } from "../../utils/dom/template";
-import {
-  closeMediaPreview,
-  MediaPreviewCloseMode,
-  syncMediaPreviewPanel,
-} from "../media/media";
 import { destroyMediaObserver, setupMediaObserver } from "../media/media-scroll";
 import { renderSidebar } from "../renderer/sidebar/render-sidebar";
-import { clearSlotPanels } from "../renderer/render-slots";
 import {
   buildResultContext,
   hydrateFavicons,
@@ -44,7 +35,7 @@ import { getBase } from "../../utils/net/base-url";
 import { buildSearchBody, buildSearchParams } from "../../utils/net/url";
 import { appendSearchAuthParams, searchAuthHeaders } from "../../utils/net/request";
 import { getEngines } from "../../utils/search/engines";
-import { MAX_PAGE } from "../../constants";
+import { prepareResultsUi } from "../../utils/search/actions/search-actions-render";
 
 const t = window.scopedT("themes/degoog");
 
@@ -58,7 +49,7 @@ export async function performTabSearch(
   teardownInfinite();
   const seq = beginSearch();
 
-  const tabType = `tab:${tabId}`;
+  const tabType = toTabType(tabId);
   const isImageType = isImageSearchType(tabType);
 
   void import("../filters/image-filters").then(({ syncImgFilters }) =>
@@ -68,9 +59,7 @@ export async function performTabSearch(
   const isInit = state.isInitialLoad;
   state.isInitialLoad = false;
 
-  const engineType = tabId.startsWith("engine:")
-    ? tabId.replace("engine:", "")
-    : "";
+  const engineType = isEngineTabId(tabId) ? stripEngineTabPrefix(tabId) : "";
   const streamingConfig = engineType ? await fetchStreamingConfig() : null;
   if (!isCurrentSearch(seq)) return;
   if (streamingConfig) {
@@ -87,58 +76,19 @@ export async function performTabSearch(
 
   state.currentQuery = query;
   state.currentBangQuery = "";
-  state.currentType = `tab:${tabId}`;
-  state.currentPage = page;
-  state.imagePage = page;
-  state.imageLastPage = MAX_PAGE;
+  state.currentType = tabType;
+  resetPaging(page);
   destroyMediaObserver();
   teardownInfinite();
 
-  showAllTabs();
-  setActiveTab(`tab:${tabId}`);
-  closeMediaPreview(MediaPreviewCloseMode.Reset);
-  hideAcDropdown(document.getElementById("ac-dropdown-home"));
-  hideAcDropdown(document.getElementById("ac-dropdown-results"));
-
-  const resultsInput = document.getElementById(
-    "results-search-input",
-  ) as HTMLInputElement | null;
-  if (resultsInput) resultsInput.value = query;
+  prepareResultsUi(query, tabType);
   const resultsMeta = document.getElementById("results-meta");
-  if (resultsMeta) resultsMeta.textContent = t("search-templates.status.searching");
   const resultsList = document.getElementById("results-list");
-  if (resultsList) {
-    render(
-      isImageType ? <SkeletonImageGrid /> : <SkeletonResults />,
-      resultsList,
-    );
-  }
   const pagination = document.getElementById("pagination");
-  if (pagination) clear(pagination);
-  const sidebar = document.getElementById("results-sidebar");
-  if (sidebar) {
-    if (isImageType) clear(sidebar);
-    else render(<SkeletonSidebar />, sidebar);
-  }
-  const glanceEl = document.getElementById("at-a-glance");
-  if (glanceEl) clear(glanceEl);
-  clearSlotPanels();
-  if (!isImageType) {
-    void streamSlotPanels(query);
-    void streamGlancePanels(query);
-  }
-  document.title = `${query} - degoog`;
 
-  const layout = document.getElementById("results-layout");
-  if (layout) {
-    if (isImageType) layout.classList.add("media-mode");
-    else layout.classList.remove("media-mode");
-  }
-  syncMediaPreviewPanel(isImageType);
-
-  const urlParams = new URLSearchParams({ q: query, type: `tab:${tabId}` });
+  const urlParams = new URLSearchParams({ q: query, type: tabType });
   if (page > 1) urlParams.set("page", String(page));
-  const tabHistoryState = { degoog: true, query, type: `tab:${tabId}`, page };
+  const tabHistoryState = { degoog: true, query, type: tabType, page };
   if (state.postMethodEnabled) {
     if (isInit) {
       history.replaceState(tabHistoryState, "", `${getBase()}/search`);
@@ -192,7 +142,7 @@ export async function performTabSearch(
       results: state.currentResults,
       query,
       totalTime,
-      type: `tab:${tabId}`,
+      type: tabType,
       engineTimings: timings,
       relatedSearches: [],
     };

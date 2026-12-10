@@ -1,6 +1,8 @@
 import { proxyHtmlImages } from "../utils/net/proxy-sign";
 import {
+  GLANCE_CONTAINER_ID,
   type ScoredResult,
+  SLOT_CONTAINER_IDS,
   type SlotPanel,
   SlotPanelPosition,
 } from "../../shared/search-types";
@@ -12,13 +14,9 @@ import {
   SlotPanel as SlotPanelView,
 } from "../../shared/ui/components/search/slot-panel";
 
-export const SLOT_CONTAINER_IDS: Record<string, string> = {
-  [SlotPanelPosition.FullWidthAboveResults]: "slot-full-width-above-results",
-  [SlotPanelPosition.AboveResults]: "slot-above-results",
-  [SlotPanelPosition.BelowResults]: "slot-below-results",
-  [SlotPanelPosition.AboveSidebar]: "slot-above-sidebar",
-  [SlotPanelPosition.BelowSidebar]: "slot-below-sidebar",
-  [SlotPanelPosition.AtAGlance]: "at-a-glance",
+export const NOJS_SLOT_CONTAINER_IDS: Readonly<Record<string, string>> = {
+  ...SLOT_CONTAINER_IDS,
+  [SlotPanelPosition.AtAGlance]: GLANCE_CONTAINER_ID,
 };
 
 interface NojsSlotRender {
@@ -67,7 +65,7 @@ export const renderNojsSlots = async (
       knowledgePanels.push(panel);
       continue;
     }
-    const container = SLOT_CONTAINER_IDS[panel.position];
+    const container = NOJS_SLOT_CONTAINER_IDS[panel.position];
     if (!container) continue;
     byContainer[container] =
       (byContainer[container] ?? "") + _renderPanel(panel);

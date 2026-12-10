@@ -1,6 +1,6 @@
 import type { Cheerio } from "cheerio";
 import type { Element } from "domhandler";
-import { logger } from "./logger";
+import { logger } from "../logger";
 
 const IMG_ATTR_CANDIDATES = [
   "data-src-hq",

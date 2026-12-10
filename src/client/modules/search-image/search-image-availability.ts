@@ -1,4 +1,4 @@
-import { ENGINE_INPUT } from "../../../shared/engine-input";
+import { ENGINE_INPUT } from "../../../shared/engines/engine-input";
 import { getEngines, getRegistry } from "../../utils/search/engines";
 
 const IMAGE_TYPE = "images";

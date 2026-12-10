@@ -1,6 +1,6 @@
 import { render } from "../../../shared/ui/tribute/dom";
 import { getBase } from "../../utils/net/base-url";
-import { authHeaders } from "../../utils/net/request";
+import { authHeaders, jsonHeaders } from "../../utils/net/request";
 import { BanList, type BanListEntry } from "./ban-list";
 
 const t = window.scopedT("core");
@@ -78,7 +78,7 @@ export const initHoneypot = (getToken: () => string | null): void => {
     try {
       const res = await fetch(`${getBase()}/api/settings/honeypot/unban`, {
         method: "POST",
-        headers: { ...authHeaders(getToken), "Content-Type": "application/json" },
+        headers: jsonHeaders(getToken),
         body: JSON.stringify({ ip }),
       });
       if (!res.ok) return;
@@ -95,7 +95,7 @@ export const initHoneypot = (getToken: () => string | null): void => {
     try {
       const res = await fetch(`${getBase()}/api/settings/honeypot/ban`, {
         method: "POST",
-        headers: { ...authHeaders(getToken), "Content-Type": "application/json" },
+        headers: jsonHeaders(getToken),
         body: JSON.stringify({ ip }),
       });
       if (!res.ok) return;

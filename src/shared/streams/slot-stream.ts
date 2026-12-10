@@ -1,4 +1,4 @@
-import type { SlotPanel } from "./search-types";
+import type { SlotPanel } from "../search-types";
 
 export enum SlotStreamEvent {
   Panel = "panel",

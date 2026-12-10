@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import { gandalfAtTheGate } from "./settings/settings-auth";
 import { logger } from "../utils/logger";
 import type { PluginRoute, PluginRouteContext } from "../types/extension";
-import { asString } from "../utils/settings/plugin-settings";
+import { numberSetting } from "../utils/settings/settings-schema";
 import { getInstanceSettings } from "../utils/settings/server-settings";
 
 export const settingsAuth = (route?: string): MiddlewareHandler =>
@@ -37,8 +37,12 @@ export const envBodySizeKb = (raw: string | undefined = process.env.DEGOOG_BODY_
 
 const _requestBodyMaxBytes = async (): Promise<number> => {
   const settings = await getInstanceSettings();
-  const kb = parseInt(asString(settings.requestBodyMaxKb), 10);
-  return (Number.isFinite(kb) && kb > 0 ? kb : envBodySizeKb()) * 1024;
+  const kb = numberSetting("requestBodyMaxKb", settings.requestBodyMaxKb, {
+    fallback: envBodySizeKb(),
+    min: 1,
+    fallbackBelowMin: true,
+  });
+  return kb * 1024;
 };
 
 export const publicBodyLimit: MiddlewareHandler = async (c, next) => {

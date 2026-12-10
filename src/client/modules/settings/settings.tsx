@@ -13,7 +13,7 @@ import {
   initPublicGeneral,
   bindResetDefaults,
 } from "../../settings/general/tab";
-import { SYNC_KEYS } from "../../../shared/sync";
+import { SYNC_KEYS } from "../../../shared/settings/sync";
 import { initEnginesTab } from "../../settings/engines/tab";
 import { initPluginsTab } from "../../settings/plugins/tab";
 import { initTransportsTab } from "../../settings/transports/tab";

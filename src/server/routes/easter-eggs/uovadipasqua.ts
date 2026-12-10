@@ -7,7 +7,7 @@ import {
 } from "../../extensions/uovadipasqua/registry";
 import { logger } from "../../utils/logger";
 import { routeSuffix } from "../../utils/net/route-path";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { openRouteGate, publicBodyLimit } from "../_guards";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { EGG_MATCH_BODY, EGG_MATCH_QUERY } from "../../utils/api-docs/shapes/misc";

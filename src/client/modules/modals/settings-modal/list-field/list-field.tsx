@@ -18,8 +18,8 @@ import {
   type ListRow,
 } from "./list-field-data";
 import type { ExtensionMeta } from "../../../../types/extension";
-import { isFieldVisible } from "../../../../../shared/visible-when";
-import type { SettingField } from "../../../../../shared/setting-field";
+import { isFieldVisible } from "../../../../../shared/settings/visible-when";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 const t = window.scopedT("core");
 

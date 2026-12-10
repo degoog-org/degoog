@@ -15,12 +15,12 @@ import type {
   SearchParams,
   SearchType,
 } from "../../types/search";
-import { getLocale, readObjectBody } from "../../utils/hono";
+import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { logger } from "../../utils/logger";
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { buildSignedProxyUrl } from "../../utils/net/proxy-sign";
-import { _applyRateLimit } from "../../utils/search";
-import { ENGINE_BANGS_FIELD } from "../../../shared/sync";
+import { applyRateLimit } from "../../utils/security/rate-limit";
+import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { parseSearchBody, parseSearchRequest } from "../search/parsers";
 import { publicBodyLimit } from "../_guards";
@@ -86,7 +86,7 @@ const _runCommand = async (
         { error: "Missing search query after engine shortcut" },
         400,
       );
-    const limitRes = await _applyRateLimit(c);
+    const limitRes = await applyRateLimit(c);
     if (limitRes) return limitRes;
     const authRes = await guardApiKey(c, "apiKeySearchEnabled");
     if (authRes) return authRes;
@@ -109,7 +109,7 @@ const _runCommand = async (
   }
 
   if (match.command.respectRateLimiting) {
-    const limitRes = await _applyRateLimit(c);
+    const limitRes = await applyRateLimit(c);
     if (limitRes) return limitRes;
   }
 

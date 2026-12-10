@@ -24,7 +24,7 @@ import {
   MAX_SETTINGS_BACKUP_BYTES,
   weigh,
   backupFilename,
-} from "../../../shared/settings-backup";
+} from "../../../shared/settings/settings-backup";
 import { settingsAuth } from "../_guards";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { BACKUP_BODY } from "../../utils/api-docs/shapes/misc";

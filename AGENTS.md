@@ -56,7 +56,7 @@ Transports exist because the sites we query fight back. Fetch, curl, curl-impers
 
 There are no user accounts. Server-side there is one shared password list in `DEGOOG_SETTINGS_PASSWORDS`, and every password in it is full admin. Do not invent user IDs or roles.
 
-A visitor owns their browser and nothing else. Theme, engine toggles, POST search, sidebar behaviour and the rest live in IndexedDB under the keys in `src/shared/sync.ts`. An admin can publish instance defaults, but existing local values always win. Do not move visitor preferences onto the server, and do not move instance-wide settings like tab order into the browser.
+A visitor owns their browser and nothing else. Theme, engine toggles, POST search, sidebar behaviour and the rest live in IndexedDB under the keys in `src/shared/settings/sync.ts`. An admin can publish instance defaults, but existing local values always win. Do not move visitor preferences onto the server, and do not move instance-wide settings like tab order into the browser.
 
 `DEGOOG_PUBLIC_INSTANCE=true` is a lockdown switch. `/settings` becomes a cut-down page with no admin tabs, admin moves to `/admin`, and the setup wizard never appears. If a public instance has no password configured, `gandalf()` returns false forever and `/admin` answers 404 with no hint it exists. That last part is intentional.
 

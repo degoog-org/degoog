@@ -1,5 +1,5 @@
 import type { ExtensionMeta, Translate } from "../types/extension";
-import type { SettingField } from "../../shared/setting-field";
+import type { SettingField } from "../../shared/settings/setting-field";
 import { maskSecrets, type SettingValue } from "../utils/settings/plugin-settings";
 import { extensionReadmeExists } from "../utils/extension-support/extension-docs";
 import { proxyMarkdownImages } from "../utils/net/proxy-sign";

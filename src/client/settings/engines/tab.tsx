@@ -26,7 +26,7 @@ import {
   TAB_ORDER_SAVED,
 } from "../../constants";
 import { resetDefaults } from "../../utils/storage/sync";
-import { ENGINE_BANGS_FIELD, ENGINE_SYNC_KEYS } from "../../../shared/sync";
+import { ENGINE_BANGS_FIELD, ENGINE_SYNC_KEYS } from "../../../shared/settings/sync";
 import { confirmModal } from "../../modules/modals/confirm-modal/confirm";
 import { openModal } from "../../modules/modals/settings-modal/modal";
 import type { AllExtensions, ExtensionMeta } from "../../types/extension";
