@@ -2,6 +2,7 @@ import { SkeletonImageGrid } from "../../../animations/skeleton/skeleton-image-g
 import { SkeletonResults } from "../../../animations/skeleton/skeleton-results";
 import { SkeletonSidebar } from "../../../animations/skeleton/skeleton-sidebar";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
+import { syncResultsClearButton } from "../results-clear-button";
 import { NoResults } from "../../../../shared/ui/components/feedback/no-results";
 import {
   closeMediaPreview,
@@ -97,6 +98,7 @@ export const prepareResultsUi = (query: string, resolvedType: string): void => {
     resultsInput.value = query;
     resultsInput.defaultValue = query;
   }
+  syncResultsClearButton(query);
   const layout = document.getElementById("results-layout");
   if (isImageType) {
     layout?.classList.add("media-mode");

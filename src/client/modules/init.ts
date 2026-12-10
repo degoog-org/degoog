@@ -43,6 +43,10 @@ import { initResultActions } from "./result-actions";
 import { exposeResultsApi } from "./renderer/media/result-ranking";
 import { initHomeWizard } from "./wizard/wizard";
 import { getBase } from "../utils/net/base-url";
+import {
+  RESULTS_CLEAR_BUTTON_ID,
+  syncResultsClearButton,
+} from "../utils/search/results-clear-button";
 import { isSettingsPathname } from "../utils/settings/settings-path";
 import { type ImageFilter, readImageFilter } from "../../shared/image-filter";
 import {
@@ -153,13 +157,13 @@ export async function init(): Promise<void> {
     "results-search-input",
   ) as HTMLInputElement | null;
   const clearSearchButton = document.getElementById(
-    "results-search-clear-btn",
+    RESULTS_CLEAR_BUTTON_ID,
   ) as HTMLButtonElement | null;
 
   clearSearchButton?.addEventListener("click", () => {
     if (resultsInput) {
       resultsInput.value = "";
-      clearSearchButton?.setAttribute("style", "display:none");
+      syncResultsClearButton("");
     }
   });
 
@@ -192,11 +196,7 @@ export async function init(): Promise<void> {
   });
 
   resultsInput?.addEventListener("input", () => {
-    if (resultsInput) {
-      if (resultsInput.value && resultsInput.value.length > 0)
-        clearSearchButton?.setAttribute("style", "");
-      else clearSearchButton?.setAttribute("style", "display:none");
-    }
+    if (resultsInput) syncResultsClearButton(resultsInput.value);
   });
 
   document
@@ -376,8 +376,7 @@ export async function init(): Promise<void> {
         resultsInput.value = restoredQ;
         resultsInput.defaultValue = restoredQ;
       }
-      if (resultsInput && resultsInput.value.length > 0)
-        clearSearchButton?.setAttribute("style", "");
+      if (resultsInput) syncResultsClearButton(resultsInput.value);
       return;
     }
 
