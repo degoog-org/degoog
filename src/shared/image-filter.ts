@@ -67,6 +67,12 @@ const ANY_FILTER = "any";
 const _isSet = (value: string | null | undefined): value is string =>
   !!value && value !== ANY_FILTER;
 
+const _pick = <T extends string>(
+  allowed: Record<string, T>,
+  value: string | null | undefined,
+): T | undefined =>
+  _isSet(value) && (Object.values(allowed) as string[]).includes(value) ? (value as T) : undefined;
+
 export const parseImageFilter = (
   color?: string | null,
   size?: string | null,
@@ -74,12 +80,16 @@ export const parseImageFilter = (
   layout?: string | null,
   nsfw?: string | null,
 ): ImageFilter | undefined => {
-  const f: ImageFilter = {};
-  if (_isSet(color)) f.color = color as ImgColor;
-  if (_isSet(size)) f.size = size as ImgSize;
-  if (_isSet(type)) f.type = type as ImgType;
-  if (_isSet(layout)) f.layout = layout as ImgLayout;
-  if (_isSet(nsfw)) f.nsfw = nsfw as ImgNsfw;
+  const picked: ImageFilter = {
+    color: _pick(ImgColor, color),
+    size: _pick(ImgSize, size),
+    type: _pick(ImgType, type),
+    layout: _pick(ImgLayout, layout),
+    nsfw: _pick(ImgNsfw, nsfw),
+  };
+  const f = Object.fromEntries(
+    Object.entries(picked).filter(([, value]) => value !== undefined),
+  ) as ImageFilter;
   return Object.keys(f).length > 0 ? f : undefined;
 };
 

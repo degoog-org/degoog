@@ -189,7 +189,7 @@ const _isPublicOperation = (op: ApiOperation): boolean =>
   op.documented &&
   !op.disabled &&
   !op.easterEgg &&
-  op.group !== SETTINGS_GROUP;
+  !(op.source === "core" && op.group === SETTINGS_GROUP);
 
 export const buildApiCatalogue = async (locale: string): Promise<ApiCatalogue> => {
   const coreT = await getCoreTranslator();

@@ -68,7 +68,7 @@ Every route under `/api/` carries an `apiDoc()` from `src/server/utils/api-docs/
 
 - `access` has to tell the truth. `admin` for anything behind `gandalf()` or `settingsAuth`, `api-key` for the search routes the API key can protect, `public` for the rest. A route that says `public` and is not is a lie `/api/docs` hands to every client.
 - Build `query`, `body` and `responseSchema` with the helpers in `src/server/utils/api-docs/schema.ts`. Check `src/server/utils/api-docs/shapes/` before writing a new shape, the one you need probably exists.
-- The summary lives in `src/locales/en-US.json` under `api-playground.operations.<method>-<path>`, and every field name needs an entry under `api-playground.fields`. The test checks both.
+- The summary lives in `src/locales/en-US.json` at `api-playground.operations.<slug>.summary`, where the slug is the lowercased method and path with `/api/` dropped and every other run of non-alphanumerics turned into a dash. `GET /api/example/:id` becomes `api-playground.operations.get-example-id.summary`. Every field name needs an entry under `api-playground.fields`. The test checks both.
 - Set `destructive: true` on anything that deletes, overwrites or restarts, so the playground asks before it sends.
 
 Honeypot paths stay out of the playground on purpose. Do not document them. Extension routes are optional: a plugin or engine route can add a `doc` and it shows up under its own folder.

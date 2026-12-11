@@ -61,6 +61,11 @@ beforeAll(async () => {
       { method: "get", path: "/bare", handler: () => Response.json({ ok: true }) },
     ],
   });
+  await registerPluginRoutesFromModule("settings", "/nonexistent/settings", {
+    routes: [
+      { method: "get", path: "/peek", doc: { summary: "A plugin that happens to be called settings" }, handler: () => Response.json({ ok: true }) },
+    ],
+  });
 
   app = new Hono();
   app.route("/", (await import("../../src/server/routes/api-docs")).default);
@@ -211,7 +216,8 @@ describe(`GET ${API_DOCS_ROUTE}`, () => {
     const operations = await _operations();
     expect(operations.length).toBeGreaterThan(0);
     expect(operations.filter((op) => op.access === "admin")).toEqual([]);
-    expect(operations.filter((op) => op.group === "settings")).toEqual([]);
+    expect(operations.filter((op) => op.source === "core" && op.group === "settings")).toEqual([]);
+    expect(operations.some((op) => op.path === "/api/plugin/settings/peek")).toBe(true);
     expect(operations.filter((op) => op.easterEgg)).toEqual([]);
     expect(operations.filter((op) => !op.documented)).toEqual([]);
     expect(operations.some((op) => op.path === `/api/plugin/${PLUGIN_FOLDER}/echo`)).toBe(false);
