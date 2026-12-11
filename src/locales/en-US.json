@@ -1197,6 +1197,9 @@
       "get-compat-layer-engines": {
         "summary": "List the engines a compatibility layer can install"
       },
+      "get-docs": {
+        "summary": "Describe every API route this caller can use"
+      },
       "get-engines": {
         "summary": "List engines with their defaults and bang defaults"
       },

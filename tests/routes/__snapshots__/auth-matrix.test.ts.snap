@@ -1,5 +1,11 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
+exports[`what an unauthenticated caller gets from every route api-docs unauthenticated responses are unchanged (nojs pinned off) 1`] = `
+[
+  "GET /api/docs -> 200",
+]
+`;
+
 exports[`what an unauthenticated caller gets from every route commands unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
   "GET /api/command -> 400",

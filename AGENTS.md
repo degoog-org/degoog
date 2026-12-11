@@ -64,9 +64,9 @@ Every mutation route goes through `gandalf()` or `guardSettingsRoute()`. `tests/
 
 ## The API documents itself
 
-Every route under `/api/` carries an `apiDoc()` from `src/server/utils/api-docs/api-doc.ts`, passed as the first middleware, before the guard. That is what the API playground lists. `tests/routes/api-playground.test.ts` fails on any `/api/` route without one, so a new endpoint is not finished until it is documented.
+Every route under `/api/` carries an `apiDoc()` from `src/server/utils/api-docs/api-doc.ts`, passed as the first middleware, before the guard. That is what the API playground lists, and everything that is not `admin` is also served to API clients at `/api/docs`, which is how `degoog-mcp` learns the API. `tests/routes/api-playground.test.ts` fails on any `/api/` route without one, so a new endpoint is not finished until it is documented.
 
-- `access` has to tell the truth. `admin` for anything behind `gandalf()` or `settingsAuth`, `api-key` for the search routes the API key can protect, `public` for the rest. A route that says `public` and is not is a lie the playground repeats to everybody.
+- `access` has to tell the truth. `admin` for anything behind `gandalf()` or `settingsAuth`, `api-key` for the search routes the API key can protect, `public` for the rest. A route that says `public` and is not is a lie `/api/docs` hands to every client.
 - Build `query`, `body` and `responseSchema` with the helpers in `src/server/utils/api-docs/schema.ts`. Check `src/server/utils/api-docs/shapes/` before writing a new shape, the one you need probably exists.
 - The summary lives in `src/locales/en-US.json` under `api-playground.operations.<method>-<path>`, and every field name needs an entry under `api-playground.fields`. The test checks both.
 - Set `destructive: true` on anything that deletes, overwrites or restarts, so the playground asks before it sends.

@@ -99,3 +99,5 @@ export interface ApiCatalogue {
 export const EASTER_EGG_GROUP = "easter-eggs";
 
 export const API_PLAYGROUND_ROUTE = "/api/settings/api-playground";
+
+export const API_DOCS_ROUTE = "/api/docs";
