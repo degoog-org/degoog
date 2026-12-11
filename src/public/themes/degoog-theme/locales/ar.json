@@ -1,0 +1,174 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "degoog مجمّع بديل لمحركات البحث."
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "المستودع",
+      "docs": "التوثيق",
+      "privacy-policy": "سياسة الخصوصية"
+    },
+    "header": {
+      "settings-title": "الإعدادات"
+    },
+    "search": {
+      "search-button": "بحث degoog",
+      "feeling-lucky": "ضربة حظ",
+      "feeling-curious": "أشعر بالفضول",
+      "feeling-adventurous": "أشعر بالمغامرة",
+      "feeling-playful": "أشعر بالمرح",
+      "feeling-stellar": "أشعر بالتألق",
+      "feeling-trendy": "أشعر بالرغبة في الرائج"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "وُجد في: {sources_text}"
+    },
+    "tabs": {
+      "web": "الويب",
+      "images": "الصور",
+      "videos": "الفيديوهات",
+      "news": "الأخبار",
+      "options": "الخيارات",
+      "filter": "تصفية",
+      "time": "الوقت",
+      "any-time": "أي وقت",
+      "language": "اللغة",
+      "any": "أي",
+      "any-language": "أي لغة",
+      "hour": "ساعة",
+      "day": "24 ساعة",
+      "week": "أسبوع",
+      "month": "شهر",
+      "year": "سنة",
+      "custom": "مخصص...",
+      "date-to": "إلى",
+      "apply": "تطبيق",
+      "filter-languages": "تصفية اللغات..."
+    },
+    "image-filters": {
+      "title": "عوامل التصفية",
+      "default": "افتراضي",
+      "toggle": "عوامل التصفية",
+      "close": "إغلاق عوامل التصفية",
+      "size": "الحجم",
+      "color": "اللون",
+      "type": "النوع",
+      "layout": "التخطيط",
+      "nsfw": "الوضع الآمن",
+      "transparent": "شفاف",
+      "small": "صغير",
+      "medium": "متوسط",
+      "large": "كبير",
+      "wallpaper": "خلفية شاشة",
+      "bw": "أبيض وأسود",
+      "photo": "صورة فوتوغرافية",
+      "clipart": "قصاصة فنية",
+      "lineart": "رسم خطي",
+      "animated": "متحرك",
+      "square": "مربع",
+      "wide": "عريض",
+      "tall": "طويل",
+      "strict": "صارم",
+      "moderate": "معتدل",
+      "off": "معطّل",
+      "red": "أحمر",
+      "orange": "برتقالي",
+      "yellow": "أصفر",
+      "green": "أخضر",
+      "teal": "أخضر مزرق",
+      "blue": "أزرق",
+      "purple": "بنفسجي",
+      "pink": "وردي",
+      "brown": "بني",
+      "gray": "رمادي",
+      "black": "أسود",
+      "white": "أبيض"
+    },
+    "no-results": "لم يتم العثور على نتائج.",
+    "search-failed": "فشل البحث. يُرجى المحاولة مرة أخرى.",
+    "rate-limited": "طلبات كثيرة جدًا. يُرجى الانتظار قليلًا والمحاولة مرة أخرى.",
+    "no-engines": "لا توجد محركات بحث مثبتة. {store} لتصفّح بعضها وتثبيتها.",
+    "no-engines-store": "اذهب إلى المتجر",
+    "sidebar": {
+      "engine-origin": "مقدّم من {source}",
+      "engine-performance": "أداء المحركات",
+      "people-also-search": "يبحث الناس أيضًا عن",
+      "info": "معلومات",
+      "results": "{count} من النتائج",
+      "from-index": "{count} من فهرسك",
+      "retry": "إعادة المحاولة",
+      "retrying": "جارٍ إعادة المحاولة...",
+      "emitting": "جارٍ الإرسال {count}/{total}",
+      "emitting-open": "جارٍ الإرسال {count}",
+      "page-failed": "فشلت الصفحة {page}",
+      "failure-reasons": {
+        "blocked": "حظره المحرك",
+        "rate_limited": "تجاوز حد الطلبات",
+        "captcha": "اختبار CAPTCHA",
+        "parse_error": "تعذّرت قراءة الاستجابة",
+        "timeout": "انتهت المهلة",
+        "network": "خطأ في الشبكة",
+        "interstitial": "حُظر بصفحة اعتراضية",
+        "unknown": "لا توجد استجابة صالحة من هذا المحرك"
+      }
+    },
+    "result": {
+      "from-index": "من فهرسك",
+      "saving-to-index": "جارٍ الحفظ في فهرسك",
+      "insecure": "غير آمن",
+      "insecure-tooltip": "هذا الموقع يُقدَّم عبر اتصال HTTP غير مشفّر.",
+      "favicon-missing": "لا توجد إضافة أيقونات مفضلة مثبتة",
+      "actions": {
+        "menu-aria": "إجراءات النطاق",
+        "block": "حظر هذا النطاق",
+        "block-confirm-title": "حظر النطاق؟",
+        "block-confirm-message": "ستتم إزالة هذا النطاق من كل النتائج.",
+        "replace": "استبدال هذا النطاق",
+        "score": "تقييم هذا النطاق",
+        "prompt-target-title": "استبدال النطاق",
+        "prompt-target": "الاستبدال بأي نطاق؟",
+        "prompt-score-title": "تقييم النطاق",
+        "prompt-score": "تقييم هذا النطاق (القيمة الموجبة ترفعه، والسالبة تخفضه):",
+        "modal-confirm": "تأكيد",
+        "modal-cancel": "إلغاء",
+        "scored": "تم التقييم",
+        "refresh": "تحديث الأيقونة المفضلة",
+        "refreshed": "تم تحديث الأيقونة المفضلة",
+        "refresh-failed": "لم يُعثر على أيقونة مفضلة"
+      }
+    },
+    "pagination": {
+      "previous": "السابق",
+      "next": "التالي",
+      "page": "الصفحة {page}",
+      "end": "لا توجد نتائج أخرى."
+    },
+    "status": {
+      "streaming": "نحو {count} من النتائج (بث مباشر...)",
+      "done": "نحو {count} من النتائج ({time} ثانية)",
+      "page": "نحو {count} من النتائج - الصفحة {page}",
+      "searching": "جارٍ البحث...",
+      "running-command": "جارٍ تشغيل الأمر..."
+    },
+    "media-preview": {
+      "visit": "زيارة الصفحة",
+      "watch": "مشاهدة الفيديو",
+      "download": "تنزيل"
+    }
+  },
+  "nojs": {
+    "search-label": "استعلام البحث",
+    "pagination-label": "صفحات النتائج",
+    "results-meta": "{count} من النتائج في {time} م.ث",
+    "no-results": "لم يتم العثور على نتائج.",
+    "rate-limited": "طلبات كثيرة جدًا. يُرجى الانتظار قليلًا والمحاولة مرة أخرى.",
+    "full-app": "النسخة الكاملة",
+    "command-unsupported": "لم تُعدّ هذه الإضافة للعمل في البيئة بدون JavaScript. يُرجى التواصل مع مطوّر الإضافة لسؤاله عمّا إذا كان الدمج ممكنًا أو مخططًا له.",
+    "command-disabled": "هذا الأمر معطّل على هذا الخادم.",
+    "command-failed": "تعذّر إكمال هذا الأمر. يُرجى المحاولة مرة أخرى."
+  }
+}
