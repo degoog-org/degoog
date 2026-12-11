@@ -22,7 +22,7 @@ import { ReloadMode, reloadSync } from "../../extensions/store/reload-sync";
 import { COMPAT_SETTING_KEYS } from "../../extensions/compatibility-layer/registry";
 import { ExtensionStoreType } from "../../types/extension";
 import { OVERSIZED_TEXT_FIELDS } from "../../../shared/indexer";
-import { SEARCH_LIST_FIELDS } from "../../../shared/settings-lists";
+import { SEARCH_LIST_FIELDS } from "../../../shared/settings/settings-lists";
 import { logger } from "../logger";
 import { createMutex } from "../cache/mutex";
 

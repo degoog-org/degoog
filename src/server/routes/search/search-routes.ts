@@ -1,5 +1,5 @@
 import type { Context, Hono } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import type { RetryPostBody, SearchBody } from "../../types/search";
 import type { ScoredResult, SearchResponse } from "../../../shared/search-types";
 import {
@@ -9,7 +9,8 @@ import {
 } from "../../extensions/compatibility-layer/searx/api-shape";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { asBoolean } from "../../utils/settings/plugin-settings";
-import { _applyRateLimit, isValidQuery } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
+import { isValidQuery } from "../../search/valid-query";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { parseSearchBody, parseSearchForm, parseSearchRequest } from "./parsers";
 import { handleRetry, handleSearch } from "../../search/handlers";
@@ -60,7 +61,7 @@ export function registerSearchRoutes(router: Hono): void {
       responseSchema: SEARCH_RESPONSE,
     }),
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;
@@ -85,7 +86,7 @@ export function registerSearchRoutes(router: Hono): void {
     }),
     publicBodyLimit,
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;
@@ -137,7 +138,7 @@ export function registerSearchRoutes(router: Hono): void {
       responseSchema: SEARCH_RESPONSE,
     }),
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;
@@ -164,7 +165,7 @@ export function registerSearchRoutes(router: Hono): void {
     }),
     publicBodyLimit,
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;

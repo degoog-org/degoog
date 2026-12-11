@@ -7,7 +7,7 @@ import net from "net";
 import pkg from "../../package.json";
 import { getBasePath } from "./utils/net/base-url";
 import { trimSlash } from "./utils/net/trailing-slash";
-import { getLocale } from "./utils/hono";
+import { getLocale } from "./utils/net/hono";
 import { initPlugins } from "./extensions/commands/registry";
 import { initUovadipasquas } from "./extensions/uovadipasqua/registry";
 import { initEngines } from "./extensions/engines/loader";
@@ -41,7 +41,7 @@ import { runMigrations } from "./migrations";
 import { runFaviconDefaultsMigration093026 } from "./migrations/2026-09-favicon-defaults-migration";
 import { startQueue } from "./indexer/queue/queue";
 import { logger } from "./utils/logger";
-import { drainServer, registerServerHandle } from "./utils/server-lifecycle";
+import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
 import {
   ANSI_BLUE,

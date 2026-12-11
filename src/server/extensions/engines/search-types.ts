@@ -1,10 +1,11 @@
 import type { SearchEngine } from "../../types/extension";
 import { getTypeOverride } from "../../utils/settings/plugin-settings";
 import { logger } from "../../utils/logger";
-import type { EngineFilters } from "../../../shared/engine-filters";
+import type { EngineFilters } from "../../../shared/engines/engine-filters";
 import type { PluginEntry } from "./entries";
 import { primaryType } from "../../../shared/search-types";
 import { normalizeRegion } from "../../../shared/region";
+import { isRecord } from "../../../shared/utils/is-record";
 
 const TYPE_CACHE_TTL_MS = 60_000;
 const _typeCache = new Map<string, { types: string[]; at: number }>();
@@ -26,8 +27,7 @@ export const coerceTypeList = (raw: unknown): string[] => {
 };
 
 export const coerceFilters = (raw: unknown): EngineFilters | undefined => {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
-    return undefined;
+  if (!isRecord(raw)) return undefined;
   const out: EngineFilters = {};
   for (const [group, values] of Object.entries(raw as Record<string, unknown>)) {
     const list = coerceTypeList(values);

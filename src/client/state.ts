@@ -1,5 +1,6 @@
 import type { AppState } from "./types/state";
-import type { ImageFilter } from "./types/search";
+import type { ImageFilter } from "../shared/image-filter";
+import { MAX_PAGE } from "./constants";
 
 export const defaultImageFilter = (): ImageFilter => ({});
 
@@ -51,3 +52,10 @@ export const takeRestoreInfinitePage = (): number => {
   state.restoreInfinitePage = 1;
   return page;
 };
+
+export function resetPaging(page: number): void {
+  state.currentPage = page;
+  state.lastPage = null;
+  state.imagePage = page;
+  state.imageLastPage = MAX_PAGE;
+}

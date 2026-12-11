@@ -1,10 +1,13 @@
 import type { Context } from "hono";
 import {
+  buildOriginLookup,
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
+  emptyOriginLookup,
   EngineOriginDisplay,
+  findOrigin,
   isOriginDisplay,
-  type EngineOrigin,
-} from "../../../shared/engine-origins";
+  type OriginLookup,
+} from "../../../shared/engines/engine-origins";
 import {
   compareEngineTimings,
   DEGOOG_ENGINE_NAME,
@@ -20,19 +23,16 @@ import { retryHref, type NojsQuery } from "../links";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
 import { EngineOriginSlot } from "./engine-origin-slot";
-import { EngineStatReason } from "./engine-stat-reason";
-import { EngineStatRow } from "./engine-stat-row";
+import { EngineStatReason } from "../../../shared/ui/components/search/engine-stat-reason";
+import { EngineStatRow } from "../../../shared/ui/components/search/engine-stat-row";
 import { NojsAccordion } from "./nojs-accordion";
+import {
+  SIDEBAR_ACCORDION_CLASS,
+  sidebarAccordionClass,
+} from "../../../shared/ui/components/layout/sidebar-accordion";
 import type { Child } from "../../../shared/ui/tribute/types";
 
-const ACCORDION_BASE_CLASS =
-  "sidebar-panel sidebar-accordion degoog-panel degoog-panel--accordion degoog-panel--stack-item";
-const ACCORDION_CLASS =
-  "sidebar-panel sidebar-accordion engine-performance-panel degoog-panel degoog-panel--accordion degoog-panel--stack-item";
-interface OriginLookup {
-  byId: Map<string, EngineOrigin>;
-  byName: Map<string, EngineOrigin>;
-}
+const ENGINE_PERFORMANCE_CLASS = sidebarAccordionClass("engine-performance-panel");
 
 const _originMode = async (): Promise<EngineOriginDisplay> => {
   const settings = await getInstanceSettings();
@@ -41,17 +41,12 @@ const _originMode = async (): Promise<EngineOriginDisplay> => {
 };
 
 const _lookupOrigins = async (): Promise<OriginLookup> => {
-  const lookup: OriginLookup = { byId: new Map(), byName: new Map() };
   try {
-    for (const engine of await listEngines()) {
-      if (!engine.origin) continue;
-      lookup.byId.set(engine.id, engine.origin);
-      lookup.byName.set(engine.displayName.toLowerCase(), engine.origin);
-    }
+    return buildOriginLookup(await listEngines());
   } catch (err) {
     logger.warn("nojs", "could not read engine origins for the sidebar", err);
+    return emptyOriginLookup();
   }
-  return lookup;
 };
 
 const _originSlot = (
@@ -62,9 +57,7 @@ const _originSlot = (
   t: Translate,
 ): Child => {
   if (mode === EngineOriginDisplay.Off) return null;
-  const origin =
-    (timing.id ? origins.byId.get(timing.id) : undefined) ??
-    origins.byName.get(timing.name.toLowerCase());
+  const origin = findOrigin(origins, timing.id, timing.name);
   if (!origin) return null;
   return (
     <EngineOriginSlot
@@ -124,7 +117,7 @@ export const renderNojsKnowledgePanels = (
     .map((panel) =>
       renderHtml(
         <NojsAccordion
-          class={ACCORDION_BASE_CLASS}
+          class={SIDEBAR_ACCORDION_CLASS}
           slot={panel.id}
           title={
             panel.title ??
@@ -150,7 +143,7 @@ export const renderNojsSidebar = async (
   const mode = await _originMode();
   const origins =
     mode === EngineOriginDisplay.Off
-      ? { byId: new Map(), byName: new Map() }
+      ? emptyOriginLookup()
       : await _lookupOrigins();
 
   const rows = [...timings].sort(compareEngineTimings).map((timing) => {
@@ -165,10 +158,14 @@ export const renderNojsSidebar = async (
           locale,
           t,
         );
+    const href =
+      isDegoog || !canRetry
+        ? undefined
+        : retryHref(c, query, timing.id ?? timing.name);
     return (
       <EngineStatRow
-        failed={!isDegoog && failed}
-        originSlot={_originSlot(timing, origins, mode, locale, t)}
+        statusClass={!isDegoog && failed ? "engine-failed" : ""}
+        origin={_originSlot(timing, origins, mode, locale, t)}
         name={timing.name}
         meta={
           <>
@@ -176,21 +173,19 @@ export const renderNojsSidebar = async (
             {` · ${timing.time}ms`}
           </>
         }
-        retryHref={
-          isDegoog || !canRetry
-            ? undefined
-            : retryHref(c, query, timing.id ?? timing.name)
-        }
-        retryLabel={String(
-          t("search-templates.sidebar.retry", undefined, locale),
-        )}
-      />
+      >
+        {href ? (
+          <a class="engine-retry-link degoog-link" href={href}>
+            {String(t("search-templates.sidebar.retry", undefined, locale))}
+          </a>
+        ) : null}
+      </EngineStatRow>
     );
   });
 
   return renderHtml(
     <NojsAccordion
-      class={ACCORDION_CLASS}
+      class={ENGINE_PERFORMANCE_CLASS}
       title={String(
         t("search-templates.sidebar.engine-performance", undefined, locale),
       )}

@@ -5,7 +5,8 @@ import {
   type SettingValue,
 } from "./plugin-settings";
 import {
-  MODIFIER_KEYS,
+  hasOnlyBindingKeys,
+  isShortcutBindingShape,
   parseShortcutsMap,
   type ShortcutBinding,
   type ShortcutActionMeta,
@@ -16,22 +17,11 @@ interface ShortcutsSettings {
 }
 
 const SETTINGS_ID = "shortcuts";
-const BINDING_KEYS = new Set<string>(["key", ...MODIFIER_KEYS]);
 
 let cache: ShortcutsSettings | null = null;
 
-const isBinding = (value: unknown): value is ShortcutBinding => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  if (Object.keys(record).some((key) => !BINDING_KEYS.has(key))) return false;
-  if ("key" in record && typeof record.key !== "string") return false;
-  for (const mod of MODIFIER_KEYS) {
-    if (mod in record && typeof record[mod] !== "boolean") return false;
-  }
-  return true;
-};
+const _isStoredBinding = (value: unknown): value is ShortcutBinding =>
+  isShortcutBindingShape(value) && hasOnlyBindingKeys(value);
 
 export const clearShortcutsSettingsCache = (): void => {
   cache = null;
@@ -45,7 +35,7 @@ export const readShortcutsSettings = async (): Promise<ShortcutsSettings> => {
     if (typeof raw !== "string") continue;
     try {
       const parsed: unknown = JSON.parse(raw);
-      if (!isBinding(parsed)) continue;
+      if (!_isStoredBinding(parsed)) continue;
       bindings[id] = parsed;
     } catch {
       continue;

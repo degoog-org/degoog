@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import pkg from "../../../../package.json";
 import {
   EASTER_EGG_GROUP,
@@ -10,10 +11,13 @@ import {
 import type { Translate } from "../../types/extension";
 import { getCoreTranslator } from "../../render/theme-assets";
 import { logger } from "../logger";
+import { getLocale } from "../net/hono";
 import { API_PATH_PREFIX, listCoreRoutes, type CoreRoute } from "./core-routes";
 import { listExtensionRoutes, type ExtensionRoute } from "./extension-routes";
 
 const CORE_OPERATIONS_KEY = "api-playground.operations";
+
+const SETTINGS_GROUP = "settings";
 
 const METHOD_ORDER = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
@@ -50,10 +54,10 @@ const CORE_GROUPS: Readonly<Record<string, string>> = {
   compat: "extensions",
   store: "store",
   indexer: "indexer",
-  settings: "settings",
-  "server-settings": "settings",
-  cache: "settings",
-  "privacy-policy": "settings",
+  settings: SETTINGS_GROUP,
+  "server-settings": SETTINGS_GROUP,
+  cache: SETTINGS_GROUP,
+  "privacy-policy": SETTINGS_GROUP,
   proxy: "media",
   favicon: "media",
   logos: "media",
@@ -180,6 +184,13 @@ const _withUniqueIds = (operations: ApiOperation[]): ApiOperation[] => {
   });
 };
 
+const _isPublicOperation = (op: ApiOperation): boolean =>
+  op.access !== "admin" &&
+  op.documented &&
+  !op.disabled &&
+  !op.easterEgg &&
+  !(op.source === "core" && op.group === SETTINGS_GROUP);
+
 export const buildApiCatalogue = async (locale: string): Promise<ApiCatalogue> => {
   const coreT = await getCoreTranslator();
   const say = _sayWith(coreT, locale);
@@ -191,4 +202,21 @@ export const buildApiCatalogue = async (locale: string): Promise<ApiCatalogue> =
     version: pkg.version,
     operations: _withUniqueIds([...core.sort(_byPathThenMethod), ...extensions.sort(_byPathThenMethod)]),
   };
+};
+
+export const buildPublicApiCatalogue = async (locale: string): Promise<ApiCatalogue> => {
+  const catalogue = await buildApiCatalogue(locale);
+  return { ...catalogue, operations: catalogue.operations.filter(_isPublicOperation) };
+};
+
+export const catalogueResponse = async (
+  c: Context,
+  build: (locale: string) => Promise<ApiCatalogue>,
+): Promise<Response> => {
+  try {
+    return c.json(await build(getLocale(c) ?? "en"));
+  } catch (err) {
+    logger.error("api-playground", "catalogue build failed", err);
+    return c.json({ error: "Catalogue build failed" }, 500);
+  }
 };

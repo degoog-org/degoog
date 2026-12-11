@@ -1,5 +1,5 @@
 import { SidebarAccordion } from "../../../../shared/ui/components/layout/sidebar-accordion";
-import { SidebarStatRow } from "./sidebar-stat-row";
+import { EngineStatRow } from "../../../../shared/ui/components/search/engine-stat-row";
 import { state } from "../../../state";
 import {
   compareEngineTimings,
@@ -37,17 +37,25 @@ export const EngineStatsPanel = ({
         const failureText = et.failedPage
           ? ` · ${t("search-templates.sidebar.page-failed", { page: String(et.failedPage) })}`
           : "";
+        const retryEngine = isDegoog ? undefined : (et.id ?? et.name);
         return (
-          <SidebarStatRow
+          <EngineStatRow
             key={et.id ?? et.name}
             statusClass={!isDegoog && failed ? "engine-failed" : ""}
             origin={originSlot(et.name, et.id)}
             name={et.name}
             meta={[count, failureText, ` · ${et.time}ms`]}
-            retryEngine={isDegoog ? undefined : (et.id ?? et.name)}
-            retryPage={et.failedPage ?? state.currentPage}
-            retryLabel={t("search-templates.sidebar.retry")}
-          />
+          >
+            {retryEngine ? (
+              <a
+                class="engine-retry-link degoog-link"
+                data-engine={retryEngine}
+                data-page={et.failedPage ?? state.currentPage}
+              >
+                {t("search-templates.sidebar.retry")}
+              </a>
+            ) : null}
+          </EngineStatRow>
         );
       })}
     </SidebarAccordion>

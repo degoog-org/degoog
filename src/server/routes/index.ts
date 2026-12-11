@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 
+import apiDocs from "./api-docs";
 import { cssCheckOn, isBlocked } from "../utils/security/bot-trap";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
-import { getLocale } from "../utils/hono";
+import { getLocale } from "../utils/net/hono";
 import commands from "./extensions/commands";
 import health from "./health";
 import honeypot from "./security/honeypot";
@@ -64,6 +65,7 @@ globalRouter.use("*", async (c, next) => {
 });
 
 globalRouter.route("/", setup);
+globalRouter.route("/", apiDocs);
 globalRouter.route("/", honeypot);
 globalRouter.route("/", commands);
 globalRouter.route("/", uovadipasqua);

@@ -1,7 +1,7 @@
 import { ListSubField } from "./list-sub-field";
 import { rowSummary, type ListRow } from "./list-field-data";
-import type { SettingField } from "../../../../../shared/setting-field";
-import { isFieldVisible } from "../../../../../shared/visible-when";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
+import { isFieldVisible } from "../../../../../shared/settings/visible-when";
 
 const t = window.scopedT("core");
 

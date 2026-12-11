@@ -1,4 +1,4 @@
-import { SEARCH_IMAGE_MAX_SIDE } from "../../../shared/engine-input";
+import { SEARCH_IMAGE_MAX_SIDE } from "../../../shared/engines/engine-input";
 import { cropPixels, type CropRect } from "./crop/crop-geometry";
 
 const JPEG_QUALITY = 0.9;

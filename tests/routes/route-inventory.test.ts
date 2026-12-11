@@ -4,6 +4,7 @@ import { isolateRouteEnv, routeModulePath } from "../helpers/route-modules";
 type HonoLike = { routes?: { method: string; path: string }[] };
 
 const MODULES = [
+  "api-docs",
   "commands",
   "compat-engines",
   "extensions",

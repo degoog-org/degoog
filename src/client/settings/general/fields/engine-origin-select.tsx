@@ -1,4 +1,4 @@
-import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../shared/engine-origins";
+import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../shared/engines/engine-origins";
 import { SettingRow } from "../../shared/rows/setting-row";
 import { SettingSelect } from "../../shared/rows/setting-select";
 import { INSTANCE_DEFAULT_VALUE } from "../toggles";

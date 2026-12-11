@@ -1,4 +1,4 @@
-import type { SettingsNavItem } from "../../../shared/settings-tabs";
+import type { SettingsNavItem } from "../../../shared/settings/settings-tabs";
 
 export const SettingsNavButton = ({ item }: { item: SettingsNavItem }): JSX.Element => (
   <button

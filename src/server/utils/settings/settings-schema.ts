@@ -1,12 +1,12 @@
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
   ENGINE_ORIGIN_DISPLAY_VALUES,
-} from "../../../shared/engine-origins";
+} from "../../../shared/engines/engine-origins";
 import {
   DEFAULT_FAVICON_SHAPE,
   FAVICON_SHAPE_VALUES,
 } from "../../../shared/favicon-shapes";
-import { asBoolean, type SettingValue } from "./plugin-settings";
+import { asBoolean, asString, type SettingValue } from "./plugin-settings";
 
 type SettingKind = "string" | "boolean" | "number" | "lines";
 
@@ -40,7 +40,7 @@ export const SETTINGS_SCHEMA = {
   rateLimitSuggestLongWindow:   { kind: "number",  default: "3600" },
   rateLimitSuggestLongMax:      { kind: "number",  default: "200" },
   requestBodyMaxKb:             { kind: "number",  default: "0" },
-  acDebounceMs:                 { kind: "number",  default: "300" },
+  acDebounceMs:                 { kind: "number",  default: "150" },
   languagesEnabled:             { kind: "boolean", default: false },
   languages:                    { kind: "lines",   default: "" },
   streamingEnabled:             { kind: "boolean", default: true },
@@ -66,7 +66,7 @@ export const SETTINGS_SCHEMA = {
   apiPlaygroundEnabled:         { kind: "boolean", default: false },
   honeypotEnabled:              { kind: "boolean", default: true },
   honeypotCssCheck:             { kind: "boolean", default: true },
-  honeypotBanDuration:          { kind: "string",  default: "24h" },
+  honeypotBanDuration:          { kind: "string",  default: "72" },
   nojsEnabled:                  { kind: "boolean", default: false },
   nojsCssCheck:                 { kind: "boolean", default: false },
   degoogIndexerEnabled:         { kind: "boolean", default: false },
@@ -78,7 +78,7 @@ export const SETTINGS_SCHEMA = {
   degoogIndexerPruneEnabled:    { kind: "boolean", default: true },
   degoogIndexerFuzzyEnabled:       { kind: "boolean", default: true },
   degoogIndexerFuzzyMinTermRatio:  { kind: "number",  default: "0.6" },
-  degoogIndexerQueryLimit:         { kind: "number",  default: "30" },
+  degoogIndexerQueryLimit:         { kind: "number",  default: "100" },
   degoogIndexerRankingWindow:      { kind: "number",  default: "20" },
   degoogIndexerDomainAllowlist: { kind: "lines",   default: "" },
   degoogIndexerDomainBlocklist: { kind: "lines",   default: "" },
@@ -99,8 +99,34 @@ type BooleanSettingKey = {
   [K in SettingKey]: (typeof SETTINGS_SCHEMA)[K]["kind"] extends "boolean" ? K : never;
 }[SettingKey];
 
+type NumberSettingKey = {
+  [K in SettingKey]: (typeof SETTINGS_SCHEMA)[K]["kind"] extends "number" ? K : never;
+}[SettingKey];
+
+interface NumberSettingBounds {
+  fallback?: number;
+  min?: number;
+  max?: number;
+  fallbackBelowMin?: boolean;
+}
+
 export const booleanSetting = (key: BooleanSettingKey, raw: SettingValue | undefined): boolean =>
   raw === undefined || raw === "" ? Boolean(SETTINGS_SCHEMA[key].default) : asBoolean(raw);
+
+export const numberSetting = (
+  key: NumberSettingKey,
+  raw: SettingValue | undefined,
+  bounds: NumberSettingBounds = {},
+): number => {
+  const def: SettingDef = SETTINGS_SCHEMA[key];
+  const fallback = bounds.fallback ?? Number(def.default);
+  const min = bounds.min ?? def.min ?? -Infinity;
+  const max = bounds.max ?? def.max ?? Infinity;
+  const n = parseInt(asString(raw).trim(), 10);
+  if (!Number.isFinite(n)) return fallback;
+  if (n < min && bounds.fallbackBelowMin) return fallback;
+  return Math.min(max, Math.max(min, n));
+};
 
 export const coerceSetting = (def: SettingDef, raw: string): string | boolean => {
   switch (def.kind) {

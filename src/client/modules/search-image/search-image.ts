@@ -17,8 +17,6 @@ import {
   type SearchImage,
 } from "./search-image-store";
 
-export const IMAGE_SEARCH_TYPE = "images";
-
 export { HOME_INPUT_ID, onSearchImageSubmit, RESULTS_INPUT_ID };
 
 let _ready: Promise<boolean> | null = null;

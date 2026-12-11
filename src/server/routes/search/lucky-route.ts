@@ -1,7 +1,7 @@
 import type { Context, Hono } from "hono";
 import { search } from "../../search";
 import type { SearchType } from "../../types/search";
-import { _applyRateLimit } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { applyMergedDomainRules } from "../../search/domain-rules";
 import { resolveSearchOverrides } from "../../search/overrides";
@@ -17,7 +17,7 @@ const _feelLucky = async (
   c: Context,
   params: URLSearchParams,
 ): Promise<Response> => {
-  const limitRes = await _applyRateLimit(c);
+  const limitRes = await applyRateLimit(c);
   if (limitRes) return limitRes;
   const authRes = await guardApiKey(c, "apiKeySearchEnabled");
   if (authRes) return authRes;

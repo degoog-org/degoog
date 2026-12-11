@@ -1,5 +1,5 @@
 import type { ExtensionMeta, QueryInterceptor } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { pluginsDir } from "../../utils/paths";
 import {
   initPlugin,

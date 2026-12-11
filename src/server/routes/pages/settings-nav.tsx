@@ -1,5 +1,5 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
-import { SETTINGS_NAV, type SettingsNavItem } from "../../../shared/settings-tabs";
+import { SETTINGS_NAV, type SettingsNavItem } from "../../../shared/settings/settings-tabs";
 import { SettingsNavButton } from "./settings-nav-button";
 import { SettingsNavOption } from "./settings-nav-option";
 

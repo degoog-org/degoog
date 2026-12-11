@@ -82,7 +82,7 @@ export function getScriptFolderSource(
 import { existsSync } from "fs";
 import { join } from "path";
 import type { PluginContext } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
 import { outgoingFetch } from "../net/outgoing";

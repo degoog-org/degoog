@@ -18,7 +18,7 @@ import { applyFilter, syncVortexSignal } from "../../utils/extension-support/tra
 import { SLOT_PLUGIN_TIMEOUT_MS, withTimeout } from "../../utils/net/with-timeout";
 import { slotShowsOn } from "../../utils/extension-support/slot-types";
 import { getSlotPlugins } from "./registry";
-import type { OrderedSlotPanel } from "../../../shared/slot-stream";
+import type { OrderedSlotPanel } from "../../../shared/streams/slot-stream";
 
 type SlotContextInput = {
   clientIp?: string;

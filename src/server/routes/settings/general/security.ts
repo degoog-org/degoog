@@ -4,7 +4,7 @@ import { getServerKeyHex, regenerateServerKey } from "../../../utils/security/se
 import { resolveBanHours } from "../../../utils/security/bot-trap";
 import { addEntry, listActive, removeEntry } from "../../../utils/filtering/blocklist";
 import { guardSettingsRoute, isPasswordRequired } from "../settings-auth";
-import { readObjectBody } from "../../../utils/hono";
+import { readObjectBody } from "../../../utils/net/hono";
 import { getInstanceSettings } from "../../../utils/settings/server-settings";
 import { settingsLock } from "../../../utils/settings/settings-write";
 import { settingsAuth } from "../../_guards";

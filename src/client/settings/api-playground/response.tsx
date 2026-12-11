@@ -1,5 +1,5 @@
 import type { ApiOperation } from "../../../shared/api-doc";
-import { EVENT_STREAM_MIME } from "../../../shared/event-stream";
+import { EVENT_STREAM_MIME } from "../../../shared/streams/event-stream";
 import { render } from "../../../shared/ui/tribute/dom";
 import { ResponseMeta } from "./response-meta";
 import { ResponseView, type ResponseKind } from "./response-view";

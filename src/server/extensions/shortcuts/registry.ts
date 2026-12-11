@@ -6,11 +6,12 @@ import { asBoolean, getSettings } from "../../utils/settings/plugin-settings";
 import { buildExtensionMeta } from "../extension-meta";
 import { createRegistry } from "../registry-factory";
 import { type ExtensionMeta, ExtensionStoreType } from "../../types/extension";
-import type {
-  ClientShortcut,
-  ShortcutActionMeta,
-  ShortcutBinding,
-  ShortcutKind,
+import {
+  type ClientShortcut,
+  isShortcutBindingShape,
+  type ShortcutActionMeta,
+  type ShortcutBinding,
+  type ShortcutKind,
 } from "../../../shared/shortcuts";
 
 interface ShortcutExtension {
@@ -25,17 +26,10 @@ interface ShortcutExtension {
   editable?: boolean;
 }
 
-const isBinding = (value: unknown): value is ShortcutBinding => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  if ("key" in record && typeof record.key !== "string") return false;
-  for (const mod of ["ctrl", "meta", "alt", "shift"] as const) {
-    if (mod in record && typeof record[mod] !== "boolean") return false;
-  }
-  return typeof record.key === "string" && record.key.trim().length > 0;
-};
+const _isDefaultBinding = (value: unknown): value is ShortcutBinding =>
+  isShortcutBindingShape(value) &&
+  typeof value.key === "string" &&
+  value.key.trim().length > 0;
 
 const isShortcutExtension = (value: unknown): value is ShortcutExtension => {
   if (typeof value !== "object" || value === null) return false;
@@ -43,7 +37,7 @@ const isShortcutExtension = (value: unknown): value is ShortcutExtension => {
   return (
     typeof record.name === "string" &&
     record.name.trim().length > 0 &&
-    isBinding(record.defaultBinding) &&
+    _isDefaultBinding(record.defaultBinding) &&
     typeof record.run === "function"
   );
 };

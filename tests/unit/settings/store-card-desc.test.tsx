@@ -23,6 +23,7 @@ const ITEM: StoreItem = {
   type: "favicon",
   installed: false,
   screenshots: [],
+  author: null,
 };
 const ID = `${ITEM.repoUrl}::${ITEM.path}::${ITEM.type}`;
 

@@ -3,8 +3,9 @@ import {
   ExtensionStoreType,
   type FaviconProvider,
   type FaviconResult,
+  OUTGOING_TRANSPORT_SETTING_KEY,
 } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asBoolean,
   asString,
@@ -26,6 +27,7 @@ import {
 } from "../../utils/net/with-timeout";
 import { buildFaviconContext } from "./context";
 import { forgetFaviconMisses } from "./misses";
+import { outgoingTransportField } from "../engines/setting-fields";
 
 interface FaviconEntry {
   id: string;
@@ -35,7 +37,6 @@ interface FaviconEntry {
 }
 
 const LOG_TAG = "favicon";
-const OUTGOING_TRANSPORT_KEY = "outgoingTransport";
 
 const _isFaviconProvider = (val: unknown): val is FaviconProvider =>
   typeof val === "object" &&
@@ -70,15 +71,9 @@ const registry = createRegistry<FaviconEntry>({
   debugTag: "favicon",
 });
 
-const OUTGOING_TRANSPORT_FIELD: SettingField = {
-  key: OUTGOING_TRANSPORT_KEY,
-  label: "Outgoing HTTP client",
-  type: "select",
-  options: ["fetch", "curl", "curl-fallback"],
-  default: "fetch",
-  description: "The outgoing HTTP client to use for this favicon provider.",
-  advanced: true,
-};
+const OUTGOING_TRANSPORT_FIELD = outgoingTransportField(
+  "The outgoing HTTP client to use for this favicon provider.",
+);
 
 const _all = (): FaviconEntry[] => registry.items();
 
@@ -193,14 +188,14 @@ export const getFaviconProviderMetas = async (): Promise<ExtensionMeta[]> => {
   for (const p of _all()) {
     const providerSchema: SettingField[] = p.instance.settingsSchema ?? [];
     const userSchema = providerSchema.filter(
-      (f) => f.key !== OUTGOING_TRANSPORT_KEY,
+      (f) => f.key !== OUTGOING_TRANSPORT_SETTING_KEY,
     );
     const transportField: SettingField = {
       ...OUTGOING_TRANSPORT_FIELD,
       options: transportOptions,
       optionLabels: transportLabels,
       default:
-        providerSchema.find((f) => f.key === OUTGOING_TRANSPORT_KEY)?.default ??
+        providerSchema.find((f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY)?.default ??
         OUTGOING_TRANSPORT_FIELD.default,
     };
 

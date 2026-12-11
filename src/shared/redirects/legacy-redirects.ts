@@ -28,9 +28,6 @@ const _legacyReplace = (target: string): string => {
   return `https://${escaped}`;
 };
 
-export const isLegacyRedirectLine = (line: string): boolean =>
-  !line.trim().startsWith("{") && line.includes(LEGACY_SEPARATOR);
-
 export const parseLegacyRedirect = (line: string): RedirectRule | null => {
   const at = line.indexOf(LEGACY_SEPARATOR);
   if (at < 0) return null;

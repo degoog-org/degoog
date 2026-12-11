@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { translateSchema } from "../../src/server/extensions/extension-meta";
-import type { SettingField } from "../../src/shared/setting-field";
+import type { SettingField } from "../../src/shared/settings/setting-field";
 import type { Translate } from "../../src/server/types/extension";
 
 const schema: SettingField[] = [

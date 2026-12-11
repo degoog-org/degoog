@@ -8,8 +8,7 @@ import {
 } from "../../../modules/search-image/search-image";
 import { FetchEventStream, type SearchEventSource } from "./fetch-event-stream";
 import type { SearchUiConfig } from "./streaming-config";
-
-const TAB_TYPE_PREFIX = "tab:";
+import { isTabType } from "../../../../shared/search-types";
 
 const _postsSearch = (): boolean => state.postMethodEnabled || !!currentSearchImage();
 
@@ -39,4 +38,4 @@ export const streamsProgressively = (config: SearchUiConfig, type: string): bool
   (!state.postMethodEnabled || !!currentSearchImage());
 
 export const canStreamPages = (): boolean =>
-  !state.currentBangQuery && !state.currentType.startsWith(TAB_TYPE_PREFIX);
+  !state.currentBangQuery && !isTabType(state.currentType);

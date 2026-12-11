@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import { readObjectBody } from "../utils/hono";
+import { readObjectBody } from "../utils/net/hono";
 import { statSync } from "fs";
 import { clearAll, sampleRows } from "../indexer/store/admin";
 import { countHits, deleteHits, listHits } from "../indexer/store/hits";
@@ -26,7 +26,7 @@ import {
 import { indexerDbForType } from "../utils/paths";
 import { isIndexerOn } from "../indexer/config/load";
 import { guardSettingsRoute } from "./settings/settings-auth";
-import { _applyRateLimit } from "../utils/search";
+import { applyRateLimit } from "../utils/security/rate-limit";
 import { getClientIp } from "../utils/net/request";
 import { logger } from "../utils/logger";
 import { apiDoc } from "../utils/api-docs/api-doc";
@@ -79,7 +79,7 @@ const _exportSource = async (
 };
 
 const guardIndexer = async (c: Context, label: string): Promise<Response | null> => {
-  const limitRes = await _applyRateLimit(c);
+  const limitRes = await applyRateLimit(c);
   if (limitRes) return limitRes;
 
   const denied = await guardSettingsRoute(c, label);

@@ -1,4 +1,4 @@
-import { CompatLayerId } from "../../../../shared/compat-layers";
+import { CompatLayerId } from "../../../../shared/engines/compat-layers";
 import { ExtensionStoreType } from "../../../types/extension";
 import { flag, list, oneOf, shape, text } from "../schema";
 

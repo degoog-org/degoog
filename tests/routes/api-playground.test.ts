@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import enUS from "../../src/locales/en-US.json";
-import { API_PLAYGROUND_ROUTE, type ApiCatalogue, type ApiOperation, type ApiSchema } from "../../src/shared/api-doc";
+import { API_DOCS_ROUTE, API_PLAYGROUND_ROUTE, type ApiCatalogue, type ApiOperation, type ApiSchema } from "../../src/shared/api-doc";
 import { isolateRouteEnv } from "../helpers/route-modules";
 
 const PASSWORD = "playground-password";
@@ -61,8 +61,14 @@ beforeAll(async () => {
       { method: "get", path: "/bare", handler: () => Response.json({ ok: true }) },
     ],
   });
+  await registerPluginRoutesFromModule("settings", "/nonexistent/settings", {
+    routes: [
+      { method: "get", path: "/peek", doc: { summary: "A plugin that happens to be called settings" }, handler: () => Response.json({ ok: true }) },
+    ],
+  });
 
   app = new Hono();
+  app.route("/", (await import("../../src/server/routes/api-docs")).default);
   app.route("/", (await import("../../src/server/routes/settings/settings-auth")).default);
   app.route("/", (await import("../../src/server/routes/settings/settings")).default);
   const login = await app.request("http://localhost/api/settings/auth", {
@@ -181,5 +187,53 @@ describe(`GET ${API_PLAYGROUND_ROUTE}`, () => {
       expect(_find("GET", "/api/whodis")?.easterEgg).toBe(true);
       expect(_find("GET", "/api/search")?.easterEgg).toBe(false);
     });
+  });
+});
+
+describe(`GET ${API_DOCS_ROUTE}`, () => {
+  const _setSearchKey = async (enabled: boolean): Promise<void> => {
+    const { updateInstanceSettings } = await import("../../src/server/utils/settings/server-settings");
+    await updateInstanceSettings({ apiKeySearchEnabled: enabled });
+  };
+
+  const _docs = async (headers: Record<string, string> = {}): Promise<Response> =>
+    app.request(`http://localhost${API_DOCS_ROUTE}`, { headers });
+
+  const _operations = async (headers: Record<string, string> = {}): Promise<ApiOperation[]> => {
+    const res = await _docs(headers);
+    expect(res.status).toBe(200);
+    return ((await res.json()) as ApiCatalogue).operations;
+  };
+
+  test("answers without a settings session or the playground", async () => {
+    await _setEnabled(false);
+    await _setSearchKey(false);
+    expect((await _docs()).status).toBe(200);
+  });
+
+  test("never describes admin, settings, easter egg or undocumented routes", async () => {
+    await _setSearchKey(false);
+    const operations = await _operations();
+    expect(operations.length).toBeGreaterThan(0);
+    expect(operations.filter((op) => op.access === "admin")).toEqual([]);
+    expect(operations.filter((op) => op.source === "core" && op.group === "settings")).toEqual([]);
+    expect(operations.some((op) => op.path === "/api/plugin/settings/peek")).toBe(true);
+    expect(operations.filter((op) => op.easterEgg)).toEqual([]);
+    expect(operations.filter((op) => !op.documented)).toEqual([]);
+    expect(operations.some((op) => op.path === `/api/plugin/${PLUGIN_FOLDER}/echo`)).toBe(false);
+    expect(operations.some((op) => op.path === "/api/search" && op.method === "GET")).toBe(true);
+  });
+
+  test("hides behind the search API key when that is switched on", async () => {
+    const { getServerKeyHex, initServerKey } = await import("../../src/server/utils/security/server-key");
+    await initServerKey();
+    await _setSearchKey(true);
+    try {
+      expect((await _docs()).status).toBe(401);
+      expect((await _docs({ Authorization: "Bearer nope" })).status).toBe(401);
+      expect((await _operations({ Authorization: `Bearer ${getServerKeyHex()}` })).length).toBeGreaterThan(0);
+    } finally {
+      await _setSearchKey(false);
+    }
   });
 });

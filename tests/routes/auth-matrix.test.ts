@@ -11,6 +11,7 @@ type HonoLike = {
 };
 
 const MODULES = [
+  "api-docs",
   "commands",
   "compat-engines",
   "extensions",

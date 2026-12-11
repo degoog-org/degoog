@@ -2,6 +2,7 @@ import { SkeletonImageGrid } from "../../../animations/skeleton/skeleton-image-g
 import { SkeletonResults } from "../../../animations/skeleton/skeleton-results";
 import { SkeletonSidebar } from "../../../animations/skeleton/skeleton-sidebar";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
+import { syncResultsClearButton } from "../results-clear-button";
 import { NoResults } from "../../../../shared/ui/components/feedback/no-results";
 import {
   closeMediaPreview,
@@ -17,6 +18,8 @@ import { renderResults } from "../../../modules/renderer/render";
 import { renderImgEngines } from "../../../modules/filters/image-filters";
 import { state } from "../../../state";
 import {
+  DEFAULT_SEARCH_TYPE,
+  GLANCE_CONTAINER_ID,
   isImageSearchType,
   type SearchResponse,
 } from "../../../../shared/search-types";
@@ -35,7 +38,7 @@ import {
   streamGlancePanels,
   streamSlotPanels,
 } from "../search-utils";
-import { imgFilterRecord } from "../../net/url";
+import { imageFilterParams } from "../../../../shared/image-filter";
 import { getBase } from "../../net/base-url";
 import { fetchSidebarSuggestions } from "../sidebar/sidebar-suggestions";
 import {
@@ -95,6 +98,7 @@ export const prepareResultsUi = (query: string, resolvedType: string): void => {
     resultsInput.value = query;
     resultsInput.defaultValue = query;
   }
+  syncResultsClearButton(query);
   const layout = document.getElementById("results-layout");
   if (isImageType) {
     layout?.classList.add("media-mode");
@@ -112,7 +116,7 @@ export const prepareResultsUi = (query: string, resolvedType: string): void => {
     void streamSlotPanels(query);
     void streamGlancePanels(query);
   }
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   if (glanceEl) clear(glanceEl);
   const resultsList = document.getElementById("results-list");
   if (resultsList) {
@@ -136,7 +140,7 @@ export const showSearchFailure = (message: string): void => {
   clearSlotPanels();
   const resultsMeta = document.getElementById("results-meta");
   if (resultsMeta) resultsMeta.textContent = "";
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   if (glanceEl) clear(glanceEl);
   const sidebar = document.getElementById("results-sidebar");
   if (sidebar) clear(sidebar);
@@ -176,10 +180,10 @@ export const pushSearchHistory = (
     return;
   }
   const urlParams = new URLSearchParams(query || !image ? { q: query } : {});
-  if (resolvedType !== "web") urlParams.set("type", resolvedType);
+  if (resolvedType !== DEFAULT_SEARCH_TYPE) urlParams.set("type", resolvedType);
   if (resolvedPage > 1) urlParams.set("page", String(resolvedPage));
   if (isImageType) {
-    for (const [k, v] of Object.entries(imgFilterRecord(state.imageFilter))) {
+    for (const [k, v] of Object.entries(imageFilterParams(state.imageFilter))) {
       urlParams.set(k, v);
     }
   }
@@ -205,7 +209,7 @@ export const renderSearchResponse = (
   });
   setResultsMeta(metaText);
 
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   const sidebar = document.getElementById("results-sidebar");
   const isImageType = isImageSearchType(type);
 

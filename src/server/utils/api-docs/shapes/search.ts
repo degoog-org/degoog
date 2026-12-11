@@ -1,9 +1,9 @@
 import { ImgColor, ImgLayout, ImgNsfw, ImgSize, ImgType, TIME_FILTERS } from "../../../types/search";
 import { REGION_PARAM } from "../../../../shared/region";
 import { SEARX_FORMAT_PARAM } from "../../../extensions/compatibility-layer/searx/api-shape";
-import { SAFE_MODE_PARAM } from "../../../routes/search/parsers";
-import { EVENT_STREAM_MIME, JSON_MIME } from "../../../../shared/event-stream";
-import { ENGINE_BANGS_FIELD } from "../../../../shared/sync";
+import { SAFE_MODE_PARAM } from "../../../../shared/image-filter";
+import { EVENT_STREAM_MIME, JSON_MIME } from "../../../../shared/streams/event-stream";
+import { ENGINE_BANGS_FIELD } from "../../../../shared/settings/sync";
 import { anything, decimal, flag, integer, list, oneOf, shape, text } from "../schema";
 
 const LOCALE_FIELDS = {

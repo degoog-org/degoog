@@ -14,7 +14,7 @@ import { engineLogoUrl, findEngineLogo } from "./engine-logo";
 import { manifestOf, type AnyEngineEntry, type PluginEntry } from "./entries";
 import { configureEngine } from "./engine-settings";
 import { extractRoutes } from "../plugin-routes/registry";
-import { coerceEngineInput } from "../../../shared/engine-input";
+import { coerceEngineInput } from "../../../shared/engines/engine-input";
 import {
   clearTypeCache,
   coerceFilters,

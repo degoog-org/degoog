@@ -68,7 +68,7 @@ export const RateLimitSection = (): JSX.Element => (
         desc={t("settings-page.server.ac-debounce-desc")}
         forId="settings-ac-debounce-ms"
       >
-        <SettingNum id="settings-ac-debounce-ms" saveKey="acDebounceMs" min={0} max={2000} placeholder="300" unit="ms" />
+        <SettingNum id="settings-ac-debounce-ms" saveKey="acDebounceMs" min={0} max={2000} placeholder="150" unit="ms" />
       </SettingRow>
       <SettingRow
         label={t("settings-page.server.request-body-max")}

@@ -1,12 +1,12 @@
 import { Hono } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import {
   isWizardDisabled,
   readServerSettings,
   writeServerSettings,
 } from "../../utils/settings/server-settings";
 import { logger } from "../../utils/logger";
-import { isPublicInstance } from "../../utils/public-instance";
+import { isPublicInstance } from "../../utils/runtime/public-instance";
 import { settingsAuth } from "../_guards";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { WIZARD_BODY, WIZARD_RESPONSE } from "../../utils/api-docs/shapes/misc";

@@ -8,15 +8,15 @@ import type {
   ReposData,
 } from "../../types/store";
 import {
-  normalizeRepoUrl,
   getStoreDir,
   readReposData,
   writeReposData,
   getRepoByUrl,
 } from "./persistence";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
 import { _addRepo } from "./repo-ops";
 import { STORE_TYPE_SPECS } from "./store-types";
-import type { StoreStreamPhase } from "../../../shared/store-stream";
+import type { StoreStreamPhase } from "../../../shared/streams/store-stream";
 import { runStoreExclusive } from "./store-lock";
 import { resolveChild } from "../../utils/paths";
 import { logger } from "../../utils/logger";

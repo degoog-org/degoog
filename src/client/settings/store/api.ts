@@ -1,6 +1,6 @@
 import { authHeaders, jsonHeaders } from "../../utils/net/request";
 import { getBase } from "../../utils/net/base-url";
-import { isStoreEvent, type StoreStreamEvent } from "../../../shared/store-stream";
+import { isStoreEvent, type StoreStreamEvent } from "../../../shared/streams/store-stream";
 import { repoKey } from "./model";
 import type { RepoInfo, StoreItem } from "../../types/store-tab";
 

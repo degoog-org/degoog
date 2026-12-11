@@ -5,12 +5,12 @@ import {
   type ScoredResult,
   SlotPanelPosition,
 } from "../../../shared/search-types";
-import { EVENT_STREAM_MIME, JSON_MIME } from "../../../shared/event-stream";
-import { SlotStreamEvent } from "../../../shared/slot-stream";
-import { getLocale, readObjectBody } from "../../utils/hono";
+import { EVENT_STREAM_MIME, JSON_MIME } from "../../../shared/streams/event-stream";
+import { SlotStreamEvent } from "../../../shared/streams/slot-stream";
+import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { getClientIp } from "../../utils/net/request";
 import { eventStream } from "../../utils/net/event-stream";
-import { _applyRateLimit } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import {
   GLANCE_PENDING,
   isSlotPanel,
@@ -44,7 +44,7 @@ const MISSING_RESULTS = { error: "Missing results" };
 const MISSING_GLANCE_INPUT = { error: "Missing query or results" };
 
 const _guardSlotCall = async (c: Context): Promise<Response | null> =>
-  (await _applyRateLimit(c, "slots:", SLOT_CALLS_PER_SEARCH)) ??
+  (await applyRateLimit(c, "slots:", SLOT_CALLS_PER_SEARCH)) ??
   (await guardApiKey(c, "apiKeySearchEnabled"));
 
 const _sealedResults = (body: SlotBody): ScoredResult[] | undefined =>

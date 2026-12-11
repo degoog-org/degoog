@@ -3,7 +3,7 @@ import type { RepoInfo } from "../../types/store";
 import {
   COMPAT_LAYER_LABELS,
   type CompatLayerId,
-} from "../../../shared/compat-layers";
+} from "../../../shared/engines/compat-layers";
 import {
   COMPAT_ORIGIN_ICONS,
   CORE_ORIGIN_ICON,
@@ -11,8 +11,9 @@ import {
   EngineOriginKind,
   STORE_ORIGIN_GLYPH,
   type EngineOrigin,
-} from "../../../shared/engine-origins";
-import { normalizeRepoUrl, readReposData } from "../store/persistence";
+} from "../../../shared/engines/engine-origins";
+import { readReposData } from "../store/persistence";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
 import { folderFromExtID } from "../../utils/extension-support/extension-id";
 import { getBasePath } from "../../utils/net/base-url";
 import { buildFaviconUrl, buildSignedProxyUrl } from "../../utils/net/proxy-sign";

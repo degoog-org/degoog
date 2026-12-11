@@ -6,11 +6,12 @@ import {
   TranslateFunction,
 } from "../../../../types/extension";
 import { SlotPanelPosition } from "../../../../../shared/search-types";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 import { TTL_MS, type AsyncTtlCache } from "../../../../utils/cache/cache";
 import { getSettings } from "../../../../utils/settings/plugin-settings";
 import { logger } from "../../../../utils/logger";
 import { outgoingFetch } from "../../../../utils/net/outgoing";
+import { escapeAttribute } from "../../../../../shared/ui/tribute/escape";
 const WIKI_NAMESPACE = "ext:wikipedia:page";
 const WIKI_MISSING_NAMESPACE = "ext:wikipedia:missing";
 const WIKI_TTL_MS = Math.min(60 * 60 * 1000, TTL_MS);
@@ -34,14 +35,6 @@ const _wikiDomain = async (settingsId: string): Promise<string> => {
 
 const TIMEOUT_MS = 5_000;
 const USER_AGENT = "degoog/1.0 (+https://github.com/degoog-org/degoog)";
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 interface WikiPage {
   title: string;
@@ -246,9 +239,9 @@ const wikipediaSlot: SlotPlugin = {
     if (!page) return { html: "" };
 
     const sanitizePage: Record<string, string> = {
-      title: escapeHtml(page.title),
-      description: escapeHtml(page.description || ""),
-      extract: escapeHtml(page.extract),
+      title: escapeAttribute(page.title),
+      description: escapeAttribute(page.description || ""),
+      extract: escapeAttribute(page.extract),
       thumbnail: page.thumbnail
         ? renderWikiThumbnail(
             proxy(page.thumbnail.source),

@@ -1,5 +1,10 @@
 import { getSearchResultTabById } from "../extensions/search-result-tabs/registry";
-import type { EngineTiming, ScoredResult } from "../../shared/search-types";
+import {
+  type EngineTiming,
+  type ScoredResult,
+  isEngineTabId,
+  stripEngineTabPrefix,
+} from "../../shared/search-types";
 import type { SearchParams, SearchType } from "../types/search";
 import { applyDomainRules } from "./domain-rules";
 import { signResultThumbnails } from "../utils/net/proxy-sign";
@@ -74,8 +79,8 @@ export async function handleTabSearch({
     ? await isDisabled(tab.settingsId ?? tab.id ?? tabId)
     : false;
 
-  if (tabId.startsWith("engine:")) {
-    engineType = tabId.slice(7);
+  if (isEngineTabId(tabId)) {
+    engineType = stripEngineTabPrefix(tabId);
     if (!engineType) return null;
   } else if (!tab) {
     return null;

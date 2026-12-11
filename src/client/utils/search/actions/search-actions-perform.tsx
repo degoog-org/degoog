@@ -19,14 +19,21 @@ import { renderImgEngines } from "../../../modules/filters/image-filters";
 import {
   beginSearch,
   isCurrentSearch,
+  resetPaging,
   state,
   takeRestoreInfinitePage,
 } from "../../../state";
 import type { Command } from "../../../types/extension";
 import {
+  DEFAULT_SEARCH_TYPE,
+  GLANCE_CONTAINER_ID,
   isImageSearchType,
+  isTabType,
   type ScoredResult,
   type SearchResponse,
+  stripEngineTabType,
+  stripTabTypePrefix,
+  toEngineTabId,
 } from "../../../../shared/search-types";
 import { abortAcReq, hideAcDropdown } from "../../autocomplete/autocomplete";
 import {
@@ -40,7 +47,7 @@ import {
   getEngines,
   getKnownSearchTypePrefixes,
 } from "../engines";
-import { ENGINE_BANGS_FIELD } from "../../../../shared/sync";
+import { ENGINE_BANGS_FIELD } from "../../../../shared/settings/sync";
 import { setActiveTab, setTabsForBang } from "../../navigation/navigation";
 import { Pagination } from "../../pagination/pagination";
 import {
@@ -100,7 +107,7 @@ export async function performSearch(
   page?: number,
 ): Promise<void> {
   const restorePage = takeRestoreInfinitePage();
-  const resolvedType = type || state.currentType || "web";
+  const resolvedType = type || state.currentType || DEFAULT_SEARCH_TYPE;
   const image = currentSearchImage();
   if (!query.trim() && !image) return;
   destroyMediaObserver();
@@ -132,14 +139,14 @@ export async function performSearch(
       if (knownTypes.has(prefix)) {
         const { performTabSearch } =
           await import("../../../modules/tabs/tab-search");
-        return performTabSearch(actualQuery, `engine:${prefix}`, page);
+        return performTabSearch(actualQuery, toEngineTabId(prefix), page);
       }
     }
   }
 
-  if (!image && resolvedType.startsWith("tab:")) {
+  if (!image && isTabType(resolvedType)) {
     const { performTabSearch } = await import("../../../modules/tabs/tab-search");
-    return performTabSearch(query, resolvedType.slice(4), page);
+    return performTabSearch(query, stripTabTypePrefix(resolvedType), page);
   }
 
   state.isInitialLoad = false;
@@ -166,10 +173,7 @@ export async function performSearch(
   const resolvedPage = page && page > 0 ? page : 1;
   state.currentQuery = query;
   state.currentType = resolvedType;
-  state.currentPage = resolvedPage;
-  state.lastPage = null;
-  state.imagePage = resolvedPage;
-  state.imageLastPage = MAX_PAGE;
+  resetPaging(resolvedPage);
   destroyMediaObserver();
 
   const engines = await getEngines();
@@ -232,7 +236,7 @@ async function _performSearchWithBang(
   seq: number,
   restorePage: number,
 ): Promise<void> {
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   try {
     const [cmdRes, searchRes] = await Promise.all([
       fetchCommand(bangQuery, type, 1),
@@ -312,7 +316,7 @@ async function _performBangCommand(
   }
   const resultsMeta = document.getElementById("results-meta");
   if (resultsMeta) resultsMeta.textContent = t("search-templates.status.running-command");
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   if (glanceEl) clear(glanceEl);
   const resultsList = document.getElementById("results-list");
   if (resultsList) render(<LoadingDots />, resultsList);
@@ -326,10 +330,10 @@ async function _performBangCommand(
 
   state.currentBangQuery = query;
 
-  const requestedType = _type.replace(/^tab:engine:/, "") || "web";
+  const requestedType = stripEngineTabType(_type) || DEFAULT_SEARCH_TYPE;
   const bangUrl = (type: string): string => {
     const urlParams = new URLSearchParams({ q: query });
-    if (type !== "web") urlParams.set("type", type);
+    if (type !== DEFAULT_SEARCH_TYPE) urlParams.set("type", type);
     if (page > 1) urlParams.set("page", String(page));
     return `${getBase()}/search?${urlParams.toString()}`;
   };
@@ -390,7 +394,9 @@ async function _performBangCommand(
     const commandType = data.searchType ?? "";
     if (data.type === "engine" || Array.isArray(data.results)) {
       const engineType =
-        data.type === "engine" ? (data.primaryType ?? "web") : commandType || "web";
+        data.type === "engine"
+          ? (data.primaryType ?? DEFAULT_SEARCH_TYPE)
+          : commandType || DEFAULT_SEARCH_TYPE;
       const isMedia = isImageSearchType(engineType);
       state.currentResults = data.results ?? [];
       state.currentData = data as unknown as SearchResponse;
@@ -416,7 +422,7 @@ async function _performBangCommand(
           : [engineType],
       );
       if (isMedia) {
-        const glanceElMedia = document.getElementById("at-a-glance");
+        const glanceElMedia = document.getElementById(GLANCE_CONTAINER_ID);
         if (glanceElMedia) clear(glanceElMedia);
         const sidebarMedia = document.getElementById("results-sidebar");
         if (sidebarMedia) clear(sidebarMedia);
@@ -486,7 +492,7 @@ function _renderBangPagination(
       e.preventDefault();
       const pageNum = parseInt(el.dataset.page ?? "0", 10);
       if (pageNum >= 1 && pageNum <= totalPages) {
-        void _performBangCommand(query, "web", pageNum);
+        void _performBangCommand(query, DEFAULT_SEARCH_TYPE, pageNum);
       }
     });
   });

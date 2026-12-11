@@ -1,7 +1,7 @@
 import type { Context, Hono } from "hono";
 import { getClientIp } from "../../utils/net/request";
-import { readObjectBody } from "../../utils/hono";
-import { _applyRateLimit } from "../../utils/search";
+import { readObjectBody } from "../../utils/net/hono";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { logger } from "../../utils/logger";
 import { handleTabSearch, type TabSearchRequest } from "../../search/tab-search";
@@ -43,7 +43,7 @@ export function registerTabSearchRoute(router: Hono): void {
     "/api/tab-search",
     apiDoc({ access: "api-key", query: TAB_SEARCH_QUERY, response: "json" }),
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;
@@ -57,7 +57,7 @@ export function registerTabSearchRoute(router: Hono): void {
     apiDoc({ access: "api-key", body: TAB_SEARCH_BODY, response: "json" }),
     publicBodyLimit,
     async (c) => {
-      const limitRes = await _applyRateLimit(c);
+      const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
       const authRes = await guardApiKey(c, "apiKeySearchEnabled");
       if (authRes) return authRes;
