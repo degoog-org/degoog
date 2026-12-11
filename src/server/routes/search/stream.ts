@@ -35,7 +35,8 @@ import {
   type SearchResult,
 } from "../../../shared/search-types";
 import { logger } from "../../utils/logger";
-import { asBoolean, asString } from "../../utils/settings/plugin-settings";
+import { asBoolean } from "../../utils/settings/plugin-settings";
+import { numberSetting } from "../../utils/settings/settings-schema";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
@@ -107,10 +108,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
 
   const settings = await getInstanceSettings();
   const autoRetry = asBoolean(settings.streamingAutoRetry);
-  const maxRetries = Math.min(
-    5,
-    Math.max(1, parseInt(asString(settings.streamingMaxRetries) || "2", 10)),
-  );
+  const maxRetries = numberSetting("streamingMaxRetries", settings.streamingMaxRetries, { min: 1, max: 5 });
 
   const rawActiveEngines = await selectActiveEngines(type, engines, imageFilter, inputs);
 

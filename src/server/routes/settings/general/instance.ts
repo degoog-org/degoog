@@ -61,7 +61,7 @@ router.get(
     return c.json({
       enabled: asBoolean(settings.streamingEnabled),
       autoRetry: asBoolean(settings.streamingAutoRetry),
-      maxRetries: parseInt(asString(settings.streamingMaxRetries) || "2", 10),
+      maxRetries: numberSetting("streamingMaxRetries", settings.streamingMaxRetries),
       disabledTypes: asString(settings.streamingDisabledTypes ?? "").split("\n").map(s => s.trim()).filter(Boolean),
       infiniteScroll: asBoolean(settings.infiniteScrollEnabled),
       panelsMaxWaitMs: numberSetting(

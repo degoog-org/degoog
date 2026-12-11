@@ -4,8 +4,6 @@ import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { readIndexerLists } from "./lists";
 import type { IndexerConfig } from "../types/config";
 
-const INDEXER_QUERY_LIMIT_FALLBACK = 100;
-
 let _cache: { settings: object; lists: object; cfg: IndexerConfig } | null = null;
 
 const parseLines = (raw: string | undefined): string[] =>
@@ -30,11 +28,7 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
   const maxUrls = numberSetting("degoogIndexerMaxUrls", s.degoogIndexerMaxUrls, { min: 0, max: 100_000_000 });
   const maxHits = numberSetting("degoogIndexerMaxHits", s.degoogIndexerMaxHits, { min: 0, max: 100_000_000 });
   const maxAgeDays = numberSetting("degoogIndexerMaxAgeDays", s.degoogIndexerMaxAgeDays, { min: 0, max: 3650 });
-  const queryLimit = numberSetting("degoogIndexerQueryLimit", s.degoogIndexerQueryLimit, {
-    fallback: INDEXER_QUERY_LIMIT_FALLBACK,
-    min: 1,
-    max: 500,
-  });
+  const queryLimit = numberSetting("degoogIndexerQueryLimit", s.degoogIndexerQueryLimit, { min: 1, max: 500 });
   const rankingWindow = numberSetting("degoogIndexerRankingWindow", s.degoogIndexerRankingWindow, { min: 2, max: 10_000 });
   const limitsOn = maxUrls > 0 || maxHits > 0;
   const pruneSetting = asString(s.degoogIndexerPruneEnabled);

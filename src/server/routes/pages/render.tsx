@@ -64,7 +64,6 @@ import { ApiKeyLocked } from "./api-key-locked";
 import { ApiKeySection } from "./api-key-section";
 
 const BASE_PREFIX = basePrefix();
-const AC_DEBOUNCE_FALLBACK_MS = 150;
 
 interface DefaultThemeManifest {
   templates?: Record<string, string>;
@@ -200,7 +199,6 @@ export async function applyPagePlaceholders(
   }
 
   const acDebounce = numberSetting("acDebounceMs", pageSettings.acDebounceMs, {
-    fallback: AC_DEBOUNCE_FALLBACK_MS,
     min: 0,
     fallbackBelowMin: true,
   });
