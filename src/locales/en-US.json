@@ -1368,6 +1368,9 @@
       "get-uovadipasqua-match": {
         "summary": "Which easter eggs a query triggers"
       },
+      "get-version": {
+        "summary": "The Degoog version this instance runs"
+      },
       "get-whodis": {
         "summary": "Who is this?"
       },
@@ -1617,6 +1620,7 @@
       "transport-name": "Transport ID",
       "transport-settings": "Unsaved transport settings to test with",
       "upload-file": "The file",
+      "version": "The Degoog version this instance runs",
       "wizard": "Show the setup wizard"
     }
   }

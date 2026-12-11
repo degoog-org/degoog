@@ -4,8 +4,10 @@
  */
 
 import { Hono } from "hono";
+import pkg from "../../../package.json";
 import { applyRateLimit } from "../utils/security/rate-limit";
 import { apiDoc } from "../utils/api-docs/api-doc";
+import { VERSION_RESPONSE } from "../utils/api-docs/shapes/misc";
 
 let _ready = false;
 
@@ -38,6 +40,16 @@ router.get("/ready", async (c) => {
   if (limitRes) return limitRes;
   return _ready ? c.json({ ok: true }) : c.json({ ok: false }, 503);
 });
+
+router.get(
+  "/api/version",
+  apiDoc({ access: "public", response: "json", responseSchema: VERSION_RESPONSE }),
+  async (c) => {
+    const limitRes = await applyRateLimit(c);
+    if (limitRes) return limitRes;
+    return c.json({ version: pkg.version });
+  },
+);
 
 router.get(
   "/api/whodis",

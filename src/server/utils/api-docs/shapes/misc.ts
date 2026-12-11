@@ -57,3 +57,5 @@ export const EGG_MATCH_QUERY = shape({ q: text("q", { example: "do a barrel roll
 export const EGG_MATCH_BODY = shape({ query: text("q", { example: "do a barrel roll" }) }, ["query"]);
 
 export const RATE_LIMIT_RESPONSE = shape({ rateLimitEnabled: flag(), allowed: flag(), retryAfterSec: integer() });
+
+export const VERSION_RESPONSE = shape({ version: text("version", { example: "1.3.0" }) }, ["version"]);

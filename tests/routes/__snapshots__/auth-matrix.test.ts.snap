@@ -44,6 +44,7 @@ exports[`what an unauthenticated caller gets from every route favicon unauthenti
 
 exports[`what an unauthenticated caller gets from every route health unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
+  "GET /api/version -> 200",
   "GET /api/whodis -> 200",
   "GET /health -> 200",
   "GET /healthz -> 200",
