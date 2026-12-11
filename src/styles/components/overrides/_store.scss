@@ -562,11 +562,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+$store-chevron-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 32 512 512'%3E%3Cpath d='M201 407C214 419 234 419 247 407L439 215C451 202 451 182 439 169C426 157 406 157 393 169L224 339L55 169C42 157 22 157 9 169C-3 182 -3 202 9 215L201 407Z'/%3E%3C/svg%3E");
+
 .store-updates-chevron.fa-solid {
-  width: auto;
-  font-size: 0.625rem;
+  width: 0.625rem;
+  height: 0.625rem;
   color: var(--text-secondary);
   transition: transform 0.2s ease;
+  @include fa-mask($store-chevron-mask);
 }
 
 .store-updates-chevron--open.fa-solid {
@@ -1221,13 +1224,9 @@ button.store-thumb {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  line-height: 1;
   color: var(--text-secondary);
   transition: transform 0.2s ease;
+  @include fa-mask($store-chevron-mask, $space-3);
 }
 
 .store-repo-main[aria-expanded="true"] .store-repo-chevron {

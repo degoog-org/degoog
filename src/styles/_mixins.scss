@@ -10,6 +10,16 @@
   justify-content: space-between;
 }
 
+// Paints a Font Awesome icon through an SVG mask so it centers in its box instead of on the font baseline.
+@mixin fa-mask($mask, $icon-size: contain) {
+  background: currentColor;
+  mask: $mask center / $icon-size no-repeat;
+
+  &::before {
+    content: none;
+  }
+}
+
 @mixin search-bar-base {
   display: flex;
   align-items: center;
