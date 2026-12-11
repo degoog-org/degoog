@@ -1,0 +1,1620 @@
+{
+  "settings-page": {
+    "meta": {
+      "title": "الإعدادات · degoog",
+      "description": "إعدادات البحث في degoog."
+    },
+    "back": "رجوع",
+    "page-title": "الإعدادات",
+    "nav": {
+      "aria-section": "قسم الإعدادات",
+      "aria-sections": "أقسام الإعدادات",
+      "general": "عام",
+      "server": "الخادم",
+      "engines": "المحركات",
+      "plugins": "الإضافات",
+      "transports": "وسائل النقل",
+      "autocomplete": "الإكمال التلقائي",
+      "favicon": "الأيقونات المفضلة",
+      "themes": "السمات",
+      "store": "المتجر",
+      "indexer": "المفهرس",
+      "shortcuts": "الاختصارات",
+      "api": "ساحة تجربة الواجهة البرمجية"
+    },
+    "tab-search": {
+      "placeholder": "ابحث في الإعدادات...",
+      "no-results": "لا توجد نتائج"
+    },
+    "appearance": {
+      "heading": "المظهر",
+      "theme-label": "السمة"
+    },
+    "theme": {
+      "system": "افتراضي النظام",
+      "light": "فاتح",
+      "dark": "داكن"
+    },
+    "search-options": {
+      "open-new-tab": "فتح روابط النتائج في علامة تبويب جديدة",
+      "engine-performance": "إظهار أداء المحركات",
+      "related-queries": "إظهار عمليات البحث ذات الصلة",
+      "inline-gif-playback": "تعطيل حركة صور GIF في نتائج الصور",
+      "post-method": "استخدام POST لعمليات البحث",
+      "sticky-sidebar": "تثبيت الشريط الجانبي للنتائج أثناء التمرير",
+      "show-logos": "إظهار شعارات المناسبات",
+      "show-logos-desc": "في الأيام الخاصة، يُستبدل شعار degoog بشعار يرسمه المجتمع.",
+      "centered-mode": "توسيط نتائج البحث",
+      "hide-url-params": "إخفاء معاملات الاستعلام في روابط النتائج",
+      "show-result-dates": "إظهار تواريخ النشر",
+      "engine-origins": "شارات المحركات",
+      "engine-origins-instance-default": "الافتراضي للخادم",
+      "engine-origins-favicon": "أيقونات المحركات",
+      "engine-origins-provenance": "مصدر المحرك",
+      "engine-origins-off": "إخفاؤها",
+      "region": "المنطقة",
+      "region-none": "بلا منطقة",
+      "results-heading": "النتائج",
+      "searching-heading": "البحث",
+      "engine-origins-desc": "الأيقونة بجانب كل محرك في الشريط الجانبي للنتائج.",
+      "region-desc": "المحركات التي تدعم ذلك تفضّل النتائج المحلية.",
+      "show-result-dates-desc": "فقط عندما يوفّر المحرك تاريخًا.",
+      "post-method-desc": "يوقف البث المباشر، فلا يمكن تشغيلهما معًا."
+    },
+    "sync": {
+      "heading": "الإعدادات الافتراضية للخادم",
+      "desc": "استخدم إعدادات هذا المتصفح نقطةَ بداية. تبقى تغييرات الزوار الخاصة هي المعتمدة.",
+      "save-button": "حفظ الإعدادات الحالية كافتراضية",
+      "saved": "تم حفظ الإعدادات الافتراضية",
+      "reset-button": "إعادة التعيين إلى الإعدادات الافتراضية للخادم",
+      "reset-confirm": "سيؤدي هذا إلى مسح الإعدادات المحفوظة في هذا المتصفح وإرجاع الإعدادات الافتراضية للخادم. هل تريد المتابعة؟",
+      "reset-heading": "إعادة تعيين الإعدادات",
+      "reset-desc": "أرجع الإعدادات الافتراضية للخادم إلى هذا المتصفح. سيُستبدل أي شيء غيّرته محليًا.",
+      "label": "الإعدادات الافتراضية للزوار الجدد",
+      "reset-label": "إعادة تعيين هذا المتصفح"
+    },
+    "install": {
+      "heading": "تثبيت التطبيق",
+      "desc": "أضف Degoog إلى شاشتك الرئيسية. يتطلب HTTPS ومتصفحًا يدعم ذلك.",
+      "prompt-button": "إظهار نافذة التثبيت"
+    },
+    "update-check": {
+      "new-desc": "يتوفر إصدار أحدث.",
+      "check-now-button": "تحقق الآن",
+      "open-link-button": "عرض الإصدار",
+      "last-checked": "آخر تحقق",
+      "unknown": "غير معروف",
+      "never": "أبدًا",
+      "version": "الإصدار {version}",
+      "newest": "الأحدث هو"
+    },
+    "server": {
+      "config": {
+        "heading": "الإعدادات الجاهزة والنسخ الاحتياطي",
+        "desc": "طبّق إعدادًا شائعًا، أو انقل هذا الخادم إلى مكان آخر."
+      },
+      "backup": {
+        "desc": "كل إعدادات الخادم، والإعدادات الافتراضية للزوار، والأسماء المستعارة، والاختصارات، والمستودعات، وإضافات المتجر. تعامل معه ككلمة مرور.",
+        "export-button": "تنزيل النسخة الاحتياطية",
+        "exporting": "جارٍ التحضير...",
+        "exported": "تم تنزيل النسخة الاحتياطية",
+        "export-failed": "فشل التصدير",
+        "export-too-large": "إعداداتك أكبر من أن تتسع في ملف نسخ احتياطي واحد، وسجل الخادم يوضح مقدار الزيادة",
+        "import-choose": "اختر نسخة احتياطية",
+        "import-drop": "أو أفلت ملف .json هنا",
+        "import-button": "استعادة",
+        "import-confirm": "سيؤدي هذا إلى استبدال إعدادات الخادم المذكورة في النسخة الاحتياطية، واستنساخ أي مستودع تذكره، وتثبيت الإضافات التي تسردها، وكتابة شيفرة الاختصارات الخاصة بها، والتي ستعمل بعدها على هذا الخادم. ثم تُعاد تحميل هذه الصفحة. قد يستغرق الاستنساخ بعض الوقت. لا يمكن التراجع عن ذلك.",
+        "importing": "جارٍ الاستعادة...",
+        "imported": "تمت استعادة {count} من الإعدادات",
+        "imported-extensions": "تمت استعادة {count} من الإعدادات و{repos} من المستودعات و{extensions} من الإضافات",
+        "imported-partial": "تمت استعادة {count} من الإعدادات، لكن {failed} من العناصر لم تنجح - سجل الخادم يوضح أيها",
+        "imported-reloading": "تمت استعادة الإعدادات، جارٍ إعادة التحميل...",
+        "import-invalid": "هذا الملف ليس نسخة احتياطية لإعدادات Degoog",
+        "import-empty": "هذه النسخة الاحتياطية لا تحتوي على شيء يعرفه هذا الإصدار",
+        "import-too-large": "هذه النسخة الاحتياطية أكبر مما يقبله هذا الخادم",
+        "import-failed": "فشل الاستيراد",
+        "export-label": "تنزيل النسخة الاحتياطية",
+        "import-label": "استعادة نسخة احتياطية",
+        "import-desc": "يستبدل ما يذكره الملف ويثبّت إضافاته. لا يمكن التراجع. الإضافات التي نسختها يدويًا إلى data/ غير مشمولة."
+      },
+      "presets": {
+        "desc": "يستبدل الإعدادات التي يذكرها. تبقى متغيرات البيئة وقوائمك كما هي.",
+        "select-label": "الإعداد الجاهز",
+        "select-placeholder": "اختر إعدادًا جاهزًا",
+        "warnings-heading": "قبل التطبيق",
+        "changes-heading": "الإعدادات التي سيغيّرها هذا الإعداد الجاهز",
+        "apply": "تطبيق الإعداد الجاهز",
+        "applying": "جارٍ التطبيق...",
+        "applied": "تم تطبيق الإعداد الجاهز",
+        "apply-failed": "فشل تطبيق الإعداد الجاهز",
+        "no-changes": "مطابق بالفعل. لا شيء لتغييره.",
+        "value-on": "مفعّل",
+        "value-off": "معطّل",
+        "value-empty": "فارغ",
+        "change-row": "{field}: {current} -> {next}",
+        "personal-local": {
+          "label": "شخصي / محلي فقط",
+          "desc": "شخص واحد على شبكة محلية أو مختبر منزلي. الراحة مقدَّمة على الحذر الشديد، لأنك تثق بالشبكة."
+        },
+        "private-team": {
+          "label": "العائلة / تساهل جزئي",
+          "desc": "عدد قليل من الأشخاص الذين تثق بهم، خلف مصادقة أو VPN أو وكيل عكسي خاص."
+        },
+        "public-web": {
+          "label": "خادم عام على الويب",
+          "desc": "خادم عام مع البث المباشر وفخاخ الروبوتات وحدود للطلبات لن تنهار فورًا."
+        },
+        "hardened-public": {
+          "label": "خادم عام مُحصَّن",
+          "desc": "على الإنترنت العام مع توقع إساءة الاستخدام. حدود أشد، ومفاتيح API مفعّلة."
+        },
+        "indexer-discovery": {
+          "label": "وضع المفهرس / الاستكشاف",
+          "desc": "المفهرس مفعّل، والنتائج تُسجَّل محليًا، مع بقاء الحمايات المعتادة للخوادم العامة."
+        },
+        "compat-low-resource": {
+          "label": "التوافق / موارد محدودة",
+          "desc": "البث المباشر معطّل. أفضل للمتصفحات القديمة، والوكلاء الذين يخزّنون الاستجابات مؤقتًا، والخوادم الافتراضية الصغيرة جدًا."
+        },
+        "warnings": {
+          "local-only": "للشبكة المحلية الموثوقة فقط. لا تضعه على الويب العام كما هو.",
+          "private-team": "ضعه خلف مصادقة أو VPN أو وكيل عكسي. لا تترك صفحتي الإدارة والإعدادات مكشوفتين.",
+          "public-password": "عيّن DEGOOG_SETTINGS_PASSWORDS في متغيرات البيئة. لا تستطيع الواجهة تعيينه لك.",
+          "public-https": "استخدم HTTPS ووكيلًا عكسيًا أعددته بنفسك فعلًا، إذا كان هذا على الويب العام.",
+          "public-monitor": "راقب إساءة الاستخدام. أبقِ صفحتي الإدارة والإعدادات بعيدًا عن المسار العام.",
+          "api-key": "مفاتيح API لا تفيد إلا إذا أرسل العملاء طلبًا موقّعًا صالحًا ولم يملك أحد غيرهم المفتاح.",
+          "hardened": "إذا كانت حركة المرور عدائية، فحصّن الوكيل والحاوية والمضيف. جدار حماية تطبيقات الويب (WAF) يساعد أيضًا.",
+          "indexer-storage": "المفهرس يستهلك مساحة القرص. خطّط للتخزين قبل أن تعتمد عليه.",
+          "compat": "بدون البث المباشر تصل النتائج دفعة واحدة. أبطأ في الظهور، وأسهل في تتبع الأخطاء، وبعض الوكلاء يفضّلونه."
+        },
+        "fields": {
+          "streamingEnabled": "بث النتائج مباشرة",
+          "streamingAutoRetry": "إعادة المحاولة التلقائية للبث",
+          "streamingMaxRetries": "الحد الأقصى لإعادة محاولات البث",
+          "rateLimitEnabled": "تحديد معدل البحث",
+          "rateLimitBurstWindow": "نافذة الدفعة للبحث",
+          "rateLimitBurstMax": "الحد الأقصى للدفعة في البحث",
+          "rateLimitLongWindow": "النافذة الطويلة للبحث",
+          "rateLimitLongMax": "الحد الأقصى للنافذة الطويلة في البحث",
+          "rateLimitSuggestEnabled": "تحديد معدل الإكمال التلقائي",
+          "rateLimitSuggestBurstWindow": "نافذة الدفعة للإكمال التلقائي",
+          "rateLimitSuggestBurstMax": "الحد الأقصى للدفعة في الإكمال التلقائي",
+          "rateLimitSuggestLongWindow": "النافذة الطويلة للإكمال التلقائي",
+          "rateLimitSuggestLongMax": "الحد الأقصى للنافذة الطويلة في الإكمال التلقائي",
+          "acDebounceMs": "تأخير الإكمال التلقائي",
+          "requestBodyMaxKb": "الحد الأقصى لحجم جسم الطلب",
+          "imageProxyAllowLocal": "وصول وكيل الصور إلى الشبكة المحلية",
+          "honeypotEnabled": "فخاخ الروبوتات",
+          "honeypotCssCheck": "التحقق من المتصفح",
+          "honeypotBanDuration": "مدة الحظر بفخ الروبوتات",
+          "apiKeySearchEnabled": "فرض مفتاح API للبحث",
+          "apiKeySuggestEnabled": "فرض مفتاح API للاقتراحات",
+          "degoogIndexerEnabled": "مفهرس Degoog",
+          "domainBlockUiEnabled": "واجهة حظر النطاقات",
+          "domainReplaceUiEnabled": "واجهة استبدال النطاقات",
+          "domainScoreUiEnabled": "واجهة تقييم النطاقات"
+        }
+      },
+      "valkey-unreachable-title": "تعذّر الوصول إلى Valkey",
+      "valkey-unreachable-body": "لا يستطيع Degoog الوصول إلى خادم Valkey المحدد في DEGOOG_VALKEY_URL. إذا انقطع الاتصال بعد بدء التشغيل، فسيواصل Degoog إعادة المحاولة، ولن تصل التغييرات التي تتم على الخوادم الأخرى إلى هذا الخادم حتى يُعاد الاتصال. وإذا لم يتم الوصول إلى Valkey أبدًا، فستتم مزامنة تغييرات الإعدادات وذاكرة التخزين المؤقت عبر مجلد البيانات بدلًا من ذلك. خادم واحد يعمل بشكل جيد هكذا. أما عدة خوادم بدون مجلد بيانات مشترك فستتباعد إعداداتها. تحقق من الرابط ومن أن Valkey على شبكة Docker نفسها. إذا كان Valkey متوقفًا عند بدء تشغيل Degoog، فأعد تشغيل Degoog بعد عودة Valkey.",
+      "restart-heading": "إعادة تشغيل الخادم",
+      "restart-desc": "أعد تشغيل عملية Degoog.",
+      "restart-button": "إعادة تشغيل الخادم",
+      "restart-confirm": "سيؤدي هذا إلى إعادة تشغيل Degoog. ستنقطع عمليات البحث الجارية لبضع ثوانٍ. هل تريد المتابعة؟",
+      "restarting": "جارٍ إعادة التشغيل...",
+      "cache-heading": "ذاكرة التخزين المؤقت",
+      "cache-desc": "امسح الإدخالات المخزنة مؤقتًا. للبحث والإكمال التلقائي والإضافات ذاكرة مؤقتة منفصلة لكل منها.",
+      "cache-clear": "مسح ذاكرة البحث المؤقتة",
+      "cache-clear-search": "مسح البحث",
+      "cache-clear-autocomplete": "مسح الإكمال التلقائي",
+      "cache-clear-extensions": "مسح الإضافات",
+      "cache-clear-all": "مسح الكل",
+      "cache-cleared": "تم المسح",
+      "cache-failed": "فشل",
+      "api-key-heading": "مفتاح API",
+      "api-key-no-password": "عيّن DEGOOG_SETTINGS_PASSWORDS لعرض مفتاح API وإدارته.",
+      "api-key-desc": "يوقّع العملاء قيمة عشوائية (nonce) بهذا المفتاح. اجعله مطلوبًا لكل مسار أدناه.",
+      "api-key-reveal": "إظهار",
+      "api-key-hide": "إخفاء",
+      "api-key-copy": "نسخ",
+      "api-key-copied": "تم النسخ",
+      "api-key-regenerate": "إعادة الإنشاء",
+      "api-key-regenerated": "تمت إعادة الإنشاء",
+      "api-key-regenerate-failed": "فشل",
+      "api-key-search-enable": "حماية مسارات البحث",
+      "api-key-search-tooltip": "/api/search و /api/search/stream و /api/search/retry",
+      "api-key-suggest-enable": "حماية مسارات الاقتراحات",
+      "api-key-suggest-tooltip": "/api/suggest و /api/suggest/opensearch",
+      "api-playground-enable": "ساحة تجربة الواجهة البرمجية",
+      "api-playground-desc": "يضيف تبويب API إلى الإعدادات يمكنك فيه تجربة كل نقطة وصول، بما فيها التي تضيفها الإضافات. معطّل افتراضيًا.",
+      "search-options-heading": "خيارات البحث",
+      "search-options-desc": "البث المباشر، واللغات، وطريقة تقسيم النتائج إلى صفحات.",
+      "streaming-desc": "اعرض النتائج فور رد كل محرك بدلًا من انتظار أبطئها. لا يعمل مع البحث عبر POST.",
+      "streaming-enable": "بث النتائج مباشرة",
+      "streaming-auto-retry": "إعادة المحاولة تلقائيًا للمحركات الفاشلة",
+      "streaming-max-retries-label": "عدد المحاولات لكل محرك",
+      "streaming-panels-max-wait-label": "الحد الأقصى لانتظار لوحات النتائج",
+      "streaming-panels-max-wait-desc": "اللوحات التي تحتاج نتائج البحث تبدأ بعد هذه المدة بما وصل، حتى لو كانت بعض المحركات لا تزال تعمل. القيمة 0 تنتظر كل المحركات.",
+      "languages-desc": "عند التعطيل تظهر كل اللغات المدمجة (نحو 90 لغة) في القائمة المنسدلة.",
+      "languages-toggle": "تقييد لغات البحث",
+      "languages-codes-label": "رموز اللغات",
+      "proxy-heading": "الوكلاء",
+      "proxy-desc": "أرسل عمليات البحث من جهة الخادم عبر وكلاء، بالتناوب على القائمة.",
+      "proxy-enable": "استخدام الوكلاء للبحث",
+      "proxy-store-enable": "استخدام الوكلاء للمتجر",
+      "proxy-store-desc": "ثبّت إضافات المتجر وحدّثها عبر هؤلاء الوكلاء أيضًا. عند التعطيل، يتصل المتجر مباشرة.",
+      "proxy-urls-label": "روابط الوكلاء",
+      "proxy-url-aria": "الوكيل {n}",
+      "proxy-remove-aria": "إزالة الوكيل",
+      "proxy-add-row": "+ إضافة وكيل",
+      "proxy-bulk-add": "إضافة دفعة واحدة",
+      "proxy-bulk-title": "إضافة وكلاء دفعة واحدة",
+      "proxy-bulk-desc": "الصق رابط وكيل واحدًا في كل سطر. الوكلاء الموجودون في القائمة مسبقًا سيتم تخطيهم.",
+      "proxy-bulk-confirm": "إضافة الوكلاء",
+      "proxy-status-idle": "لم يتم التحقق بعد",
+      "proxy-status-pending": "جارٍ التحقق…",
+      "proxy-status-ok": "عنوان IP الخارج {ip} ({ms} م.ث)",
+      "proxy-status-leak": "عنوان IP الخارج {ip} هو عنوان الخادم نفسه، هذا الوكيل لا يخفيه",
+      "proxy-status-fail": "تعذّر الوصول",
+      "proxy-cooldown-minutes-label": "فترة التهدئة",
+      "proxy-cooldown-minutes-desc": "عندما يحظر موقع ما وكيلًا، تخطَّ هذا الوكيل لذلك الموقع طوال هذه المدة. القيمة 0 تُسقط جلساته فقط.",
+      "proxy-cooldown-triggers-label": "ما الذي يبدأ فترة التهدئة",
+      "proxy-cooldown-triggers-desc": "واحد في كل سطر، من بين rate_limited و captcha و blocked و interstitial و timeout و network و parse_error و connect. تركه فارغًا يعطّل فترات التهدئة.",
+      "proxy-host-groups-label": "المضيفون الذين يتشاركون فترة التهدئة",
+      "proxy-host-groups-desc": "مجموعة واحدة في كل سطر، والمضيفون مفصولون بمسافات. تشمل النطاقات الفرعية.",
+      "image-proxy-allow-local": "السماح بصور الشبكة المحلية",
+      "image-proxy-allow-list-label": "المضيفون المحليون المسموح بهم",
+      "image-proxy-allow-list-desc": "تعبير نمطي واحد في كل سطر، مثل خادم Jellyfin مستضاف ذاتيًا. تركه فارغًا يسمح بكل العناوين المحلية.",
+      "block-client-leaks": "حظر أي شيء قد يكشف عناوين IP الخاصة بالزوار",
+      "block-client-leaks-desc": "يمنع الصفحات من تحميل الصور أو السكربتات أو الخطوط من مواقع أخرى. يعطّل !ip و !speedtest وبعض الإضافات.",
+      "privacy-policy-label": "سياسة الخصوصية",
+      "privacy-policy-desc": "بتنسيق Markdown، ويُربط من الصفحة الرئيسية. تركها فارغة يخفي الرابط.",
+      "privacy-policy-placeholder": "## ما يحتفظ به هذا الخادم\n\nلا شيء عنك. تُرسل عمليات البحث إلى المحركات من هذا الخادم، وليس من متصفحك.",
+      "proxy-test": "اختبار اتصال الوكيل",
+      "proxy-testing": "جارٍ الاختبار…",
+      "rate-limit-heading": "تحديد معدل الطلبات",
+      "rate-limit-desc": "حدّد عدد الطلبات لكل عنوان IP حتى لا يُرهَق هذا الخادم ومحركاته.",
+      "rate-limit-enable": "تحديد معدل عمليات البحث",
+      "rate-limit-defaults": "الحقول الفارغة تستخدم القيم الافتراضية: 15 كل 20 ثانية، و150 كل 10 دقائق.",
+      "rate-limit-suggest-enable": "تحديد معدل الإكمال التلقائي",
+      "rate-limit-suggest-defaults": "الحقول الفارغة تستخدم القيم الافتراضية: 60 كل 20 ثانية، و120 كل دقيقة.",
+      "ac-debounce": "تأخير الإكمال التلقائي",
+      "request-body-max": "الحد الأقصى لحجم جسم الطلب",
+      "request-body-max-desc": "لطلبات البحث العام والإكمال التلقائي واللوحات. تركه فارغًا يستخدم DEGOOG_BODY_SIZE أو 3 ميغابايت.",
+      "domain-management-heading": "إدارة النطاقات",
+      "domain-management-desc": "احظر النطاقات أو استبدلها أو قيّمها في كل قائمة نتائج.",
+      "domain-block-desc": "إخفاء النتائج من هذه النطاقات ونطاقاتها الفرعية.",
+      "domain-block-enable": "حظر النطاقات",
+      "domain-block-list-label": "النطاقات المحظورة",
+      "domain-block-regex-help": "مثال: /(^|\\.)instagram\\.com$/ يحظر instagram.com وكل نطاقاته الفرعية. تعبير RegExp من JavaScript، بدون علامات.",
+      "domain-block-ui-enable": "السماح بالحظر من النتائج",
+      "domain-block-ui-desc": "يظهر خيار الحظر في قائمة النتيجة لمن سجّل دخوله. مخفي على الخوادم العامة.",
+      "domain-replace-desc": "أعد كتابة روابط النتائج لموقع ما، مثلًا إلى واجهة بديلة تحترم الخصوصية.",
+      "domain-replace-enable": "استبدال النطاقات",
+      "domain-replace-ui-enable": "السماح بالاستبدال من النتائج",
+      "domain-replace-ui-desc": "يظهر خيار الاستبدال في قائمة النتيجة لمن سجّل دخوله. مخفي على الخوادم العامة.",
+      "redirect-gen-show": "إظهار مولّد التعبيرات النمطية (تجريبي)",
+      "redirect-gen-hide": "إخفاء مولّد التعبيرات النمطية",
+      "redirect-gen-before-label": "هذا الرابط:",
+      "redirect-gen-after-label": "يجب أن يصبح:",
+      "redirect-gen-bad-link": "الصق رابطين كاملين، مثل https://golf.happygilmore.com/swing/tips",
+      "redirect-gen-all-subdomains": "والنطاقات الفرعية الأخرى أيضًا",
+      "redirect-gen-keep-rest": "الإبقاء على بقية الرابط",
+      "redirect-gen-left": "اليسار:",
+      "redirect-gen-right": "اليمين:",
+      "redirect-gen-also-works": "يعمل أيضًا مع:",
+      "redirect-gen-no-change": "هذا الرابط لن يتغير",
+      "redirect-gen-mismatch": "تعذّر استنتاج قاعدة تحوّل الرابط الأول إلى الثاني بالضبط. تحقق من الرابطين.",
+      "redirect-gen-use": "استخدام هذه القاعدة",
+      "redirect-preview-before": "قبل",
+      "redirect-preview-after": "بعد",
+      "redirect-rules-label": "القواعد",
+      "redirect-rules-desc": "اليسار هو ما يجب مطابقته، واليمين هو ما يُرسَل إليه. النطاق العادي يطابق النطاق ونطاقاته الفرعية، وأي شيء آخر يُعامل كتعبير نمطي. تُطبَّق القواعد من الأعلى إلى الأسفل وأول تطابق هو المعتمد، اسحب لإعادة الترتيب.",
+      "redirect-match-placeholder": "happygilmore.com",
+      "redirect-replace-placeholder": "billymadison.com",
+      "redirect-match-aria": "القاعدة {n}، ما يجب مطابقته",
+      "redirect-replace-aria": "القاعدة {n}، ما يُستبدل به",
+      "redirect-remove-aria": "إزالة القاعدة",
+      "redirect-kind-domain": "نطاق",
+      "redirect-kind-regex": "تعبير نمطي",
+      "redirect-kind-domain-tip": "يطابق هذا النطاق وكل نطاقاته الفرعية",
+      "redirect-kind-regex-tip": "تعبير نمطي يُختبر على اسم المضيف",
+      "redirect-add-empty": "+ إضافة قاعدة",
+      "redirect-empty": "لا توجد قواعد بعد. استخدم المنشئ أعلاه أو أضف قاعدة يدويًا.",
+      "redirect-legacy-note": "{count} من القواعد كانت محفوظة بالتنسيق القديم \"a -> b\". ستستمر في العمل، وتظهر هنا كمطابقة واستبدال. احفظ لتخزينها بالتنسيق الجديد.",
+      "redirect-unreadable-note": "تعذّرت قراءة هذه الأسطر وسيتم حذفها عند الحفظ:",
+      "redirect-fix-before-save": "أصلح القواعد المميزة قبل الحفظ.",
+      "redirect-test-label": "اختبار رابط على كل القواعد",
+      "redirect-test-hit": "القاعدة {n} مطابقة",
+      "redirect-test-miss": "لا توجد قاعدة مطابقة، الرابط يبقى كما هو",
+      "redirect-test-invalid": "الصق رابطًا كاملًا يبدأ بـ https://",
+      "redirect-problem-missing-match": "حدّد ما يجب مطابقته.",
+      "redirect-problem-missing-replace": "حدّد إلى أين يُرسَل.",
+      "redirect-problem-invalid-regex": "هذا التعبير النمطي لا يُترجَم: {detail}",
+      "redirect-problem-slow-regex": "هذا التعبير النمطي يكرر مجموعة مكررة أصلًا، مثل (a+)+، وقد يجمّد عمليات البحث. بسّطه.",
+      "redirect-problem-too-long": "اجعل النمط أقل من 300 حرف.",
+      "redirect-problem-bad-target": "هذا ليس عنوانًا صالحًا للاستخدام. استخدم نطاقًا مثل example.com أو رابطًا كاملًا يبدأ بـ https://.",
+      "domain-score-desc": "ارفع ترتيب النطاقات أو اخفضه. تُطابَق النطاقات الفرعية أيضًا.",
+      "domain-score-enable": "تقييم النطاقات",
+      "domain-score-list-label": "التقييمات",
+      "domain-score-domain-placeholder": "domain.com",
+      "domain-score-value-placeholder": "التقييم",
+      "domain-score-add-row": "+ إضافة نطاق",
+      "domain-score-remove-aria": "إزالة القاعدة",
+      "domain-score-ui-enable": "السماح بالتقييم من النتائج",
+      "domain-score-ui-desc": "يظهر خيار التقييم في قائمة النتيجة لمن سجّل دخوله. مخفي على الخوادم العامة.",
+      "oversized": "<أكبر من أن يُعرض> {lines} من الإدخالات ({size}). عدّل هذه القائمة مباشرة في data/search/search-lists.json.",
+      "custom-css-heading": "CSS مخصص",
+      "custom-css-desc": "يُحقن في كل صفحة بعد أنماط السمة والإضافات، فتكون له الأولوية.",
+      "custom-css-label": "CSS مخصص",
+      "logos-heading": "شعارات المناسبات",
+      "logos-desc": "شعارات للأيام الخاصة يرسمها المجتمع. يتحقق هذا الخادم من مستودع الشعارات مرة يوميًا ويقدّم شعار اليوم بنفسه، فلا يتصل الزوار بـ GitHub أبدًا.",
+      "logos-enable": "تفعيل شعارات المناسبات",
+      "logos-today-label": "اليوم",
+      "logos-status-none": "لا يوجد شعار مناسبة اليوم",
+      "logos-status-failed": "تعذّر الوصول إلى مستودع الشعارات",
+      "logos-status-loading": "جارٍ التحقق...",
+      "logos-status-unchecked": "لم يتم التحقق بعد، سيتم التحقق عند تحميل الصفحة التالية",
+      "logos-status-disabled": "معطّل",
+      "honeypot-heading": "التحكم في الروبوتات",
+      "honeypot-desc": "اصطد برامج الزحف واحظرها بعنوان IP.",
+      "honeypot-enable": "فخاخ الروبوتات",
+      "honeypot-css-check-enable": "التحقق من المتصفح",
+      "honeypot-ban-duration-label": "مدة الحظر",
+      "honeypot-ban-duration-desc": "القيمة 0 تحظر للأبد.",
+      "honeypot-blocklist-label": "عناوين IP المحظورة",
+      "honeypot-ban-add": "حظر عنوان IP",
+      "honeypot-ban-since": "محظور",
+      "honeypot-ban-expires": "ينتهي",
+      "honeypot-ban-permanent": "دائم",
+      "nojs-heading": "صفحة بدون JavaScript",
+      "nojs-desc": "صفحة بحث بسيطة بدون JavaScript، متاحة على /nojs.",
+      "nojs-enable": "تفعيل الصفحة بدون JavaScript",
+      "nojs-css-check-enable": "تطبيق فحص الروبوتات عبر CSS",
+      "nojs-css-check-desc": "المتصفحات النصية مثل lynx و w3m ستُحظر. اتركه معطّلًا إلا إذا لاحظت إساءة استخدام.",
+      "honeypot-unban": "إلغاء الحظر",
+      "honeypot-blocklist-empty": "لا توجد عناوين IP محظورة حاليًا.",
+      "indexer-heading": "مفهرس Degoog",
+      "indexer-desc": "احفظ النتائج التي يراها الناس، ثم قدّمها مجددًا كمحرك Degoog.",
+      "indexer-enable": "تفعيل المفهرس",
+      "indexer-enable-desc": "يخزّن النتائج على القرص. يضيف تبويب المفهرس إلى هذه الإعدادات.",
+      "searx-enable": "طبقة التوافق مع SearX",
+      "searx-enable-desc": "ثبّت محركات من مستودع SearXNG في تبويب المحركات.",
+      "searx-api-enable": "تنسيق واجهة SearXNG البرمجية",
+      "searx-api-enable-desc": "أجب على /api/search?format=json بالطريقة التي يتوقعها عملاء SearXNG مثل Open WebUI. الطلبات الأخرى لا تتغير.",
+      "saved": "تم الحفظ",
+      "save-failed-network": "فشل الحفظ. حاول مرة أخرى.",
+      "infinite-scroll-enable": "استبدال ترقيم الصفحات بالتمرير اللانهائي",
+      "infinite-scroll-enable-desc": "يحمّل الصفحة التالية عند الوصول إلى الأسفل.",
+      "group-instance": "الخادم",
+      "group-search": "البحث",
+      "group-network": "الشبكة والخصوصية",
+      "group-security": "الأمان",
+      "compat-heading": "طبقات التوافق",
+      "compat-desc": "شغّل محركات مكتوبة لمجمّعات بحث أخرى.",
+      "4get-enable": "طبقة التوافق مع 4get",
+      "4get-enable-desc": "شغّل أدوات استخراج 4get كمحركات. يتطلب PHP 8.1 أو أحدث على الخادم.",
+      "engine-origins-label": "شارات المحركات",
+      "engine-origins-desc": "الأيقونة الافتراضية بجانب كل محرك في الشريط الجانبي للنتائج. يمكن للزوار اختيار ما يناسبهم.",
+      "engine-origins-favicon": "أيقونات المحركات",
+      "engine-origins-provenance": "مصدر المحرك",
+      "engine-origins-off": "إخفاؤها",
+      "restart-now": "إعادة التشغيل الآن",
+      "restart-now-desc": "ستنقطع عمليات البحث الجارية لبضع ثوانٍ.",
+      "cache-search-label": "نتائج البحث",
+      "cache-autocomplete-label": "اقتراحات الإكمال التلقائي",
+      "cache-extensions-label": "ذاكرة الإضافات المؤقتة",
+      "cache-extensions-desc": "الذاكرة المؤقتة التي سجّلتها الإضافات، مثل wiki أو ai-summary.",
+      "cache-all-label": "كل شيء",
+      "one-per-line": "واحد في كل سطر.",
+      "streaming-types-label": "الأنواع التي تُبث مباشرة",
+      "streaming-types-count": "{on} من أصل {total} تُبث مباشرة.",
+      "streaming-types-filter": "تصفية الأنواع",
+      "domain-block-list-desc": "واحد في كل سطر. ضع السطر بين /شرطتين/ لاستخدام تعبير نمطي على اسم المضيف. يمكن لصق قوائم uBlock Origin كما هي.",
+      "domain-block-regex-example": "مثال",
+      "domain-score-list-desc": "القيمة الأعلى ترتيبها أعلى، والسالبة ترتيبها أدنى.",
+      "entry-count": "{count} من الإدخالات",
+      "proxy-count": "{count} من الوكلاء",
+      "privacy-heading": "الخصوصية",
+      "privacy-desc": "ما يُسمح لمتصفحات الزوار بتحميله، والسياسة التي تعرضها لهم.",
+      "image-proxy-allow-local-desc": "وكيل الصور يحظر العناوين الخاصة ما لم يكن هذا مفعّلًا.",
+      "rate-limit-burst": "حد الدفعة",
+      "rate-limit-long": "الحد الطويل",
+      "rate-limit-per": "طلبات كل",
+      "rate-limit-requests": "طلبات",
+      "ac-debounce-desc": "مدة الانتظار بعد الكتابة قبل طلب الاقتراحات.",
+      "unit-seconds": "ثوانٍ",
+      "unit-minutes": "دقائق",
+      "unit-hours": "ساعات",
+      "unit-days": "أيام",
+      "show-all": "إظهار الكل ({count})",
+      "api-key-label": "المفتاح",
+      "honeypot-enable-desc": "روابط مخفية لا تتبعها إلا برامج الزحف. اتباع أحدها يحظر عنوان IP.",
+      "honeypot-css-check-desc": "كل صفحة تحمّل رمز CSS موقّعًا، فيفشل العملاء الذين لا يجلبونه أبدًا.",
+      "honeypot-ban-count": "{count} محظورين",
+      "honeypot-ban-placeholder": "ابحث عن عنوان IP أو احظره"
+    },
+    "proxy-test": {
+      "not-enabled": "الوكيل غير مفعّل. فعّله واحفظ قبل الاختبار.",
+      "ip-unreachable": "تعذّر الوصول إلى خدمة فحص عنوان IP. تحقق من اتصالك بالشبكة.",
+      "summary": "{ok} من أصل {total} من الوكلاء تعمل",
+      "direct": "عنوان IP للخادم بدون وكيل: {ip}",
+      "row-ok": "{ip} ({ms} م.ث)",
+      "row-leak": "{ip}، مطابق لعنوان الخادم. هذا الوكيل لا يخفي عنوان IP الخاص بك.",
+      "row-fail": "تعذّر الوصول",
+      "server-error": "أعاد الخادم {status}. تأكد من أنك مسجّل الدخول.",
+      "request-failed": "فشل الطلب. تحقق من اتصالك."
+    },
+    "actions": {
+      "save": "حفظ"
+    },
+    "modal": {
+      "close-aria": "إغلاق",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم الحفظ",
+      "save-failed": "فشل الحفظ. حاول مرة أخرى.",
+      "configure-title": "إعداد {name}",
+      "advanced": "متقدم",
+      "test-connection": "اختبار الاتصال",
+      "test-testing": "جارٍ الاختبار…",
+      "test-request-failed": "فشل الطلب",
+      "field-remove-aria": "إزالة",
+      "field-edit-aria": "تعديل",
+      "field-add": "إضافة",
+      "field-choose-file": "اختر ملفًا",
+      "field-drop-hint": "أو أفلته هنا",
+      "field-uploading": "جارٍ الرفع…",
+      "field-upload-failed": "فشل الرفع",
+      "field-fetch": "جلب",
+      "field-fetching": "جارٍ الجلب…",
+      "field-fetch-failed": "تعذّر تحميل الخيارات",
+      "field-fetch-empty": "لم تُرجَع أي خيارات"
+    },
+    "extensions": {
+      "configure": "إعداد",
+      "active": "نشط",
+      "built-in-theme-name": "مدمجة",
+      "built-in-theme-desc": "المظهر الذي يأتي مع Degoog.",
+      "builtin-badge": "مدمج",
+      "group-transports": "وسائل النقل",
+      "group-builtin-transports": "وسائل النقل المدمجة",
+      "group-autocomplete": "مزوّدو الإكمال التلقائي",
+      "group-favicon": "مزوّدو الأيقونات المفضلة",
+      "favicon-order-desc": "يجرّب Degoog كل مزوّد من الأعلى إلى الأسفل ويستخدم أول أيقونة يجدها. اسحب لإعادة الترتيب.",
+      "favicon-degoog-name": "Degoog",
+      "favicon-degoog-desc": "الأيقونات التي حفظها هذا الخادم مسبقًا. يُتحقق منها قبل أي مزوّد.",
+      "favicon-shape-label": "شكل الأيقونة المفضلة",
+      "favicon-shape-note": "قد تتجاهل السمات المخصصة هذا الخيار.",
+      "favicon-shape-circle": "دائرة",
+      "favicon-shape-rounded": "مربع بزوايا مستديرة",
+      "favicon-shape-square": "مربع",
+      "favicon-shape-squircle": "مربع منحني",
+      "favicon-shape-hexagon": "سداسي",
+      "favicon-shape-star": "نجمة",
+      "favicon-shape-flower": "زهرة",
+      "group-themes": "السمات",
+      "save-defaults": "حفظ كإعدادات افتراضية للخادم",
+      "reset-defaults": "إعادة التعيين إلى الإعدادات الافتراضية للخادم",
+      "reset-confirm": "سيستبدل هذا اختياراتك للمحركات في هذا المتصفح بالإعدادات الافتراضية للخادم. هل تريد المتابعة؟",
+      "tabs-heading": "تبويبات البحث",
+      "tabs-desc": "المحركات التي تبدأ مفعّلة، وترتيب تبويبات النتائج.",
+      "order-tabs": "ترتيب التبويبات",
+      "drag-to-reorder": "اسحب لإعادة الترتيب",
+      "exposure-exposed": "قد يتصل المتصفح بخدمات خارجية مباشرة",
+      "exposure-safe": "طلبات المتصفح تمر عبر الخادم",
+      "exposure-unknown": "سلوك الشبكة غير مُعلَن",
+      "status-configured": "تم الإعداد",
+      "status-needs-config": "يحتاج إلى إعداد",
+      "extra-types": "أنواع إضافية:",
+      "bang-on-title": "{bang} يبحث في هذا المحرك فقط. انقر لتعطيله.",
+      "bang-off-title": "{bang} معطّل. انقر لتفعيله.",
+      "bang-only": "معطّل في عمليات البحث العادية، ولا يزال يعمل مع {bang}.",
+      "requires-newer-version": "يتطلب إصدارًا أحدث من Degoog",
+      "no-engines": "لا توجد محركات مثبتة. تجدها في تبويب {store}.",
+      "no-engines-store": "المتجر",
+      "no-autocomplete": "لا يوجد مزوّدو إكمال تلقائي مثبتون. تجدهم في تبويب {store}.",
+      "no-autocomplete-store": "المتجر",
+      "no-favicon": "لا يوجد مزوّدو أيقونات مفضلة مثبتون، لذا تُظهر النتائج صورة بديلة. أضف واحدًا من تبويب {store}.",
+      "no-favicon-store": "المتجر",
+      "restart-required": "أعد تشغيل الخادم وإلا فلن تُحمَّل هذه الإضافة بشكل صحيح.",
+      "compat-search": "ابحث في محركات {layer} المتاحة…",
+      "compat-install": "تثبيت",
+      "compat-installed": "مثبّت",
+      "compat-uninstall": "إلغاء التثبيت",
+      "compat-uninstall-title": "إلغاء تثبيت {engine}؟",
+      "compat-uninstall-message": "سيؤدي هذا إلى إزالة المحرك من خادمك ومسح كل إعداداته. لا يمكن التراجع عن ذلك.",
+      "compat-update": "جلب أحدث شيفرة من {layer}",
+      "compat-installing": "جارٍ تنزيل المحرك…",
+      "compat-updating": "جارٍ جلب أحدث شيفرة للمحرك…",
+      "compat-uninstalling": "جارٍ إزالة المحرك…",
+      "compat-restart": "تم. تم تحديث قائمة المحركات.",
+      "compat-add": "إضافة محرك غير موجود في هذه القائمة",
+      "compat-add-placeholder": "اسم المحرك (مثل seekninja) أو رابط لملف .py",
+      "compat-adding": "جارٍ تنزيل المحرك والتحقق منه…",
+      "compat-added": "تمت الإضافة. يظهر الآن أدناه وفي قائمة محركاتك.",
+      "compat-updated": "تم. يعمل المحرك الآن بأحدث شيفرة من {layer}.",
+      "compat-updated-icon": "تم التحديث إلى أحدث شيفرة من {layer}",
+      "compat-empty": "لا توجد محركات {layer} تطابق هذا البحث.",
+      "compat-types-label": "أنواع إضافية",
+      "compat-types-hint": "أنواع البحث الأخرى التي يجيب عنها هذا المحرك.",
+      "compat-missing": "غير متوفر على هذا المضيف",
+      "compat-shared-label": "يثبّت أيضًا",
+      "compat-shared-hint": "ملفات {layer} مشتركة تُثبَّت معه",
+      "compat-deps-title": "ملفات اعتمادية مطلوبة",
+      "compat-deps-body": "يستعير {engine} شيفرة من محركات {layer} أخرى، لذا سينزّل Degoog أيضًا \"{deps}\". تبقى هذه الملفات شيفرة مشتركة ولا تظهر أبدًا كمحركات مستقلة. هل تريد تثبيته على أي حال؟",
+      "compat-runtime-label": "يحتاج على المضيف",
+      "compat-runtime-hint": "ما يحتاج هذا المحرك إلى تثبيته على الخادم",
+      "compat-runtime-title": "غير متوفر على هذا الخادم",
+      "compat-runtime-body": "يحتاج {engine} إلى شيء غير موجود على هذا الخادم: \"{packages}\". ثبّته وأعد تشغيل Degoog، وإلا سيفشل تحميل المحرك. هل تريد تثبيته على أي حال؟",
+      "compat-experimental": "تجريبي",
+      "compat-heading": "طبقات التوافق",
+      "compat-desc": "شغّل محركات كتبها مطوّرون آخرون لمجمّعات بحث أخرى.",
+      "compat-open": "تصفّح محركات {layer}",
+      "compat-title": "محركات {layer}",
+      "compat-intro-searx": "{link} محرك بحث وصفي مجاني على الإنترنت يجمع النتائج من خدمات وقواعد بيانات بحث مختلفة. لا يتم تتبّع المستخدمين ولا إنشاء ملفات تعريف لهم.",
+      "compat-intro-4get": "{link} محرك بحث وكيل لا يُزعج.",
+      "compat-intro-link-searx": "SearXNG",
+      "compat-intro-link-4get": "4get",
+      "compat-notes-label": "تنبيه",
+      "compat-notes-hint": "اقرأ هذا قبل التثبيت.",
+      "compat-note-needs-api-key": "يحتاج إلى مفتاح API",
+      "compat-note-custom": "أُضيف يدويًا، وليس من القائمة المختبرة",
+      "compat-note-wants-impersonation": "يريد بصمة TLS لمتصفح",
+      "compat-note-native": "بعد التثبيت تعمل مثل أي محرك آخر. التقييم والبحث الآمن والاختصارات (bangs) والوكلاء ووسائل النقل كلها تنطبق عليها.",
+      "compat-note-upstream": "كتب المحرك المشروعُ الأصلي وليس Degoog. قد يتعطل عندما يتغير الموقع الذي يستخرج منه.",
+      "compat-note-updates": "تُنزَّل الملفات عند الحاجة. التحديث يجلب أحدث شيفرة من المشروع الأصلي.",
+      "compat-note-needs": "بعض المحركات تحتاج مفتاح API، أو برامج إضافية على الخادم. القائمة توضح أيها.",
+      "docs-button": "التوثيق",
+      "docs-loading": "جارٍ التحميل…",
+      "docs-empty": "(ملف README فارغ)",
+      "docs-error": "فشل تحميل التوثيق."
+    },
+    "errors": {
+      "load-extensions": "فشل تحميل الإضافات.",
+      "load-transports": "فشل تحميل وسائل النقل.",
+      "load-autocomplete": "فشل تحميل مزوّدي الإكمال التلقائي.",
+      "load-favicon": "فشل تحميل مزوّدي الأيقونات المفضلة.",
+      "load-themes": "فشل تحميل السمات.",
+      "load-engines": "فشل تحميل المحركات."
+    },
+    "gate": {
+      "desc": "الإعدادات مقفلة. أدخل كلمة المرور.",
+      "password-placeholder": "كلمة المرور",
+      "unlock": "فتح القفل",
+      "incorrect-password": "كلمة المرور غير صحيحة.",
+      "network-error": "حدث خطأ ما. حاول مرة أخرى.",
+      "misconfigured": "بوابة الإعدادات تشير إلى برمجية وسيطة غير محمّلة. أصلح إعداد البوابة، أو عيّن DEGOOG_SETTINGS_PASSWORDS.",
+      "generated-password-note": "لم يتم تعيين DEGOOG_SETTINGS_PASSWORDS، لذا أنشأ Degoog كلمة مرور مؤقتة لهذا التشغيل. تجدها في سجلات الخادم. لتعطيل هذه البوابة عمدًا، عيّن DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
+    },
+    "public": {
+      "engines-heading": "المحركات",
+      "engines-desc": "المحركات التي تستخدمها عمليات بحثك. تبقى التغييرات في هذا المتصفح."
+    },
+    "indexer": {
+      "desc": "النتائج التي رآها الناس، تُقدَّم مجددًا كمحرك Degoog.",
+      "filters-heading": "عوامل تصفية الفهرسة",
+      "domain-allowlist": "قائمة النطاقات المسموح بها",
+      "domain-allowlist-desc": "نطاق واحد في كل سطر. عندما لا تكون فارغة، تُفهرس هذه النطاقات فقط.",
+      "domain-blocklist": "قائمة النطاقات المحظورة",
+      "domain-blocklist-desc": "نطاق واحد في كل سطر. لا تُفهرس أبدًا.",
+      "word-blocklist": "قائمة الكلمات المحظورة",
+      "word-blocklist-desc": "كلمة واحدة في كل سطر. النتيجة التي تحتوي الكلمة في عنوانها أو مقتطفها أو رابطها لا تُفهرس أبدًا.",
+      "oversized": "<أكبر من أن يُعرض> {lines} من الإدخالات ({size}). عدّل هذه القائمة مباشرة في data/indexer/indexer-config.json.",
+      "storage-heading": "التخزين والحدود",
+      "max-per-search": "النتائج المحفوظة لكل بحث",
+      "max-per-search-desc": "أعلى نتائج كل بحث فقط. القيمة 0 تعني بلا حد.",
+      "max-urls": "الحد الأقصى للصفحات الفريدة",
+      "max-urls-desc": "القيمة 0 تعني بلا حد.",
+      "max-hits": "الحد الأقصى للنتائج المحفوظة",
+      "max-hits-desc": "القيمة 0 تعني بلا حد.",
+      "max-age-days": "الحد الأقصى لعمر النتيجة",
+      "max-age-days-desc": "احذف النتائج التي لم تظهر طوال هذه المدة. القيمة 0 تحتفظ بها للأبد.",
+      "prune-enabled": "التقليم عند تجاوز الحدود",
+      "prune-enabled-desc": "احذف أقدم الصفوف عند بلوغ حد الصفحات أو النتائج.",
+      "fuzzy-enabled": "الاسترجاع التقريبي",
+      "fuzzy-enabled-desc": "عمليات البحث القريبة من عمليات سابقة يمكنها أيضًا إعادة الصفحات.",
+      "query-limit": "النتائج المعروضة لكل بحث",
+      "query-limit-desc": "عدد النتائج التي يمكن أن يضيفها الفهرس إلى بحث واحد.",
+      "ranking-window": "ذاكرة الترتيب",
+      "ranking-window-desc": "عدد المشاهدات الأخيرة التي تُحتسب في الترتيب. القيمة الأقل تتكيف أسرع، والأعلى تبقى أكثر ثباتًا.",
+      "favicon-store-heading": "الأيقونات المفضلة المحفوظة",
+      "favicon-store-desc": "أيقونات محفوظة في الفهرس حتى تتخطى عمليات البحث المتكررة المزوّد. عطّلها من تبويب الأيقونات المفضلة.",
+      "favicon-store-max-age-days": "الحد الأقصى لعمر الأيقونة المفضلة",
+      "favicon-store-max-age-days-desc": "الأيقونات الأقدم تُجلب مجددًا. المواقع التي ليس لها أيقونة يُعاد المحاولة معها بعد يوم.",
+      "stats-heading": "الفهرس",
+      "total-hits": "النتائج المحفوظة",
+      "total-urls": "الصفحات الفريدة",
+      "total-queries": "عمليات البحث المحفوظة",
+      "db-size": "حجم قاعدة البيانات",
+      "by-type": "حسب نوع المحرك",
+      "export-btn": "تنزيل الفهرس (.db)",
+      "export-modal-title": "تنزيل الفهرس",
+      "export-modal-desc": "اختر نوع المحرك المراد تصديره.",
+      "export-memory-warning": "هذا المتصفح لن يكتب التنزيل مباشرة على القرص، لذا يبقى الملف كاملًا في الذاكرة حتى ينتهي. الفهرس الكبير سيُعطّل التبويب. لا يملك Firefox و Safari واجهة حفظ الملفات، وبعض متصفحات Chromium تعطّلها.",
+      "export-insecure-warning": "هذه الصفحة ليست على HTTPS، لذا يخفي المتصفح واجهة حفظ الملفات ويبقى التنزيل كاملًا في الذاكرة حتى ينتهي. الفهرس الكبير سيُعطّل التبويب. قدّم الخادم عبر HTTPS، أو افتحه على localhost.",
+      "export-done": "اكتمل التنزيل.",
+      "import-btn": "استيراد ملف فهرس",
+      "import-modal-title": "استيراد بيانات الفهرس",
+      "import-modal-desc": "استورد ملف .db (SQLite) أو تفريغ .sql إلى الواجهة الخلفية الحالية للفهرس. اختر نوع المحرك والملف المراد رفعه.",
+      "import-type-custom": "نوع مخصص...",
+      "import-choose-file": "اختر ملفًا",
+      "import-drop-hint": "أو أفلته هنا",
+      "import-missing": "اختر نوعًا وملفًا.",
+      "import-progress": "جارٍ الاستيراد...",
+      "import-processing": "جارٍ الاستيراد. الملفات الكبيرة تستغرق بعض الوقت.",
+      "import-close": "إغلاق",
+      "import-done": "تم. استُورد {urls} من الروابط و{hits} من الوصلات بالنوع: {type}.",
+      "manage-btn": "إدارة الفهرس",
+      "manage-title": "إدارة النتائج المفهرسة",
+      "manage-search-placeholder": "ابحث في النتائج المفهرسة...",
+      "manage-type-all": "كل الأنواع",
+      "manage-col-query": "الاستعلام",
+      "manage-col-type": "النوع",
+      "manage-col-title": "النتيجة",
+      "manage-col-score": "التقييم",
+      "manage-delete": "حذف",
+      "manage-delete-selected": "حذف المحدد",
+      "manage-select-all-aria": "تحديد كل النتائج المفهرسة في هذه الصفحة",
+      "manage-select-row-aria": "تحديد هذه النتيجة المفهرسة",
+      "manage-empty": "لا توجد نتائج مفهرسة.",
+      "manage-prev": "السابق",
+      "manage-next": "التالي",
+      "manage-page": "الصفحة {page} من {pages}",
+      "clear-btn": "مسح الفهرس",
+      "clear-modal-title": "مسح الفهرس؟",
+      "clear-modal-desc": "سيؤدي هذا إلى حذف كل الصفوف في فهرسك المحلي نهائيًا. اكتب CLEAR للتأكيد.",
+      "clear-confirm": "مسح",
+      "clear-failed": "تعذّر مسح الفهرس",
+      "disabled": "المفهرس معطّل. فعّله من إعدادات الخادم.",
+      "filters-desc": "اختر النتائج المسموح بدخولها إلى الفهرس.",
+      "storage-desc": "مقدار ما يحتفظ به الفهرس ومقدار ما يضيفه إلى كل بحث.",
+      "ranking-window-unit": "مرات الظهور"
+    },
+    "store": {
+      "repos-heading": "المستودعات",
+      "repos-desc": "تأتي الإضافات من مستودعات git. مستودعات المجتمع غير مُراجَعة، والتثبيت يشغّل شيفرتها على خادمك.",
+      "attention-aria": "يحتاج إلى انتباهك",
+      "views-aria": "طرق عرض المتجر",
+      "view-browse": "تصفّح",
+      "view-installed": "المثبّتة",
+      "view-repos": "المستودعات",
+      "view-repos-short": "المستودعات",
+      "repo-error-aria": "لم يتم تحديث أحد المستودعات",
+      "updates-one": "يتوفر تحديث واحد",
+      "updates-many": "يتوفر {count} من التحديثات",
+      "updating": "جارٍ التحديث",
+      "update-all": "تحديث الكل",
+      "update-failed-message": "فشل التحديث: {message}",
+      "show-all": "إظهار الكل ({count})",
+      "restart-desc-one": "{names} لا يعمل حتى إعادة تشغيل الخادم.",
+      "restart-desc-many": "{names} لا تعمل حتى إعادة تشغيل الخادم.",
+      "restart-failed": "لم يعد الخادم للعمل. تحقق من سجلاته.",
+      "restarted-flash": "أُعيد تشغيل الخادم. تم تحميل كل شيء.",
+      "repo-failed": "لم يتم تحديث {name}",
+      "repo-failed-desc": "يُعرض آخر جلب ناجح له منذ {ago}.",
+      "manage": "إدارة",
+      "retry": "إعادة المحاولة",
+      "retrying": "جارٍ إعادة المحاولة…",
+      "behind-title-one": "لدى {name} إيداع جديد واحد",
+      "behind-title-many": "لدى {name} {count} من الإيداعات الجديدة",
+      "behind-repos": "لدى {count} من المستودعات إيداعات جديدة",
+      "behind-desc-one": "حدّث لرؤية إصداراته الجديدة.",
+      "behind-desc-many": "{names}. حدّث لرؤية الإصدارات الجديدة.",
+      "refresh": "تحديث",
+      "refreshing": "جارٍ التحديث…",
+      "refreshing-lower": "جارٍ التحديث…",
+      "refresh-all": "تحديث الكل",
+      "search-placeholder": "ابحث في الإضافات",
+      "search-clear-aria": "مسح البحث",
+      "filters": "عوامل التصفية",
+      "kind-aria": "نوع الإضافة",
+      "status-aria": "الحالة",
+      "status-any": "أي حالة",
+      "status-installed": "المثبّتة ({count})",
+      "status-available": "غير المثبّتة ({count})",
+      "status-updates": "لها تحديث ({count})",
+      "status-orphaned": "بلا مستودع ({count})",
+      "engine-type-aria": "نوع المحرك",
+      "plugin-type-aria": "نوع الإضافة",
+      "all-engine-types": "كل أنواع المحركات",
+      "all-plugin-types": "كل أنواع الإضافات",
+      "all-repos": "كل المستودعات",
+      "n-repos": "{count} من المستودعات",
+      "repos-aria": "المستودعات: {label}",
+      "repo-pop-aria": "إظهار الإضافات من",
+      "find-repo": "ابحث عن مستودع",
+      "repo-no-match": "لا يوجد مستودع يطابق “{q}”.",
+      "n-selected": "{count} محددة",
+      "every-repo": "يتم عرض كل المستودعات",
+      "clear": "مسح",
+      "extensions-one": "إضافة واحدة",
+      "extensions-many": "{count} من الإضافات",
+      "sub-matching": "المطابقة لـ “{q}”",
+      "sub-of-type": "من النوع {type}",
+      "sub-from": "من",
+      "sub-installed": "المثبّتة",
+      "sub-available": "غير المثبّتة",
+      "sub-updates": "التي لها تحديث",
+      "sub-orphaned": "التي بلا مستودع",
+      "and": "و",
+      "and-more": "و{count} غيرها",
+      "list-and": "{list} و{last}",
+      "list-more": "{list} و{count} غيرها",
+      "n-installed": "{count} مثبّتة",
+      "nothing-installed": "لم يُثبَّت شيء بعد.",
+      "no-match-query": "لا توجد إضافات تطابق “{q}”.",
+      "no-match-filters": "لا توجد إضافات تطابق عوامل التصفية هذه.",
+      "clear-filters": "مسح عوامل التصفية",
+      "filter-all": "الكل",
+      "filter-plugins": "الإضافات",
+      "filter-themes": "السمات",
+      "filter-engines": "المحركات",
+      "filter-transports": "وسائل النقل",
+      "filter-autocomplete": "الإكمال التلقائي",
+      "filter-favicon": "الأيقونات المفضلة",
+      "filter-shortcuts": "الاختصارات",
+      "type-plugin": "إضافة",
+      "type-engine": "محرك",
+      "type-transport": "وسيلة نقل",
+      "type-theme": "سمة",
+      "type-autocomplete": "إكمال تلقائي",
+      "type-favicon": "أيقونة مفضلة",
+      "type-shortcut": "اختصار",
+      "plugin-type-bang": "Bang",
+      "plugin-type-slot": "خانة",
+      "plugin-type-search-tab": "تبويب بحث",
+      "plugin-type-search-bar": "شريط البحث",
+      "view-shot": "عرض لقطة شاشة لـ {name}",
+      "view-shots-one": "عرض لقطة شاشة واحدة لـ {name}",
+      "view-shots-many": "عرض {count} من لقطات الشاشة لـ {name}",
+      "busy-installing": "جارٍ التثبيت…",
+      "busy-updating": "جارٍ التحديث…",
+      "busy-uninstalling": "جارٍ إلغاء التثبيت…",
+      "busy-deleting": "جارٍ الحذف…",
+      "busy-waiting": "في الانتظار…",
+      "install-failed": "فشل التثبيت",
+      "update-failed": "فشل التحديث",
+      "uninstall-failed": "فشل إلغاء التثبيت",
+      "delete-failed": "فشل الحذف",
+      "installed": "مثبّت",
+      "loads-after-restart": "يُحمَّل بعد إعادة التشغيل",
+      "by-author": "بواسطة {author}",
+      "show-more": "إظهار المزيد",
+      "show-less": "إظهار أقل",
+      "show-more-named": "إظهار المزيد عن {name}",
+      "show-less-named": "إظهار أقل عن {name}",
+      "not-in-repo": "غير موجود في أي مستودع",
+      "needs-newer": "يتطلب degoog {min} أو أحدث. أنت تستخدم {current}، لذا قد لا تعمل بعض أجزائه.",
+      "untracked-note": "عُثر عليه في مجلد {kind}. لا يستطيع المتجر تحديثه.",
+      "orphaned-note": "لم يعد مستودعه يدرجه، لذا لا يمكن تحديثه.",
+      "install": "تثبيت",
+      "update": "تحديث",
+      "uninstall": "إلغاء التثبيت",
+      "uninstall-aria": "إلغاء تثبيت {name}",
+      "delete": "حذف",
+      "install-plugin-title": "تثبيت الإضافة؟",
+      "install-plugin-message": "ستشغّل هذه الإضافة شيفرة على خادمك. ثبّت فقط من مصادر تثق بها.",
+      "uninstall-title": "إلغاء تثبيت {name}؟",
+      "uninstall-message": "سيؤدي هذا إلى إزالة {kind} من خادمك ومسح كل إعداداته. لا يمكن التراجع عن ذلك.",
+      "delete-title": "حذف؟",
+      "delete-message": "هل تريد حذف {name} نهائيًا من القرص ومسح كل إعداداته؟ لا يمكن التراجع عن ذلك.",
+      "installed-flash": "تم تثبيت {name}",
+      "updated-flash": "تم تحديث {name} إلى v{version}",
+      "uninstalled-flash": "تم إلغاء تثبيت {name}",
+      "deleted-flash": "تم حذف {name}",
+      "updated-all-flash-one": "تم تحديث إضافة واحدة",
+      "updated-all-flash-many": "تم تحديث {count} من الإضافات",
+      "update-all-failed-one": "فشل تحديث واحد",
+      "update-all-failed-many": "فشل {count} من التحديثات",
+      "add-label": "إضافة مستودع",
+      "placeholder-url": "https://github.com/user/repo.git",
+      "add-repo": "إضافة المستودع",
+      "adding": "جارٍ الإضافة…",
+      "add-invalid": "لا يبدو هذا رابط git. استخدم https://... أو ssh://...",
+      "add-duplicate": "هذا المستودع مضاف بالفعل.",
+      "failed-add-repo": "فشلت إضافة المستودع",
+      "repo-image-before": "لمؤلفي المستودعات: عيّنوا ",
+      "repo-image-after": " في package.json لإظهار صورة هنا.",
+      "repositories-one": "مستودع واحد",
+      "repositories-many": "{count} من المستودعات",
+      "n-did-not-refresh": "{count} لم يتم تحديثها",
+      "n-behind": "{count} متأخرة",
+      "did-not-refresh": "لم يتم التحديث",
+      "new-commits-one": "إيداع جديد واحد",
+      "new-commits-many": "{count} من الإيداعات الجديدة",
+      "beta-aria": "تبديل فرع develop لـ {name}",
+      "beta-label": "استخدام فرع develop",
+      "beta-global-note": "فرع develop مفعّل لكل المستودعات (DEGOOG_BETA_STORE)",
+      "beta-on-note": "يتم الآن تتبّع فرع develop.",
+      "beta-off-note": "تمت العودة إلى الفرع الافتراضي.",
+      "beta-failed": "تعذّر تبديل الفرع.",
+      "official": "رسمي",
+      "repo-details-aria": "تفاصيل {name}",
+      "fetched-ago": "جُلب {ago}",
+      "last-refresh-failed": "فشل آخر تحديث:",
+      "showing-last-fetch": "يُعرض آخر جلب ناجح له.",
+      "upstream-commits-one": "إيداع جديد واحد في المصدر. حدّث للحصول عليه.",
+      "upstream-commits-many": "{count} من الإيداعات الجديدة في المصدر. حدّث للحصول عليها.",
+      "browse-extensions-one": "تصفّح إضافة واحدة",
+      "browse-extensions-many": "تصفّح {count} من الإضافات",
+      "refresh-aria": "تحديث {name}",
+      "remove": "إزالة",
+      "remove-aria": "إزالة {name}",
+      "remove-repo-title": "إزالة {name}؟",
+      "remove-repo-message": "ستخرج إضافاته من الكتالوج. ألغِ تثبيت أي شيء ثبّته منه أولًا.",
+      "failed-remove-repo": "فشلت إزالة المستودع",
+      "still-failing": "لا يزال يفشل. تحقق من الرابط، أو أزل المستودع.",
+      "up-to-date": "محدّث.",
+      "up-to-date-updates-one": "محدّث. تحديث جديد واحد.",
+      "up-to-date-updates-many": "محدّث. {count} من التحديثات الجديدة.",
+      "cant-remove-one": "لا يمكن الإزالة بعد. ألغِ تثبيت إضافته المثبّتة أولًا.",
+      "cant-remove-many": "لا يمكن الإزالة بعد. ألغِ تثبيت {count} من إضافاته المثبّتة أولًا.",
+      "show-them": "إظهارها",
+      "added-note-one": "تمت الإضافة. عُثر على إضافة واحدة.",
+      "added-note-many": "تمت الإضافة. عُثر على {count} من الإضافات.",
+      "added-flash": "تمت إضافة {name}",
+      "removed-flash": "تمت إزالة {name}",
+      "did-not-refresh-flash": "لم يتم تحديث {name}",
+      "up-to-date-flash": "{name} محدّث",
+      "repos-failed-flash-one": "مستودع واحد لم يتم تحديثه",
+      "repos-failed-flash-many": "{count} من المستودعات لم يتم تحديثها",
+      "all-refreshed": "تم تحديث كل المستودعات",
+      "time-just-now": "الآن",
+      "time-min-ago": "منذ {n} دقيقة",
+      "time-hours-ago-one": "منذ ساعة",
+      "time-hours-ago-many": "منذ {count} ساعة",
+      "time-days-ago-one": "منذ يوم",
+      "time-days-ago-many": "منذ {count} يوم",
+      "lightbox-aria": "معرض لقطات الشاشة",
+      "close-aria": "إغلاق",
+      "prev-aria": "السابق",
+      "next-aria": "التالي",
+      "shot-alt": "{name}، لقطة الشاشة {n}",
+      "shot-counter": "{name} · {n} من {total}",
+      "failed-load-store": "فشل تحميل المتجر."
+    },
+    "wizard": {
+      "next": "التالي",
+      "back": "رجوع",
+      "done": "تم",
+      "skip": "تخطي الجولة",
+      "progress": "{current} / {total}",
+      "welcome-title": "مرحبًا بك في Degoog",
+      "welcome-body": "جولة قصيرة عبر الإعداد. تخطّاها متى شئت.",
+      "search-title": "هذا شريط البحث الخاص بك",
+      "search-body": "اكتب استعلامًا واضغط Enter. بعد تثبيت المحركات، من هنا تأتي النتائج.",
+      "goto-settings-title": "افتح الإعدادات",
+      "goto-settings-body": "الإعدادات خلف هذه الأيقونة. زر التالي ينقلك إلى المتجر لتثبيت محرك.",
+      "store-repos-title": "1. أضف مستودعًا",
+      "store-repos-body": "المستودع رابط git مليء بالمحركات والإكمال التلقائي والسمات والإضافات ووسائل النقل. أضف واحدًا هنا وستظهر إضافاته في قسم التصفّح. عد إلى هنا عندما تجد مستودعًا آخر.",
+      "store-repos-link": "تصفّح قائمة إضافات المجتمع",
+      "store-engines-title": "2. ثبّت محركاتك الأولى",
+      "store-engines-body": "يأتي Degoog بدون أي محرك. لن تُرجع عمليات البحث شيئًا حتى تثبّت محركًا واحدًا على الأقل. الكتالوج أدناه مُصفّى للمحركات. اختر ما تريد.",
+      "store-engines-hint": "{count} من المحركات مثبّتة. يلزم محرك واحد على الأقل للمتابعة.",
+      "store-autocomplete-title": "3. ثبّت مزوّد إكمال تلقائي",
+      "store-autocomplete-body": "الاقتراحات أسفل شريط البحث تأتي من مزوّد إكمال تلقائي. لا يأتي أي منها افتراضيًا. الكتالوج مُصفّى لها. ثبّت واحدًا إذا أردت اقتراحات فورية.",
+      "store-autocomplete-hint": "{count} من مزوّدي الإكمال التلقائي مثبّتة.",
+      "store-themes-title": "4. السمات (اختياري)",
+      "store-themes-body": "السمات تغيّر مظهر الواجهة بالكامل. ثبّت بعضها، أو تخطَّ واحتفظ بالافتراضية.",
+      "store-plugins-title": "5. الإضافات (اختياري)",
+      "store-plugins-body": "الإضافات تضيف أوامر وخانات وبرمجيات وسيطة ومسارات إضافية. إنها تشغّل شيفرة على خادمك، لذا ثبّت فقط ما تثق به.",
+      "store-transports-title": "6. وسائل النقل (اختياري)",
+      "store-transports-body": "وسائل النقل هي الطريقة التي يرسل بها Degoog الطلبات الصادرة: مباشرة، أو عبر وكيل، أو عبر عميل HTTP مخصص. ثبّت واحدة إذا لم يكن الافتراضي كافيًا.",
+      "engines-title": "7. فعّل المحركات واضبطها",
+      "engines-body": "شغّل المحركات التي ثبّتها، وجمّعها، واضبط خياراتها. كل ما يكون مفعّلًا هنا يعمل في كل بحث.",
+      "autocomplete-title": "8. اختر الإكمال التلقائي",
+      "autocomplete-body": "اختر المزوّد الذي يملأ مربع الاقتراحات. الاقتراحات الغنية تضيف صورًا مصغّرة وأوصافًا.",
+      "server-title": "9. إعدادات الخادم",
+      "server-body": "حدود الطلبات، واللغات، وفخاخ الروبوتات، والوكيل، ومفتاح API. القيم الافتراضية مناسبة لجهاز خاص. عد إلى هنا إذا كنت ستضعه على الإنترنت.",
+      "security-title": "شيء أخير",
+      "security-body": "إذا كان بإمكان الغرباء الوصول إلى هذا الخادم، فأحكِم إغلاقه. عيّن DEGOOG_SETTINGS_PASSWORDS، أو DEGOOG_PUBLIC_INSTANCE=true. بدون أيٍّ منهما، يستطيع أي شخص يمكنه تحميل الصفحة تثبيت الإضافات، وهي تشغّل شيفرة على خادمك.",
+      "security-link": "كيفية تعيين DEGOOG_SETTINGS_PASSWORDS",
+      "done-title": "أنت جاهز",
+      "done-body": "انتهت الجولة. يمكنك تشغيلها مجددًا من التبويب العام إذا احتجت إليها.",
+      "restart-heading": "جولة الإعداد",
+      "restart-desc": "تجوّل مجددًا عبر البحث والإعدادات والمتجر والمحركات.",
+      "restart-button": "إعادة الجولة"
+    },
+    "schema": {
+      "natural-language": {
+        "label": "اللغة الطبيعية",
+        "description": "اكتب المشغّل أو العبارة بدون ! وسيعمل الأمر مع ذلك، مع نتائج البحث أسفله."
+      },
+      "score": {
+        "label": "التقييم",
+        "description": "مضاعِف الترتيب لهذا المحرك. الأرقام الأعلى تفضّل نتائجه."
+      },
+      "outgoing-transport": {
+        "label": "عميل HTTP الصادر",
+        "description": "عميل HTTP الذي يستخدمه هذا المحرك للطلبات الصادرة."
+      },
+      "timeout": {
+        "label": "المهلة (م.ث)",
+        "description": "أقصى وقت بالملي ثانية لانتظار هذا المحرك قبل التوقف. اتركه فارغًا لاستخدام القيمة الافتراضية."
+      },
+      "slot-position": {
+        "label": "الموضع",
+        "description": "مكان عرض هذه الخانة في الصفحة."
+      },
+      "slot-search-types": {
+        "label": "أنواع البحث",
+        "description": "تبويبات النتائج التي تُعرض فيها هذه الخانة. الصور غير مدعومة."
+      }
+    },
+    "shortcuts": {
+      "heading": "اختصارات لوحة المفاتيح",
+      "desc": "انقر على اختصار لتسجيل تركيبة مفاتيح جديدة. اضغط Escape أثناء التسجيل للإلغاء.",
+      "reset": "إعادة التعيين إلى الافتراضي",
+      "reset-all": "إعادة تعيين الكل إلى الافتراضي",
+      "add": "إضافة اختصار",
+      "delete": "حذف الاختصار",
+      "file-name": "اسم الملف",
+      "source": "شيفرة JavaScript المصدرية",
+      "recording": "اضغط المفاتيح...",
+      "recording-numeric": "اضغط مفتاح تعديل + أي مفتاح...",
+      "enable-aria": "تفعيل هذا الاختصار أو تعطيله",
+      "actions": {
+        "focus-search": {
+          "label": "التركيز على البحث",
+          "desc": "انقل المؤشر إلى مربع البحث."
+        },
+        "next-tab": {
+          "label": "التبويب التالي",
+          "desc": "انتقل إلى تبويب النتائج التالي."
+        },
+        "prev-tab": {
+          "label": "التبويب السابق",
+          "desc": "انتقل إلى تبويب النتائج السابق."
+        },
+        "tab-by-number": {
+          "label": "تبديل التبويب بالرقم",
+          "desc": "اضغط مع الاستمرار على مفتاح التعديل المسجّل واضغط 1-9 للانتقال إلى ذلك التبويب."
+        },
+        "go-home": {
+          "label": "الذهاب إلى الرئيسية",
+          "desc": "العودة إلى الصفحة الرئيسية لـ Degoog."
+        },
+        "go-settings": {
+          "label": "الذهاب إلى الإعدادات",
+          "desc": "فتح صفحة الإعدادات."
+        },
+        "result-down": {
+          "label": "تمييز النتيجة التالية",
+          "desc": "انقل التركيز إلى رابط النتيجة التالية."
+        },
+        "result-up": {
+          "label": "تمييز النتيجة السابقة",
+          "desc": "انقل التركيز إلى رابط النتيجة السابقة."
+        },
+        "result-open": {
+          "label": "فتح النتيجة المميزة",
+          "desc": "افتح النتيجة التي عليها التركيز حاليًا."
+        }
+      }
+    },
+    "restart": {
+      "heading": "إعادة التشغيل مطلوبة",
+      "modal-intro": "هذه الإضافات لا تعمل حتى إعادة تشغيل الخادم:",
+      "modal-note": "إعادة التشغيل توقف degoog لبضع ثوانٍ. يمكنك أيضًا إعادة التشغيل لاحقًا من هنا أو من قسم الخادم.",
+      "later": "ليس الآن",
+      "button": "إعادة تشغيل الخادم",
+      "restarting": "جارٍ إعادة التشغيل…"
+    },
+    "about": {
+      "heading": "حول"
+    },
+    "ext-filter": {
+      "search-engines": "ابحث في المحركات",
+      "search-plugins": "ابحث في الإضافات",
+      "search-transports": "ابحث في وسائل النقل",
+      "search-clear-aria": "مسح البحث",
+      "filters": "عوامل التصفية",
+      "status-aria": "الحالة",
+      "status-any": "أي حالة",
+      "status-on": "مفعّل ({count})",
+      "status-off": "معطّل ({count})",
+      "types-aria": "النوع",
+      "all": "الكل",
+      "engines-one": "محرك واحد",
+      "engines-many": "{count} من المحركات",
+      "sub-matching": "المطابقة لـ “{q}”",
+      "sub-on": "المفعّلة",
+      "sub-off": "المعطّلة",
+      "clear": "مسح",
+      "clear-filters": "مسح عوامل التصفية",
+      "plugins-one": "إضافة واحدة",
+      "plugins-many": "{count} من الإضافات",
+      "transports-one": "وسيلة نقل واحدة",
+      "transports-many": "{count} من وسائل النقل",
+      "no-match-query": "لا شيء يطابق “{q}”.",
+      "no-match-filters": "لا شيء يطابق عوامل التصفية هذه."
+    }
+  },
+  "leak-guard": {
+    "title": "حُظر لحماية عنوان IP الخاص بك",
+    "intro": "هذا الخادم لا يسمح لمتصفحك بالتواصل مع مواقع أخرى مباشرة. أُوقفت هذه الطلبات:",
+    "kind-img-src": "صورة",
+    "kind-media-src": "وسائط",
+    "kind-font-src": "خط",
+    "kind-script-src": "سكربت",
+    "kind-script-src-elem": "سكربت",
+    "kind-style-src": "ورقة أنماط",
+    "kind-style-src-elem": "ورقة أنماط",
+    "kind-connect-src": "اتصال",
+    "kind-frame-src": "صفحة مضمّنة",
+    "kind-child-src": "صفحة مضمّنة",
+    "kind-worker-src": "عامل خلفي",
+    "kind-default-src": "طلب",
+    "from": "طلبه {source}",
+    "from-page": "طلبته الصفحة",
+    "outro": "إذا أضافته إحدى الإضافات، فعطّل الإضافة أو تواصل مع مطوّرها. وإذا كان من degoog نفسه، فيُرجى الإبلاغ عنه.",
+    "report": "أبلغ عنه",
+    "close": "فهمت",
+    "console-reported": "[degoog] تم تحميل {url} ({kind}) مباشرة من {host}، مما يكشف عنوان IP الخاص بك لذلك المضيف. إذا أضافته إحدى الإضافات، فعطّل الإضافة أو تواصل مع مطوّرها. وإذا كان من degoog نفسه، فيُرجى الإبلاغ عنه على {reportUrl}.",
+    "console-blocked": "[degoog] تم حظر {url} ({kind}) من {host} حتى لا يتمكن من رؤية عنوان IP الخاص بك.",
+    "continue": "المتابعة على أي حال",
+    "continue-hint": "المتابعة على أي حال تسمح بمرور هذه الطلبات لبقية جلسة هذا المتصفح وتعيد تحميل الصفحة.",
+    "kind-webrtc": "اتصال من نظير إلى نظير (WebRTC)",
+    "webrtc-no-servers": "اتصال مباشر قد يكشف عنوان IP الخاص بك"
+  },
+  "privacy-policy": {
+    "title": "سياسة الخصوصية",
+    "loading": "جارٍ التحميل…",
+    "error": "تعذّر تحميل سياسة الخصوصية."
+  },
+  "search-image": {
+    "title": "البحث بالصور",
+    "pick": "البحث باستخدام صورة",
+    "remove": "إزالة الصورة",
+    "refine": "أضف كلمات لتضييق النتائج",
+    "drop-title": "أفلت صورة للبحث بها",
+    "drop-hint": "أو الصق صورة، أو استخدم زر العدسة",
+    "not-image": "هذا الملف ليس صورة",
+    "read-failed": "تعذّرت قراءة هذه الصورة، جرّب صورة أخرى",
+    "crop": "اقتصاص الصورة",
+    "crop-title": "البحث في جزء من الصورة",
+    "crop-hint": "اسحب الزوايا، أو حرّك المربع، أو ارسم مربعًا جديدًا. مفاتيح الأسهم تحرّكه، و Shift مع الأسهم يغيّر حجمه.",
+    "crop-area": "منطقة الاقتصاص",
+    "crop-reset": "الصورة كاملة",
+    "crop-cancel": "إلغاء",
+    "crop-search": "بحث"
+  },
+  "daily-logo": {
+    "credit-prefix": "شعار مناسبة اليوم من تصميم:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "كل نقاط وصول HTTP التي يجيب عنها degoog {version}، بما فيها التي تضيفها إضافاتك. الطلبات حقيقية: تصل إلى هذا الخادم بجلسة إعداداتك، فالحذف يحذف فعلًا.",
+      "options-heading": "الخيارات",
+      "options-desc": "صفِّ القائمة واختر مصدر الطلبات.",
+      "filter": "تصفية",
+      "filter-placeholder": "المسار أو الطريقة أو الملخص أو الإضافة",
+      "source": "المصدر",
+      "source-all": "كل شيء",
+      "source-core": "النواة",
+      "source-plugin": "الإضافات",
+      "source-engine": "المحركات",
+      "source-plugin-desc": "المسارات التي تعلنها الإضافة {id}.",
+      "source-engine-desc": "المسارات التي يعلنها المحرك {id}.",
+      "source-uovadipasqua-desc": "المسارات التي تعلنها المفاجأة المخفية {id}.",
+      "paesant-test": "الإرسال كزائر",
+      "paesant-test-desc": "استبعد جلسة إعداداتك ومفتاح API، لترى ما يحصل عليه من لا يملكهما.",
+      "use-api-key": "إرسال مفتاح API",
+      "use-api-key-desc": "أضف مفتاح API كرمز Bearer في المسارات التي تقبله.",
+      "access-public": "عام",
+      "access-public-desc": "يستطيع أي شخص استدعاؤه.",
+      "access-admin": "المسؤول",
+      "access-admin-desc": "يحتاج إلى جلسة إعدادات.",
+      "access-api-key": "مفتاح API",
+      "access-api-key-desc": "مفتوح، ما لم يكن مفتاح API مطلوبًا لهذا النوع من المسارات.",
+      "destructive": "مُدمِّر",
+      "destructive-title": "إرسال هذا الطلب؟",
+      "destructive-confirm": "{method} {path} يحذف بيانات على هذا الخادم أو يستبدلها، ولا يمكن التراجع عن ذلك.",
+      "disabled": "معطّل",
+      "undocumented": "بلا مخطط",
+      "undocumented-desc": "هذه الإضافة لا تصف هذا المسار بعد، املأ الطلب يدويًا.",
+      "extra-query": "سلسلة استعلام إضافية",
+      "extra-query-desc": "تُلحق كما هي، للمعاملات التي لا يسردها النموذج.",
+      "body": "جسم الطلب",
+      "copy-curl": "نسخ كأمر curl",
+      "curl-copied": "تم نسخ أمر curl، مع استبدال الأسرار بقيم مؤقتة",
+      "curl-copy-failed": "تعذّر نسخ أمر curl",
+      "send": "إرسال",
+      "stop": "إيقاف",
+      "no-matches": "لا شيء يطابق عامل التصفية هذا.",
+      "no-content-type": "بلا نوع محتوى",
+      "truncated": "مقتطع، الاستجابة أطول من هذا.",
+      "stream-closed": "أُغلق البث.",
+      "stream-stopped": "أُوقف البث.",
+      "request-cancelled": "أُلغي الطلب.",
+      "request-failed": "لم يتلقَّ الطلب أي استجابة.",
+      "redirect-opaque": "أجاب الخادم بإعادة توجيه. تخفي المتصفحات وجهتها.",
+      "empty-response": "لا يوجد محتوى.",
+      "binary-response": "{size} بايت من البيانات الثنائية.",
+      "download": "تنزيل",
+      "load-disabled": "ساحة تجربة الواجهة البرمجية معطّلة. فعّلها من قسم الخادم، تحت مفتاح API.",
+      "load-failed": "تعذّر تحميل فهرس الواجهة البرمجية.",
+      "eggs-unlocked": "تم فتح المفاجآت المخفية"
+    },
+    "groups": {
+      "search": {
+        "title": "البحث",
+        "desc": "البحث، وإعادة المحاولة، والبث المباشر، والاقتراحات، والتبويبات، ولوحات الخانات."
+      },
+      "commands": {
+        "title": "الأوامر",
+        "desc": "أوامر Bang، من نوع !help و !ip و !uuid."
+      },
+      "extensions": {
+        "title": "الإضافات",
+        "desc": "الإضافات المثبّتة، وإعداداتها، والسمات، والاختصارات، وطبقات التوافق."
+      },
+      "store": {
+        "title": "المتجر",
+        "desc": "المستودعات، والتثبيت، والتحديثات، وإلغاء التثبيت."
+      },
+      "indexer": {
+        "title": "المفهرس",
+        "desc": "الإحصاءات، والتصفّح، والتصدير، والاستيراد، ومسح الفهرس المحلي."
+      },
+      "settings": {
+        "title": "الإعدادات",
+        "desc": "إعدادات الخادم، والمصادقة، والنسخ الاحتياطية، والوكلاء، والاختصارات، وإعادة التشغيل."
+      },
+      "media": {
+        "title": "الوسائط",
+        "desc": "وكلاء الصور والأيقونات المفضلة الموقّعة، والشعارات اليومية."
+      },
+      "misc": {
+        "title": "أخرى",
+        "desc": "كل ما لا يناسب أي مكان آخر."
+      },
+      "easter-eggs": {
+        "title": "المفاجآت المخفية",
+        "desc": "لقد وجدتها. أحسنت."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "حقيقة عشوائية عن تشاك نوريس. صحيحة على الأرجح."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "حذف اختصار مخصص كتبته"
+      },
+      "delete-store-repos": {
+        "summary": "إزالة مستودع متجر مجتمعي"
+      },
+      "delete-store-untracked": {
+        "summary": "حذف مجلد إضافة لا يتتبّعه المتجر"
+      },
+      "get-command": {
+        "summary": "تشغيل أمر Bang"
+      },
+      "get-commands": {
+        "summary": "سرد كل أوامر Bang وأسمائها المستعارة"
+      },
+      "get-compat-layer-engines": {
+        "summary": "سرد المحركات التي يمكن لطبقة توافق تثبيتها"
+      },
+      "get-engines": {
+        "summary": "سرد المحركات مع إعداداتها الافتراضية وإعدادات Bang الافتراضية"
+      },
+      "get-extensions": {
+        "summary": "سرد الإضافات المثبّتة، مجمّعة حسب النوع"
+      },
+      "get-extensions-id-readme": {
+        "summary": "قراءة ملف README لإضافة"
+      },
+      "get-indexer-export": {
+        "summary": "تنزيل نوع من المفهرس كملف قاعدة بيانات"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "تنزيل جزء واحد من تصدير جارٍ للمفهرس"
+      },
+      "get-indexer-rows": {
+        "summary": "تصفّح الصفوف المفهرسة"
+      },
+      "get-indexer-sample": {
+        "summary": "أخذ عينة من بضعة صفوف من نوع في المفهرس"
+      },
+      "get-indexer-stats": {
+        "summary": "إجماليات المفهرس وحجم قاعدة البيانات"
+      },
+      "get-indexer-types": {
+        "summary": "سرد أنواع النتائج المفهرسة"
+      },
+      "get-logos-image-date-id": {
+        "summary": "تقديم صورة شعار يومي مخزّنة مؤقتًا"
+      },
+      "get-lucky": {
+        "summary": "الانتقال مباشرة إلى النتيجة الأولى"
+      },
+      "get-plugins-styles-css": {
+        "summary": "ورقة الأنماط المجمّعة لكل الإضافات المفعّلة"
+      },
+      "get-privacy-policy": {
+        "summary": "سياسة خصوصية الخادم بتنسيق Markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "تقديم أيقونة مفضلة موقّعة عبر الوكيل"
+      },
+      "get-proxy-image": {
+        "summary": "تقديم صورة موقّعة عبر الوكيل"
+      },
+      "get-rate-limit-test": {
+        "summary": "التحقق من وضعك الحالي في تحديد المعدل (عند تفعيل سجل التصحيح فقط)"
+      },
+      "get-search": {
+        "summary": "البحث في كل المحركات المفعّلة والحصول على نتائج مدمجة"
+      },
+      "get-search-bar-actions": {
+        "summary": "الأزرار التي تضيفها الإضافات إلى شريط البحث"
+      },
+      "get-search-retry": {
+        "summary": "إعادة محاولة محرك واحد لاستعلام"
+      },
+      "get-search-stream": {
+        "summary": "البحث مع بث النتائج فور رد كل محرك"
+      },
+      "get-search-tabs": {
+        "summary": "سرد التبويبات المعروضة في صفحة النتائج"
+      },
+      "get-server-settings": {
+        "summary": "ما إذا كان يجب إظهار معالج الإعداد"
+      },
+      "get-settings-api-key": {
+        "summary": "قراءة مفتاح API وما يتيحه"
+      },
+      "get-settings-api-playground": {
+        "summary": "الفهرس الذي بُنيت منه ساحة التجربة هذه"
+      },
+      "get-settings-appearance": {
+        "summary": "السمة الافتراضية للخادم"
+      },
+      "get-settings-auth": {
+        "summary": "ما إذا كانت الإعدادات تحتاج كلمة مرور وما إذا كنت مسجّل الدخول"
+      },
+      "get-settings-auth-callback": {
+        "summary": "نقطة العودة لعملية تسجيل دخول عبر برمجية وسيطة"
+      },
+      "get-settings-default-engines": {
+        "summary": "قراءة مفاتيح تفعيل المحركات الافتراضية للخادم"
+      },
+      "get-settings-export": {
+        "summary": "تنزيل نسخة احتياطية من كل الإعدادات"
+      },
+      "get-settings-general": {
+        "summary": "قراءة كل إعدادات الخادم"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "عناوين IP التي حظرها فخ الروبوتات"
+      },
+      "get-settings-languages": {
+        "summary": "اللغات المعروضة في عوامل تصفية البحث"
+      },
+      "get-settings-logos": {
+        "summary": "حالة شعار اليوم"
+      },
+      "get-settings-restart-state": {
+        "summary": "ما إذا كانت هناك إعادة تشغيل معلّقة وسببها"
+      },
+      "get-settings-shortcuts": {
+        "summary": "ارتباطات اختصارات لوحة المفاتيح والاختصارات المخصصة"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "شيفرة مبدئية لاختصار مخصص جديد"
+      },
+      "get-settings-streaming": {
+        "summary": "إعدادات البث المباشر والتمرير اللانهائي"
+      },
+      "get-settings-tab-order": {
+        "summary": "ترتيب تبويبات النتائج"
+      },
+      "get-settings-update-check": {
+        "summary": "أحدث إصدار من degoog على GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "حالة الاتصال بـ Valkey"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "تقديم وحدة اختصار إلى المتصفح"
+      },
+      "get-store-installed": {
+        "summary": "الإضافات المثبّتة عبر المتجر"
+      },
+      "get-store-items": {
+        "summary": "كل العناصر من كل مستودعات المتجر"
+      },
+      "get-store-items-reposlug": {
+        "summary": "العناصر من مستودع متجر واحد"
+      },
+      "get-store-repos": {
+        "summary": "سرد مستودعات المتجر"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "تحديث كل المستودعات مع بث التقدم"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "تقديم صورة من مستودع متجر"
+      },
+      "get-store-repos-status": {
+        "summary": "المستودعات التي لديها تحديثات بانتظارها"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "تقديم لقطة شاشة لعنصر في المتجر"
+      },
+      "get-store-update-all-stream": {
+        "summary": "تحديث كل الإضافات مع بث التقدم"
+      },
+      "get-suggest": {
+        "summary": "اقتراحات الإكمال التلقائي من كل المزوّدين"
+      },
+      "get-suggest-opensearch": {
+        "summary": "الإكمال التلقائي بتنسيق OpenSearch الذي تستخدمه المتصفحات"
+      },
+      "get-tab-search": {
+        "summary": "البحث في تبويب إضافة واحد"
+      },
+      "get-themes": {
+        "summary": "سرد السمات والسمة النشطة"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "مفاجآت مخفية تحفظ حالتها في المتصفح"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "المفاجآت المخفية التي يفعّلها استعلام"
+      },
+      "get-whodis": {
+        "summary": "من هذا؟"
+      },
+      "patch-server-settings": {
+        "summary": "تشغيل معالج الإعداد أو إيقافه"
+      },
+      "post-cache-clear": {
+        "summary": "مسح نطاق من ذاكرة التخزين المؤقت"
+      },
+      "post-command": {
+        "summary": "تشغيل أمر Bang، من جسم JSON"
+      },
+      "post-compat-layer-add": {
+        "summary": "إضافة محرك إلى طبقة توافق من الشيفرة المصدرية"
+      },
+      "post-compat-layer-install": {
+        "summary": "تثبيت محرك من طبقة توافق"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "إلغاء تثبيت محرك طبقة توافق"
+      },
+      "post-compat-layer-update": {
+        "summary": "تحديث محرك طبقة توافق"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "تحميل الخيارات لإعداد ديناميكي في إضافة"
+      },
+      "post-extensions-id-settings": {
+        "summary": "حفظ إعدادات إضافة"
+      },
+      "post-extensions-id-upload": {
+        "summary": "رفع ملف لإعداد في إضافة"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "اختبار وسيلة نقل على example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "جلب أيقونة مفضلة جديدة لنطاق"
+      },
+      "post-indexer-clear": {
+        "summary": "مسح الفهرس بالكامل"
+      },
+      "post-indexer-export-end": {
+        "summary": "إغلاق جلسة تصدير للمفهرس"
+      },
+      "post-indexer-export-start": {
+        "summary": "بدء تصدير مجزّأ للمفهرس"
+      },
+      "post-indexer-import": {
+        "summary": "استيراد ملف قاعدة بيانات للمفهرس دفعة واحدة"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "إرسال جزء واحد من استيراد مجزّأ"
+      },
+      "post-indexer-import-complete": {
+        "summary": "إنهاء استيراد مجزّأ ودمجه"
+      },
+      "post-indexer-import-start": {
+        "summary": "بدء استيراد مجزّأ للمفهرس"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "حذف صفوف مفهرسة محددة"
+      },
+      "post-lucky": {
+        "summary": "الانتقال مباشرة إلى النتيجة الأولى، من نموذج"
+      },
+      "post-search": {
+        "summary": "البحث في كل المحركات المفعّلة، من جسم JSON أو نموذج"
+      },
+      "post-search-retry": {
+        "summary": "إعادة محاولة محرك واحد، من جسم JSON"
+      },
+      "post-search-stream": {
+        "summary": "بحث مع بث مباشر، من جسم JSON"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "إنشاء مفتاح API جديد"
+      },
+      "post-settings-auth": {
+        "summary": "تسجيل الدخول إلى الإعدادات بكلمة مرور"
+      },
+      "post-settings-default-engines": {
+        "summary": "حفظ مفاتيح تفعيل المحركات الافتراضية للخادم"
+      },
+      "post-settings-domain-action": {
+        "summary": "حظر نطاق أو إعادة توجيهه أو تقييمه"
+      },
+      "post-settings-field": {
+        "summary": "حفظ إعداد واحد للخادم"
+      },
+      "post-settings-general": {
+        "summary": "حفظ عدة إعدادات للخادم دفعة واحدة"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "حظر عنوان IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "رفع الحظر عن عنوان IP"
+      },
+      "post-settings-import": {
+        "summary": "استعادة الإعدادات من نسخة احتياطية"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "جلب شعار اليوم مجددًا"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "اختبار استجابة الوكلاء والإبلاغ عن عناوين IP الخارجة منها"
+      },
+      "post-settings-proxy-test": {
+        "summary": "اختبار إعداد الوكيل قبل حفظه"
+      },
+      "post-settings-restart": {
+        "summary": "إعادة تشغيل الخادم"
+      },
+      "post-settings-shortcuts": {
+        "summary": "حفظ ارتباطات اختصارات لوحة المفاتيح"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "حفظ شيفرة اختصار مخصص"
+      },
+      "post-settings-sync": {
+        "summary": "نشر الإعدادات الافتراضية للخادم للزوار"
+      },
+      "post-settings-tab-order": {
+        "summary": "حفظ ترتيب تبويبات النتائج"
+      },
+      "post-slots": {
+        "summary": "اللوحات التي تعرضها الإضافات حول النتائج"
+      },
+      "post-slots-glance": {
+        "summary": "لوحة النظرة السريعة أعلى النتائج"
+      },
+      "post-store-install": {
+        "summary": "تثبيت إضافة من المتجر"
+      },
+      "post-store-repos": {
+        "summary": "إضافة مستودع متجر مجتمعي"
+      },
+      "post-store-repos-beta": {
+        "summary": "متابعة الفرع التجريبي لمستودع أو تركه"
+      },
+      "post-store-repos-refresh": {
+        "summary": "تحديث مستودع واحد أو كل المستودعات"
+      },
+      "post-store-uninstall": {
+        "summary": "إلغاء تثبيت إضافة من المتجر"
+      },
+      "post-store-update": {
+        "summary": "تحديث إضافة من المتجر"
+      },
+      "post-store-update-all": {
+        "summary": "تحديث كل إضافات المتجر"
+      },
+      "post-suggest": {
+        "summary": "اقتراحات الإكمال التلقائي، من جسم JSON"
+      },
+      "post-tab-search": {
+        "summary": "البحث في تبويب إضافة واحد، من جسم JSON"
+      },
+      "post-theme-active": {
+        "summary": "تبديل السمة النشطة"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "المفاجآت المخفية التي يفعّلها استعلام، من جسم JSON"
+      }
+    },
+    "fields": {
+      "bangs": "معرّفات المحركات المسموح بها كأوامر Bang للمحركات، مفصولة بفواصل",
+      "cache-scope": "ذاكرة التخزين المؤقت المراد مسحها",
+      "chunk-end": "إزاحة البايت التي يتوقف عندها، غير شاملة",
+      "chunk-start": "إزاحة البايت التي يبدأ منها",
+      "command": "الأمر كاملًا، بما فيه Bang",
+      "compat-code": "رمز المحرك من قائمة طبقة التوافق",
+      "compat-layer": "طبقة التوافق",
+      "compat-source": "الشيفرة المصدرية للمحرك أو رابطها",
+      "confirm": "يجب أن تكون true، إنها قفل أمان",
+      "date-from": "بداية نطاق تاريخ مخصص",
+      "date-to": "نهاية نطاق تاريخ مخصص",
+      "default-engines": "معرّف المحرك مع حالة التفعيل، أو خريطة لأنواع البحث مع حالة التفعيل",
+      "domain": "اسم مضيف",
+      "domain-action": "ما يجب فعله بالنطاق",
+      "domain-score": "التقييم الذي يُعطى للنطاق، عند التقييم",
+      "domain-target": "إلى أين يُرسل النطاق، عند الاستبدال",
+      "engine-name": "اسم المحرك أو معرّفه",
+      "engine-toggle": "أي معرّف محرك قيمته false يعطّل ذلك المحرك في هذا الطلب",
+      "engines": "معرّفات المحركات المراد استخدامها، اتركها لاستخدام الإعدادات الافتراضية للخادم",
+      "extension-id": "المعرّف القانوني للإضافة، اسم المجلد مع النوع",
+      "extension-settings": "مفاتيح الإعدادات وقيمها، كما يعرّفها مخطط الإضافة",
+      "extension-type": "إرجاع هذا النوع من الإضافات فقط",
+      "folder-name": "اسم المجلد داخل دليل البيانات",
+      "fresh": "عيّنها إلى 1 لتخطي الإجابة المخزّنة مؤقتًا",
+      "image": "الصورة المراد البحث بها، كرابط data URL",
+      "image-query": "وصف نصي للصورة، يتخطى أداة الوصف",
+      "img-color": "عامل تصفية لون الصورة",
+      "img-layout": "عامل تصفية تخطيط الصورة",
+      "img-size": "عامل تصفية حجم الصورة",
+      "img-type": "عامل تصفية نوع الصورة",
+      "index-chunk": "البايتات الخام لهذا الجزء",
+      "index-file": "ملف قاعدة بيانات مُصدَّر من مفهرس",
+      "index-filter": "نص للمطابقة في الاستعلامات والروابط والعناوين",
+      "index-row-id": "معرّف الصف",
+      "index-rows": "الصفوف المراد حذفها",
+      "index-session": "معرّف الجلسة من استدعاء البدء",
+      "index-type": "نوع النتيجة المفهرسة",
+      "ip": "عنوان IPv4 أو IPv6",
+      "item-folder": "اسم مجلد العنصر",
+      "item-path": "مسار العنصر داخل المستودع",
+      "lang": "رمز اللغة",
+      "limit": "عدد الصفوف المراد إرجاعها",
+      "logo-date": "يوم الشعار",
+      "logo-id": "معرّف الشعار",
+      "page": "صفحة النتائج",
+      "password": "إحدى كلمات مرور الإعدادات",
+      "proxy-enabled": "ما إذا كان الوكيل مفعّلًا، بقيمة true أو false",
+      "proxy-signature": "التوقيع الذي أصدره الخادم لهذا الرابط",
+      "proxy-url": "الرابط المراد جلبه عبر الوكيل",
+      "proxy-url-lines": "روابط الوكلاء، واحد في كل سطر",
+      "proxy-urls": "روابط الوكلاء المراد اختبار استجابتها",
+      "q": "استعلام البحث",
+      "region": "رمز المنطقة",
+      "repo-asset-path": "مسار الملف داخل المستودع",
+      "repo-beta": "متابعة الفرع التجريبي",
+      "repo-slug": "الاسم المختصر للمستودع، كما يظهر في قائمة المستودعات",
+      "repo-url": "رابط git للمستودع",
+      "safe-mode": "مستوى البحث الآمن",
+      "screenshot-file": "اسم ملف لقطة الشاشة",
+      "sealed-results": "نتائج من استجابة بحث، مع بقاء أختامها سليمة",
+      "search-type": "نوع البحث، وهو أيضًا التبويب",
+      "searx-format": "الإجابة بتنسيق JSON الخاص بـ SearXNG، عندما تكون واجهة SearX البرمجية مفعّلة",
+      "setting-key": "مفتاح الإعداد من مخطط الإضافة",
+      "setting-name": "مفتاح إعداد الخادم",
+      "setting-value": "القيمة كنص",
+      "settings-backup": "ملف نسخة احتياطية كما صُدِّر",
+      "settings-map": "مفاتيح إعدادات الخادم وقيمها",
+      "shortcut-bindings": "معرّف الاختصار مع ارتباط المفاتيح",
+      "shortcut-id": "معرّف الاختصار المخصص",
+      "shortcut-module": "ملف وحدة الاختصار، المعرّف مع .js",
+      "shortcut-name": "اسم الاختصار",
+      "shortcut-source": "الشيفرة المصدرية لوحدة JavaScript",
+      "slots-accept": "طلب JSON أو بث من اللوحات",
+      "store-type": "نوع الإضافة",
+      "synced-defaults": "مفاتيح تفضيلات الزوار وقيمها الافتراضية في الخادم",
+      "tab-id": "معرّف التبويب من قائمة تبويبات البحث",
+      "tab-order": "معرّفات التبويبات بترتيب العرض",
+      "theme-id": "معرّف السمة، null للسمة المدمجة",
+      "time": "النطاق الزمني",
+      "transport-name": "معرّف وسيلة النقل",
+      "transport-settings": "إعدادات وسيلة نقل غير محفوظة للاختبار بها",
+      "upload-file": "الملف",
+      "wizard": "إظهار معالج الإعداد"
+    }
+  }
+}
