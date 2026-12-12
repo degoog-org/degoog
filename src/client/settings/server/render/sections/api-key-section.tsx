@@ -59,5 +59,12 @@ export const ApiKeySection = (): JSX.Element => (
         desc={t("settings-page.server.api-key-suggest-tooltip")}
       />
     </SettingGroup>
+    <SettingGroup>
+      <SettingSwitchRow
+        id="settings-api-playground-enabled"
+        label={t("settings-page.server.api-playground-enable")}
+        desc={t("settings-page.server.api-playground-desc")}
+      />
+    </SettingGroup>
   </ServerSection>
 );

@@ -7,27 +7,42 @@ import {
 } from "../../extensions/uovadipasqua/registry";
 import { logger } from "../../utils/logger";
 import { routeSuffix } from "../../utils/net/route-path";
-import { readObjectBody } from "../../utils/hono";
-import { publicBodyLimit } from "../_guards";
+import { readObjectBody } from "../../utils/net/hono";
+import { openRouteGate, publicBodyLimit } from "../_guards";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { EGG_MATCH_BODY, EGG_MATCH_QUERY } from "../../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
-router.get("/api/uovadipasqua/client-storage", (c) => {
-  const bindings = listUovadipasquaClientStorageBindings();
-  return c.json({ bindings });
-});
+router.get(
+  "/api/uovadipasqua/client-storage",
+  apiDoc({ access: "public", response: "json" }),
+  (c) => {
+    const bindings = listUovadipasquaClientStorageBindings();
+    return c.json({ bindings });
+  },
+);
 
-router.get("/api/uovadipasqua/match", (c) => {
-  const query = c.req.query("q") ?? "";
-  const matches = matchUovadipasqua(query);
-  return c.json({ matches });
-});
+router.get(
+  "/api/uovadipasqua/match",
+  apiDoc({ access: "public", query: EGG_MATCH_QUERY, response: "json" }),
+  (c) => {
+    const query = c.req.query("q") ?? "";
+    const matches = matchUovadipasqua(query);
+    return c.json({ matches });
+  },
+);
 
-router.post("/api/uovadipasqua/match", publicBodyLimit, async (c) => {
-  const body = await readObjectBody<{ query?: unknown }>(c);
-  const query = typeof body?.query === "string" ? body.query : "";
-  return c.json({ matches: matchUovadipasqua(query) });
-});
+router.post(
+  "/api/uovadipasqua/match",
+  apiDoc({ access: "public", body: EGG_MATCH_BODY, response: "json" }),
+  publicBodyLimit,
+  async (c) => {
+    const body = await readObjectBody<{ query?: unknown }>(c);
+    const query = typeof body?.query === "string" ? body.query : "";
+    return c.json({ matches: matchUovadipasqua(query) });
+  },
+);
 
 const CONTENT_TYPES: Record<string, string> = {
   js: "application/javascript",
@@ -46,8 +61,10 @@ router.all("/api/uovadipasqua/:id/*", async (c) => {
   const method = c.req.method.toLowerCase();
   const route = findUovadipasquaRoute(id, method, suffix);
   if (!route) return c.notFound();
+  const gate = await openRouteGate(c, route, `${method} /api/uovadipasqua/${id}${suffix}`);
+  if (gate instanceof Response) return gate;
   try {
-    const res = await route.handler(c.req.raw);
+    const res = await route.handler(c.req.raw, gate);
     return new Response(res.body, {
       status: res.status,
       statusText: res.statusText,

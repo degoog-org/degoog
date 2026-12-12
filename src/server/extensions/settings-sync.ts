@@ -11,7 +11,7 @@ import {
   mergeDefaults,
   type SettingValue,
 } from "../utils/settings/plugin-settings";
-import type { SettingField } from "../../shared/setting-field";
+import type { SettingField } from "../../shared/settings/setting-field";
 import { reconfigureManifestEngines } from "./engines/catalog";
 import { engineFullSchema } from "./engines/engine-settings";
 import { applyFaviconSettings } from "./favicon/registry";

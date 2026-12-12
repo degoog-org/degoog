@@ -57,9 +57,6 @@ export const getEnabledPluginCss = async (): Promise<string> => {
   return parts.join("\n");
 };
 
-export const pluginCssVersion = (css: string): string =>
-  createHash("sha256").update(css).digest("hex").slice(0, 12);
-
 export function getPluginScriptFolders(): string[] {
   return Array.from(scriptFolderSource.keys());
 }
@@ -82,11 +79,10 @@ export function getScriptFolderSource(
   return scriptFolderSource.get(folder) ?? null;
 }
 
-import { createHash } from "crypto";
 import { existsSync } from "fs";
 import { join } from "path";
 import type { PluginContext } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
 import { outgoingFetch } from "../net/outgoing";
@@ -106,7 +102,7 @@ type PluginLike = {
 
 const _initedPlugins = new WeakSet<object>();
 
-const PLUGIN_API_PREFIX = "/api/plugin";
+export const PLUGIN_API_PREFIX = "/api/plugin";
 
 const buildApiBase = (pluginId: string): string =>
   `${PLUGIN_API_PREFIX}/${pluginId}`;

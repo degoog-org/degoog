@@ -1,6 +1,6 @@
 import { describe, expect, test, afterEach } from "bun:test";
 import { matchField } from "../../../src/server/utils/extension-support/translation-circuit";
-import { getLocale } from "../../../src/server/utils/hono";
+import { getLocale } from "../../../src/server/utils/net/hono";
 
 const mockCtx = (acceptLang?: string) =>
   ({

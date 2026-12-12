@@ -1,7 +1,7 @@
 import { ListSubField } from "./list-sub-field";
 import { rowSummary, type ListRow } from "./list-field-data";
-import type { SettingField } from "../../../../../shared/setting-field";
-import { isFieldVisible } from "../../../../../shared/visible-when";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
+import { isFieldVisible } from "../../../../../shared/settings/visible-when";
 
 const t = window.scopedT("core");
 
@@ -32,14 +32,14 @@ export const ListFieldRow = ({
           class="ext-list-row-edit"
           aria-label={t("settings-page.modal.field-edit-aria")}
         >
-          ✎
+          <i class="fa-solid fa-pen-to-square"></i>
         </button>
         <button
           type="button"
           class="ext-list-row-remove"
           aria-label={t("settings-page.modal.field-remove-aria")}
         >
-          ×
+          <i class="fa-solid fa-trash"></i>
         </button>
       </div>
       <div class="ext-list-row-editor" hidden={true}>

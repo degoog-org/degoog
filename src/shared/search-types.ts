@@ -37,13 +37,13 @@ export interface EngineTiming {
   httpStatus?: number;
 }
 
-const _answered = (timing: EngineTiming): boolean =>
+export const engineAnswered = (timing: EngineTiming): boolean =>
   timing.resultCount > 0 && (!timing.status || timing.status === "ok");
 
 type SortableTiming = EngineTiming & { emitting?: unknown };
 
 const _sortGroup = (timing: SortableTiming): number =>
-  timing.emitting ? 1 : _answered(timing) ? 0 : 2;
+  timing.emitting ? 1 : engineAnswered(timing) ? 0 : 2;
 
 export const compareEngineTimings = (a: SortableTiming, b: SortableTiming): number =>
   _sortGroup(a) - _sortGroup(b) || a.time - b.time;
@@ -57,6 +57,16 @@ export enum SlotPanelPosition {
   KnowledgePanel = "knowledge-panel",
   AtAGlance = "at-a-glance",
 }
+
+export const GLANCE_CONTAINER_ID = "at-a-glance";
+
+export const SLOT_CONTAINER_IDS: Readonly<Record<string, string>> = {
+  [SlotPanelPosition.FullWidthAboveResults]: "slot-full-width-above-results",
+  [SlotPanelPosition.AboveResults]: "slot-above-results",
+  [SlotPanelPosition.BelowResults]: "slot-below-results",
+  [SlotPanelPosition.AboveSidebar]: "slot-above-sidebar",
+  [SlotPanelPosition.BelowSidebar]: "slot-below-sidebar",
+};
 
 export interface SlotPanel {
   id: string;
@@ -84,18 +94,42 @@ export interface SearchResponse {
 }
 
 export const DEFAULT_SEARCH_TYPE = "web";
-const IMAGE_SEARCH_TYPE = "images";
+export const IMAGE_SEARCH_TYPE = "images";
 
-const TAB_ENGINE_PREFIX = "tab:engine:";
-const ENGINE_PREFIX = "engine:";
+export const TAB_TYPE_PREFIX = "tab:";
+export const ENGINE_TAB_PREFIX = "engine:";
+const TAB_ENGINE_PREFIX = `${TAB_TYPE_PREFIX}${ENGINE_TAB_PREFIX}`;
 
-export const resolveBuiltinSearchType = (type: string): string => {
-  if (type.startsWith(TAB_ENGINE_PREFIX)) {
-    return type.slice(TAB_ENGINE_PREFIX.length);
-  }
-  if (type.startsWith(ENGINE_PREFIX)) return type.slice(ENGINE_PREFIX.length);
-  return type;
-};
+export const isTabType = (type: string): boolean =>
+  type.startsWith(TAB_TYPE_PREFIX);
+
+export const toTabType = (tabId: string): string =>
+  `${TAB_TYPE_PREFIX}${tabId}`;
+
+export const stripTabTypePrefix = (type: string): string =>
+  isTabType(type) ? type.slice(TAB_TYPE_PREFIX.length) : type;
+
+export const isEngineTabId = (tabId: string): boolean =>
+  tabId.startsWith(ENGINE_TAB_PREFIX);
+
+export const toEngineTabId = (engineType: string): string =>
+  `${ENGINE_TAB_PREFIX}${engineType}`;
+
+export const stripEngineTabPrefix = (tabId: string): string =>
+  isEngineTabId(tabId) ? tabId.slice(ENGINE_TAB_PREFIX.length) : tabId;
+
+export const toEngineTabType = (engineType: string): string =>
+  `${TAB_ENGINE_PREFIX}${engineType}`;
+
+export const stripEngineTabType = (type: string): string =>
+  type.startsWith(TAB_ENGINE_PREFIX)
+    ? type.slice(TAB_ENGINE_PREFIX.length)
+    : type;
+
+export const resolveBuiltinSearchType = (type: string): string =>
+  type.startsWith(TAB_ENGINE_PREFIX)
+    ? stripEngineTabType(type)
+    : stripEngineTabPrefix(type);
 
 export const isImageSearchType = (type: string): boolean =>
   resolveBuiltinSearchType(type) === IMAGE_SEARCH_TYPE;
@@ -125,4 +159,4 @@ export const slotRunsOn = (allowed: string[], type: string): boolean => {
 };
 
 export const primaryType = (types: string[]): string =>
-  types.length > 0 ? types[0] : "web";
+  types.length > 0 ? types[0] : DEFAULT_SEARCH_TYPE;

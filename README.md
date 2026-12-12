@@ -4,7 +4,7 @@
   <h1 align="center">degoog</h1><br/>
 </p>
 
-Search aggregator that queries multiple engines and shows results in one place. You can add custom search engines, bang-command plugins, slot plugins (query-triggered panels above/below results or in the sidebar), and transports (custom HTTP fetch strategies like curl, FlareSolverr, or your own). The dream would be to eventually have a user made marketplace for plugins/engines.
+Search aggregator that queries multiple engines and shows results in one place. You can add custom search engines, bang-command plugins, slot plugins (query-triggered panels above/below results or in the sidebar), and transports (custom HTTP fetch strategies like curl, FlareSolverr, or your own). The dream was to eventually have a user made marketplace for plugins/engines, and there's now a whole ecosystem of them, check out the [community extensions](https://degoog-org.github.io/community-extensions).
 
 Please check the [documentation](https://degoog-org.github.io/docs/) before raising issues, your questions may already have been answered.
 
@@ -22,7 +22,15 @@ Please check the [documentation](https://degoog-org.github.io/docs/) before rais
 ---
 
 <div align="center">
-  <img width="800" src="screenshots/home.png">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/home-dark.png">
+    <img width="800" src="screenshots/home-light.png">
+  </picture>
+  <br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/search-dark.png">
+    <img width="800" src="screenshots/search-light.png">
+  </picture>
 </div>
 
 ## Run
@@ -39,13 +47,13 @@ sudo chown -R 1000:1000 ./data
 
 Ready-to-use compose files live in [`docker-compose-examples/`](docker-compose-examples/). Pick the one that fits:
 
-| File | What it runs | When to use |
-| :--- | :----------- | :---------- |
-| [`simple.yml`](docker-compose-examples/simple.yml) | degoog only | Personal use, low-traffic |
-| [`valkey.yml`](docker-compose-examples/valkey.yml) | degoog + Valkey | Multi-replica or public instance with shared cache keeps settings and invalidation in sync |
-| [`postgres.yml`](docker-compose-examples/postgres.yml) | degoog + Postgres | Busy public instance with a large indexer - Postgres scales concurrent writes and FTS better than SQLite |
-| [`full.yml`](docker-compose-examples/full.yml) | degoog + Valkey + Postgres | High-traffic public instance - both shared cache and scalable indexer |
-| [`mcp.yml`](docker-compose-examples/mcp.yml) | degoog + [degoog-mcp](mcp/README.md) | Exposing Degoog to LLMs / MCP clients (Claude, Cursor, llama.cpp) next to the web UI |
+| File                                                   | What it runs                                             | When to use                                                                                              |
+| :----------------------------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| [`simple.yml`](docker-compose-examples/simple.yml)     | degoog only                                              | Personal use, low-traffic                                                                                |
+| [`valkey.yml`](docker-compose-examples/valkey.yml)     | degoog + Valkey                                          | Multi-replica or public instance with shared cache keeps settings and invalidation in sync               |
+| [`postgres.yml`](docker-compose-examples/postgres.yml) | degoog + Postgres                                        | Busy public instance with a large indexer - Postgres scales concurrent writes and FTS better than SQLite |
+| [`full.yml`](docker-compose-examples/full.yml)         | degoog + Valkey + Postgres                               | High-traffic public instance - both shared cache and scalable indexer                                    |
+| [`mcp.yml`](docker-compose-examples/mcp.yml)           | degoog + [degoog-mcp](https://github.com/degoog-org/mcp) | Exposing Degoog to LLMs / MCP clients (Claude, Cursor, llama.cpp) next to the web UI                     |
 
 </details>
 
@@ -95,8 +103,6 @@ WantedBy=default.target
 
 </details>
 
-</details>
-
 <details>
 <summary>Inline docker</summary>
 
@@ -105,6 +111,8 @@ WantedBy=default.target
 # an unlocked instance lets anyone install extensions, which runs code on the server.
 docker run -d --name degoog -p 4444:4444 -v ./data:/app/data -e DEGOOG_SETTINGS_PASSWORDS=changeme --restart unless-stopped ghcr.io/degoog-org/degoog:latest
 ```
+
+To keep the password out of the environment, put it in a file (a Docker or Kubernetes secret, for example) and set `DEGOOG_SETTINGS_PASSWORDS_FILE` to its path instead. The file holds the same comma-separated list. `DEGOOG_SETTINGS_PASSWORDS` wins if both are set.
 
 </details>
 
@@ -179,13 +187,25 @@ https://community-scripts.org/scripts/degoog
 
 ## Public instances
 
-Some amazing people around the web decided to make their degoog instances available for everyone to use, and they 100% deserve a shout-out! Check out the full list [here](./PUBLIC_INSTANCES.md)
+Some amazing people around the web decided to make their degoog instances available for everyone to use, and they 100% deserve a shout-out! Check out the full list [here](https://degoog-org.github.io/uptime)
 
 ## Store repositories
 
 Aside from the official store repo community members have been working hard on their own plugins and been sharing them with everyone who wants to enhance their degoog experience. **You can find a bunch of them [here](https://degoog-org.github.io/community-extensions)**.
 
 _**Note:** These have only been INITIALLY vetted, there is no way for me to keep an eye on them once they have been added to the community store repo. It's your own responsibility to make sure what you install on your system is safe._
+
+## Ecosystem
+
+degoog is the core, everything else lives in its own repo under [degoog-org](https://github.com/degoog-org).
+
+| repo                                                                      | what it is                                                                                                             |
+| :------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------- |
+| [community-extensions](https://degoog-org.github.io/community-extensions) | Showcase of store repos made by the community, add yours with a PR                                                     |
+| [mcp](https://github.com/degoog-org/mcp)                                  | Official MCP server, gives Claude, Cursor, llama.cpp and friends search tools backed by your own instance              |
+| [cli](https://github.com/degoog-org/cli)                                  | Scaffold new extensions and search your instance from the terminal                                                     |
+| [dedoodles](https://github.com/degoog-org/dedoodles)                      | Community made logos for special days. Totally not inspired by any major corporation. No AI art, ever                  |
+| [uptime](https://degoog-org.github.io/uptime)                             | Uptime history for every public instance, runs on GitHub Actions because I'm a cheap bastard and won't pay for hosting |
 
 ## Documentation
 

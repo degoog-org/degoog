@@ -1,48 +1,6 @@
-import type { ShortcutBinding, ShortcutKind } from "../../shared/shortcuts";
+import type { RepoInfo, StoreItem, StoreItemType } from "../../shared/store";
 
-export interface RepoInfo {
-  url: string;
-  localPath: string;
-  lastFetched: string;
-  name: string;
-  error?: string;
-  repoImage?: string | null;
-  beta?: boolean;
-}
-
-export type StoreItemType =
-  | "plugin"
-  | "theme"
-  | "engine"
-  | "transport"
-  | "autocomplete"
-  | "shortcut"
-  | "favicon";
-
-export interface StoreItem {
-  path: string;
-  repoSlug: string;
-  repoUrl: string;
-  repoName: string;
-  name: string;
-  description?: string;
-  version: string;
-  type: StoreItemType;
-  installed: boolean;
-  installedVersion?: string;
-  updateAvailable?: boolean;
-  screenshots: string[];
-  author?: { name: string; url?: string } | null;
-  pluginType?: string;
-  engineType?: string;
-  engineTypes?: string[];
-  shortcutBinding?: ShortcutBinding;
-  shortcutKind?: ShortcutKind;
-  minDegoogVersion?: string;
-  requiresNewerVersion?: boolean;
-  orphaned?: boolean;
-  untracked?: boolean;
-}
+export type { RepoInfo, StoreItem, StoreItemType } from "../../shared/store";
 
 export type StoreView = "browse" | "installed" | "repos";
 

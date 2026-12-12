@@ -46,7 +46,7 @@ Be blunt about this with generated PRs. Agents write tests in bulk and most of t
   - Verbs: `parse*`, `is*`/`assert*`, `to*`/`from*`, `load*`/`write*`.
   - Components: `PascalCase`, in a `kebab-case.tsx` file named after them.
 - **Function Size:** Suggest splitting functions that exceed ~60 lines or try to handle parsing, validation, persistence, rendering, and logging all at once. A component that is long because it is mostly markup is not the same problem, so judge it on whether it mixes fetching or state with rendering, not on line count.
-- **Correct Placement:** Ensure changes respect module boundaries (e.g., HTTP concerns in `routes/`, shared logic in `utils/search.ts`, UI orchestration in `client/modules/`).
+- **Correct Placement:** Ensure changes respect module boundaries (e.g., HTTP concerns in `routes/`, search logic in `search/`, UI orchestration in `client/modules/`).
 - **The UI Runtime Is Shared:** `src/shared/ui` is imported by both the server and the browser, so not everything in it is safe everywhere. `tribute/html`, `tribute/rawdogit`, `tribute/escape`, `tribute/types` and the plain components run in both. `tribute/dom` and `components/overlay/shell` touch `document` and are browser-only. The server imports deep paths and never the `components/index.ts` barrel, which is what keeps browser-only modules out of it. `no-restricted-imports` enforces that for `src/server/**`. What lint cannot see is a new `document` or `window` reference added to a module the server already imports, so reject those on sight. A component reaching for `window.scopedT` belongs beside its feature, not in `src/shared/ui/components`.
 
 ## 3. Hono Route Standards

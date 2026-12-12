@@ -4,7 +4,7 @@ import { join, resolve } from "path";
 import { logger } from "../../../utils/logger";
 import { createMutex } from "../../../utils/cache/mutex";
 import { writeFileAtomic } from "../../../utils/storage/atomic-json";
-import type { CompatCatalogItem, CompatRuntimeNeed } from "../../../../shared/compat-layers";
+import type { CompatCatalogItem, CompatRuntimeNeed } from "../../../../shared/engines/compat-layers";
 import {
   FOURGET_CATALOG,
   FOURGET_SOURCE_BASE_URL,

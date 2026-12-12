@@ -6,7 +6,7 @@ import {
   TranslateFunction,
 } from "../../../../types/extension";
 import { type ScoredResult, SlotPanelPosition } from "../../../../../shared/search-types";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 import {
   asString,
   getSettings,
@@ -14,10 +14,8 @@ import {
   type SettingValue,
 } from "../../../../utils/settings/plugin-settings";
 import { useCache, type AsyncTtlCache } from "../../../../utils/cache/cache";
-import {
-  looksLikeProse,
-  stripSnippetPrefix,
-} from "../../../../utils/text";
+import { looksLikeProse } from "../../../../utils/parsing/html-text";
+import { stripSnippetPrefix } from "../../../../utils/parsing/snippet-date";
 import { getRandomUserAgent } from "../../../../utils/net/user-agents";
 import { logger } from "../../../../utils/logger";
 import { fetchWithSafeRedirects } from "../../../../utils/security/safe-redirects";

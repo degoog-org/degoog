@@ -250,15 +250,6 @@
     line-height: 1;
     white-space: nowrap;
   }
-
-  .degoog-btn--secondary {
-    background: var(--bg);
-    color: var(--text-primary);
-
-    &:hover {
-      background: $btn-secondary-hover;
-    }
-  }
 }
 
 .ext-docs-body {
@@ -533,7 +524,7 @@
     color: var(--text-secondary);
     cursor: pointer;
     display: inline-flex;
-    font-size: 1.1rem;
+    font-size: $font-size-small;
     height: 1.75rem;
     justify-content: center;
     line-height: 1;

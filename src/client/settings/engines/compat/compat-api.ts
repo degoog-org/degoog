@@ -7,7 +7,7 @@ import {
   compatApiUrl,
   type CompatCatalogItem,
   CompatLayerId,
-} from "../../../../shared/compat-layers";
+} from "../../../../shared/engines/compat-layers";
 import {
   compatErrorText,
   compatFlagOn,

@@ -2,7 +2,7 @@ import { ExtField } from "./ext-field";
 import { parseTypeList } from "../../../../../shared/search-types";
 import type { Child } from "../../../../../shared/ui/tribute/types";
 import type { ExtensionMeta } from "../../../../types/extension";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 const FIELD_CLASS = "ext-field-multiselect";
 const CHIP_CLASS = "ext-field-multiselect-chip";

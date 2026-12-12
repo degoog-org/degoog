@@ -48,7 +48,7 @@ If it cannot be shared, run one query through both and tell me in the pull reque
 
 The fan-out is `Promise.all`, and it only survives because `searchSingleEngine` never throws. A broken engine returns an empty run with a status. If you let an exception escape, one dead engine takes down search for everybody.
 
-Cache keys are per engine run. `runKey` covers engine, query, type, page, time filter, language, dates, image filter and a fingerprint of that engine's settings. Drop a component and users get results for the wrong page or the wrong language for the next twelve hours. Empty results cache for that same full TTL, which is why engines must call `context.sentinel` and throw on a block page instead of returning an empty array. A captcha page that parses as zero results poisons that engine for the rest of the day.
+Cache keys are per engine run. `runKey` covers engine, query, type, page, time filter, language, dates, image filter and a fingerprint of that engine's settings. Drop a component and users get results for the wrong page or the wrong language for the next twelve hours. Empty and errored runs only cache for the short TTL, but engines must still call `context.sentinel` and throw on a block page instead of returning an empty array. A captcha page that parses as zero results is recorded as a healthy run, so nobody reading the engine status ever finds out it was blocked.
 
 Transports exist because the sites we query fight back. Fetch, curl, curl-impersonate, FlareSolverr, a real Firefox session over WebSocket. If you make outgoing requests, go through `context.fetch` so proxy settings and the per-engine transport choice still apply.
 
@@ -56,11 +56,22 @@ Transports exist because the sites we query fight back. Fetch, curl, curl-impers
 
 There are no user accounts. Server-side there is one shared password list in `DEGOOG_SETTINGS_PASSWORDS`, and every password in it is full admin. Do not invent user IDs or roles.
 
-A visitor owns their browser and nothing else. Theme, engine toggles, POST search, sidebar behaviour and the rest live in IndexedDB under the keys in `src/shared/sync.ts`. An admin can publish instance defaults, but existing local values always win. Do not move visitor preferences onto the server, and do not move instance-wide settings like tab order into the browser.
+A visitor owns their browser and nothing else. Theme, engine toggles, POST search, sidebar behaviour and the rest live in IndexedDB under the keys in `src/shared/settings/sync.ts`. An admin can publish instance defaults, but existing local values always win. Do not move visitor preferences onto the server, and do not move instance-wide settings like tab order into the browser.
 
 `DEGOOG_PUBLIC_INSTANCE=true` is a lockdown switch. `/settings` becomes a cut-down page with no admin tabs, admin moves to `/admin`, and the setup wizard never appears. If a public instance has no password configured, `gandalf()` returns false forever and `/admin` answers 404 with no hint it exists. That last part is intentional.
 
 Every mutation route goes through `gandalf()` or `guardSettingsRoute()`. `tests/routes/gated-apis.test.ts` is the list, and it is the contract. A mutation shipped without its gate is the first thing I look for. The unauthenticated extension listing redacts `settings` to `{}` so API keys do not leak; keep it that way.
+
+## The API documents itself
+
+Every route under `/api/` carries an `apiDoc()` from `src/server/utils/api-docs/api-doc.ts`, passed as the first middleware, before the guard. That is what the API playground lists, and everything that is not `admin` is also served to API clients at `/api/docs`, which is how `degoog-mcp` learns the API. `tests/routes/api-playground.test.ts` fails on any `/api/` route without one, so a new endpoint is not finished until it is documented.
+
+- `access` has to tell the truth. `admin` for anything behind `gandalf()` or `settingsAuth`, `api-key` for the search routes the API key can protect, `public` for the rest. A route that says `public` and is not is a lie `/api/docs` hands to every client.
+- Build `query`, `body` and `responseSchema` with the helpers in `src/server/utils/api-docs/schema.ts`. Check `src/server/utils/api-docs/shapes/` before writing a new shape, the one you need probably exists.
+- The summary lives in `src/locales/en-US.json` at `api-playground.operations.<slug>.summary`, where the slug is the lowercased method and path with `/api/` dropped and every other run of non-alphanumerics turned into a dash. `GET /api/example/:id` becomes `api-playground.operations.get-example-id.summary`. Every field name needs an entry under `api-playground.fields`. The test checks both.
+- Set `destructive: true` on anything that deletes, overwrites or restarts, so the playground asks before it sends.
+
+Honeypot paths stay out of the playground on purpose. Do not document them. Extension routes are optional: a plugin or engine route can add a `doc` and it shows up under its own folder.
 
 ## Queries pass through, they do not pile up
 

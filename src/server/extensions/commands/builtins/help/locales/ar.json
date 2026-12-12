@@ -1,0 +1,10 @@
+{
+  "help": {
+    "description": "سرد كل أوامر Bang المتاحة",
+    "title": "الأوامر المتاحة",
+    "search-placeholder": "ابحث في الأوامر...",
+    "aliases": "الأسماء المستعارة: {aliases}",
+    "prefix-hint": "ابحث مع بادئة النوع: {types}",
+    "category-other": "أخرى"
+  }
+}

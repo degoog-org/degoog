@@ -1,7 +1,7 @@
 import { idbDel, idbGet, idbSet } from "./db";
 import { saveSyncedDefaults } from "../settings/settings-api";
 import { getStoredToken } from "../settings/settings-token";
-import { SYNC_KEYS, isValidSyncValue } from "../../../shared/sync";
+import { SYNC_KEYS, isValidSyncValue } from "../../../shared/settings/sync";
 
 declare global {
   interface Window {

@@ -1,5 +1,5 @@
 import type { AutocompleteSuggestion, RichSuggestion } from "../../types/extension";
-import { decodeEntities } from "../../utils/text";
+import { decodeEntities } from "../../utils/parsing/html-text";
 
 interface NormSuggestion {
   text: string;

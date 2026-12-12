@@ -7,6 +7,7 @@ import {
 } from "../shared/field-save";
 import { flashError, flashSuccess } from "../shared/flash-msg";
 import { setIndexerNavVisible } from "../indexer/nav";
+import { API_PLAYGROUND_TOGGLE, setApiPlaygroundVisible } from "../api-playground/visibility";
 import { OVERSIZED_CLASS } from "../shared/oversized";
 import { boolStr, el } from "./fields";
 import { serializeScoreRows } from "./domain-score";
@@ -26,6 +27,7 @@ const COMPAT_TOGGLES = ["searx-compat-enabled", "fourget-compat-enabled"];
 
 const TOGGLE_KEYS = [
   "proxy-enabled",
+  "proxy-store-enabled",
   "image-proxy-allow-local",
   "block-client-leaks",
   "languages-enabled",
@@ -42,6 +44,7 @@ const TOGGLE_KEYS = [
   "domain-score-ui-enabled",
   "api-key-search-enabled",
   "api-key-suggest-enabled",
+  "api-playground-enabled",
   "honeypot-enabled",
   "honeypot-css-check",
   "nojs-enabled",
@@ -74,6 +77,7 @@ const _toCamel = (s: string): string =>
 
 const _syncVisibilityToggle = (id: string, checked: boolean): void => {
   if (id === "degoog-indexer-enabled") setIndexerNavVisible(checked);
+  if (id === API_PLAYGROUND_TOGGLE) setApiPlaygroundVisible(checked);
 };
 
 export const bindToggleAutoSave = (getToken: () => string | null): void => {

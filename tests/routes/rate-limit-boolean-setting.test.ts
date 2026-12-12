@@ -20,9 +20,9 @@ beforeAll(async () => {
   );
   settings = await import("../../src/server/utils/settings/server-settings");
   ({ clearRateLimitState } = await import("../../src/server/utils/security/rate-limit"));
-  const { _applyRateLimit } = await import("../../src/server/utils/search");
+  const { applyRateLimit } = await import("../../src/server/utils/security/rate-limit");
   app = new Hono();
-  app.get("/limited", async (c) => (await _applyRateLimit(c)) ?? c.text("ok"));
+  app.get("/limited", async (c) => (await applyRateLimit(c)) ?? c.text("ok"));
 });
 
 beforeEach(() => {
@@ -37,7 +37,7 @@ afterAll(() => {
   clearRateLimitState();
 });
 
-describe("_applyRateLimit with schema-coerced settings", () => {
+describe("applyRateLimit with schema-coerced settings", () => {
   test("a boolean true from the settings schema turns the limiter on", async () => {
     await settings.updateInstanceSettings({
       rateLimitEnabled: true,

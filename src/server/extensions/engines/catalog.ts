@@ -1,6 +1,6 @@
-import type { SearchEngine } from "../../types/extension";
+import { OUTGOING_TRANSPORT_SETTING_KEY, type SearchEngine } from "../../types/extension";
 import type { DefaultEngines, EngineConfig, ImageFilter } from "../../types/search";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asString,
   getSettings,
@@ -10,12 +10,12 @@ import {
 } from "../../utils/settings/plugin-settings";
 import { defaultEnginesFile } from "../../utils/paths";
 import { readFileSync } from "fs";
-import { ENGINE_BANGS_FIELD } from "../../../shared/sync";
+import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
 import { isRecord } from "../../../shared/utils/is-record";
 import { logger } from "../../utils/logger";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { DEGOOG_ENGINE_ID } from "./builtins/degoog";
-import type { EngineFilters } from "../../../shared/engine-filters";
+import type { EngineFilters } from "../../../shared/engines/engine-filters";
 import { engineOrigin, storeOrigins } from "./origins";
 import {
   inputOf,
@@ -35,7 +35,7 @@ import {
   resolveTabSearchType,
 } from "./search-types";
 import { primaryType } from "../../../shared/search-types";
-import { ENGINE_INPUT, type EngineInput } from "../../../shared/engine-input";
+import { ENGINE_INPUT, type EngineInput } from "../../../shared/engines/engine-input";
 
 export const getEngineSettingsView = async (
   engineId: string,
@@ -290,7 +290,7 @@ export const getEngineDefaultTransport = (
 ): string | undefined => {
   const instance = getEngineMap()[engineId];
   const field = instance?.settingsSchema?.find(
-    (f) => f.key === "outgoingTransport",
+    (f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY,
   );
   return field?.default ?? undefined;
 };

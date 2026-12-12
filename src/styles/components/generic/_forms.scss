@@ -3,6 +3,15 @@ select {
   color: var(--text-primary);
 }
 
+@media (pointer: coarse) {
+  .degoog-input,
+  input.degoog-search-bar,
+  .degoog-search-bar input,
+  select {
+    font-size: $font-size-md !important;
+  }
+}
+
 select.degoog-input {
   background: var(--bg);
   padding-inline-end: $space-8;
@@ -232,6 +241,8 @@ select.degoog-input {
   }
 }
 
+$checkbox-check-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-55 -7 558 558'%3E%3Cpath stroke='black' stroke-width='38' stroke-linejoin='round' d='M435 70C449 81 452 101 442 115L186 467C180 474 172 479 163 480C153 481 144 477 137 471L9 343C-3 330 -3 310 9 297C22 285 42 285 55 297L156 399L390 77C401 63 421 60 435 70Z'/%3E%3C/svg%3E");
+
 .degoog-checkbox {
   width: $space-6;
   height: $space-6;
@@ -244,11 +255,13 @@ select.degoog-input {
   @include flex-center;
 
   .fa-check {
-    font-size: $font-size-xs;
+    width: $space-3;
+    height: $space-3;
     color: var(--white);
     opacity: 0;
     transform: scale(0.6);
     transition: opacity $transition-fast, transform $transition-fast;
+    @include fa-mask($checkbox-check-mask);
   }
 
   input:checked + & {

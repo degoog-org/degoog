@@ -7,7 +7,8 @@ import {
   BackupError,
   MAX_SETTINGS_BACKUP_BYTES,
   backupFilename,
-} from "../../../shared/settings-backup";
+} from "../../../shared/settings/settings-backup";
+import { isRecord } from "../../../shared/utils/is-record";
 
 const t = window.scopedT("core");
 
@@ -138,7 +139,7 @@ const _parseBackup = async (file: File): Promise<ParsedFile> => {
     return { ok: false, reason: BackupError.TooLarge };
   try {
     const parsed: unknown = JSON.parse(await file.text());
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    if (!isRecord(parsed))
       return { ok: false, reason: BackupError.Unrecognised };
     return { ok: true, backup: parsed };
   } catch (err) {

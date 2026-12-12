@@ -1,3 +1,7 @@
+import type { Context } from "hono";
+import { getClientIp } from "../net/request";
+import { getInstanceSettings } from "../settings/server-settings";
+
 export const BURST_WINDOW_SEC = 20;
 export const BURST_MAX = 15;
 export const LONG_WINDOW_SEC = 600;
@@ -145,3 +149,21 @@ export const checkRateLimit = (
 export function clearRateLimitState(): void {
   store.clear();
 }
+
+export const applyRateLimit = async (
+  c: Context,
+  bucket = "",
+  scale = 1,
+): Promise<Response | null> => {
+  const settings = await getInstanceSettings();
+  const opts = rateLimitOptionsFrom(settings);
+  if (opts.rateLimitEnabled !== "true") return null;
+  const ip = getClientIp(c) ?? "unknown";
+  const result = checkRateLimit(`${bucket}${ip}`, opts, scale);
+  if (!result.allowed && result.retryAfterSec !== undefined) {
+    return c.json({ error: "Too many requests" }, 429, {
+      "Retry-After": String(result.retryAfterSec),
+    });
+  }
+  return null;
+};

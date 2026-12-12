@@ -1,4 +1,5 @@
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
+import { OUTGOING_TRANSPORT_SETTING_KEY } from "../../types/extension";
 
 export const SCORE_FIELD: SettingField = {
   key: "score",
@@ -11,13 +12,23 @@ export const SCORE_FIELD: SettingField = {
 };
 
 export const OUTGOING_TRANSPORT_FIELD: SettingField = {
-  key: "outgoingTransport",
+  key: OUTGOING_TRANSPORT_SETTING_KEY,
   label: "Outgoing HTTP client transport",
   type: "select",
   options: ["fetch", "curl", "curl-fallback"],
   default: "fetch",
   description: "The outgoing HTTP client to use for this engine.",
 };
+
+export const outgoingTransportField = (description: string): SettingField => ({
+  key: OUTGOING_TRANSPORT_SETTING_KEY,
+  label: "Outgoing HTTP client",
+  type: "select",
+  options: ["fetch", "curl", "curl-fallback"],
+  default: "fetch",
+  description,
+  advanced: true,
+});
 
 export const ENGINE_TIMEOUT_MS = 10_000;
 

@@ -2,9 +2,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "b
 import type { BangCommand } from "../../src/server/types/extension";
 
 const REGISTRY_MOD = "../../src/server/extensions/commands/registry";
-const SEARCH_UTILS_MOD = "../../src/server/utils/search";
+const RATE_LIMIT_MOD = "../../src/server/utils/security/rate-limit";
 const registryReal = { ...(await import(REGISTRY_MOD)) };
-const searchUtilsReal = { ...(await import(SEARCH_UTILS_MOD)) };
+const rateLimitReal = { ...(await import(RATE_LIMIT_MOD)) };
 
 let executed = 0;
 let limiterCalls = 0;
@@ -33,9 +33,9 @@ beforeAll(async () => {
       args: "",
     }),
   }));
-  mock.module(SEARCH_UTILS_MOD, () => ({
-    ...searchUtilsReal,
-    _applyRateLimit: async () => {
+  mock.module(RATE_LIMIT_MOD, () => ({
+    ...rateLimitReal,
+    applyRateLimit: async () => {
       limiterCalls++;
       return new Response("slow down", { status: 429 });
     },
@@ -45,7 +45,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   mock.module(REGISTRY_MOD, () => registryReal);
-  mock.module(SEARCH_UTILS_MOD, () => searchUtilsReal);
+  mock.module(RATE_LIMIT_MOD, () => rateLimitReal);
 });
 
 beforeEach(() => {

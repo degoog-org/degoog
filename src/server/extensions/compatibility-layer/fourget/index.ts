@@ -1,9 +1,9 @@
 import { readdir } from "fs/promises";
 import { basename, join, resolve } from "path";
-import type { SearchEngine } from "../../../types/extension";
+import { SEARCH_TYPE_OVERRIDE_SETTING_KEY, type SearchEngine } from "../../../types/extension";
 import type { EngineContext, TimeFilter } from "../../../types/search";
 import type { SearchResult } from "../../../../shared/search-types";
-import type { SettingField } from "../../../../shared/setting-field";
+import type { SettingField } from "../../../../shared/settings/setting-field";
 import { logger } from "../../../utils/logger";
 import { getRandomUserAgent } from "../../../utils/net/user-agents";
 import { TTL_MS, useCache } from "../../../utils/cache/cache";
@@ -14,7 +14,7 @@ import {
   type SettingValue,
 } from "../../../utils/settings/plugin-settings";
 import { getInstanceSettings } from "../../../utils/settings/server-settings";
-import { CompatLayerId } from "../../../../shared/compat-layers";
+import { CompatLayerId } from "../../../../shared/engines/compat-layers";
 import type { CompatEntry } from "../registry";
 import { runBridge, type RpcHandlers, type RunnerSpec } from "../rpc";
 import { browserHeaders, cacheHandler, isWebUrl, toReply, withCookies } from "../engine-bridge";
@@ -36,7 +36,6 @@ import { hostDisabledFunctions, phpBinary, phpRunnerArgs, phpStatus } from "./ph
 
 const NS = "4get-compat";
 const CACHE_NAMESPACE = "fourget-compat";
-const TYPE_OVERRIDE_KEY = "searchTypeOverride";
 const API_KEY_SETTING = "apiKey";
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -225,7 +224,7 @@ class FourGetCompatEngine implements SearchEngine {
       this.safeSearch = stored as SafeSearch;
     }
     this.overrides = overridesFrom(settings);
-    const override = settings[TYPE_OVERRIDE_KEY];
+    const override = settings[SEARCH_TYPE_OVERRIDE_SETTING_KEY];
     this.remap(typeof override === "string" && override.trim() ? override : null);
   }
 
