@@ -10,6 +10,21 @@
   justify-content: space-between;
 }
 
+@mixin fa-mask($mask, $icon-size: contain) {
+  background: currentColor;
+  -webkit-mask: $mask center / $icon-size no-repeat;
+  mask: $mask center / $icon-size no-repeat;
+
+  &::before {
+    content: none;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 @mixin search-bar-base {
   display: flex;
   align-items: center;
