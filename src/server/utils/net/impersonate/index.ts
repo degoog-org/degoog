@@ -2,8 +2,9 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { logger } from "../../logger";
-import { ProxyConnectError } from "../proxy-error";
-import type { WorkerFetch, WorkerReply } from "./protocol";
+import { curlFailure } from "../curl-failure";
+import { MAX_RESPONSE_BYTES } from "../response-limits";
+import type { WorkerCancel, WorkerFetch, WorkerReply } from "./protocol";
 
 const NS = "impersonate";
 const LIB_ENV = "DEGOOG_CURL_IMPERSONATE_LIB";
@@ -11,8 +12,6 @@ const LIB_NAMES = ["libcurl-impersonate.so", "libcurl-impersonate.dylib"];
 const LIB_DIRS = ["/usr/local/lib", "/usr/lib", "/opt/homebrew/lib", join(homedir(), ".local", "lib")];
 const DEFAULT_TARGET = "firefox135";
 const DEFAULT_TIMEOUT_MS = 30_000;
-const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
-const PROXY_EXIT_CODES = new Set([5, 7, 97]);
 const TIMEOUT_EXIT_CODE = 28;
 const DECODED_HEADERS = ["content-encoding", "content-length", "transfer-encoding"];
 const BODILESS = new Set([204, 205, 304]);
@@ -138,8 +137,7 @@ const _parseHead = (head: string): { statusText: string; headers: Headers } => {
 };
 
 const _failure = (reply: { code: number; message: string }, proxied: boolean): Error => {
-  if (proxied && PROXY_EXIT_CODES.has(reply.code)) return new ProxyConnectError(reply.message);
-  const err = new Error(reply.message);
+  const err = curlFailure(reply.code, reply.message, proxied);
   if (reply.code === TIMEOUT_EXIT_CODE) err.name = "TimeoutError";
   return err;
 };
@@ -179,7 +177,8 @@ export const impersonateFetch: ImpersonateFetch = async (request) => {
   const reply = await new Promise<WorkerReply>((resolve, reject) => {
     const onAbort = (): void => {
       pending.delete(id);
-      live.postMessage({ type: "cancel", id });
+      const cancel: WorkerCancel = { type: "cancel", id };
+      live.postMessage(cancel);
       reject(_abortError(signal!));
     };
     pending.set(id, {

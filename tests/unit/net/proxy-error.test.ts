@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { fetchViaSocks } from "../../../src/server/utils/net/socks-fetch";
 import { fetchViaHttpProxy } from "../../../src/server/utils/net/http-proxy-fetch";
 import { isProxyConnectError } from "../../../src/server/utils/net/proxy-error";
-import { curlFailure } from "../../../src/server/extensions/transports/utils/curl-failure";
+import { curlFailure } from "../../../src/server/utils/net/curl-failure";
 
 const DEAD_PROXY_PORT = 1;
 

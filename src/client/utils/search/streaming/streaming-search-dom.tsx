@@ -1,6 +1,6 @@
 import { render } from "../../../../shared/ui/tribute/dom";
 import { StreamingEnginePanel } from "./streaming-engine-panel";
-import { StreamingStatRow } from "./streaming-stat-row";
+import { EngineStatRow } from "../../../../shared/ui/components/search/engine-stat-row";
 import { state } from "../../../state";
 import {
   compareEngineTimings,
@@ -15,7 +15,7 @@ import {
 import { engineCount } from "../engine-stats/engine-failure";
 import { originSlot, paintOrigins } from "../engine-stats/engine-origins";
 import { PANEL_LAYOUT_BREAKPOINT } from "../../../modules/renderer/media/render-media";
-import type { StreamingTiming } from "../../../../shared/search-stream";
+import type { StreamingTiming } from "../../../../shared/streams/search-stream";
 
 const t = window.scopedT("themes/degoog");
 
@@ -209,7 +209,7 @@ export function updateEngineTimings(
             })
           : engineCount(et, resultsLabel);
         return (
-          <StreamingStatRow
+          <EngineStatRow
             key={et.id ?? et.name}
             statusClass={
               et.emitting

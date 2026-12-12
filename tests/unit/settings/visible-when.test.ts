@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { SettingField } from "../../../src/shared/setting-field";
-import { isFieldVisible, ruleMatches } from "../../../src/shared/visible-when";
+import type { SettingField } from "../../../src/shared/settings/setting-field";
+import { isFieldVisible, ruleMatches } from "../../../src/shared/settings/visible-when";
 
 const schema: SettingField[] = [
   { key: "enabled", label: "Enabled", type: "toggle", default: "true" },

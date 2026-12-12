@@ -18,8 +18,8 @@ import {
   type ListRow,
 } from "./list-field-data";
 import type { ExtensionMeta } from "../../../../types/extension";
-import { isFieldVisible } from "../../../../../shared/visible-when";
-import type { SettingField } from "../../../../../shared/setting-field";
+import { isFieldVisible } from "../../../../../shared/settings/visible-when";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 const t = window.scopedT("core");
 
@@ -31,7 +31,10 @@ export const ListField = ({
   ext: ExtensionMeta;
 }): JSX.Element => {
   const itemSchema = field.itemSchema ?? [];
-  const rows = parseListValue(ext.settings[field.key], itemSchema);
+  const rows = parseListValue(
+    ext.settings[field.key] ?? field.default,
+    itemSchema,
+  );
   return (
     <ExtField
       fieldKey={field.key}

@@ -1,3 +1,5 @@
+import { ANSI_GRAY, ANSI_RESET, ansi } from "./ansi";
+
 const LOG_LEVEL = process.env.LOG_LEVEL?.toLowerCase() || "info";
 const LOG_TRANSLATION = process.env.LOG_TRANSLATION?.toLowerCase() === "true";
 const LEVELS = ["fatal", "error", "warn", "info", "log", "debug"];
@@ -19,10 +21,6 @@ const CONSOLE_COLORS: Record<string, string> = {
   debug: "\x1b[90m",
   translation: "\x1b[35m",
 };
-
-const NO_COLOR = !!process.env.NO_COLOR;
-const color = (c: string): string => (NO_COLOR ? "" : c);
-const RESET = NO_COLOR ? "" : "\x1b[0m";
 
 const fmt = (namespace: string, ...args: unknown[]) =>
   args.map((e) => (e instanceof Error ? ["\n", e] : [e])).flat();
@@ -62,9 +60,9 @@ const tryCycle = (buf: string[]): string[] | null => {
 const printCycleCount = (cycles: number, period: number) => {
   const suffix = period > 1 ? ` (${period}-line cycle)` : "";
   if (_cycleLineActive) {
-    process.stdout.write(`\x1b[1A\r\x1b[2K${color("\x1b[90m")}  ↑ x${cycles}${suffix}${RESET}\n`);
+    process.stdout.write(`\x1b[1A\r\x1b[2K${ANSI_GRAY}  ↑ x${cycles}${suffix}${ANSI_RESET}\n`);
   } else {
-    process.stdout.write(`${color("\x1b[90m")}  ↑ x${cycles}${suffix}${RESET}\n`);
+    process.stdout.write(`${ANSI_GRAY}  ↑ x${cycles}${suffix}${ANSI_RESET}\n`);
     _cycleLineActive = true;
   }
 };
@@ -83,7 +81,7 @@ const buildWriter = (level: string, namespace: string, args: unknown[]): Writer 
     const parts = fmt(namespace, ...args);
     const printParts = suffix ? withSuffix(parts, suffix) : parts;
     CONSOLE_LEVELS[level](
-      `${color(CONSOLE_COLORS[level])}${level.toUpperCase()} [${namespace}]${RESET}`,
+      `${ansi(CONSOLE_COLORS[level])}${level.toUpperCase()} [${namespace}]${ANSI_RESET}`,
       ...printParts,
     );
   };

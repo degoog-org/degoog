@@ -1,7 +1,7 @@
 import { WEB_TYPE } from "./copy";
 import { typeLabel } from "../../type-label";
 import type { CompatCatalogGroup } from "../../../../types/compat-catalog";
-import type { CompatCatalogItem } from "../../../../../shared/compat-layers";
+import type { CompatCatalogItem } from "../../../../../shared/engines/compat-layers";
 
 export const compatFilter = (
   items: CompatCatalogItem[],

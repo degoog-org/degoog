@@ -1,4 +1,5 @@
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
+import { isRecord } from "../../../../../shared/utils/is-record";
 
 export type ListRow = Record<string, string>;
 
@@ -36,7 +37,7 @@ export const parseListValue = (
   if (!Array.isArray(parsed)) return [];
   const rows: ListRow[] = [];
   for (const item of parsed) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    if (!isRecord(item)) continue;
     const source = item as Record<string, unknown>;
     const row: ListRow = {};
     for (const sub of itemSchema) {

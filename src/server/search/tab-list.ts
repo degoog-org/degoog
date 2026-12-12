@@ -2,6 +2,7 @@ import { getCustomEngineTypes } from "../extensions/engines/catalog";
 import { getSearchResultTabs } from "../extensions/search-result-tabs/registry";
 import { isDisabled } from "../utils/settings/plugin-settings";
 import { logger } from "../utils/logger";
+import { toEngineTabId } from "../../shared/search-types";
 
 interface SearchTabEntry {
   id: string;
@@ -20,7 +21,7 @@ export async function listSearchTabs(): Promise<SearchTabEntry[]> {
     seenLower.add(lower);
     seen.add(lower);
     list.push({
-      id: `engine:${engineType}`,
+      id: toEngineTabId(engineType),
       name: engineType.charAt(0).toUpperCase() + engineType.slice(1),
       icon: null,
     });
@@ -40,7 +41,7 @@ export async function listSearchTabs(): Promise<SearchTabEntry[]> {
     const engineType = tab.engineType?.toLowerCase();
     if (engineType && seen.has(engineType)) {
       const existing = list.find(
-        (t) => t.id.toLowerCase() === `engine:${engineType}`,
+        (t) => t.id.toLowerCase() === toEngineTabId(engineType),
       );
       if (existing) {
         existing.name = tab.name;

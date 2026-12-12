@@ -4,7 +4,7 @@ import { sniffFaviconType } from "../utils/security/favicon-bytes";
 import {
   SEARCH_IMAGE_MAX_BYTES,
   SEARCH_IMAGE_QUERY_MAX_CHARS,
-} from "../../shared/engine-input";
+} from "../../shared/engines/engine-input";
 
 const DATA_URL_PREFIX = /^data:image\/[a-z0-9.+-]+;base64,/i;
 const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;

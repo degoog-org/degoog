@@ -2,7 +2,7 @@ import {
   BACKUP_KIND,
   BACKUP_VERSION,
   MIN_BACKUP_VERSION,
-} from "../../../shared/settings-backup";
+} from "../../../shared/settings/settings-backup";
 import { isRecord } from "../../../shared/utils/is-record";
 import { SETTINGS_SCHEMA } from "./settings-schema";
 import { getInstanceSettings } from "./server-settings";

@@ -1,4 +1,4 @@
-import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engine-origins";
+import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engine-origins";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";

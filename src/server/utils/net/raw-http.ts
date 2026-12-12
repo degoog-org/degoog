@@ -2,9 +2,9 @@ import type { Socket } from "node:net";
 import tls from "node:tls";
 import { gunzipSync, inflateSync, brotliDecompressSync } from "node:zlib";
 import type { TransportBody, TransportFetchOptions } from "../../types/extension";
+import { MAX_RESPONSE_BYTES } from "./response-limits";
 
 const MAX_REDIRECTS = 5;
-const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 const IDLE_CONNECTION_MS = 60_000;
 const HEADER_END = "\r\n\r\n";
 const CHUNKED_TAIL = "0\r\n\r\n";

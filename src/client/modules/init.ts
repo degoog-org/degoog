@@ -1,15 +1,18 @@
 import { initLuckyAnimation } from "../animations/lucky-animation";
 import {
+  CENTERED_MODE,
   DISPLAY_ENGINE_PERFORMANCE,
   DISPLAY_SEARCH_SUGGESTIONS,
+  HIDE_URL_PARAMS,
   INLINE_GIF_PLAYBACK,
   OPEN_IN_NEW_TAB_KEY,
   POST_METHOD_ENABLED,
-  STICKY_SIDEBAR,
-  CENTERED_MODE,
-  HIDE_URL_PARAMS,
+  POST_PAGE_KEY,
+  POST_QUERY_KEY,
+  POST_TYPE_KEY,
   REGION_KEY,
   SHOW_RESULT_DATES,
+  STICKY_SIDEBAR,
 } from "../constants";
 import { state, defaultImageFilter } from "../state";
 import { normalizeRegion } from "../../shared/region";
@@ -40,15 +43,23 @@ import { initResultActions } from "./result-actions";
 import { exposeResultsApi } from "./renderer/media/result-ranking";
 import { initHomeWizard } from "./wizard/wizard";
 import { getBase } from "../utils/net/base-url";
+import {
+  RESULTS_CLEAR_BUTTON_ID,
+  syncResultsClearButton,
+} from "../utils/search/results-clear-button";
 import { isSettingsPathname } from "../utils/settings/settings-path";
-import type { ImageFilter } from "../types/search";
-import { isImageSearchType } from "../../shared/search-types";
-import { readImgFilter } from "../utils/net/url";
+import { type ImageFilter, readImageFilter } from "../../shared/image-filter";
+import {
+  DEFAULT_SEARCH_TYPE,
+  IMAGE_SEARCH_TYPE,
+  isImageSearchType,
+  isTabType,
+  stripTabTypePrefix,
+} from "../../shared/search-types";
 import {
   currentSearchImage,
   handOffHomeImage,
   homeSearchImage,
-  IMAGE_SEARCH_TYPE,
   initSearchImage,
   onSearchImageSubmit,
   RESULTS_INPUT_ID,
@@ -70,8 +81,8 @@ type DegoogHistoryState = {
 const _navigateToSearch = (query: string, type?: string): void => {
   if (state.postMethodEnabled) {
     // Little hack to ensure we do not send the query in the URL
-    sessionStorage.setItem("degoog-post-query", query);
-    if (type) sessionStorage.setItem("degoog-post-type", type);
+    sessionStorage.setItem(POST_QUERY_KEY, query);
+    if (type) sessionStorage.setItem(POST_TYPE_KEY, type);
     window.location.href = `${getBase()}/search`;
     return;
   }
@@ -146,13 +157,13 @@ export async function init(): Promise<void> {
     "results-search-input",
   ) as HTMLInputElement | null;
   const clearSearchButton = document.getElementById(
-    "results-search-clear-btn",
+    RESULTS_CLEAR_BUTTON_ID,
   ) as HTMLButtonElement | null;
 
   clearSearchButton?.addEventListener("click", () => {
     if (resultsInput) {
       resultsInput.value = "";
-      clearSearchButton?.setAttribute("style", "display:none");
+      syncResultsClearButton("");
     }
   });
 
@@ -185,11 +196,7 @@ export async function init(): Promise<void> {
   });
 
   resultsInput?.addEventListener("input", () => {
-    if (resultsInput) {
-      if (resultsInput.value && resultsInput.value.length > 0)
-        clearSearchButton?.setAttribute("style", "");
-      else clearSearchButton?.setAttribute("style", "display:none");
-    }
+    if (resultsInput) syncResultsClearButton(resultsInput.value);
   });
 
   document
@@ -263,6 +270,17 @@ export async function init(): Promise<void> {
       ?.classList.toggle("centered-mode", v ?? false);
   });
 
+  const sidebarCol = document.getElementById("sidebar-col");
+  const resultsMain = document.getElementById("results-main");
+  if (sidebarCol && resultsMain) {
+    new ResizeObserver(() => {
+      resultsMain.style.setProperty(
+        "--sidebar-height",
+        `${sidebarCol.offsetHeight}px`,
+      );
+    }).observe(sidebarCol);
+  }
+
   document.body.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>(".uuid-copy");
     if (!btn || !btn.dataset.uuid) return;
@@ -296,25 +314,25 @@ export async function init(): Promise<void> {
 
   const params = new URLSearchParams(window.location.search);
   const q = params.get("q");
-  const postQuery = sessionStorage.getItem("degoog-post-query");
-  const postType = sessionStorage.getItem("degoog-post-type");
-  const postPage = sessionStorage.getItem("degoog-post-page");
+  const postQuery = sessionStorage.getItem(POST_QUERY_KEY);
+  const postType = sessionStorage.getItem(POST_TYPE_KEY);
+  const postPage = sessionStorage.getItem(POST_PAGE_KEY);
 
-  if (postQuery) sessionStorage.removeItem("degoog-post-query");
-  if (postType) sessionStorage.removeItem("degoog-post-type");
-  if (postPage) sessionStorage.removeItem("degoog-post-page");
+  if (postQuery) sessionStorage.removeItem(POST_QUERY_KEY);
+  if (postType) sessionStorage.removeItem(POST_TYPE_KEY);
+  if (postPage) sessionStorage.removeItem(POST_PAGE_KEY);
 
   const resolvedQ = q || postQuery;
   if (restoredImage) useSearchImage(restoredImage);
   const type =
-    params.get("type") || postType || (restoredImage ? IMAGE_SEARCH_TYPE : "web");
+    params.get("type") || postType || (restoredImage ? IMAGE_SEARCH_TYPE : DEFAULT_SEARCH_TYPE);
   const page = parseInt(params.get("page") ?? postPage ?? "1", 10) || 1;
   const loadedPage = parseInt(params.get("loaded") ?? "1", 10) || 1;
-  state.restoreInfinitePage = type.startsWith("tab:")
+  state.restoreInfinitePage = isTabType(type)
     ? 1
     : Math.max(page, loadedPage);
 
-  if (isImageSearchType(type)) state.imageFilter = readImgFilter(params);
+  if (isImageSearchType(type)) state.imageFilter = readImageFilter(params);
 
   if (restoredImage) {
     state.isInitialLoad = true;
@@ -322,11 +340,11 @@ export async function init(): Promise<void> {
   } else if (resolvedQ) {
     state.isInitialLoad = true;
     if (searchInput) searchInput.value = resolvedQ;
-    if (type.startsWith("tab:")) {
+    if (isTabType(type)) {
       void (async () => {
         const { getPluginTabIds } = await import("./tabs/tabs");
         await getPluginTabIds();
-        performTabSearch(resolvedQ, type.slice(4), page);
+        performTabSearch(resolvedQ, stripTabTypePrefix(type), page);
       })();
     } else {
       void performSearch(resolvedQ, type, page);
@@ -337,8 +355,8 @@ export async function init(): Promise<void> {
       state.isInitialLoad = true;
       if (searchInput) searchInput.value = hs.query;
       if (resultsInput) resultsInput.value = hs.query;
-      if (hs.type?.startsWith("tab:")) {
-        void performTabSearch(hs.query, hs.type.slice(4), hs.page);
+      if (isTabType(hs.type ?? "")) {
+        void performTabSearch(hs.query, stripTabTypePrefix(hs.type), hs.page);
       } else {
         void performSearch(hs.query, hs.type, hs.page);
       }
@@ -358,8 +376,7 @@ export async function init(): Promise<void> {
         resultsInput.value = restoredQ;
         resultsInput.defaultValue = restoredQ;
       }
-      if (resultsInput && resultsInput.value.length > 0)
-        clearSearchButton?.setAttribute("style", "");
+      if (resultsInput) syncResultsClearButton(resultsInput.value);
       return;
     }
 
@@ -371,8 +388,8 @@ export async function init(): Promise<void> {
       state.isInitialLoad = true;
       if (searchInput && !searchInput.value) searchInput.value = hs.query;
       if (resultsInput && !resultsInput.value) resultsInput.value = hs.query;
-      if (hs.type?.startsWith("tab:")) {
-        void performTabSearch(hs.query, hs.type.slice(4), hs.page);
+      if (isTabType(hs.type ?? "")) {
+        void performTabSearch(hs.query, stripTabTypePrefix(hs.type), hs.page);
       } else {
         void performSearch(hs.query, hs.type, hs.page);
       }
@@ -389,8 +406,8 @@ export async function init(): Promise<void> {
       state.imageFilter = hs.imageFilter
         ? { ...hs.imageFilter }
         : defaultImageFilter();
-      if (hs.type?.startsWith("tab:")) {
-        void performTabSearch(hs.query, hs.type.slice(4), hs.page);
+      if (isTabType(hs.type ?? "")) {
+        void performTabSearch(hs.query, stripTabTypePrefix(hs.type), hs.page);
       } else {
         state.restoreInfinitePage = Math.max(hs.page || 1, hs.loaded || 1);
         void performSearch(hs.query, hs.type, hs.page);
@@ -400,17 +417,17 @@ export async function init(): Promise<void> {
     const popParams = new URLSearchParams(window.location.search);
     const popQ = popParams.get("q");
     if (popQ) {
-      const popType = popParams.get("type") || "web";
+      const popType = popParams.get("type") || DEFAULT_SEARCH_TYPE;
       const popPage = parseInt(popParams.get("page") ?? "1", 10) || 1;
       const popLoadedPage = parseInt(popParams.get("loaded") ?? "1", 10) || 1;
-      state.restoreInfinitePage = popType.startsWith("tab:")
+      state.restoreInfinitePage = isTabType(popType)
         ? 1
         : Math.max(popPage, popLoadedPage);
-      if (isImageSearchType(popType)) state.imageFilter = readImgFilter(popParams);
+      if (isImageSearchType(popType)) state.imageFilter = readImageFilter(popParams);
       else state.imageFilter = defaultImageFilter();
       state.isInitialLoad = true;
-      if (popType.startsWith("tab:")) {
-        void performTabSearch(popQ, popType.slice(4), popPage);
+      if (isTabType(popType)) {
+        void performTabSearch(popQ, stripTabTypePrefix(popType), popPage);
       } else {
         void performSearch(popQ, popType, popPage);
       }

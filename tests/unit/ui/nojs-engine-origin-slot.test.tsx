@@ -5,7 +5,7 @@ import {
   EngineOriginDisplay,
   EngineOriginKind,
   type EngineOrigin,
-} from "../../../src/shared/engine-origins";
+} from "../../../src/shared/engines/engine-origins";
 
 const origin = (favicon: string | undefined): EngineOrigin => ({
   kind: EngineOriginKind.Core,

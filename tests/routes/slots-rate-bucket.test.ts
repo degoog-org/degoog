@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
-const SEARCH_UTILS_MOD = "../../src/server/utils/search";
-const searchUtilsReal = { ...(await import(SEARCH_UTILS_MOD)) };
+const RATE_LIMIT_MOD = "../../src/server/utils/security/rate-limit";
+const rateLimitReal = { ...(await import(RATE_LIMIT_MOD)) };
 
 let buckets: { bucket: string; scale: number }[] = [];
 
 let router: { request: (req: Request | string, init?: RequestInit) => Response | Promise<Response> };
 
 beforeAll(async () => {
-  mock.module(SEARCH_UTILS_MOD, () => ({
-    ...searchUtilsReal,
-    _applyRateLimit: async (_c: unknown, bucket = "", scale = 1) => {
+  mock.module(RATE_LIMIT_MOD, () => ({
+    ...rateLimitReal,
+    applyRateLimit: async (_c: unknown, bucket = "", scale = 1) => {
       buckets.push({ bucket, scale });
       return null;
     },
@@ -19,7 +19,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  mock.module(SEARCH_UTILS_MOD, () => searchUtilsReal);
+  mock.module(RATE_LIMIT_MOD, () => rateLimitReal);
 });
 
 beforeEach(() => {

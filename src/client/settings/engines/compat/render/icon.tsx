@@ -1,17 +1,9 @@
-import type { CompatCatalogItem } from "../../../../../shared/compat-layers";
-
-const _host = (site: string | undefined): string => {
-  if (!site) return "";
-  try {
-    return new URL(site).hostname;
-  } catch {
-    return "";
-  }
-};
+import type { CompatCatalogItem } from "../../../../../shared/engines/compat-layers";
+import { faviconHostname } from "../../../../../shared/utils/url";
 
 export const CompatIcon = ({ item }: { item: CompatCatalogItem }): JSX.Element => {
   const letter = (item.name[0] ?? "?").toUpperCase();
-  const host = _host(item.site);
+  const host = faviconHostname(item.site ?? "");
   if (!host) {
     return (
       <span class="degoog-result--favicon result-favicon-fallback" aria-hidden="true">

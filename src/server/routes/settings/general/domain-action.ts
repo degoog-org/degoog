@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { asBoolean } from "../../../utils/settings/plugin-settings";
-import { readObjectBody } from "../../../utils/hono";
+import { readObjectBody } from "../../../utils/net/hono";
 import { getInstanceSettings } from "../../../utils/settings/server-settings";
 import { readDomainLists, writeDomainList } from "../../../utils/filtering/domain-lists";
 import { buildFaviconUrl } from "../../../utils/net/proxy-sign";
@@ -8,6 +8,8 @@ import { settingsAuth } from "../../_guards";
 import { settingsLock } from "../../../utils/settings/settings-write";
 import { parseRedirectList, toRedirectLine } from "../../../../shared/redirects/redirect-rules";
 import { normalizeHostname, toBareHost } from "../../../../shared/redirects/redirect-match";
+import { apiDoc } from "../../../utils/api-docs/api-doc";
+import { integer, oneOf, shape, text } from "../../../utils/api-docs/schema";
 
 const router = new Hono();
 
@@ -79,30 +81,45 @@ const DOMAIN_ACTIONS: Record<
   },
 };
 
-router.post("/api/settings/domain-action", settingsAuth("POST /api/settings/domain-action"), async (c) => {
-  const body = await readObjectBody<DomainActionBody>(c);
-  if (!body) return c.json({ error: "Invalid JSON" }, 400);
+const DOMAIN_ACTION_BODY = shape(
+  {
+    kind: oneOf("domain-action", Object.keys(DOMAIN_ACTIONS)),
+    source: text("domain", { example: "example.com" }),
+    target: text("domain-target"),
+    score: integer("domain-score"),
+  },
+  ["kind", "source"],
+);
 
-  const source = toBareHost(body.source ?? "");
-  if (!source) return c.json({ error: "Missing source" }, 400);
+router.post(
+  "/api/settings/domain-action",
+  apiDoc({ access: "admin", body: DOMAIN_ACTION_BODY, response: "json" }),
+  settingsAuth("POST /api/settings/domain-action"),
+  async (c) => {
+    const body = await readObjectBody<DomainActionBody>(c);
+    if (!body) return c.json({ error: "Invalid JSON" }, 400);
 
-  const kind = body.kind ?? "";
-  if (!Object.hasOwn(DOMAIN_ACTIONS, kind)) return c.json({ error: "Invalid kind" }, 400);
-  const action = DOMAIN_ACTIONS[kind];
+    const source = toBareHost(body.source ?? "");
+    if (!source) return c.json({ error: "Missing source" }, 400);
 
-  const existing = await getInstanceSettings();
-  if (!asBoolean(existing[action.flag])) return c.json({ error: "Forbidden" }, 403);
+    const kind = body.kind ?? "";
+    if (!Object.hasOwn(DOMAIN_ACTIONS, kind)) return c.json({ error: "Invalid kind" }, 400);
+    const action = DOMAIN_ACTIONS[kind];
 
-  const next = await settingsLock(async () => {
-    const edited = action.edit((await readDomainLists())[action.list], source, body);
-    if (typeof edited === "string") await writeDomainList(action.list, edited);
-    return edited;
-  });
-  if (typeof next !== "string") return c.json(next, 400);
-  if (kind === REPLACE_KIND) {
-    return c.json({ ok: true, favicon: buildFaviconUrl(toBareHost(body.target ?? "")) });
-  }
-  return c.json({ ok: true });
-});
+    const existing = await getInstanceSettings();
+    if (!asBoolean(existing[action.flag])) return c.json({ error: "Forbidden" }, 403);
+
+    const next = await settingsLock(async () => {
+      const edited = action.edit((await readDomainLists())[action.list], source, body);
+      if (typeof edited === "string") await writeDomainList(action.list, edited);
+      return edited;
+    });
+    if (typeof next !== "string") return c.json(next, 400);
+    if (kind === REPLACE_KIND) {
+      return c.json({ ok: true, favicon: buildFaviconUrl(toBareHost(body.target ?? "")) });
+    }
+    return c.json({ ok: true });
+  },
+);
 
 export default router;

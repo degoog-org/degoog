@@ -1,4 +1,4 @@
-import type { RestartState } from "../../../shared/restart-state";
+import type { RestartState } from "../../../shared/settings/restart-state";
 
 let _pending = false;
 let _reasons: string[] = [];

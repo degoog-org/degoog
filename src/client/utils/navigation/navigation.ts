@@ -1,4 +1,5 @@
 import { getBase } from "../net/base-url";
+import { toEngineTabType } from "../../../shared/search-types";
 
 const SETTINGS_RETURN_KEY = "degoog-settings-return";
 
@@ -49,13 +50,13 @@ let _bangMatchTypes: string[] | undefined = undefined;
 
 export const isBangTabVisible = (tabType: string): boolean | undefined =>
   _bangMatchTypes?.some(
-    (t) => tabType === t || tabType === `tab:engine:${t}`,
+    (t) => tabType === t || tabType === toEngineTabType(t),
   );
 
 export function setActiveTab(type: string): void {
   document.querySelectorAll<HTMLElement>(".results-tab").forEach((tab) => {
     const tabType = tab.dataset.type ?? "";
-    const match = tabType === type || tabType === `tab:engine:${type}`;
+    const match = tabType === type || tabType === toEngineTabType(type);
     tab.classList.toggle("active", match);
   });
 }

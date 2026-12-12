@@ -1,4 +1,3 @@
-import pkg from "../../../package.json";
 import { getActiveTheme } from "../extensions/themes/registry";
 import { bootCircuitFromPath } from "../utils/extension-support/translation-circuit";
 import { getInstanceSettings } from "../utils/settings/server-settings";
@@ -39,8 +38,8 @@ export const getCoreTranslator = async (): Promise<Translate> => {
 
 export const themeCssLink = async (): Promise<string> => {
   const theme = await getActiveTheme();
-  if (!theme?.manifest.css) return "";
-  return `<link rel="stylesheet" href="/theme/style.css?v=${pkg.version}&theme=${encodeURIComponent(theme.id)}">`;
+  if (!theme?.cssVersion) return "";
+  return `<link rel="stylesheet" href="/theme/style.css?v=${theme.cssVersion}&theme=${encodeURIComponent(theme.id)}">`;
 };
 
 export const customCssTag = async (): Promise<string> => {

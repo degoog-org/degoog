@@ -1,0 +1,20 @@
+{
+  "ip": {
+    "title": "البحث عن عنوان IP",
+    "description": "البحث عن معلومات عنوان IP",
+    "title-result": "معلومات IP: {ip}",
+    "detecting": "جارٍ اكتشاف عنوان IP الخاص بك...",
+    "detect-failed": "تعذّر اكتشاف عنوان IP.",
+    "detect-failed-hint": "تعذّر اكتشاف عنوان IP العام الخاص بك. جرّب <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "فشل البحث: {message}",
+    "fetch-failed": "فشل جلب بيانات IP. يُرجى المحاولة مرة أخرى.",
+    "label-ip": "IP",
+    "label-city": "المدينة",
+    "label-region": "المنطقة",
+    "label-country": "الدولة",
+    "label-isp": "مزوّد الخدمة",
+    "label-org": "المؤسسة",
+    "label-latlon": "خط العرض/الطول",
+    "na": "غير متوفر"
+  }
+}

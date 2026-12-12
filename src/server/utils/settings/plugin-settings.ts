@@ -9,6 +9,7 @@ import {
   onInvalidate,
   publishInvalidate,
 } from "../cache/cache-valkey";
+import { SEARCH_TYPE_OVERRIDE_SETTING_KEY } from "../../types/extension";
 
 type PluginSettingsStore = Record<string, Record<string, SettingValue>>;
 export type SettingValue = string | string[] | boolean;
@@ -151,11 +152,9 @@ export const getAllSettings = async (): Promise<PluginSettingsStore> => {
   return load();
 };
 
-const TYPE_OVERRIDE_KEY = "searchTypeOverride";
-
 export const getTypeOverride = async (id: string): Promise<string | null> => {
   const settings = await getSettings(id);
-  const v = settings[TYPE_OVERRIDE_KEY];
+  const v = settings[SEARCH_TYPE_OVERRIDE_SETTING_KEY];
   return typeof v === "string" && v.trim() ? v.trim() : null;
 };
 

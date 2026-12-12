@@ -5,12 +5,12 @@ import {
   type ScoredResult,
   SlotPanelPosition,
 } from "../../../shared/search-types";
-import { EVENT_STREAM_MIME, JSON_MIME } from "../../../shared/event-stream";
-import { SlotStreamEvent } from "../../../shared/slot-stream";
-import { getLocale, readObjectBody } from "../../utils/hono";
+import { EVENT_STREAM_MIME, JSON_MIME } from "../../../shared/streams/event-stream";
+import { SlotStreamEvent } from "../../../shared/streams/slot-stream";
+import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { getClientIp } from "../../utils/net/request";
 import { eventStream } from "../../utils/net/event-stream";
-import { _applyRateLimit } from "../../utils/search";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import {
   GLANCE_PENDING,
   isSlotPanel,
@@ -20,8 +20,16 @@ import {
   type SlotRunOptions,
 } from "../../extensions/slots/run";
 import { publicBodyLimit } from "../_guards";
+import { gandalfAtTheGate } from "../settings/settings-auth";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { isSealedResult } from "../../utils/net/proxy-sign";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import {
+  GLANCE_BODY,
+  SLOTS_BODY,
+  SLOTS_HEADERS,
+  SLOT_PANELS,
+} from "../../utils/api-docs/shapes/search";
 
 const router = new Hono();
 
@@ -36,7 +44,7 @@ const MISSING_RESULTS = { error: "Missing results" };
 const MISSING_GLANCE_INPUT = { error: "Missing query or results" };
 
 const _guardSlotCall = async (c: Context): Promise<Response | null> =>
-  (await _applyRateLimit(c, "slots:", SLOT_CALLS_PER_SEARCH)) ??
+  (await applyRateLimit(c, "slots:", SLOT_CALLS_PER_SEARCH)) ??
   (await guardApiKey(c, "apiKeySearchEnabled"));
 
 const _sealedResults = (body: SlotBody): ScoredResult[] | undefined =>
@@ -58,12 +66,13 @@ const _wantsStream = (c: Context): boolean =>
     default: JSON_MIME,
   }) === EVENT_STREAM_MIME;
 
-const _runInput = (
+const _runInput = async (
   c: Context,
   body: SlotBody,
   options: SlotRunOptions,
-): SlotRunInput => ({
+): Promise<SlotRunInput> => ({
   ...options,
+  authenticated: await gandalfAtTheGate(c),
   query: (body.query ?? "").trim(),
   clientIp: getClientIp(c),
   results: "results" in body ? _sealedResults(body) : undefined,
@@ -105,29 +114,51 @@ const _respond = async (
   return c.json(toBody(input ? await settleSlotPlugins(input) : []));
 };
 
-router.post("/api/slots", publicBodyLimit, async (c) => {
-  const blocked = await _guardSlotCall(c);
-  if (blocked) return blocked;
-  const body = await readObjectBody<SlotBody>(c);
-  if (!body) return c.json(INVALID_JSON, 400);
-  if (!_hasQuery(body)) return _respond(c, null, _panelsBody);
-  if (_badResults(body)) return c.json(MISSING_RESULTS, 400);
-  return _respond(
-    c,
-    _runInput(c, body, { excludePosition: SlotPanelPosition.AtAGlance }),
-    _panelsBody,
-  );
-});
+router.post(
+  "/api/slots",
+  apiDoc({
+    access: "api-key",
+    headers: SLOTS_HEADERS,
+    body: SLOTS_BODY,
+    response: "json",
+    responseSchema: SLOT_PANELS,
+  }),
+  publicBodyLimit,
+  async (c) => {
+    const blocked = await _guardSlotCall(c);
+    if (blocked) return blocked;
+    const body = await readObjectBody<SlotBody>(c);
+    if (!body) return c.json(INVALID_JSON, 400);
+    if (!_hasQuery(body)) return _respond(c, null, _panelsBody);
+    if (_badResults(body)) return c.json(MISSING_RESULTS, 400);
+    return _respond(
+      c,
+      await _runInput(c, body, { excludePosition: SlotPanelPosition.AtAGlance }),
+      _panelsBody,
+    );
+  },
+);
 
-router.post("/api/slots/glance", publicBodyLimit, async (c) => {
-  const blocked = await _guardSlotCall(c);
-  if (blocked) return blocked;
-  const body = await readObjectBody<SlotBody>(c);
-  if (!body) return c.json(INVALID_JSON, 400);
-  if (!_hasQuery(body) || _badResults(body)) {
-    return c.json(MISSING_GLANCE_INPUT, 400);
-  }
-  return _respond(c, _runInput(c, body, { glance: true }), _glanceBody);
-});
+router.post(
+  "/api/slots/glance",
+  apiDoc({
+    access: "api-key",
+    headers: SLOTS_HEADERS,
+    body: GLANCE_BODY,
+    response: "json",
+    responseSchema: SLOT_PANELS,
+  }),
+  publicBodyLimit,
+  async (c) => {
+    const blocked = await _guardSlotCall(c);
+    if (blocked) return blocked;
+    const body = await readObjectBody<SlotBody>(c);
+    if (!body) return c.json(INVALID_JSON, 400);
+    if (!_hasQuery(body) || _badResults(body)) {
+      return c.json(MISSING_GLANCE_INPUT, 400);
+    }
+    return _respond(c, await _runInput(c, body, { glance: true }), _glanceBody);
+  },
+);
 
 export default router;

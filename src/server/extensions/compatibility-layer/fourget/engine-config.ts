@@ -1,4 +1,4 @@
-import type { SettingField } from "../../../../shared/setting-field";
+import type { SettingField } from "../../../../shared/settings/setting-field";
 import type { SettingValue } from "../../../utils/settings/plugin-settings";
 
 export const FOURGET_OPT_PREFIX = "fourgetOpt_";

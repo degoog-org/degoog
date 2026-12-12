@@ -8,9 +8,14 @@ import {
   type SearchResult,
   SlotPanelPosition,
 } from "../../shared/search-types";
-import type { FieldOptionsResult } from "../../shared/field-options";
+import type { FieldOptionsResult } from "../../shared/settings/field-options";
 import type { ProxyScoreboard } from "../utils/net/proxy-scoreboard";
-import type { SettingField } from "../../shared/setting-field";
+import type { SettingField } from "../../shared/settings/setting-field";
+import type { ApiDoc } from "../../shared/api-doc";
+import type {
+  ExtensionMeta as WireExtensionMeta,
+  SearchBarAction as WireSearchBarAction,
+} from "../../shared/extension-meta";
 
 export type TranslationVars = string | number | boolean;
 export type TranslationRecord = {
@@ -64,28 +69,10 @@ export interface PluginManifest {
   getFieldOptions?: GetFieldOptions;
 }
 
-export interface ExtensionMeta {
-  id: string;
-  displayName: string;
-  description: string;
-  primaryType?: string;
-  searchTypes?: string[];
-  type: ExtensionStoreType | "command" | "interceptor";
-  trigger?: string;
-  configurable: boolean;
-  settingsSchema: SettingField[];
-  settings: Record<string, SettingValue>;
-  source?: "builtin" | "plugin";
-  compatibilityLayer?: string;
-  extensionDocsAvailable?: boolean;
-  defaultEnabled?: boolean;
-  defaultBangEnabled?: boolean;
-  bangShortcut?: string;
-  defaultFeedUrls?: string[];
-  isClientExposed?: boolean;
-  requiresNewerVersion?: boolean;
-  needsAppRestart?: boolean;
-}
+export type ExtensionMeta = WireExtensionMeta<
+  ExtensionStoreType | "command" | "interceptor",
+  SettingValue
+>;
 
 export interface PluginContext {
   id: string;
@@ -184,6 +171,8 @@ export interface FaviconProvider {
 }
 
 export const SLOT_POSITION_SETTING_KEY = "slotPosition";
+export const OUTGOING_TRANSPORT_SETTING_KEY = "outgoingTransport";
+export const SEARCH_TYPE_OVERRIDE_SETTING_KEY = "searchTypeOverride";
 export const SLOT_SEARCH_TYPES_KEY = "slotSearchTypes";
 
 export interface SlotPluginContext {
@@ -197,6 +186,7 @@ export interface SlotPluginContext {
   useCache: UseCache;
   locale?: string;
   nojs?: boolean;
+  authenticated: boolean;
 }
 
 export interface SlotPlugin {
@@ -245,6 +235,7 @@ export interface CommandContext {
   engines?: EngineConfig;
   bangs?: EngineConfig;
   locale?: string;
+  authenticated: boolean;
 }
 
 export interface ImageQueryContext {
@@ -276,6 +267,11 @@ export interface BangCommand {
   t?: Translate;
 }
 
+export interface SearchResultTabContext {
+  clientIp?: string;
+  authenticated: boolean;
+}
+
 export interface SearchResultTab {
   id?: string;
   name: string;
@@ -287,7 +283,7 @@ export interface SearchResultTab {
   executeSearch?(
     query: string,
     page?: number,
-    context?: { clientIp?: string },
+    context?: SearchResultTabContext,
   ): Promise<{ results: SearchResult[]; totalPages?: number }>;
   settingsSchema?: SettingField[];
   configure?(settings: Record<string, SettingValue>): void;
@@ -317,26 +313,29 @@ export interface RequestMiddleware {
   t?: Translate;
 }
 
-export type SearchBarActionType = "navigate" | "bang" | "custom";
+export type { SearchBarActionType } from "../../shared/extension-meta";
 
-export interface SearchBarAction {
-  id: string;
-  label: string;
-  icon?: string;
-  type: SearchBarActionType;
-  url?: string;
-  trigger?: string;
+export interface SearchBarAction extends WireSearchBarAction {
   isClientExposed?: boolean;
   t?: Translate;
 }
 
 export type PluginRouteMethod = "get" | "post" | "put" | "delete" | "patch";
 
+export interface PluginRouteContext {
+  authenticated: boolean;
+}
+
 export interface PluginRoute {
   method: PluginRouteMethod;
   path: string;
-  handler: (req: Request) => Response | Promise<Response>;
+  handler: (
+    req: Request,
+    context: PluginRouteContext,
+  ) => Response | Promise<Response>;
   rateLimit?: boolean;
+  auth?: boolean;
+  doc?: ApiDoc;
   t?: Translate;
 }
 

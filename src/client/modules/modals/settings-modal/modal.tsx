@@ -17,7 +17,7 @@ import { getStoredToken } from "../../../utils/settings/settings-token";
 import { jsonHeaders } from "../../../utils/net/request";
 import type { Child } from "../../../../shared/ui/tribute/types";
 import type { ExtensionMeta } from "../../../types/extension";
-import type { SettingField } from "../../../../shared/setting-field";
+import type { SettingField } from "../../../../shared/settings/setting-field";
 import { openExtensionDocs } from "../docs-modal/docs";
 import {
   FORM_FIELD_SELECTOR,
@@ -250,7 +250,7 @@ const _advancedFieldDiffersFromDefault = (
   }
 
   if (field.type === "list") {
-    const val = typeof raw === "string" ? raw.trim() : "";
+    const val = typeof raw === "string" ? raw.trim() : defaultStr;
     const normalized = val === "[]" ? "" : val;
     const def = defaultStr === "[]" ? "" : defaultStr;
     return normalized !== def;

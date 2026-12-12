@@ -1,0 +1,10 @@
+{
+  "nojs": {
+    "title": "صفحة بدون JavaScript",
+    "description": "افتح الصفحة الخالية من JavaScript، أو ابحث فيها عند إضافة استعلام",
+    "disabled": "الصفحة بدون JavaScript معطّلة على هذا الخادم.",
+    "redirecting": "جارٍ نقلك إلى الصفحة بدون JavaScript...",
+    "open-link": "افتح الصفحة بدون JavaScript",
+    "search-link": "ابحث عن \"{query}\" بدون JavaScript"
+  }
+}

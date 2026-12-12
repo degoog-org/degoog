@@ -14,7 +14,7 @@ import {
   type ActiveEngine,
   type SearchInputs,
 } from "./engine-selection";
-import { ENGINE_INPUT } from "../../shared/engine-input";
+import { ENGINE_INPUT } from "../../shared/engines/engine-input";
 
 const NS = "engine-cache";
 

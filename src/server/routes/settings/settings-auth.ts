@@ -1,9 +1,10 @@
 import { Hono, type Context } from "hono";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { randomBytes } from "node:crypto";
 import { getMiddleware } from "../../extensions/middleware/registry";
 import { asString, getSettings, isDisabled } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/public-instance";
+import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
+import { envTruthy } from "../../utils/runtime/env";
 import { logger } from "../../utils/logger";
 import { getBasePath } from "../../utils/net/base-url";
 import { getClientIp, isHttpsRequest } from "../../utils/net/request";
@@ -24,6 +25,8 @@ import {
   ANSI_RESET,
   ANSI_YELLOW,
 } from "../../utils/ansi";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { AUTH_STATE_RESPONSE, LOGIN_BODY, LOGIN_RESPONSE } from "../../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
@@ -31,11 +34,6 @@ const COOKIE_NAME = "settings-token";
 const MIDDLEWARE_SETTINGS_ID = "middleware";
 const SETTINGS_GATE_KEY = "settingsGate";
 const GENERATED_PASSWORD = randomBytes(24).toString("base64url");
-
-export const envTruthy = (name: string): boolean => {
-  const value = (process.env[name] ?? "").trim().toLowerCase();
-  return value === "true" || value === "1" || value === "yes";
-};
 
 export const isDangerouslyNoPassword = (): boolean =>
   envTruthy("DEGOOG_DANGEROUSLY_NO_PASSWORD");
@@ -240,103 +238,115 @@ async function isAuthRequired(): Promise<boolean> {
   return !!gate;
 }
 
-router.get("/api/settings/auth", async (c) => {
-  if (isPublicInstance() && !isPasswordRequired())
-    return c.json({ required: true, valid: false });
-  const required = await isAuthRequired();
-  if (!required)
-    return c.json({
-      required: false,
-      valid: true,
-      dangerouslyNoPassword: isDangerouslyNoPassword(),
-      generatedDefaultPassword: false,
-    });
+router.get(
+  "/api/settings/auth",
+  apiDoc({ access: "public", response: "json", responseSchema: AUTH_STATE_RESPONSE }),
+  async (c) => {
+    if (isPublicInstance() && !isPasswordRequired())
+      return c.json({ required: true, valid: false });
+    const required = await isAuthRequired();
+    if (!required)
+      return c.json({
+        required: false,
+        valid: true,
+        dangerouslyNoPassword: isDangerouslyNoPassword(),
+        generatedDefaultPassword: false,
+      });
 
-  const token = canBalrogPass(c);
-  if (await gandalf(token)) return c.json({ required: true, valid: true });
+    const token = canBalrogPass(c);
+    if (await gandalf(token)) return c.json({ required: true, valid: true });
 
-  const m = await getSelectedMiddlewareForSettingsGate();
-  if (!m) {
-    if (isPasswordRequired()) return c.json({ required: true, valid: false });
-    logger.warn(
-      "settings-auth",
-      "settingsGate references a middleware that is not loaded; refusing to grant access",
-    );
-    return c.json({
-      required: true,
-      valid: false,
-      error: "auth-misconfigured",
-    });
-  }
+    const m = await getSelectedMiddlewareForSettingsGate();
+    if (!m) {
+      if (isPasswordRequired()) return c.json({ required: true, valid: false });
+      logger.warn(
+        "settings-auth",
+        "settingsGate references a middleware that is not loaded; refusing to grant access",
+      );
+      return c.json({
+        required: true,
+        valid: false,
+        error: "auth-misconfigured",
+      });
+    }
 
-  const result = await m.handle(c.req.raw, { route: "settings-auth" });
-  if (result instanceof Response) return result;
-  return c.json({ required: true, valid: false });
-});
-
-router.get("/api/settings/auth/callback", async (c) => {
-  const m = await getSelectedMiddlewareForSettingsGate();
-  if (!m) return c.redirect(adminSettingsPath());
-  const result = await m.handle(c.req.raw, { route: "settings-auth-callback" });
-  if (
-    result !== null &&
-    !(result instanceof Response) &&
-    "redirect" in result
-  ) {
-    tokenStore.pruneExpired();
-    const sessionToken = generateSettingsToken();
-    tokenStore.set(sessionToken, Date.now() + TOKEN_TTL_MS);
-    const cookie = buildSessionCookie(sessionToken, isHttpsRequest(c));
-    return new Response(null, {
-      status: 302,
-      headers: { Location: result.redirect, "Set-Cookie": cookie },
-    });
-  }
-  if (result instanceof Response) return result;
-  return c.redirect(adminSettingsPath());
-});
-
-router.post("/api/settings/auth", async (c) => {
-  if (isPublicInstance() && !isPasswordRequired())
-    return c.json({ error: "You shall not pass!" }, 401);
-  const ip = getClientIp(c) ?? "unknown";
-  const rate = checkAuthRate(ip);
-  if (!rate.allowed) {
-    logger.warn(
-      "settings-auth",
-      `auth rate-limited for ${ip} (retry in ${rate.retryAfter}s)`,
-    );
-    return c.json({ ok: false, error: "Too many attempts" }, 429, {
-      "Retry-After": String(rate.retryAfter),
-    });
-  }
-  recordAuthFailure(ip);
-  const m = await getSelectedMiddlewareForSettingsGate();
-  if (m) {
-    forgiveAuthAttempt(ip);
-    const result = await m.handle(c.req.raw, { route: "settings-auth-post" });
+    const result = await m.handle(c.req.raw, { route: "settings-auth" });
     if (result instanceof Response) return result;
-    return c.json({ ok: false, error: "Use the login flow" }, 400);
-  }
-  if (!isPasswordRequired()) {
+    return c.json({ required: true, valid: false });
+  },
+);
+
+router.get(
+  "/api/settings/auth/callback",
+  apiDoc({ access: "public", response: "redirect" }),
+  async (c) => {
+    const m = await getSelectedMiddlewareForSettingsGate();
+    if (!m) return c.redirect(adminSettingsPath());
+    const result = await m.handle(c.req.raw, { route: "settings-auth-callback" });
+    if (
+      result !== null &&
+      !(result instanceof Response) &&
+      "redirect" in result
+    ) {
+      tokenStore.pruneExpired();
+      const sessionToken = generateSettingsToken();
+      tokenStore.set(sessionToken, Date.now() + TOKEN_TTL_MS);
+      const cookie = buildSessionCookie(sessionToken, isHttpsRequest(c));
+      return new Response(null, {
+        status: 302,
+        headers: { Location: result.redirect, "Set-Cookie": cookie },
+      });
+    }
+    if (result instanceof Response) return result;
+    return c.redirect(adminSettingsPath());
+  },
+);
+
+router.post(
+  "/api/settings/auth",
+  apiDoc({ access: "public", body: LOGIN_BODY, response: "json", responseSchema: LOGIN_RESPONSE }),
+  async (c) => {
+    if (isPublicInstance() && !isPasswordRequired())
+      return c.json({ error: "You shall not pass!" }, 401);
+    const ip = getClientIp(c) ?? "unknown";
+    const rate = checkAuthRate(ip);
+    if (!rate.allowed) {
+      logger.warn(
+        "settings-auth",
+        `auth rate-limited for ${ip} (retry in ${rate.retryAfter}s)`,
+      );
+      return c.json({ ok: false, error: "Too many attempts" }, 429, {
+        "Retry-After": String(rate.retryAfter),
+      });
+    }
+    recordAuthFailure(ip);
+    const m = await getSelectedMiddlewareForSettingsGate();
+    if (m) {
+      forgiveAuthAttempt(ip);
+      const result = await m.handle(c.req.raw, { route: "settings-auth-post" });
+      if (result instanceof Response) return result;
+      return c.json({ ok: false, error: "Use the login flow" }, 400);
+    }
+    if (!isPasswordRequired()) {
+      forgiveAuthAttempt(ip);
+      return c.json({ ok: true, token: null });
+    }
+    const body = await readObjectBody<{ password?: string }>(c);
+    if (!body) return c.json({ ok: false }, 400);
+    const passwords = getPasswords();
+    const candidate = typeof body.password === "string" ? body.password : "";
+    if (!candidate || !passwordMatches(candidate, passwords)) {
+      return c.json({ ok: false }, 401);
+    }
     forgiveAuthAttempt(ip);
-    return c.json({ ok: true, token: null });
-  }
-  const body = await readObjectBody<{ password?: string }>(c);
-  if (!body) return c.json({ ok: false }, 400);
-  const passwords = getPasswords();
-  const candidate = typeof body.password === "string" ? body.password : "";
-  if (!candidate || !passwordMatches(candidate, passwords)) {
-    return c.json({ ok: false }, 401);
-  }
-  forgiveAuthAttempt(ip);
-  tokenStore.pruneExpired();
-  const token = generateSettingsToken();
-  tokenStore.set(token, Date.now() + TOKEN_TTL_MS);
-  const cookie = buildSessionCookie(token, isHttpsRequest(c));
-  return c.json({ ok: true, token }, 200, {
-    "Set-Cookie": cookie,
-  });
-});
+    tokenStore.pruneExpired();
+    const token = generateSettingsToken();
+    tokenStore.set(token, Date.now() + TOKEN_TTL_MS);
+    const cookie = buildSessionCookie(token, isHttpsRequest(c));
+    return c.json({ ok: true, token }, 200, {
+      "Set-Cookie": cookie,
+    });
+  },
+);
 
 export default router;

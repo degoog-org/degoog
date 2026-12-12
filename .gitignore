@@ -1,5 +1,6 @@
 .env
 .claude
+dedoodles
 docs
 docker-compose.test.yml
 node_modules/

@@ -19,7 +19,7 @@ import {
   COMPAT_UPDATE_ICON_BUSY,
   type CompatListUi,
 } from "./render/update-button";
-import type { CompatCatalogItem } from "../../../../shared/compat-layers";
+import type { CompatCatalogItem } from "../../../../shared/engines/compat-layers";
 
 const t = window.scopedT("core");
 

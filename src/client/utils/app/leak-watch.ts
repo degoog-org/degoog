@@ -1,4 +1,5 @@
-const LEAK_REPORT_URL = "https://github.com/degoog-org/degoog/issues";
+import { LEAK_REPORT_URL } from "../../constants";
+
 const ENFORCED = "enforce";
 
 type LeakEntry = {

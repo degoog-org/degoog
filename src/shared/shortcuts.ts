@@ -1,3 +1,5 @@
+import { isRecord } from "./utils/is-record";
+
 export type ShortcutBinding = {
   key?: string;
   ctrl?: boolean;
@@ -31,8 +33,21 @@ export type ShortcutsConfig = {
 export const SHORTCUT_ACTIONS: ShortcutActionMeta[] = [
   { id: "focus-search", kind: "single", defaultBinding: { key: "/" } },
 ];
-export const MODIFIER_KEYS = ["ctrl", "meta", "alt", "shift"] as const;
+const MODIFIER_KEYS = ["ctrl", "meta", "alt", "shift"] as const;
 const BINDING_KEYS = new Set(["key", ...MODIFIER_KEYS]);
+
+export const isShortcutBindingShape = (
+  value: unknown,
+): value is ShortcutBinding => {
+  if (!isRecord(value)) return false;
+  if ("key" in value && typeof value.key !== "string") return false;
+  return MODIFIER_KEYS.every(
+    (mod) => !(mod in value) || typeof value[mod] === "boolean",
+  );
+};
+
+export const hasOnlyBindingKeys = (value: object): boolean =>
+  Object.keys(value).every((key) => BINDING_KEYS.has(key));
 
 const _hasModifier = (binding: ShortcutBinding): boolean =>
   Boolean(binding.ctrl || binding.meta || binding.alt || binding.shift);
@@ -41,17 +56,11 @@ const _normalizeBinding = (
   action: ShortcutActionMeta,
   value: unknown,
 ): ShortcutBinding | null => {
-  if (typeof value !== "object" || value === null) return null;
-  const record = value as Record<string, unknown>;
-  if (Object.keys(record).some((key) => !BINDING_KEYS.has(key))) return null;
-  if ("key" in record && typeof record.key !== "string") return null;
-  for (const mod of MODIFIER_KEYS) {
-    if (mod in record && typeof record[mod] !== "boolean") return null;
-  }
+  if (!isShortcutBindingShape(value) || !hasOnlyBindingKeys(value)) return null;
   const binding: ShortcutBinding = {};
-  if (typeof record.key === "string") binding.key = record.key;
+  if (typeof value.key === "string") binding.key = value.key;
   for (const mod of MODIFIER_KEYS) {
-    if (typeof record[mod] === "boolean") binding[mod] = record[mod];
+    if (typeof value[mod] === "boolean") binding[mod] = value[mod];
   }
   if (action.kind === "numeric") {
     delete binding.key;
@@ -64,9 +73,7 @@ export const parseShortcutsMap = (
   value: unknown,
   actions: ShortcutActionMeta[] = SHORTCUT_ACTIONS,
 ): Record<string, ShortcutBinding> | null => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return null;
-  }
+  if (!isRecord(value)) return null;
   const actionById = new Map(actions.map((a) => [a.id, a]));
   const result: Record<string, ShortcutBinding> = {};
   for (const [id, binding] of Object.entries(value)) {

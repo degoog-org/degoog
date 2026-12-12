@@ -2,8 +2,8 @@ import { renderHtml } from "../../../shared/ui/tribute/html";
 import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
 import { TakeoverResultItem } from "./takeover-result";
-import { Context, Hono } from "hono";
-import { SETTINGS_TABS } from "../../../shared/settings-tabs";
+import { Hono } from "hono";
+import { SETTINGS_TABS } from "../../../shared/settings/settings-tabs";
 import {
   getDefaultEngineBangConfig,
   getDefaultEngineConfig,
@@ -11,15 +11,14 @@ import {
 } from "../../extensions/engines/catalog";
 import { getThemeHtml } from "../../extensions/themes/registry";
 import * as cache from "../../utils/cache/cache";
-import { getLocale } from "../../utils/hono";
+import { getLocale } from "../../utils/net/hono";
 import { asBoolean } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/public-instance";
+import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
-  canBalrogPass,
+  gandalfAtTheGate,
   hasGeneratedDefaultSettingsPassword,
   isPasswordRequired,
   shouldServeSettingsGate,
-  gandalf,
 } from "../settings/settings-auth";
 import { ping, verifyToken } from "../../utils/security/link-token";
 import { getClientIp } from "../../utils/net/request";
@@ -48,6 +47,12 @@ import {
   getTranslator,
   isFullDocument,
 } from "./render";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import {
+  CACHE_CLEAR_QUERY,
+  CACHE_CLEAR_RESPONSE,
+  ENGINES_RESPONSE,
+} from "../../utils/api-docs/shapes/misc";
 
 
 const BASE_URL = getBaseUrl();
@@ -96,12 +101,19 @@ router.get("/", async (c) => {
     );
   }
   const locale = getLocale(c);
-  return c.html(await _withDailyLogo(await _buildHomePage(locale), locale));
+  const html = _injectIntoHead(
+    await _buildHomePage(locale),
+    _buildAuthScript(await gandalfAtTheGate(c)),
+  );
+  return c.html(await _withDailyLogo(html, locale));
 });
 
-const _buildResultActionsScript = async (c: Context): Promise<string> => {
-  const token = canBalrogPass(c);
-  const authenticated = await gandalf(token);
+const AUTH_GLOBAL = "__DEGOOG_AUTH__";
+
+const _buildAuthScript = (authenticated: boolean): string =>
+  windowGlobalScript(AUTH_GLOBAL, { authenticated });
+
+const _buildResultActionsScript = async (authenticated: boolean): Promise<string> => {
   let blockUi = false;
   let replaceUi = false;
   let scoreUi = false;
@@ -153,7 +165,8 @@ const _buildSettingsGatePage = async (locale?: string): Promise<string> => {
 router.get("/search", async (c) => {
   const locale = getLocale(c);
   const override = await getThemeHtml("search");
-  const actionsScript = await _buildResultActionsScript(c);
+  const authenticated = await gandalfAtTheGate(c);
+  const actionsScript = await _buildResultActionsScript(authenticated);
   let html: string;
   if (override) {
     if (isFullDocument(override)) {
@@ -165,7 +178,10 @@ router.get("/search", async (c) => {
   } else {
     html = await buildLayoutPage("search.html", locale, "has-results");
   }
-  const withScripts = _injectIntoHead(html, `${actionsScript}\n${_buildFaviconsScript()}`);
+  const withScripts = _injectIntoHead(
+    html,
+    `${_buildAuthScript(authenticated)}\n${actionsScript}\n${_buildFaviconsScript()}`,
+  );
   return c.html(await _withDailyLogo(withScripts, locale));
 });
 
@@ -228,14 +244,18 @@ for (const ap of _adminPaths) {
   });
 }
 
-router.get("/api/engines", async (c) => {
-  return c.json({
-    engines: await listEngines(),
-    defaults: getDefaultEngineConfig(),
-    bangDefaults: getDefaultEngineBangConfig(),
-    imageQuery: await canQueryImages(),
-  });
-});
+router.get(
+  "/api/engines",
+  apiDoc({ access: "public", response: "json", responseSchema: ENGINES_RESPONSE }),
+  async (c) => {
+    return c.json({
+      engines: await listEngines(),
+      defaults: getDefaultEngineConfig(),
+      bangDefaults: getDefaultEngineBangConfig(),
+      imageQuery: await canQueryImages(),
+    });
+  },
+);
 
 router.get("/opensearch.xml", (c) => {
   return c.body(buildOpenSearchXml(getPublicUrl(c)), 200, {
@@ -243,19 +263,30 @@ router.get("/opensearch.xml", (c) => {
   });
 });
 
-router.post("/api/cache/clear", settingsAuth("POST /api/cache/clear"), async (c) => {
-  const requested = c.req.query("scope") ?? cache.CACHE_SCOPE.ALL;
-  if (!cache.isCacheScope(requested)) {
-    return c.json(
-      {
-        error: `Invalid scope. Expected one of: ${Object.values(cache.CACHE_SCOPE).join(", ")}`,
-      },
-      400,
-    );
-  }
-  const cleared = await cache.clearByScope(requested);
-  return c.json({ ok: true, scope: requested, cleared });
-});
+router.post(
+  "/api/cache/clear",
+  apiDoc({
+    access: "admin",
+    query: CACHE_CLEAR_QUERY,
+    response: "json",
+    responseSchema: CACHE_CLEAR_RESPONSE,
+    destructive: true,
+  }),
+  settingsAuth("POST /api/cache/clear"),
+  async (c) => {
+    const requested = c.req.query("scope") ?? cache.CACHE_SCOPE.ALL;
+    if (!cache.isCacheScope(requested)) {
+      return c.json(
+        {
+          error: `Invalid scope. Expected one of: ${Object.values(cache.CACHE_SCOPE).join(", ")}`,
+        },
+        400,
+      );
+    }
+    const cleared = await cache.clearByScope(requested);
+    return c.json({ ok: true, scope: requested, cleared });
+  },
+);
 
 const renderTakeoverResults = (): string =>
   FAKE_RESULTS.map((result) =>
