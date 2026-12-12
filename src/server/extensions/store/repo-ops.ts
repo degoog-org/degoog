@@ -1,16 +1,16 @@
 import { readFile, rm } from "fs/promises";
 import { join } from "path";
 import type { RepoInfo, RepoPackageJson } from "../../types/store";
-import type { StoreStreamPhase } from "../../../shared/store-stream";
+import type { StoreStreamPhase } from "../../../shared/streams/store-stream";
 import { logger } from "../../utils/logger";
 import { runStoreExclusive } from "./store-lock";
 import {
-  normalizeRepoUrl,
   getStoreDir,
   readReposData,
   writeReposData,
   getRepoByUrl,
 } from "./persistence";
+import { normalizeRepoUrl, sameRepo } from "../../../shared/utils/url";
 import { clearItemCachesForRepo } from "./item-metadata";
 import {
   behindCount,
@@ -28,9 +28,6 @@ import { OFFICIAL_REPO_URL } from "../../../shared/official-repo";
 
 const OLD_OFFICIAL_REPO_URL =
   "https://github.com/fccview/fccview-degoog-extensions.git";
-
-const sameRepo = (a: string, b: string): boolean =>
-  normalizeRepoUrl(a) === normalizeRepoUrl(b);
 
 const readRepoPackage = async (repoPath: string): Promise<RepoPackageJson> =>
   JSON.parse(await readFile(join(repoPath, "package.json"), "utf-8")) as RepoPackageJson;

@@ -1,5 +1,11 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
+exports[`every mounted router exposes the routes it did before api-docs route list is unchanged 1`] = `
+[
+  "GET /api/docs",
+]
+`;
+
 exports[`every mounted router exposes the routes it did before commands route list is unchanged 1`] = `
 [
   "GET /api/command",
@@ -38,6 +44,7 @@ exports[`every mounted router exposes the routes it did before favicon route lis
 
 exports[`every mounted router exposes the routes it did before health route list is unchanged 1`] = `
 [
+  "GET /api/version",
   "GET /api/whodis",
   "GET /health",
   "GET /healthz",
@@ -201,6 +208,7 @@ exports[`every mounted router exposes the routes it did before pages route list 
 
 exports[`every mounted router exposes the routes it did before plugin-assets route list is unchanged 1`] = `
 [
+  "GET /engines/:folder/logo",
   "GET /plugins/:folder/*",
   "GET /themes/:folder/*",
 ]
@@ -262,6 +270,7 @@ exports[`every mounted router exposes the routes it did before settings route li
 [
   "DELETE /api/settings/shortcuts/source/:id",
   "GET /api/settings/api-key",
+  "GET /api/settings/api-playground",
   "GET /api/settings/appearance",
   "GET /api/settings/default-engines",
   "GET /api/settings/general",
@@ -418,7 +427,7 @@ exports[`the admin path is operator-defined, not hardcoded DEGOOG_SETTINGS_PATH 
 
 exports[`route shape invariants the mounted surface totals stay put 1`] = `
 {
-  "totalHandlers": 324,
-  "unique": 258,
+  "totalHandlers": 448,
+  "unique": 262,
 }
 `;

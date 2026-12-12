@@ -3,7 +3,7 @@ import {
   isPublishDate,
   snippetDate,
   stripSnippetPrefix,
-} from "../../../src/server/utils/text";
+} from "../../../src/server/utils/parsing/snippet-date";
 import { scoreResults } from "../../../src/server/search/scoring";
 import type { SearchResult } from "../../../src/shared/search-types";
 

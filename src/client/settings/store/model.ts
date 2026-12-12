@@ -6,7 +6,7 @@ import type {
   StoreState,
   StoreStatus,
 } from "../../types/store-tab";
-import { normalizeRepoUrl } from "./render/repo-url";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
 import { matchesWords } from "../shared/filter/match-words";
 
 export const STORE_KINDS: readonly StoreItemType[] = [
@@ -22,7 +22,7 @@ export const STORE_KINDS: readonly StoreItemType[] = [
 export const itemId = (item: StoreItem): string =>
   `${item.repoUrl}::${item.path}::${item.type}`;
 
-export const repoKey = (url: string): string => normalizeRepoUrl(url);
+export const repoKey = (url: string): string => normalizeRepoUrl(url || "");
 
 export const isOfficial = (repo: RepoInfo): boolean =>
   repoKey(repo.url) === repoKey(OFFICIAL_REPO_URL);

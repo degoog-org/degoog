@@ -8,10 +8,9 @@ import {
   decodeEntities,
   stripHtml,
   stripCssBlocks,
-  snippetDate,
-  isPublishDate,
   startsWithDoctype,
-} from "../utils/text";
+} from "../utils/parsing/html-text";
+import { snippetDate, isPublishDate } from "../utils/parsing/snippet-date";
 import { cleanUrl, normalizeUrl, urlIsGif } from "./url-normalize";
 
 const _cleanText = (raw: string, source: string): string =>

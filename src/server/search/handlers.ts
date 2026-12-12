@@ -18,7 +18,7 @@ import {
   queryImage,
   type ImageQueryOutcome,
 } from "./image-query";
-import { ENGINE_INPUT } from "../../shared/engine-input";
+import { ENGINE_INPUT } from "../../shared/engines/engine-input";
 import {
   isCacheable,
   readActiveRuns,

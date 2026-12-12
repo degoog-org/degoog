@@ -89,6 +89,10 @@ export async function initUovadipasquas(): Promise<void> {
   await registry.init();
 }
 
+export const listUovadipasquaRoutes = (): [string, PluginRoute[]][] => [
+  ..._routes.entries(),
+];
+
 export function findUovadipasquaRoute(
   id: string,
   method: string,

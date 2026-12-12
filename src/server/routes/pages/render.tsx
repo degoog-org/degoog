@@ -18,13 +18,13 @@ import {
   getEnabledPluginCss,
   getPluginScriptFolders,
   getPluginSettingsIds,
-  pluginCssVersion,
 } from "../../utils/extension-support/plugin-assets";
+import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
   isOriginDisplay,
-} from "../../../shared/engine-origins";
+} from "../../../shared/engines/engine-origins";
 import {
   compileLexicons,
   syncVortexSignal,
@@ -36,12 +36,13 @@ import { logger } from "../../utils/logger";
 import { generateSearchNonce } from "../../utils/security/search-nonce";
 import { leakBufferScript } from "../../utils/security/content-policy";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
+import { numberSetting } from "../../utils/settings/settings-schema";
 import { readShortcutsSettings } from "../../utils/settings/shortcuts-settings";
 import { getClientShortcuts } from "../../extensions/shortcuts/registry";
 import { isPasswordRequired } from "../settings/settings-auth";
 import { readSyncedDefaults } from "../../utils/settings/synced-settings";
 import { buildSettingsNav, buildSettingsTabSelect } from "./settings-nav";
-import { PUBLIC_SETTINGS_NAV } from "../../../shared/settings-tabs";
+import { PUBLIC_SETTINGS_NAV } from "../../../shared/settings/settings-tabs";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { faviconShapeAttr } from "../../utils/settings/favicon-shape";
 import { ThemeTemplate } from "../../../shared/ui/components/layout/theme-template";
@@ -105,7 +106,7 @@ async function pluginAssetsPlaceholder(): Promise<string> {
   const css = await getEnabledPluginCss();
   if (css)
     parts.push(
-      `<link rel="stylesheet" href="/api/plugins/styles.css?v=${pluginCssVersion(css)}">`,
+      `<link rel="stylesheet" href="/api/plugins/styles.css?v=${cssVersion(css)}">`,
     );
   for (const folder of getPluginScriptFolders()) {
     const settingsIds = getPluginSettingsIds(folder);
@@ -197,9 +198,10 @@ export async function applyPagePlaceholders(
     result = beforeHeadEnd(result, windowGlobalScript("__DEGOOG_PRIVACY_POLICY__", true));
   }
 
-  const acDebounceMs = parseInt(asString(pageSettings.acDebounceMs), 10);
-  const acDebounce =
-    Number.isFinite(acDebounceMs) && acDebounceMs >= 0 ? acDebounceMs : 150;
+  const acDebounce = numberSetting("acDebounceMs", pageSettings.acDebounceMs, {
+    min: 0,
+    fallbackBelowMin: true,
+  });
   result = beforeHeadEnd(result, windowGlobalScript("__DEGOOG_AC_DEBOUNCE__", acDebounce));
 
   const rawOriginDisplay = asString(pageSettings.engineOriginDisplay);

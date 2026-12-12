@@ -2,7 +2,7 @@ import { render } from "../../../../../shared/ui/tribute/dom";
 import { ExtField } from "./ext-field";
 import { fieldDesc } from "./field-desc";
 import type { ExtensionMeta } from "../../../../types/extension";
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 const t = window.scopedT("core");
 

@@ -1,4 +1,4 @@
-import { EngineOriginDisplay, type EngineOrigin } from "../../../shared/engine-origins";
+import { EngineOriginDisplay, type EngineOrigin } from "../../../shared/engines/engine-origins";
 
 interface EngineOriginSlotProps {
   origin: EngineOrigin;

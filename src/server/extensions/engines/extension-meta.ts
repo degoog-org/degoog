@@ -1,9 +1,11 @@
 import {
   type ExtensionMeta,
   ExtensionStoreType,
+  OUTGOING_TRANSPORT_SETTING_KEY,
+  SEARCH_TYPE_OVERRIDE_SETTING_KEY,
   type Translate,
 } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asBoolean,
   getSettings,
@@ -89,7 +91,7 @@ export const getEngineExtensionMeta = async (
     const engineSchema = instance?.settingsSchema ?? [];
 
     const engineTransportField = engineSchema.find(
-      (f) => f.key === "outgoingTransport",
+      (f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY,
     );
     const engineScoreField = engineSchema.find((f) => f.key === "score");
 
@@ -114,9 +116,9 @@ export const getEngineExtensionMeta = async (
     const sharedKeys = manifestKeys(entry);
     const engineSchemaFiltered = engineSchema.filter(
       (f) =>
-        f.key !== "outgoingTransport" &&
+        f.key !== OUTGOING_TRANSPORT_SETTING_KEY &&
         f.key !== "score" &&
-        f.key !== "searchTypeOverride" &&
+        f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY &&
         !sharedKeys.has(f.key),
     );
     const translatedEngineSchema = translateSchema(entry.id, engineSchemaFiltered, pluginT);
@@ -125,7 +127,7 @@ export const getEngineExtensionMeta = async (
     const effectiveTypes = resolveTypes(entry.searchTypes, override);
     const typesDisplay = entry.searchTypes.join(",");
     const typeOverrideField: SettingField = {
-      key: "searchTypeOverride",
+      key: SEARCH_TYPE_OVERRIDE_SETTING_KEY,
       label: "Engine type override",
       type: "text",
       default: typesDisplay,

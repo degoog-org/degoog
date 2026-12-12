@@ -2,8 +2,8 @@ import { type Context, Hono } from "hono";
 
 import { getThemeHtml } from "../../extensions/themes/registry";
 import { getBasePath } from "../../utils/net/base-url";
-import { getLocale } from "../../utils/hono";
-import { _applyRateLimit } from "../../utils/search";
+import { getLocale } from "../../utils/net/hono";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { buildLayoutPage, buildThemedLayoutPage } from "../pages/render";
 import {
   brewTea,
@@ -26,7 +26,7 @@ const HTML_CONTENT_TYPE = "text/html; charset=UTF-8";
 const router = new Hono();
 
 router.use("/teapot/*", async (c, next) => {
-  const limitRes = await _applyRateLimit(c);
+  const limitRes = await applyRateLimit(c);
   if (limitRes) return limitRes;
   await next();
 });

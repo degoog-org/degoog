@@ -2,7 +2,7 @@ import { EngineStatsPanel } from "./engine-stats-panel";
 import { RelatedSearches } from "./related-searches";
 import { state } from "../../../state";
 import type { SearchResponse, SlotPanel } from "../../../../shared/search-types";
-import type { OrderedSlotPanel } from "../../../../shared/slot-stream";
+import type { OrderedSlotPanel } from "../../../../shared/streams/slot-stream";
 import { firstUnordered, placeByOrder } from "../render-slots";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { raw } from "../../../../shared/ui/tribute/rawdogit";

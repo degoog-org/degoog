@@ -2,6 +2,7 @@ export type BoolSetting = boolean | string;
 
 export type ServerSettingsData = {
   proxyEnabled?: BoolSetting;
+  proxyStoreEnabled?: BoolSetting;
   proxyUrls?: string;
   proxyCooldownMinutes?: string;
   proxyCooldownTriggers?: string;
@@ -42,6 +43,7 @@ export type ServerSettingsData = {
   customCss?: string;
   apiKeySearchEnabled?: BoolSetting;
   apiKeySuggestEnabled?: BoolSetting;
+  apiPlaygroundEnabled?: BoolSetting;
   honeypotEnabled?: BoolSetting;
   logosEnabled?: BoolSetting;
   honeypotCssCheck?: BoolSetting;

@@ -30,3 +30,12 @@ export const faviconHostname = (url: string): string => {
     return "";
   }
 };
+
+export const normalizeRepoUrl = (url: string): string => {
+  const trimmed = url.trim();
+  if (trimmed.endsWith(".git")) return trimmed;
+  return trimmed + (trimmed.includes("?") || trimmed.includes("#") ? "" : ".git");
+};
+
+export const sameRepo = (a: string, b: string): boolean =>
+  normalizeRepoUrl(a) === normalizeRepoUrl(b);

@@ -7,7 +7,7 @@ import { getEngines } from "../engines";
 import { fetchStreamingConfig } from "./streaming-config";
 import { dropEnginePanels, updateEngineTimings, updatePageRows } from "./streaming-search-dom";
 import { feedSearchStream } from "./stream-feed";
-import type { StreamingTiming } from "../../../../shared/search-stream";
+import type { StreamingTiming } from "../../../../shared/streams/search-stream";
 import { openSearchStream, streamsProgressively } from "./stream-request";
 import { claimStream, isActiveStream, releaseStream } from "./active-stream";
 import { shownKeys, unseenRows } from "./page-rows";

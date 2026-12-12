@@ -1,41 +1,16 @@
 import type { SearchBody } from "../../../server/types/search";
-import type { ImageFilter } from "../../types/search";
 import { state } from "../../state";
 import { getBase } from "./base-url";
 import { appendSearchAuthParams, searchAuthHeaders } from "./request";
 import { isImageSearchType } from "../../../shared/search-types";
 import { enabledIds, getEngineBangs, getEngines } from "../search/engines";
-import { ENGINE_BANGS_FIELD } from "../../../shared/sync";
+import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
 import { REGION_PARAM } from "../../../shared/region";
+import { imageFilterParams } from "../../../shared/image-filter";
 import {
   currentSearchImage,
   withSearchImage,
 } from "../../modules/search-image/search-image";
-
-export const imgFilterRecord = (f: ImageFilter): Record<string, string> => {
-  const r: Record<string, string> = {};
-  if (f.color && f.color !== "any") r.imgColor = f.color;
-  if (f.size && f.size !== "any") r.imgSize = f.size;
-  if (f.type && f.type !== "any") r.imgType = f.type;
-  if (f.layout && f.layout !== "any") r.imgLayout = f.layout;
-  if (f.nsfw && f.nsfw !== "any") r.safeMode = f.nsfw;
-  return r;
-};
-
-export const readImgFilter = (p: URLSearchParams): ImageFilter => {
-  const f: ImageFilter = {};
-  const color = p.get("imgColor");
-  const size = p.get("imgSize");
-  const type = p.get("imgType");
-  const layout = p.get("imgLayout");
-  const nsfw = p.get("safeMode") ?? p.get("imgNsfw");
-  if (color && color !== "any") f.color = color;
-  if (size && size !== "any") f.size = size;
-  if (type && type !== "any") f.type = type;
-  if (layout && layout !== "any") f.layout = layout;
-  if (nsfw && nsfw !== "any") f.nsfw = nsfw;
-  return f;
-};
 
 export const buildSearchParams = (
   query: string,
@@ -67,7 +42,7 @@ export const buildSearchParams = (
     params.set(REGION_PARAM, state.currentRegion);
   }
   if (isImageSearchType(type)) {
-    for (const [k, v] of Object.entries(imgFilterRecord(state.imageFilter))) {
+    for (const [k, v] of Object.entries(imageFilterParams(state.imageFilter))) {
       params.set(k, v);
     }
   }
@@ -105,7 +80,7 @@ export const buildSearchBody = (
   if (state.currentLanguage) body.lang = state.currentLanguage;
   if (state.currentRegion) body.region = state.currentRegion;
   if (isImageSearchType(type)) {
-    Object.assign(body, imgFilterRecord(state.imageFilter));
+    Object.assign(body, imageFilterParams(state.imageFilter));
   }
 
   return body;

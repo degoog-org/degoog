@@ -11,7 +11,7 @@ const { engineHost, flushHosts, noteEngineHost, primeEngineHosts } = await impor
   "../../src/server/extensions/engines/engine-hosts"
 );
 
-const { drainServer } = await import("../../src/server/utils/server-lifecycle");
+const { drainServer } = await import("../../src/server/utils/runtime/server-lifecycle");
 
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 

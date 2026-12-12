@@ -1,0 +1,207 @@
+$api-playground-output-max: 28rem;
+
+.api-playground-ops {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-2 0;
+}
+
+.api-playground-op {
+  border-radius: $radius-md;
+  background: var(--bg);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.api-playground-op-toggle {
+  @include button-reset;
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: $space-3;
+  width: 100%;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  text-align: start;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  .degoog-badge {
+    justify-self: start;
+  }
+}
+
+.api-playground-op-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.api-playground-path {
+  @include truncate;
+  font-family: $settings-mono;
+  font-size: $font-size-small;
+}
+
+.api-playground-summary {
+  @include truncate;
+  font-size: $font-size-small;
+  color: var(--text-secondary);
+}
+
+.api-playground-flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-1;
+}
+
+.api-playground-chevron {
+  color: var(--text-secondary);
+  transition: transform $transition-fast;
+
+  .api-playground-op.open & {
+    transform: rotate(180deg);
+  }
+}
+
+.api-playground-op-body {
+  padding: 0 $space-3 $space-3;
+
+  .degoog-input,
+  .degoog-input:focus {
+    background: var(--bg-light);
+  }
+
+  .settings-group + .settings-group,
+  .settings-accordion-body > .settings-group:first-child {
+    border-top-color: var(--bg-light);
+  }
+}
+
+.api-playground-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: $space-2;
+  padding: $space-2 0;
+}
+
+.api-playground-response {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.api-playground-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  font-size: $font-size-small;
+  color: var(--text-secondary);
+}
+
+.api-playground-output {
+  max-height: $api-playground-output-max;
+  margin: 0;
+  padding: $space-3;
+  overflow: auto;
+  border-radius: $radius-md;
+  background: var(--bg-light);
+  font-family: $settings-mono;
+  font-size: $font-size-small;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.api-playground-image {
+  max-width: 100%;
+  max-height: $api-playground-output-max;
+  align-self: flex-start;
+  border-radius: $radius-md;
+}
+
+.api-playground-error {
+  color: $danger;
+}
+
+.api-playground-file.degoog-input {
+  padding-block: $space-2;
+}
+
+.degoog-badge {
+  &--method-get,
+  &--method-post,
+  &--method-put,
+  &--method-patch,
+  &--method-delete {
+    min-width: 3.75rem;
+    text-align: center;
+    font-family: $settings-mono;
+    font-weight: 600;
+    background: var(--bg-light);
+  }
+
+  &--method-get {
+    color: $success;
+  }
+
+  &--method-post {
+    color: $primary;
+  }
+
+  &--method-put,
+  &--method-patch {
+    color: $warning;
+  }
+
+  &--method-delete,
+  &--api-error {
+    color: $danger;
+  }
+
+  &--api-ok {
+    color: $success;
+  }
+
+  &--api-warn {
+    color: $warning;
+  }
+
+  &--api-ok,
+  &--api-warn,
+  &--api-error,
+  &--api-muted {
+    font-weight: 500;
+    background: var(--bg-light);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 40rem) {
+  .api-playground-op-toggle {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    .api-playground-flags {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
+    }
+  }
+}

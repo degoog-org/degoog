@@ -1,10 +1,14 @@
 import { EngineOriginSlot } from "./engine-origin-slot";
 import {
+  buildOriginLookup,
   DEFAULT_ENGINE_ORIGIN_DISPLAY,
+  emptyOriginLookup,
   EngineOriginDisplay,
+  findOrigin,
   isOriginDisplay,
   type EngineOrigin,
-} from "../../../../shared/engine-origins";
+  type OriginLookup,
+} from "../../../../shared/engines/engine-origins";
 import { ENGINE_ORIGIN_DISPLAY } from "../../../constants";
 import { idbGet } from "../../storage/db";
 import { getRegistry } from "../engines";
@@ -17,11 +21,6 @@ declare global {
 }
 
 const t = window.scopedT("themes/degoog");
-
-interface OriginLookup {
-  byId: Map<string, EngineOrigin>;
-  byName: Map<string, EngineOrigin>;
-}
 
 let _lookup: OriginLookup | null = null;
 let _inflight: Promise<OriginLookup> | null = null;
@@ -50,22 +49,12 @@ const _displayMode = async (): Promise<EngineOriginDisplay> => {
   return _mode;
 };
 
-const _emptyLookup = (): OriginLookup => ({
-  byId: new Map<string, EngineOrigin>(),
-  byName: new Map<string, EngineOrigin>(),
-});
-
 const _lookupOrigins = async (): Promise<OriginLookup> => {
   if (_lookup) return _lookup;
   if (!_inflight) {
     _inflight = getRegistry()
       .then((registry) => {
-        const found = _emptyLookup();
-        registry.engines.forEach((engine) => {
-          if (!engine.origin) return;
-          found.byId.set(engine.id, engine.origin);
-          found.byName.set(engine.displayName.toLowerCase(), engine.origin);
-        });
+        const found = buildOriginLookup(registry.engines);
         _lookup = found;
         _inflight = null;
         return found;
@@ -73,7 +62,7 @@ const _lookupOrigins = async (): Promise<OriginLookup> => {
       .catch((err) => {
         console.warn("[origins] engine registry lookup failed", err);
         _inflight = null;
-        return _emptyLookup();
+        return emptyOriginLookup();
       });
   }
   return _inflight;
@@ -134,11 +123,8 @@ const _paintOne = (
 const _originFor = (
   slot: HTMLElement,
   origins: OriginLookup,
-): EngineOrigin | undefined => {
-  const id = slot.dataset.engineId ?? "";
-  if (id && origins.byId.has(id)) return origins.byId.get(id);
-  return origins.byName.get((slot.dataset.engine ?? "").toLowerCase());
-};
+): EngineOrigin | undefined =>
+  findOrigin(origins, slot.dataset.engineId, slot.dataset.engine ?? "");
 
 export const paintOrigins = async (root: HTMLElement): Promise<void> => {
   const slots = Array.from(

@@ -5,7 +5,7 @@ import { searchAuthHeaders } from "../net/request";
 import { getBase } from "../net/base-url";
 
 const _w = window as Window & { __DEGOOG_AC_DEBOUNCE__?: number };
-const _acDebounce = (): number => _w.__DEGOOG_AC_DEBOUNCE__ ?? 300;
+const _acDebounce = (): number => _w.__DEGOOG_AC_DEBOUNCE__ ?? 150;
 
 let acController: AbortController | null = null;
 let acTimeout: ReturnType<typeof setTimeout> | null = null;

@@ -18,8 +18,8 @@ import {
   EngineOriginKind,
   isOriginDisplay,
   type EngineOrigin,
-} from "../../src/shared/engine-origins";
-import { ENGINE_ORIGIN_DISPLAY, isValidSyncValue } from "../../src/shared/sync";
+} from "../../src/shared/engines/engine-origins";
+import { ENGINE_ORIGIN_DISPLAY, isValidSyncValue } from "../../src/shared/settings/sync";
 import { SETTINGS_SCHEMA, coerceSetting } from "../../src/server/utils/settings/settings-schema";
 import { initServerKey } from "../../src/server/utils/security/server-key";
 import { verifyFaviconSig } from "../../src/server/utils/net/proxy-sign";
@@ -84,6 +84,16 @@ describe("engine origins", () => {
       origins,
     );
     expect(origin.favicon).toStartWith("/api/proxy/favicon?domain=example.org&sig=");
+  });
+
+  test("an engine shipping its own logo shows that instead of the proxied favicon", () => {
+    const logo = "/engines/startpage/logo?v=1";
+    const origin = engineOrigin(
+      { id: "startpage-engine", site: "https://www.startpage.com", logo },
+      origins,
+    );
+    expect(origin.kind).toBe(EngineOriginKind.Store);
+    expect(origin.favicon).toBe(logo);
   });
 
   test("a junk site never becomes a favicon url", () => {

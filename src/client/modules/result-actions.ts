@@ -1,12 +1,13 @@
 import { cleanUrl } from "../utils/dom/dom";
 import { getBase } from "../utils/net/base-url";
+import { jsonHeaders } from "../utils/net/request";
+import { getStoredToken } from "../utils/settings/settings-token";
 import { swapFavicon } from "../utils/dom/favicon";
 import { applyRedirect, checkRedirectRule } from "../../shared/redirects/redirect-rules";
 import { toBareHost } from "../../shared/redirects/redirect-match";
 import { confirmModal } from "./modals/confirm-modal/confirm";
 import { promptModal } from "./modals/prompt-modal/prompt";
 
-const TOKEN_KEY = "degoog-settings-token";
 const TOGGLE_PREFIX = "result-actions-toggle-";
 const MENU_PREFIX = "result-actions-menu-";
 const ACTIONS_PREFIX = "result-actions-";
@@ -31,7 +32,7 @@ const t = window.scopedT("themes/degoog");
 
 const _getToken = (): string | null => {
   try {
-    return sessionStorage.getItem(TOKEN_KEY);
+    return getStoredToken();
   } catch {
     return null;
   }
@@ -72,15 +73,10 @@ function _showToast(anchor: HTMLElement, message: string): void {
 }
 
 const _post = async (path: string, body: object): Promise<Response | null> => {
-  const token = _getToken();
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (token) headers["x-settings-token"] = token;
   try {
     return await fetch(`${getBase()}${path}`, {
       method: "POST",
-      headers,
+      headers: jsonHeaders(_getToken),
       body: JSON.stringify(body),
       credentials: "same-origin",
     });

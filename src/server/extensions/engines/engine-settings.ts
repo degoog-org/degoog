@@ -1,12 +1,12 @@
 import type { PluginManifest, SearchEngine } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   getSettings,
   mergeDefaults,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { manifestOf, type AnyEngineEntry } from "./entries";
-import { isFieldVisible } from "../../../shared/visible-when";
+import { isFieldVisible } from "../../../shared/settings/visible-when";
 
 export const engineFullSchema = (instance: SearchEngine): SettingField[] => {
   const own = instance.settingsSchema ?? [];

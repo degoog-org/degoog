@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 import { Hono } from "hono";
 
-const SEARCH_UTILS_MOD = "../../src/server/utils/search";
-const searchUtilsReal = { ...(await import(SEARCH_UTILS_MOD)) };
+const RATE_LIMIT_MOD = "../../src/server/utils/security/rate-limit";
+const rateLimitReal = { ...(await import(RATE_LIMIT_MOD)) };
 
 const limited: string[] = [];
 let app: Hono;
 
 beforeAll(async () => {
-  mock.module(SEARCH_UTILS_MOD, () => ({
-    ...searchUtilsReal,
-    _applyRateLimit: async (c: { req: { path: string } }) => {
+  mock.module(RATE_LIMIT_MOD, () => ({
+    ...rateLimitReal,
+    applyRateLimit: async (c: { req: { path: string } }) => {
       limited.push(c.req.path);
       return null;
     },
@@ -25,7 +25,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  mock.module(SEARCH_UTILS_MOD, () => searchUtilsReal);
+  mock.module(RATE_LIMIT_MOD, () => rateLimitReal);
 });
 
 describe("teapot rate limit scope", () => {

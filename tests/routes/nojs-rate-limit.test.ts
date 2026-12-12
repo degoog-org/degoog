@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 
 const SERVER_SETTINGS_MOD = "../../src/server/utils/settings/server-settings";
-const SEARCH_UTILS_MOD = "../../src/server/utils/search";
+const RATE_LIMIT_MOD = "../../src/server/utils/security/rate-limit";
 const NOJS_RENDER_MOD = "../../src/server/nojs/render";
 const serverSettingsReal = { ...(await import(SERVER_SETTINGS_MOD)) };
-const searchUtilsReal = { ...(await import(SEARCH_UTILS_MOD)) };
+const rateLimitReal = { ...(await import(RATE_LIMIT_MOD)) };
 const nojsRenderReal = { ...(await import(NOJS_RENDER_MOD)) };
 
 beforeAll(() => {
@@ -12,9 +12,9 @@ beforeAll(() => {
     ...serverSettingsReal,
     getInstanceSettings: async () => ({ nojsEnabled: "true" }),
   }));
-  mock.module(SEARCH_UTILS_MOD, () => ({
-    ...searchUtilsReal,
-    _applyRateLimit: async () =>
+  mock.module(RATE_LIMIT_MOD, () => ({
+    ...rateLimitReal,
+    applyRateLimit: async () =>
       new Response("slow down", { status: 429, headers: { "Retry-After": "42" } }),
   }));
   mock.module(NOJS_RENDER_MOD, () => ({
@@ -25,7 +25,7 @@ beforeAll(() => {
 
 afterAll(() => {
   mock.module(SERVER_SETTINGS_MOD, () => serverSettingsReal);
-  mock.module(SEARCH_UTILS_MOD, () => searchUtilsReal);
+  mock.module(RATE_LIMIT_MOD, () => rateLimitReal);
   mock.module(NOJS_RENDER_MOD, () => nojsRenderReal);
 });
 

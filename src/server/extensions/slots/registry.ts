@@ -8,7 +8,7 @@ import {
   type Translate,
 } from "../../types/extension";
 import { parseTypeList, SlotPanelPosition } from "../../../shared/search-types";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { logger } from "../../utils/logger";
 import { pluginsDir } from "../../utils/paths";
 import {

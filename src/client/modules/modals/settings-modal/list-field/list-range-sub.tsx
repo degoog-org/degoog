@@ -1,4 +1,4 @@
-import type { SettingField } from "../../../../../shared/setting-field";
+import type { SettingField } from "../../../../../shared/settings/setting-field";
 
 export const ListRangeSub = ({
   sub,

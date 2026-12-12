@@ -1,5 +1,5 @@
 import type { Child } from "../../../../../shared/ui/tribute/types";
-import type { VisibleWhenRule } from "../../../../../shared/setting-field";
+import type { VisibleWhenRule } from "../../../../../shared/settings/setting-field";
 
 export interface ConditionalFieldProps {
   rules: VisibleWhenRule[];

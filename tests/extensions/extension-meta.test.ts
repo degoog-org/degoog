@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import { buildExtensionMeta } from "../../src/server/extensions/extension-meta";
 import { ExtensionStoreType } from "../../src/server/types/extension";
-import type { SettingField } from "../../src/shared/setting-field";
+import type { SettingField } from "../../src/shared/settings/setting-field";
 
 describe("buildExtensionMeta", () => {
   const schema: SettingField[] = [

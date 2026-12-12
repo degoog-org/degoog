@@ -4,6 +4,7 @@ import { join } from "path";
 import { indexerDir } from "../../../utils/paths";
 import { logger } from "../../../utils/logger";
 import { pruneCutoff, type FaviconRow, type FaviconStore, type FaviconStoreStats } from "../../types/favicons";
+import { applySqliteJournal } from "./journal";
 
 const DB_FILE = "favicon.db";
 const SCHEMA_VERSION = 2;
@@ -57,8 +58,7 @@ export class SqliteFaviconStore implements FaviconStore {
     if (this._db) return this._db;
     mkdirSync(indexerDir(), { recursive: true });
     const db = new Database(faviconDbPath(), { create: true });
-    db.exec("PRAGMA journal_mode = WAL");
-    db.exec("PRAGMA synchronous = NORMAL");
+    applySqliteJournal(db);
     try {
       db.transaction(() => _migrate(db))();
     } catch (err) {

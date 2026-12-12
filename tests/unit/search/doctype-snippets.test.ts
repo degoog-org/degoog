@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { looksLikeProse, startsWithDoctype } from "../../../src/server/utils/text";
+import { looksLikeProse, startsWithDoctype } from "../../../src/server/utils/parsing/html-text";
 import { scoreResults } from "../../../src/server/search/scoring";
 
 const PURILI_PAGE_SOURCE =

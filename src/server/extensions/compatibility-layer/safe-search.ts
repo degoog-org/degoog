@@ -1,5 +1,5 @@
 import type { EngineContext, TimeFilter } from "../../types/search";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 
 export const SAFE_SEARCH_KEY = "safeSearch";
 

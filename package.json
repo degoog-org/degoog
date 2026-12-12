@@ -1,6 +1,6 @@
 {
   "name": "degoog",
-  "version": "1.2.0",
+  "version": "1.3.0-beta.1",
   "type": "module",
   "scripts": {
     "dev": "bun run --watch src/server/index.ts",
@@ -12,13 +12,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/ tests/",
     "lint:fix": "eslint src/ tests/ --fix",
-    "test": "LOG_LEVEL= DEGOOG_BETA_STORE= DEGOOG_SETTINGS_PASSWORDS= DEGOOG_DISTRUST_PROXY= DEGOOG_SETTINGS_PATH= DEGOOG_BASE_URL= DEGOOG_DATA_DIR=$(mktemp -d) bun test --isolate $(find tests \\( -name '*.test.ts' -o -name '*.test.tsx' \\) ! -path '*/stress/*' | sort | tr '\\n' ' ')",
+    "test": "LOG_LEVEL= DEGOOG_BETA_STORE= DEGOOG_SETTINGS_PASSWORDS= DEGOOG_SETTINGS_PASSWORDS_FILE= DEGOOG_DISTRUST_PROXY= DEGOOG_SETTINGS_PATH= DEGOOG_BASE_URL= DEGOOG_SQLITE_WAL= DEGOOG_DATA_DIR=$(mktemp -d) bun test --isolate $(find tests \\( -name '*.test.ts' -o -name '*.test.tsx' \\) ! -path '*/stress/*' | sort | tr '\\n' ' ')",
     "test:rate-limit": "LOG_LEVEL=debug bun test tests/stress/"
   },
   "dependencies": {
     "cheerio": "1.2.0",
     "postgres": "3.4.9",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "hono": "4.13.16",
     "immutable": "5.1.9",
     "ioredis": "6.0.0",

@@ -6,6 +6,14 @@ import { isBangTabVisible } from "../../utils/navigation/navigation";
 import { performTabSearch } from "./tab-search";
 import { getTabOrder, applyTabOrder } from "../../utils/settings/tab-order";
 import { TAB_ORDER_SAVED } from "../../constants";
+import {
+  DEFAULT_SEARCH_TYPE,
+  isEngineTabId,
+  isTabType,
+  stripEngineTabPrefix,
+  stripTabTypePrefix,
+  toTabType,
+} from "../../../shared/search-types";
 
 interface TabInfo {
   id: string;
@@ -23,8 +31,8 @@ export function initTabs(): void {
     tab.addEventListener("click", () => {
       const type = tab.dataset.type;
       if (state.currentQuery && type) {
-        if (type.startsWith("tab:")) {
-          void performTabSearch(state.currentQuery, type.slice(4));
+        if (isTabType(type)) {
+          void performTabSearch(state.currentQuery, stripTabTypePrefix(type));
         } else {
           void performSearch(state.currentQuery, type);
         }
@@ -49,9 +57,8 @@ export function initTabs(): void {
 
 const _tabKey = (el: HTMLElement): string => {
   const type = el.dataset.type ?? "";
-  if (type === "web") return "web";
-  if (type.startsWith("tab:engine:")) return type.slice(11);
-  if (type.startsWith("tab:")) return type.slice(4);
+  if (type === DEFAULT_SEARCH_TYPE) return DEFAULT_SEARCH_TYPE;
+  if (isTabType(type)) return stripEngineTabPrefix(stripTabTypePrefix(type));
   return type;
 };
 
@@ -71,16 +78,13 @@ const _reorderDomTabs = (order: string[]): void => {
 };
 
 const _tabLabel = (tab: TabInfo): string => {
-  if (!tab.id.startsWith("engine:")) return tab.name;
-  const key = `search-templates.tabs.${tab.id.slice(7)}`;
+  if (!isEngineTabId(tab.id)) return tab.name;
+  const key = `search-templates.tabs.${stripEngineTabPrefix(tab.id)}`;
   const translated = themeT(key);
   return translated !== key ? translated : tab.name;
 };
 
-const _tabOrderKey = (tab: TabInfo): string => {
-  if (tab.id.startsWith("engine:")) return tab.id.slice(7);
-  return tab.id;
-};
+const _tabOrderKey = (tab: TabInfo): string => stripEngineTabPrefix(tab.id);
 
 const _loadPluginTabs = async (): Promise<void> => {
   try {
@@ -92,8 +96,8 @@ const _loadPluginTabs = async (): Promise<void> => {
     if (!res.ok) return;
     const data = (await res.json()) as { tabs: TabInfo[] };
     const filtered = (data.tabs || []).filter((tab) => {
-      if (!tab.id.startsWith("engine:")) return true;
-      return enabledTypes.has(tab.id.slice(7));
+      if (!isEngineTabId(tab.id)) return true;
+      return enabledTypes.has(stripEngineTabPrefix(tab.id));
     });
 
     const orderedKeys = applyTabOrder(filtered.map(_tabOrderKey), savedOrder);
@@ -120,7 +124,7 @@ function _renderPluginTabs(): void {
   for (const tab of pluginTabs) {
     const el = document.createElement("div");
     el.className = "results-tab degoog-tab";
-    el.dataset.type = `tab:${tab.id}`;
+    el.dataset.type = toTabType(tab.id);
     el.dataset.pluginTab = "true";
     el.textContent = _tabLabel(tab);
 
@@ -134,7 +138,7 @@ function _renderPluginTabs(): void {
 
     el.addEventListener("click", () => {
       if (state.currentBangQuery) {
-        void performSearch(state.currentBangQuery, `tab:${tab.id}`);
+        void performSearch(state.currentBangQuery, toTabType(tab.id));
       } else if (state.currentQuery) {
         void performTabSearch(state.currentQuery, tab.id);
       }
@@ -147,7 +151,7 @@ export const getPluginTabIds = async (): Promise<Set<string>> => {
   const ids = new Set<string>();
   for (const tab of pluginTabs) {
     ids.add(tab.id);
-    if (tab.id.startsWith("engine:")) ids.add(tab.id.slice(7));
+    if (isEngineTabId(tab.id)) ids.add(stripEngineTabPrefix(tab.id));
   }
   return ids;
 };

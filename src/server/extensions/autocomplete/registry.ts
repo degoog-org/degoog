@@ -3,9 +3,10 @@ import {
   type AutocompleteProvider,
   type ExtensionMeta,
   ExtensionStoreType,
+  OUTGOING_TRANSPORT_SETTING_KEY,
   type RichSuggestion,
 } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asBoolean,
   asString,
@@ -27,6 +28,7 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
+import { outgoingTransportField } from "../engines/setting-fields";
 
 interface PluginEntry {
   id: string;
@@ -69,16 +71,9 @@ const pluginRegistry = createRegistry<PluginEntry>({
   debugTag: "autocomplete",
 });
 
-const OUTGOING_TRANSPORT_FIELD: SettingField = {
-  key: "outgoingTransport",
-  label: "Outgoing HTTP client",
-  type: "select",
-  options: ["fetch", "curl", "curl-fallback"],
-  default: "fetch",
-  description:
-    "The outgoing HTTP client to use for this autocomplete provider.",
-  advanced: true,
-};
+const OUTGOING_TRANSPORT_FIELD = outgoingTransportField(
+  "The outgoing HTTP client to use for this autocomplete provider.",
+);
 
 const SCORE_FIELD: SettingField = {
   key: "score",
@@ -194,10 +189,10 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
   for (const p of _all()) {
     const providerSchema: SettingField[] = p.instance.settingsSchema ?? [];
     const userSchema = providerSchema.filter(
-      (f) => f.key !== "outgoingTransport" && f.key !== "score",
+      (f) => f.key !== OUTGOING_TRANSPORT_SETTING_KEY && f.key !== "score",
     );
     const transportDefault =
-      providerSchema.find((f) => f.key === "outgoingTransport")?.default ??
+      providerSchema.find((f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY)?.default ??
       OUTGOING_TRANSPORT_FIELD.default;
 
     const scoreDefault =

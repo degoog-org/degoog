@@ -23,7 +23,7 @@ import {
   COMPAT_SETTING_KEYS,
   compatLayer,
 } from "../../src/server/extensions/compatibility-layer/registry";
-import { CompatLayerId } from "../../src/shared/compat-layers";
+import { CompatLayerId } from "../../src/shared/engines/compat-layers";
 
 const FILTERS: FourGetFilters = {
   web: {

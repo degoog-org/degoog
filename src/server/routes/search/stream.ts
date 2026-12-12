@@ -14,17 +14,18 @@ import {
   type ImageQueryOutcome,
   type ImageQueryProvider,
 } from "../../search/image-query";
-import { ENGINE_INPUT } from "../../../shared/engine-input";
+import { ENGINE_INPUT } from "../../../shared/engines/engine-input";
+import { EVENT_STREAM_MIME } from "../../../shared/streams/event-stream";
 import type {
   StreamDone,
   StreamEnginePartial,
   StreamEngineResult,
   StreamEngineRetry,
   StreamImageQuery,
-} from "../../../shared/search-stream";
+} from "../../../shared/streams/search-stream";
 import { hasSearchInput, INVALID_IMAGE, rejectsImage } from "../../search/search-image";
 import type { SearchBody, SearchImage, SearchParams } from "../../types/search";
-import { readObjectBody } from "../../utils/hono";
+import { readObjectBody } from "../../utils/net/hono";
 import { publicBodyLimit } from "../_guards";
 import { agreedPageTotal } from "../../search/page-counter";
 import {
@@ -34,8 +35,9 @@ import {
   type SearchResult,
 } from "../../../shared/search-types";
 import { logger } from "../../utils/logger";
-import { asBoolean, asString } from "../../utils/settings/plugin-settings";
-import { _applyRateLimit } from "../../utils/search";
+import { asBoolean } from "../../utils/settings/plugin-settings";
+import { numberSetting } from "../../utils/settings/settings-schema";
+import { applyRateLimit } from "../../utils/security/rate-limit";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
 import { guardApiKey } from "../../utils/security/api-key-guard";
@@ -45,6 +47,8 @@ import { parseSearchBody, parseSearchRequest } from "./parsers";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { tagIndexRelation } from "../../indexer/store/record";
 import { makeSettleWatch } from "../../search/engine-emit";
+import { apiDoc } from "../../utils/api-docs/api-doc";
+import { SEARCH_BODY, SEARCH_QUERY } from "../../utils/api-docs/shapes/search";
 
 interface RawEngineRun {
   results: SearchResult[];
@@ -58,27 +62,36 @@ const router = new Hono();
 const MISSING_QUERY = { error: "Missing or invalid query parameter 'q'" };
 
 const _guard = async (c: Context): Promise<Response | null> =>
-  (await _applyRateLimit(c)) ?? (await guardApiKey(c, "apiKeySearchEnabled"));
+  (await applyRateLimit(c)) ?? (await guardApiKey(c, "apiKeySearchEnabled"));
 
-router.get("/api/search/stream", async (c) => {
-  const blocked = await _guard(c);
-  if (blocked) return blocked;
-  const { origQ, ...params } = parseSearchRequest(c);
-  if (!hasSearchInput(origQ)) return c.json(MISSING_QUERY, 400);
-  return _streamSearch({ query: origQ, ...params });
-});
+router.get(
+  "/api/search/stream",
+  apiDoc({ access: "api-key", query: SEARCH_QUERY, response: "sse" }),
+  async (c) => {
+    const blocked = await _guard(c);
+    if (blocked) return blocked;
+    const { origQ, ...params } = parseSearchRequest(c);
+    if (!hasSearchInput(origQ)) return c.json(MISSING_QUERY, 400);
+    return _streamSearch({ query: origQ, ...params });
+  },
+);
 
-router.post("/api/search/stream", publicBodyLimit, async (c) => {
-  const blocked = await _guard(c);
-  if (blocked) return blocked;
-  const body = await readObjectBody<SearchBody>(c);
-  if (!body) return c.json({ error: "Invalid JSON" }, 400);
-  const parsed = parseSearchBody(body);
-  if (rejectsImage(body, parsed)) return c.json(INVALID_IMAGE, 400);
-  const query = body.query ?? "";
-  if (!hasSearchInput(query, parsed.image)) return c.json(MISSING_QUERY, 400);
-  return _streamSearch({ query, ...parsed });
-});
+router.post(
+  "/api/search/stream",
+  apiDoc({ access: "api-key", body: SEARCH_BODY, response: "sse" }),
+  publicBodyLimit,
+  async (c) => {
+    const blocked = await _guard(c);
+    if (blocked) return blocked;
+    const body = await readObjectBody<SearchBody>(c);
+    if (!body) return c.json({ error: "Invalid JSON" }, 400);
+    const parsed = parseSearchBody(body);
+    if (rejectsImage(body, parsed)) return c.json(INVALID_IMAGE, 400);
+    const query = body.query ?? "";
+    if (!hasSearchInput(query, parsed.image)) return c.json(MISSING_QUERY, 400);
+    return _streamSearch({ query, ...parsed });
+  },
+);
 
 async function _streamSearch(params: SearchParams): Promise<Response> {
   const { query: origQ, engines, searchType, page, timeFilter, lang, region, dateFrom, dateTo, imageFilter } = params;
@@ -95,10 +108,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
 
   const settings = await getInstanceSettings();
   const autoRetry = asBoolean(settings.streamingAutoRetry);
-  const maxRetries = Math.min(
-    5,
-    Math.max(1, parseInt(asString(settings.streamingMaxRetries) || "2", 10)),
-  );
+  const maxRetries = numberSetting("streamingMaxRetries", settings.streamingMaxRetries, { min: 1, max: 5 });
 
   const rawActiveEngines = await selectActiveEngines(type, engines, imageFilter, inputs);
 
@@ -402,7 +412,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
 
   return new Response(stream, {
     headers: {
-      "Content-Type": "text/event-stream",
+      "Content-Type": EVENT_STREAM_MIME,
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     },

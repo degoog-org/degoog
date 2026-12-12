@@ -2,6 +2,9 @@ import type { Subprocess } from "bun";
 import { rm, realpath, stat, writeFile } from "fs/promises";
 import { join, relative, isAbsolute } from "path";
 import { logger } from "../../utils/logger";
+import { maskProxy, pickBatter } from "../../utils/net/outgoing";
+import { getInstanceSettings } from "../../utils/settings/server-settings";
+import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getStoreDir } from "./persistence";
 
 const CLONE_TIMEOUT_MS = 60_000;
@@ -16,6 +19,11 @@ const FALLBACK_DEFAULT_BRANCHES = ["main", "master"];
 const SAFE_BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
 const STALE_LOCK_FILES = ["shallow.lock", "index.lock"];
 const PRUNE_MARKER = "degoog-prune-pending";
+const SOCKS_LOCAL_DNS = /^socks(4|5)?:\/\//i;
+const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+@/gi;
+const SSH_REMOTE = /^(ssh|git\+ssh|ssh\+git):\/\/|^[^\s/:@]+@[^\s/:]+:/i;
+const SSH_BEHIND_STORE_PROXY =
+  'This repository uses an ssh URL, which can\'t go through the store proxy. Add it with its https URL instead, or turn off "Use proxies for the store" in Settings > Server > Proxies.';
 
 export const isGlobalBetaStore = (): boolean => process.env.DEGOOG_BETA_STORE === "1";
 
@@ -37,12 +45,31 @@ const killProcessGroup = (proc: Subprocess, signal: NodeJS.Signals): void => {
   }
 };
 
+type GitEnv = Record<string, string | undefined>;
+
+const _proxyUserinfo = (env?: GitEnv): string[] => {
+  const found: string[] = [];
+  const count = Number(env?.GIT_CONFIG_COUNT ?? 0);
+  for (let i = 0; i < count; i++) {
+    if (!/proxy$/i.test(env?.[`GIT_CONFIG_KEY_${i}`] ?? "")) continue;
+    const value = env?.[`GIT_CONFIG_VALUE_${i}`] ?? "";
+    const start = value.indexOf("://") + 3;
+    const at = value.lastIndexOf("@");
+    if (start >= 3 && at > start) found.push(value.slice(start, at));
+  }
+  return found;
+};
+
+const _hideProxyUserinfo = (text: string, env?: GitEnv): string =>
+  _proxyUserinfo(env).reduce((out, userinfo) => out.replaceAll(`://${userinfo}@`, "://***@"), text);
+
 const runGit = async (
   args: string[],
-  opts: { cwd?: string; timeoutMs?: number } = {},
+  opts: { cwd?: string; timeoutMs?: number; env?: GitEnv } = {},
 ): Promise<GitRun> => {
   const proc = Bun.spawn(["git", ...args], {
     cwd: opts.cwd,
+    env: opts.env,
     stdout: "pipe",
     stderr: "pipe",
     detached: true,
@@ -63,16 +90,76 @@ const runGit = async (
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
     ]);
-    return { exit, stdout, stderr, timedOut };
+    return { exit, stdout, stderr: _hideProxyUserinfo(stderr, opts.env), timedOut };
   } finally {
     clearTimeout(timer);
     clearTimeout(killTimer);
   }
 };
 
+const _remoteDns = (proxyUrl: string): string => {
+  const match = proxyUrl.match(SOCKS_LOCAL_DNS);
+  if (!match) return proxyUrl;
+  return `${match[1] === "4" ? "socks4a" : "socks5h"}://${proxyUrl.slice(match[0].length)}`;
+};
+
+const _httpHost = (url: string): string | null => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.hostname : null;
+  } catch {
+    return null;
+  }
+};
+
+const _withGitConfig = (entries: Record<string, string>): GitEnv => {
+  const env: GitEnv = { ...process.env };
+  let index = Number(env.GIT_CONFIG_COUNT) || 0;
+  for (const [key, value] of Object.entries(entries)) {
+    env[`GIT_CONFIG_KEY_${index}`] = key;
+    env[`GIT_CONFIG_VALUE_${index}`] = value;
+    index++;
+  }
+  env.GIT_CONFIG_COUNT = String(index);
+  return env;
+};
+
+const _storeProxied = async (): Promise<boolean> => {
+  const settings = await getInstanceSettings();
+  return asBoolean(settings.proxyEnabled) && asBoolean(settings.proxyStoreEnabled);
+};
+
+const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
+  if (!(await _storeProxied())) return undefined;
+  if (SSH_REMOTE.test(url)) throw new Error(SSH_BEHIND_STORE_PROXY);
+  const host = _httpHost(url);
+  if (!host) return undefined;
+  const proxy = await pickBatter(undefined, host);
+  if (!proxy) return undefined;
+  logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);
+  const proxyUrl = _remoteDns(proxy.url);
+  const env = _withGitConfig({
+    "http.proxy": proxyUrl,
+    [`http.${url}.proxy`]: proxyUrl,
+    "remote.origin.proxy": proxyUrl,
+  });
+  delete env.NO_PROXY;
+  delete env.no_proxy;
+  return env;
+};
+
+const _originProxyEnv = async (repoPath: string): Promise<GitEnv | undefined> => {
+  if (!(await _storeProxied())) return undefined;
+  const origin = await runGit(["-C", repoPath, "remote", "get-url", "origin"], {
+    timeoutMs: LOCAL_TIMEOUT_MS,
+  });
+  return origin.exit === 0 ? _proxyEnv(origin.stdout.trim()) : undefined;
+};
+
 const sanitizeGitError = (raw: string): string => {
   if (!raw) return raw;
   return raw
+    .replace(URL_USERINFO, "$1***@")
     .replaceAll(getStoreDir(), "<store>")
     .replaceAll(process.cwd(), "<workdir>")
     .replace(/'\/[^'\n]*'/g, "'<path>'")
@@ -117,10 +204,10 @@ const headBranch = async (repoPath: string): Promise<string> =>
 export const isOnBetaBranch = async (repoPath: string): Promise<boolean> =>
   (await headBranch(repoPath)) === BETA_BRANCH;
 
-const runFetchRef = (repoPath: string, branch: string): Promise<GitRun> =>
+const runFetchRef = async (repoPath: string, branch: string): Promise<GitRun> =>
   runGit(
     ["-C", repoPath, "fetch", "--depth", "1", "origin", `+${branch}:refs/remotes/origin/${branch}`],
-    { timeoutMs: FETCH_TIMEOUT_MS },
+    { timeoutMs: FETCH_TIMEOUT_MS, env: await _originProxyEnv(repoPath) },
   );
 
 export const fetchRef = async (
@@ -171,6 +258,7 @@ const isSafeBranchName = (name: string): boolean =>
 const remoteDefaultBranch = async (repoPath: string): Promise<string | null> => {
   const run = await runGit(["-C", repoPath, "ls-remote", "--symref", "origin", "HEAD"], {
     timeoutMs: FETCH_TIMEOUT_MS,
+    env: await _originProxyEnv(repoPath),
   });
   if (run.exit !== 0) {
     const reason = run.timedOut ? "timed out" : sanitizeGitError(run.stderr);
@@ -218,6 +306,7 @@ export const syncBranch = async (repoPath: string, beta = false): Promise<void> 
 export const lacksBetaBranch = async (repoPath: string): Promise<boolean> => {
   const run = await runGit(["-C", repoPath, "ls-remote", "--heads", "origin", BETA_BRANCH], {
     timeoutMs: FETCH_TIMEOUT_MS,
+    env: await _originProxyEnv(repoPath),
   });
   return run.exit === 0 && !run.stdout.trim();
 };
@@ -337,14 +426,15 @@ export const behindCount = async (repoPath: string, remoteRef: string): Promise<
 };
 
 export const cloneRepo = async (url: string, dest: string): Promise<void> => {
+  const env = await _proxyEnv(url);
   const useBeta =
     isGlobalBetaStore() &&
     (
-      await runGit(["ls-remote", "--heads", url, BETA_BRANCH], { timeoutMs: FETCH_TIMEOUT_MS })
+      await runGit(["ls-remote", "--heads", url, BETA_BRANCH], { timeoutMs: FETCH_TIMEOUT_MS, env })
     ).stdout.trim().length > 0;
   const run = await runGit(
     ["clone", "--depth", "1", ...(useBeta ? ["--branch", BETA_BRANCH] : []), url, dest],
-    { cwd: getStoreDir(), timeoutMs: CLONE_TIMEOUT_MS },
+    { cwd: getStoreDir(), timeoutMs: CLONE_TIMEOUT_MS, env },
   );
   if (run.timedOut) throw new Error("Clone timed out");
   if (run.exit !== 0) {

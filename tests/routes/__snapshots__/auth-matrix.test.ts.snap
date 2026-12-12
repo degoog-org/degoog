@@ -1,5 +1,11 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
+exports[`what an unauthenticated caller gets from every route api-docs unauthenticated responses are unchanged (nojs pinned off) 1`] = `
+[
+  "GET /api/docs -> 200",
+]
+`;
+
 exports[`what an unauthenticated caller gets from every route commands unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
   "GET /api/command -> 400",
@@ -38,6 +44,7 @@ exports[`what an unauthenticated caller gets from every route favicon unauthenti
 
 exports[`what an unauthenticated caller gets from every route health unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
+  "GET /api/version -> 200",
   "GET /api/whodis -> 200",
   "GET /health -> 200",
   "GET /healthz -> 200",
@@ -85,6 +92,7 @@ exports[`what an unauthenticated caller gets from every route pages unauthentica
 
 exports[`what an unauthenticated caller gets from every route plugin-assets unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
+  "GET /engines/:folder/logo -> 404",
   "GET /plugins/:folder/* -> 404",
   "GET /themes/:folder/* -> 404",
 ]
@@ -146,6 +154,7 @@ exports[`what an unauthenticated caller gets from every route settings unauthent
 [
   "DELETE /api/settings/shortcuts/source/:id -> 401",
   "GET /api/settings/api-key -> 401",
+  "GET /api/settings/api-playground -> 401",
   "GET /api/settings/appearance -> 200",
   "GET /api/settings/default-engines -> 401",
   "GET /api/settings/general -> 401",

@@ -5,6 +5,7 @@ import { state } from "../../state";
 import { performSearch } from "../search/actions/search-actions-perform";
 import { getBase } from "../net/base-url";
 import { isImageSearchType } from "../../../shared/search-types";
+import { TOOLS_CLOSE_EVENT, TOOLS_PIN_EVENT } from "../../modules/filters/ids";
 
 const t = window.scopedT("themes/degoog");
 
@@ -20,8 +21,6 @@ const TIME_LABELS: Record<string, () => string> = {
 };
 
 const TOOLS_OPEN_KEY = "degoog-tools-open";
-const TOOLS_CLOSE_EVENT = "degoog-tools-close";
-const TOOLS_PIN_EVENT = "degoog-tools-pin";
 
 let _langDisplayNames: Intl.DisplayNames | null = null;
 

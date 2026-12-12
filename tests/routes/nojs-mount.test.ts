@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, mock, test } from "bun:test";
 import { Hono } from "hono";
 import { build404 } from "../../src/server/routes/pages/pages";
-import { getLocale } from "../../src/server/utils/hono";
+import { getLocale } from "../../src/server/utils/net/hono";
 
 const SERVER_SETTINGS_MOD = "../../src/server/utils/settings/server-settings";
 const BOT_TRAP_MOD = "../../src/server/utils/security/bot-trap";

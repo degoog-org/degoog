@@ -10,7 +10,7 @@ import { engineFullSchema } from "../extensions/engines/engine-settings";
 import type { SearchEngine } from "../types/extension";
 import type { EngineConfig, ImageFilter, SearchImage } from "../types/search";
 import { maskSecrets } from "../utils/settings/plugin-settings";
-import { ENGINE_INPUT, type EngineInput } from "../../shared/engine-input";
+import { ENGINE_INPUT, type EngineInput } from "../../shared/engines/engine-input";
 
 export interface ActiveEngine {
   id: string;

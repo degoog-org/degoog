@@ -8,7 +8,7 @@ import { normalizePath } from "../../utils/net/route-path";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { INDEX_FILES, getPluginRegistryReloadGeneration } from "../registry-factory";
 
-interface RouteEntry {
+export interface RouteEntry {
   pluginId: string;
   routes: PluginRoute[];
 }
@@ -56,6 +56,8 @@ async function resolvePluginEntry(
   }
   return null;
 }
+
+export const listPluginRouteEntries = (): readonly RouteEntry[] => _entries;
 
 export const clearPluginRoutes = (): void => {
   _entries = [];

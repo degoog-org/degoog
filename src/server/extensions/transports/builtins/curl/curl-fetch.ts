@@ -3,7 +3,7 @@ import type { TransportFetchOptions } from "../../../../types/extension";
 import { logger } from "../../../../utils/logger";
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
-import { curlFailure } from "../../utils/curl-failure";
+import { curlFailure } from "../../../../utils/net/curl-failure";
 
 const DEFAULT_TIMEOUT_SEC = 60;
 const DELIMITER = randomUUID();

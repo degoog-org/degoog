@@ -47,8 +47,3 @@ export const renderStats = (stats: IndexerStats): void => {
     }
   }
 };
-
-export const setActionStatus = (text: string): void => {
-  const el = document.getElementById("indexer-action-status");
-  if (el) el.textContent = text;
-};

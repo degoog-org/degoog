@@ -1,4 +1,4 @@
-import type { ImageFilter } from "./search";
+import type { ImageFilter } from "../../shared/image-filter";
 import type { ScoredResult, SearchResponse } from "../../shared/search-types";
 
 export type EngineRecord = Record<string, boolean>;
@@ -11,11 +11,10 @@ export interface AppState {
   lastPage: number | null;
   currentResults: ScoredResult[];
   currentData: SearchResponse | null;
+  currentDataSeq: number;
   currentRelatedSearches: string[];
   imagePage: number;
   imageLastPage: number;
-  videoPage: number;
-  videoLastPage: number;
   currentTimeFilter: string;
   customDateFrom: string;
   customDateTo: string;

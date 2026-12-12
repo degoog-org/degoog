@@ -4,6 +4,9 @@ import type { RepoInfo, ReposData } from "../../types/store";
 import { writeJsonAtomic } from "../../utils/storage/atomic-json";
 import { logger } from "../../utils/logger";
 import { readJsonOrQuarantine } from "../../utils/storage/read-json";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
+
+export { normalizeRepoUrl };
 
 function getDataDir(): string {
   return process.env.DEGOOG_DATA_DIR ?? join(process.cwd(), "data");
@@ -15,12 +18,6 @@ export function getReposPath(): string {
 
 export function getStoreDir(): string {
   return join(getDataDir(), "store");
-}
-
-export function normalizeRepoUrl(url: string): string {
-  const trimmed = url.trim();
-  if (trimmed.endsWith(".git")) return trimmed;
-  return trimmed + (trimmed.includes("?") || trimmed.includes("#") ? "" : ".git");
 }
 
 async function ensureReposStructure(): Promise<void> {

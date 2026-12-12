@@ -4,11 +4,11 @@ import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { ExtensionStoreType } from "../../types/extension";
 import type { RepoPackageJson, StoreItem } from "../../types/store";
 import {
-  normalizeRepoUrl,
   getStoreDir,
   readReposData,
   getRepoByUrl,
 } from "./persistence";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
 import { logger } from "../../utils/logger";
 import { STORE_TYPE_SPECS } from "./store-types";
 import { readAuthorJson, listScreenshots } from "./item-files";

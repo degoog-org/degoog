@@ -31,6 +31,12 @@ export const ProxySection = (): JSX.Element => (
         </div>
         <div class="proxy-test-result" id="settings-proxy-test-result" hidden={true}></div>
       </SettingStackRow>
+      <SettingSwitchRow
+        id="settings-proxy-store-enabled"
+        label={t("settings-page.server.proxy-store-enable")}
+        desc={t("settings-page.server.proxy-store-desc")}
+        dep="settings-proxy-enabled"
+      />
     </SettingGroup>
     <SettingGroup>
       <SettingRow

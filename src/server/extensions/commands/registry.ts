@@ -1,6 +1,6 @@
 import { commandBuiltinsDir } from "./builtins-dir";
 import type { BangCommand, ExtensionMeta, Translate } from "../../types/extension";
-import type { SettingField } from "../../../shared/setting-field";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   initPlugin,
   loadPluginAssets,

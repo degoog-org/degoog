@@ -18,7 +18,7 @@ import {
   clearShortcutsSettingsCache,
   readShortcutsSettings,
 } from "../../src/server/utils/settings/shortcuts-settings";
-import { MAX_SETTINGS_BACKUP_BYTES } from "../../src/shared/settings-backup";
+import { MAX_SETTINGS_BACKUP_BYTES } from "../../src/shared/settings/settings-backup";
 
 type ExportBody = {
   kind: string;

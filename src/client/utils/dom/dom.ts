@@ -1,6 +1,6 @@
 import { state } from "../../state";
-import type { SettingField } from "../../../shared/setting-field";
-import { isFieldVisible } from "../../../shared/visible-when";
+import type { SettingField } from "../../../shared/settings/setting-field";
+import { isFieldVisible } from "../../../shared/settings/visible-when";
 
 export const cleanUrl = (url: string): string => {
   try {

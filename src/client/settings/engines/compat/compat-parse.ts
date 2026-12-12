@@ -1,4 +1,4 @@
-import type { CompatCatalogItem, CompatRuntimeNeed } from "../../../../shared/compat-layers";
+import type { CompatCatalogItem, CompatRuntimeNeed } from "../../../../shared/engines/compat-layers";
 import { isRecord } from "../../../../shared/utils/is-record";
 
 const _strings = (raw: unknown): string[] =>

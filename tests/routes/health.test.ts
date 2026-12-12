@@ -1,4 +1,5 @@
 import { describe, test, expect, beforeAll } from "bun:test";
+import pkg from "../../package.json";
 
 let healthRouter: {
   request: (req: Request | string) => Response | Promise<Response>;
@@ -26,5 +27,11 @@ describe("routes/health", () => {
     const after = await healthRouter.request("http://localhost/readyz");
     expect(after.status).toBe(200);
     expect(await after.json()).toEqual({ ok: true });
+  });
+
+  test("GET /api/version answers with the running version", async () => {
+    const res = await healthRouter.request("http://localhost/api/version");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ version: pkg.version });
   });
 });

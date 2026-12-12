@@ -4,11 +4,11 @@ import { mountModalShell, onBackdropClick, type MountedModal } from "../../../..
 import type { LeakItemProps } from "./leak-item";
 import { LeakList } from "./leak-list";
 import { allowLeaksForSession } from "../../../utils/app/leak-allow";
+import { LEAK_REPORT_URL } from "../../../constants";
 
 const t = window.scopedT("core");
 
 const MODAL_ID = "leak-modal";
-const LEAK_REPORT_URL = "https://github.com/degoog-org/degoog/issues";
 
 let shell: MountedModal | null = null;
 let items: LeakItemProps[] = [];

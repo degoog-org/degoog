@@ -6,7 +6,7 @@ import type {
   StreamEngineRetry,
   StreamImageQuery,
   StreamingTiming,
-} from "../../../../shared/search-stream";
+} from "../../../../shared/streams/search-stream";
 import type { SearchEventSource } from "./fetch-event-stream";
 
 export interface FeedView {

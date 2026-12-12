@@ -4,6 +4,7 @@ import { join } from "path";
 import { randomBytes } from "crypto";
 import { getAdapter } from "../db/factory";
 import { createRowImporter } from "../adapters/sqlite/import-rows";
+import { isSqliteWalEnabled } from "../adapters/sqlite/journal";
 import { EXPORT_SCHEMA_DDL } from "./schema";
 import { logger } from "../../utils/logger";
 import { indexerTmpDir } from "../../utils/paths";
@@ -20,7 +21,7 @@ export const buildSqliteExportFile = async (type: string): Promise<string> => {
   const db = new Database(tmpPath, { create: true });
   try {
     db.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0);
-    db.exec("PRAGMA journal_mode = WAL");
+    if (isSqliteWalEnabled()) db.exec("PRAGMA journal_mode = WAL");
     for (const sql of EXPORT_SCHEMA_DDL) db.exec(sql);
 
     const importRows = createRowImporter(db);

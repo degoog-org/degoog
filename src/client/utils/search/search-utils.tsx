@@ -11,16 +11,17 @@ import { searchAuthHeaders } from "../net/request";
 import { clear, render } from "../../../shared/ui/tribute/dom";
 import { SlotPanel as SlotPanelView } from "../../../shared/ui/components/search/slot-panel";
 import {
+  GLANCE_CONTAINER_ID,
   isImageSearchType,
   type ScoredResult,
   SlotPanelPosition,
 } from "../../../shared/search-types";
-import { EVENT_STREAM_MIME } from "../../../shared/event-stream";
+import { EVENT_STREAM_MIME } from "../../../shared/streams/event-stream";
 import {
   type OrderedSlotPanel,
   type SlotStreamDone,
   SlotStreamEvent,
-} from "../../../shared/slot-stream";
+} from "../../../shared/streams/slot-stream";
 import { FetchEventStream } from "./streaming/fetch-event-stream";
 import { runScriptsInContainer } from "./search-helpers";
 import { SkeletonGlance } from "../../animations/skeleton/skeleton-glance";
@@ -40,7 +41,7 @@ interface SlotStreamHandlers {
 const _skipSlotPanels = (type: string): boolean => isImageSearchType(type);
 
 const _glanceBox = (): HTMLElement | null =>
-  document.getElementById("at-a-glance");
+  document.getElementById(GLANCE_CONTAINER_ID);
 
 export const currentKnowledgePanels = (): OrderedSlotPanel[] => [
   ...knowledgePanels,

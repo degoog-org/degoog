@@ -238,6 +238,8 @@
       "proxy-heading": "Proxys",
       "proxy-desc": "Sende serverseitige Suchen über Proxys, die der Reihe nach durchlaufen werden.",
       "proxy-enable": "Proxy für die Suche verwenden",
+      "proxy-store-enable": "Proxy für den Store verwenden",
+      "proxy-store-desc": "Store-Erweiterungen ebenfalls über diese Proxys installieren und aktualisieren. Wenn das aus ist, verbindet sich der Store direkt.",
       "proxy-urls-label": "Proxy-URLs (eine pro Zeile)",
       "proxy-url-aria": "Proxy {n}",
       "proxy-remove-aria": "Proxy entfernen",

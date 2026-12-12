@@ -3,7 +3,7 @@ import {
   CompatLayerId,
   COMPAT_LAYER_REPOS,
   type CompatCatalogItem,
-} from "../../src/shared/compat-layers";
+} from "../../src/shared/engines/compat-layers";
 
 let compatGroups: (
   items: CompatCatalogItem[],

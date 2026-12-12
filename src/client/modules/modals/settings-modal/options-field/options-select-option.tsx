@@ -1,4 +1,4 @@
-import type { FieldOption } from "../../../../../shared/field-options";
+import type { FieldOption } from "../../../../../shared/settings/field-options";
 
 export const OptionsSelectOption = ({
   option,

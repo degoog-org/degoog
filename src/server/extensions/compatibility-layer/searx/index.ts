@@ -3,8 +3,8 @@ import { basename, join, resolve } from "path";
 import type { SearchEngine } from "../../../types/extension";
 import type { EngineContext, TimeFilter } from "../../../types/search";
 import type { SearchResult } from "../../../../shared/search-types";
-import type { SettingField } from "../../../../shared/setting-field";
-import { CompatLayerId } from "../../../../shared/compat-layers";
+import type { SettingField } from "../../../../shared/settings/setting-field";
+import { CompatLayerId } from "../../../../shared/engines/compat-layers";
 import type { CompatEntry } from "../registry";
 import { logger } from "../../../utils/logger";
 import {

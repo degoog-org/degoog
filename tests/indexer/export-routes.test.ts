@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdirSync, readdirSync, rmSync } from "fs";
 import { useIndexerDir } from "../helpers/indexer-env";
 
 useIndexerDir("degoog-indexer-tests-");
@@ -12,7 +13,7 @@ import {
   closeExportSession,
   getExportSession,
 } from "../../src/server/indexer/transfer/sessions";
-import { indexerDbForType } from "../../src/server/utils/paths";
+import { indexerDbForType, indexerTmpDir } from "../../src/server/utils/paths";
 
 const TYPE = "web";
 const savedNoPassword = process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD;
@@ -28,6 +29,14 @@ const call = (method: string, path: string, token: string, body?: unknown): Prom
       }),
     ),
   );
+
+const _tmpFiles = (): string[] => {
+  try {
+    return readdirSync(indexerTmpDir()).sort();
+  } catch {
+    return [];
+  }
+};
 
 beforeAll(async () => {
   process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD = "true";
@@ -58,6 +67,43 @@ describe("indexer export routes", () => {
     expect(session?.hold.length).toBeGreaterThan(0);
     expect(session?.size).toBe(size);
     closeExportSession(sessionId);
+  });
+
+  test("with write-ahead logging off, an export session sends a copy instead of the live db", async () => {
+    process.env.DEGOOG_SQLITE_WAL = "false";
+    try {
+      const res = await call("POST", "/api/indexer/export/start", "tok-no-wal", { type: TYPE });
+      expect(res.status).toBe(200);
+      const { sessionId } = await res.json();
+      const session = getExportSession(sessionId);
+      expect(session?.path).not.toBe(indexerDbForType(TYPE));
+      expect(session?.cleanup).toBe(true);
+      expect(session?.hold).toBe("");
+      closeExportSession(sessionId);
+    } finally {
+      delete process.env.DEGOOG_SQLITE_WAL;
+    }
+  });
+
+  test("with write-ahead logging off, a database that cannot be opened fails both exports", async () => {
+    const broken = "unopenable";
+    mkdirSync(indexerDbForType(broken), { recursive: true });
+    process.env.DEGOOG_SQLITE_WAL = "false";
+    const tmpBefore = _tmpFiles();
+    try {
+      const session = await call("POST", "/api/indexer/export/start", "tok-broken", { type: broken });
+      expect(session.status).toBe(500);
+      expect(await session.json()).toEqual({ error: "Export failed" });
+
+      const direct = await call("GET", `/api/indexer/export?type=${broken}`, "tok-broken");
+      expect(direct.status).toBe(500);
+      expect(await direct.json()).toEqual({ error: "Export failed" });
+
+      expect(_tmpFiles()).toEqual(tmpBefore);
+    } finally {
+      delete process.env.DEGOOG_SQLITE_WAL;
+      rmSync(indexerDbForType(broken), { recursive: true, force: true });
+    }
   });
 
   test("a second export from the same client inside the cooldown is refused", async () => {

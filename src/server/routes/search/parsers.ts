@@ -3,26 +3,20 @@ import { getDefaultEngineConfig } from "../../extensions/engines/catalog";
 import { listEngineIds } from "../../extensions/engines/loader";
 import type {
   EngineConfig,
-  ImageFilter,
-  ImgColor,
-  ImgLayout,
-  ImgNsfw,
-  ImgSize,
-  ImgType,
   SearchBody,
   SearchParams,
   SearchType,
   TimeFilter,
 } from "../../types/search";
-import { parseEngineConfig } from "../../utils/search";
 import { sanePage } from "../../search/page-counter";
 import { parseImageQuery, parseSearchImage } from "../../search/search-image";
 import { normalizeRegion, REGION_PARAM } from "../../../shared/region";
+import {
+  parseImageFilter,
+  readImageFilterParams,
+} from "../../../shared/image-filter";
 
-export const SAFE_MODE_PARAM = "safeMode";
-export const LEGACY_SAFE_MODE_PARAM = "imgNsfw";
-
-export function parseEnginesFromBody(enabledList?: string[]): EngineConfig {
+const _parseEnginesFromBody = (enabledList?: string[]): EngineConfig => {
   if (!enabledList) return getDefaultEngineConfig();
   const enabledSet = new Set(enabledList);
   const engines: EngineConfig = {};
@@ -30,7 +24,17 @@ export function parseEnginesFromBody(enabledList?: string[]): EngineConfig {
     engines[id] = enabledSet.has(id);
   }
   return engines;
-}
+};
+
+const _parseEngineConfig = (query: URLSearchParams): EngineConfig => {
+  const defaults = getDefaultEngineConfig();
+  const config: EngineConfig = {};
+  for (const id of listEngineIds()) {
+    const raw = query.get(id);
+    config[id] = raw === null ? !!defaults[id] : raw !== "false";
+  }
+  return config;
+};
 
 type ParsedSearchRequest = Omit<SearchParams, "query"> & { origQ: string };
 
@@ -47,32 +51,26 @@ const _parseSearchFields = (
   region: normalizeRegion(read(REGION_PARAM)),
   dateFrom: read("dateFrom") || "",
   dateTo: read("dateTo") || "",
-  imageFilter: parseImageFilter(
-    read("imgColor"),
-    read("imgSize"),
-    read("imgType"),
-    read("imgLayout"),
-    read(SAFE_MODE_PARAM) ?? read(LEGACY_SAFE_MODE_PARAM),
-  ),
+  imageFilter: readImageFilterParams(read),
 });
 
 export const parseSearchRequest = (c: Context): ParsedSearchRequest =>
   _parseSearchFields(
     (key) => c.req.query(key),
-    parseEngineConfig(new URL(c.req.url).searchParams),
+    _parseEngineConfig(new URL(c.req.url).searchParams),
   );
 
 export const parseSearchParams = (params: URLSearchParams): ParsedSearchRequest =>
-  _parseSearchFields((key) => params.get(key), parseEngineConfig(params));
+  _parseSearchFields((key) => params.get(key), _parseEngineConfig(params));
 
 export const parseSearchForm = (form: FormData): ParsedSearchRequest =>
   _parseSearchFields((key) => {
     const value = form.get(key);
     return typeof value === "string" ? value : null;
-  }, parseEnginesFromBody(undefined));
+  }, _parseEnginesFromBody(undefined));
 
 export const parseSearchBody = (body: SearchBody): Omit<SearchParams, "query"> => ({
-  engines: parseEnginesFromBody(body.engines),
+  engines: _parseEnginesFromBody(body.engines),
   searchType: (body.type || "web") as SearchType,
   page: sanePage(body.page),
   timeFilter: (body.time || "any") as TimeFilter,
@@ -84,19 +82,3 @@ export const parseSearchBody = (body: SearchBody): Omit<SearchParams, "query"> =
   image: parseSearchImage(body.image),
   imageQuery: parseImageQuery(body.imageQuery),
 });
-
-export function parseImageFilter(
-  color?: string | null,
-  size?: string | null,
-  type?: string | null,
-  layout?: string | null,
-  nsfw?: string | null,
-): ImageFilter | undefined {
-  const f: ImageFilter = {};
-  if (color && color !== "any") f.color = color as ImgColor;
-  if (size && size !== "any") f.size = size as ImgSize;
-  if (type && type !== "any") f.type = type as ImgType;
-  if (layout && layout !== "any") f.layout = layout as ImgLayout;
-  if (nsfw && nsfw !== "any") f.nsfw = nsfw as ImgNsfw;
-  return Object.keys(f).length > 0 ? f : undefined;
-}

@@ -4,6 +4,8 @@ import { getRandomUserAgent } from "../../../utils/net/user-agents";
 import { logger } from "../../../utils/logger";
 import { settingsAuth } from "../../_guards";
 import { useCache } from "../../../utils/cache/cache";
+import { apiDoc } from "../../../utils/api-docs/api-doc";
+import { UPDATE_CHECK_QUERY, UPDATE_CHECK_RESPONSE } from "../../../utils/api-docs/shapes/settings";
 
 const RELEASE_TAGS_URL = "https://api.github.com/repos/degoog-org/degoog/tags";
 const RELEASE_CHECK_TIMEOUT_MS = 8_000;
@@ -45,6 +47,12 @@ const _cachedRelease = async (fresh: boolean): Promise<string> => {
 
 router.get(
   "/api/settings/update-check",
+  apiDoc({
+    access: "admin",
+    query: UPDATE_CHECK_QUERY,
+    response: "json",
+    responseSchema: UPDATE_CHECK_RESPONSE,
+  }),
   settingsAuth("GET /api/settings/update-check"),
   async (c) => c.json({ newest: await _cachedRelease(c.req.query("fresh") === "1") }),
 );

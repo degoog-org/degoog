@@ -2,10 +2,8 @@ import { readFile } from "fs/promises";
 import { ExtensionStoreType } from "../../types/extension";
 import { addRepo } from "../../extensions/store/repo-ops";
 import { installItem } from "../../extensions/store/item-lifecycle";
-import {
-  normalizeRepoUrl,
-  readReposData,
-} from "../../extensions/store/persistence";
+import { readReposData } from "../../extensions/store/persistence";
+import { normalizeRepoUrl } from "../../../shared/utils/url";
 import { syncExtSettings } from "../../extensions/settings-sync";
 import {
   getAllSettings,
@@ -17,7 +15,7 @@ import { defaultEnginesFile } from "../paths";
 import { writeJsonAtomic } from "../storage/atomic-json";
 import { logger } from "../logger";
 import { isRecord } from "../../../shared/utils/is-record";
-import { ENGINE_BANGS_FIELD } from "../../../shared/sync";
+import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
 import type { DefaultEngines } from "../../types/search";
 
 const TAG = "settings-backup";

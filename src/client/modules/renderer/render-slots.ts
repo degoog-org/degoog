@@ -1,5 +1,10 @@
-import { type SlotPanel, SlotPanelPosition } from "../../../shared/search-types";
-import type { OrderedSlotPanel } from "../../../shared/slot-stream";
+import {
+  GLANCE_CONTAINER_ID,
+  SLOT_CONTAINER_IDS,
+  type SlotPanel,
+  SlotPanelPosition,
+} from "../../../shared/search-types";
+import type { OrderedSlotPanel } from "../../../shared/streams/slot-stream";
 import { append, clear } from "../../../shared/ui/tribute/dom";
 import { FullWidthSlotPanel } from "../../../shared/ui/components/search/full-width-slot-panel";
 import {
@@ -9,20 +14,12 @@ import {
 
 export const SLOT_ORDER_ATTR = "data-slot-order";
 
-const SLOT_CONTAINER_IDS: Partial<Record<SlotPanelPosition, string>> = {
-  [SlotPanelPosition.FullWidthAboveResults]: "slot-full-width-above-results",
-  [SlotPanelPosition.AboveResults]: "slot-above-results",
-  [SlotPanelPosition.BelowResults]: "slot-below-results",
-  [SlotPanelPosition.AboveSidebar]: "slot-above-sidebar",
-  [SlotPanelPosition.BelowSidebar]: "slot-below-sidebar",
-};
-
 export function clearSlotPanels(): void {
   for (const id of Object.values(SLOT_CONTAINER_IDS)) {
     const el = document.getElementById(id);
     if (el) clear(el);
   }
-  const glanceEl = document.getElementById("at-a-glance");
+  const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);
   if (glanceEl) clear(glanceEl);
 }
 

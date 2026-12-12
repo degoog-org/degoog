@@ -8,7 +8,7 @@ import {
 } from "../../utils/settings/synced-settings";
 import { logger } from "../../utils/logger";
 import { forgetEngineHosts } from "./engine-hosts";
-import { ENGINE_BANGS_FIELD, ENGINE_SYNC_KEYS } from "../../../shared/sync";
+import { ENGINE_BANGS_FIELD, ENGINE_SYNC_KEYS } from "../../../shared/settings/sync";
 import { isRecord } from "../../../shared/utils/is-record";
 
 const NS = "engine-purge";

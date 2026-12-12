@@ -6,7 +6,7 @@ import {
   CompatLayerId,
   COMPAT_LAYER_LABELS,
   COMPAT_LAYER_REPOS,
-} from "../../../../../shared/compat-layers";
+} from "../../../../../shared/engines/compat-layers";
 
 const _introHtml = (id: CompatLayerId, layer: string): string => {
   const link = `<a class="degoog-link" href="${COMPAT_LAYER_REPOS[id]}" target="_blank" rel="noopener noreferrer">${escapeHtml(copy(`compat-intro-link-${id}`, layer))}</a>`;

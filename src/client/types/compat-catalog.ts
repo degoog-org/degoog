@@ -1,4 +1,4 @@
-import type { CompatCatalogItem } from "../../shared/compat-layers";
+import type { CompatCatalogItem } from "../../shared/engines/compat-layers";
 
 export interface CompatCatalogGroup {
   key: string;

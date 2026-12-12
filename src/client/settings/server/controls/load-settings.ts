@@ -2,6 +2,7 @@ import { getBase } from "../../../utils/net/base-url";
 import { authHeaders } from "../../../utils/net/request";
 import type { ServerSettingsData } from "../../../types/settings-server";
 import { setIndexerNavVisible } from "../../indexer/nav";
+import { API_PLAYGROUND_TOGGLE, setApiPlaygroundVisible } from "../../api-playground/visibility";
 import { formatOversizedSize, markOversized, oversizedMap } from "../../shared/oversized";
 import { loadRedirectRows } from "../redirects/redirect-state";
 import { renderScoreRows } from "../domain-score";
@@ -44,6 +45,7 @@ export async function loadServerSettings(
     };
 
     setToggle("proxy-enabled", data.proxyEnabled);
+    setToggle("proxy-store-enabled", data.proxyStoreEnabled);
     loadProxyRows(data.proxyUrls ?? "");
     setVal("proxy-cooldown-minutes", data.proxyCooldownMinutes);
     setVal("proxy-cooldown-triggers", data.proxyCooldownTriggers);
@@ -105,6 +107,8 @@ export async function loadServerSettings(
 
     setToggle("api-key-search-enabled", data.apiKeySearchEnabled);
     setToggle("api-key-suggest-enabled", data.apiKeySuggestEnabled);
+    setToggle(API_PLAYGROUND_TOGGLE, data.apiPlaygroundEnabled);
+    setApiPlaygroundVisible(data.apiPlaygroundEnabled === true || data.apiPlaygroundEnabled === "true");
 
     setToggle("honeypot-enabled", data.honeypotEnabled ?? "true");
     setToggle("honeypot-css-check", data.honeypotCssCheck ?? "true");

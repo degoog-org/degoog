@@ -4,7 +4,7 @@ import {
   getEngineMap,
 } from "../extensions/engines/catalog";
 import { engineQuery, selectActiveEngines, type SearchInputs } from "./engine-selection";
-import { ENGINE_INPUT } from "../../shared/engine-input";
+import { ENGINE_INPUT } from "../../shared/engines/engine-input";
 import {
   isCacheable,
   readRun,

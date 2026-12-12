@@ -1,7 +1,7 @@
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { ImportBody } from "./import-body";
 import { getBase } from "../../../utils/net/base-url";
-import { authHeaders } from "../../../utils/net/request";
+import { authHeaders, jsonHeaders } from "../../../utils/net/request";
 import { getStoredToken } from "../../../utils/settings/settings-token";
 import { initFileUpload } from "../../../utils/file-upload/file-upload";
 import { fetchEngineTypes, IMPORT_CUSTOM_TYPE } from "../api";
@@ -61,10 +61,7 @@ const runImport = async (
 
   const startRes = await fetch(`${base}/api/indexer/import/start`, {
     method: "POST",
-    headers: {
-      ...authHeaders(getStoredToken),
-      "Content-Type": "application/json",
-    },
+    headers: jsonHeaders(getStoredToken),
     body: JSON.stringify({ type }),
   });
   const start = (await startRes.json().catch(() => ({}))) as StartResponse;
@@ -84,10 +81,7 @@ const runImport = async (
   bar.label(tr("import-processing"));
   const doneRes = await fetch(`${base}/api/indexer/import/complete`, {
     method: "POST",
-    headers: {
-      ...authHeaders(getStoredToken),
-      "Content-Type": "application/json",
-    },
+    headers: jsonHeaders(getStoredToken),
     body: JSON.stringify({ session: start.sessionId }),
   });
   const data = (await doneRes.json().catch(() => ({}))) as CompleteResponse;

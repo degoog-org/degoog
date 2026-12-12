@@ -15,7 +15,7 @@ import {
 } from "../../utils/curl-cookie-cache";
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
-import { curlFailure } from "../../utils/curl-failure";
+import { curlFailure } from "../../../../utils/net/curl-failure";
 import { DIRECT_EGRESS } from "../../../../utils/net/proxy-bench";
 import { impersonateAvailable, impersonateFetch } from "../../../../utils/net/impersonate";
 

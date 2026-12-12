@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { decodeEntities } from "../../../src/server/utils/text";
+import { decodeEntities } from "../../../src/server/utils/parsing/html-text";
 import { scoreResults } from "../../../src/server/search/scoring";
 import { renderTemplateString } from "../../../src/shared/template/index";
 import { renderGlanceBox } from "../../../src/server/extensions/commands/builtins/at-a-glance/render";
