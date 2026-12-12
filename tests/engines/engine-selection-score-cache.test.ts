@@ -270,11 +270,11 @@ describe("per engine cache keys", () => {
 });
 
 describe("per engine cache policy", () => {
-  test("a healthy run keeps the long ttl, a failed one backs off", () => {
-    const timing = (status?: string) => ({
+  test("a healthy run keeps the long ttl, a failed or empty one backs off", () => {
+    const timing = (status?: string, resultCount = 3) => ({
       name: "e",
       time: 1,
-      resultCount: 0,
+      resultCount,
       status,
     });
 
@@ -282,6 +282,8 @@ describe("per engine cache policy", () => {
     expect(runTtl(timing(undefined))).toBe(TTL_MS);
     expect(runTtl(timing("timeout"))).toBe(SHORT_TTL_MS);
     expect(runTtl(timing("blocked"))).toBe(SHORT_TTL_MS);
+    expect(runTtl(timing("ok", 0))).toBe(SHORT_TTL_MS);
+    expect(runTtl(timing(undefined, 0))).toBe(SHORT_TTL_MS);
   });
 
   test("the local index engine is never cached", () => {

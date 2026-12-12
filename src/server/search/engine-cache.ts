@@ -62,7 +62,7 @@ export const runKey = async (
 };
 
 export const runTtl = (timing: EngineTiming): number =>
-  engineErrored(timing.status) ? SHORT_TTL_MS : TTL_MS;
+  engineErrored(timing.status) || timing.resultCount === 0 ? SHORT_TTL_MS : TTL_MS;
 
 const _isRun = (value: unknown): value is CachedEngineRun => {
   if (!value || typeof value !== "object") return false;
