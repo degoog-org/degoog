@@ -3,7 +3,6 @@ select {
   color: var(--text-primary);
 }
 
-// iOS zooms into any focused field under 16px, so core fields stay at 16px on touch screens.
 @media (pointer: coarse) {
   .degoog-input,
   input.degoog-search-bar,
