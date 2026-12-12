@@ -18,7 +18,7 @@
   "dependencies": {
     "cheerio": "1.2.0",
     "postgres": "3.4.9",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "hono": "4.13.16",
     "immutable": "5.1.9",
     "ioredis": "6.0.0",
