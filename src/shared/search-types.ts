@@ -37,13 +37,13 @@ export interface EngineTiming {
   httpStatus?: number;
 }
 
-const _answered = (timing: EngineTiming): boolean =>
+export const engineAnswered = (timing: EngineTiming): boolean =>
   timing.resultCount > 0 && (!timing.status || timing.status === "ok");
 
 type SortableTiming = EngineTiming & { emitting?: unknown };
 
 const _sortGroup = (timing: SortableTiming): number =>
-  timing.emitting ? 1 : _answered(timing) ? 0 : 2;
+  timing.emitting ? 1 : engineAnswered(timing) ? 0 : 2;
 
 export const compareEngineTimings = (a: SortableTiming, b: SortableTiming): number =>
   _sortGroup(a) - _sortGroup(b) || a.time - b.time;

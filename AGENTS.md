@@ -48,7 +48,7 @@ If it cannot be shared, run one query through both and tell me in the pull reque
 
 The fan-out is `Promise.all`, and it only survives because `searchSingleEngine` never throws. A broken engine returns an empty run with a status. If you let an exception escape, one dead engine takes down search for everybody.
 
-Cache keys are per engine run. `runKey` covers engine, query, type, page, time filter, language, dates, image filter and a fingerprint of that engine's settings. Drop a component and users get results for the wrong page or the wrong language for the next twelve hours. Empty results cache for that same full TTL, which is why engines must call `context.sentinel` and throw on a block page instead of returning an empty array. A captcha page that parses as zero results poisons that engine for the rest of the day.
+Cache keys are per engine run. `runKey` covers engine, query, type, page, time filter, language, dates, image filter and a fingerprint of that engine's settings. Drop a component and users get results for the wrong page or the wrong language for the next twelve hours. Empty and errored runs only cache for the short TTL, but engines must still call `context.sentinel` and throw on a block page instead of returning an empty array. A captcha page that parses as zero results is recorded as a healthy run, so nobody reading the engine status ever finds out it was blocked.
 
 Transports exist because the sites we query fight back. Fetch, curl, curl-impersonate, FlareSolverr, a real Firefox session over WebSocket. If you make outgoing requests, go through `context.fetch` so proxy settings and the per-engine transport choice still apply.
 

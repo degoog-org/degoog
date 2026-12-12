@@ -19,6 +19,8 @@ import { SHORT_TTL_MS, TTL_MS } from "../../src/server/utils/cache/cache";
 import { ImgNsfw } from "../../src/server/types/search";
 import { DEGOOG_ENGINE_NAME } from "../../src/shared/search-types";
 
+const ENGINE_CACHE = join(import.meta.dir, "../../src/server/search/engine-cache.ts");
+
 const withTempEngineEnv = async <T>(
   fn: () => Promise<T>,
   extra: Record<string, string> = {},
@@ -284,6 +286,29 @@ describe("per engine cache policy", () => {
     expect(runTtl(timing("blocked"))).toBe(SHORT_TTL_MS);
     expect(runTtl(timing("ok", 0))).toBe(SHORT_TTL_MS);
     expect(runTtl(timing(undefined, 0))).toBe(SHORT_TTL_MS);
+  });
+
+  test("the back off never outlives a healthy run", async () => {
+    const script = `import { runTtl } from ${JSON.stringify(ENGINE_CACHE)};
+console.log(JSON.stringify([
+  runTtl({ name: "e", time: 1, resultCount: 0, status: "ok" }),
+  runTtl({ name: "e", time: 1, resultCount: 0, status: "timeout" }),
+  runTtl({ name: "e", time: 1, resultCount: 3, status: "ok" }),
+]));`;
+    const proc = Bun.spawn(["bun", "-e", script], {
+      stdout: "pipe",
+      stderr: "pipe",
+      env: {
+        ...process.env,
+        LOG_LEVEL: "",
+        DEGOOG_CACHE_TTL_MS: "30000",
+        DEGOOG_CACHE_SHORT_TTL_MS: "120000",
+      },
+    });
+    const out = await new Response(proc.stdout).text();
+    await proc.exited;
+
+    expect(JSON.parse(out.trim().split("\n").pop() ?? "[]")).toEqual([30000, 30000, 30000]);
   });
 
   test("the local index engine is never cached", () => {

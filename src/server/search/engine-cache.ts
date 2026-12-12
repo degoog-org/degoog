@@ -1,10 +1,13 @@
-import { DEGOOG_ENGINE_NAME, type EngineTiming } from "../../shared/search-types";
+import {
+  DEGOOG_ENGINE_NAME,
+  engineAnswered,
+  type EngineTiming,
+} from "../../shared/search-types";
 import type { ImageFilter, SearchType, TimeFilter } from "../types/search";
 import {
   CachedEngineRun,
   SHORT_TTL_MS,
   TTL_MS,
-  engineErrored,
   engineRunCache,
 } from "../utils/cache/cache";
 import { logger } from "../utils/logger";
@@ -62,9 +65,7 @@ export const runKey = async (
 };
 
 export const runTtl = (timing: EngineTiming): number =>
-  engineErrored(timing.status) || timing.resultCount === 0
-    ? Math.min(SHORT_TTL_MS, TTL_MS)
-    : TTL_MS;
+  engineAnswered(timing) ? TTL_MS : Math.min(SHORT_TTL_MS, TTL_MS);
 
 const _isRun = (value: unknown): value is CachedEngineRun => {
   if (!value || typeof value !== "object") return false;
