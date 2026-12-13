@@ -12,6 +12,7 @@ process.env.DEGOOG_SEARCH_LISTS_FILE = listsFile;
 
 import {
   applyDomainReplacements,
+  applyDomainScores,
   filterBlockedDomains,
 } from "../../../src/server/utils/filtering/domain-filter";
 import { writeDomainList } from "../../../src/server/utils/filtering/domain-lists";
@@ -208,5 +209,37 @@ describe("domain replacements", () => {
 
     expect(out).toHaveLength(1);
     expect(new URL(out[0].url).hostname).toBe("ok.example");
+  });
+});
+
+describe("domain scores", () => {
+  test("drops an unparseable regex entry instead of the whole list", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/[unclosed/|50\nboost.example|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["boost.example", 11],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("matches a domain written with capital letters", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "Boost.Example|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://www.boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["www.boost.example", 11],
+      ["ok.example", 1],
+    ]);
   });
 });
