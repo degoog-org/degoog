@@ -228,6 +228,17 @@ describe("domain scores", () => {
     ]);
   });
 
+  test("keeps an empty regex entry matching every host", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "//|10");
+
+    const out = await applyDomainScores([result("https://ok.example/x")]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["ok.example", 11],
+    ]);
+  });
+
   test("matches a domain written with capital letters", async () => {
     await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
     await writeDomainList("domainScoreList", "Boost.Example|10");

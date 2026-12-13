@@ -98,8 +98,10 @@ const _parseReplaceList = (raw: string): CompiledRedirect[] => {
   return compiled;
 };
 
+// Unlike block entries, any slash-delimited score entry is a regex, including
+// the empty `//` that matches every host.
 const _compileScorePattern = (pattern: string): string | RegExp | null => {
-  if (!_isRegexPattern(pattern)) return pattern.toLowerCase();
+  if (!(pattern.startsWith("/") && pattern.endsWith("/"))) return pattern.toLowerCase();
   try {
     return new RegExp(pattern.slice(1, -1));
   } catch (err) {
