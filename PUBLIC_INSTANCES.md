@@ -17,6 +17,8 @@ A machine readable version of this list lives in [instances.json](./instances.js
 
 [https://degoog.gl](https://degoog.gl)
 
+[http://search.drescher.network](http://search.drescher.network)
+
 ## Custom appearance
 
 [https://nepnir.com](https://nepnir.com) (Zen)
