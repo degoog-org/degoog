@@ -116,6 +116,19 @@
       "theme": "Gruvbox",
       "country": "SE",
       "cloudflare": true
+    },
+        {
+      "id": "search-drescher-network",
+      "name": "drescher.network",
+      "clearnet": [
+        "https://search.drescher.network"
+      ],
+      "tor": [],
+      "i2p": [],
+      "appearance": "default",
+      "theme": null,
+      "country": "DE",
+      "cloudflare": true
     }
   ]
 }
