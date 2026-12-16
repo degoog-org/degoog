@@ -17,10 +17,15 @@ interface BlockPatterns {
   regex: RegExp[];
 }
 
+interface ScoreEntry {
+  pattern: string | RegExp;
+  score: number;
+}
+
 interface ParsedLists {
   block: BlockPatterns;
   replace: CompiledRedirect[];
-  score: { pattern: string; score: number }[];
+  score: ScoreEntry[];
 }
 
 let _parsed: ParsedLists | null = null;
@@ -30,13 +35,10 @@ onInvalidate((payload) => {
   _parsed = null;
 });
 
-const _matchesDomain = (hostname: string, pattern: string): boolean => {
-  if (pattern.startsWith("/") && pattern.endsWith("/")) {
-    const regex = new RegExp(pattern.slice(1, -1));
-    return regex.test(hostname);
-  }
-  return hostname === pattern || hostname.endsWith(`.${pattern}`);
-};
+const _matchesDomain = (hostname: string, pattern: string | RegExp): boolean =>
+  typeof pattern === "string"
+    ? hostname === pattern || hostname.endsWith(`.${pattern}`)
+    : pattern.test(hostname);
 
 const _isRegexPattern = (line: string): boolean =>
   line.length > 2 && line.startsWith("/") && line.endsWith("/");
@@ -96,7 +98,19 @@ const _parseReplaceList = (raw: string): CompiledRedirect[] => {
   return compiled;
 };
 
-const _parseScoreList = (raw: string): { pattern: string; score: number }[] =>
+// Unlike block entries, any slash-delimited score entry is a regex, including
+// the empty `//` that matches every host.
+const _compileScorePattern = (pattern: string): string | RegExp | null => {
+  if (!(pattern.startsWith("/") && pattern.endsWith("/"))) return pattern.toLowerCase();
+  try {
+    return new RegExp(pattern.slice(1, -1));
+  } catch (err) {
+    logger.debug("domain-filter", `invalid score regex "${pattern}"`, err);
+    return null;
+  }
+};
+
+const _parseScoreList = (raw: string): ScoreEntry[] =>
   raw
     .split("\n")
     .map((line) => line.trim())
@@ -104,9 +118,12 @@ const _parseScoreList = (raw: string): { pattern: string; score: number }[] =>
     .map((line) => {
       const [pattern, scoreRaw] = line.split("|").map((s) => s.trim());
       const score = Number(scoreRaw);
-      return { pattern, score };
+      return { pattern: pattern ? _compileScorePattern(pattern) : null, score };
     })
-    .filter((entry) => entry.pattern.length > 0 && Number.isFinite(entry.score));
+    .filter(
+      (entry): entry is ScoreEntry =>
+        entry.pattern !== null && Number.isFinite(entry.score),
+    );
 
 const getParsed = async (): Promise<ParsedLists> => {
   if (_parsed) return _parsed;
