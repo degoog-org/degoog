@@ -253,4 +253,19 @@ describe("domain scores", () => {
       ["ok.example", 1],
     ]);
   });
+
+  test("treats a lone slash as a domain, not a match-all regex", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/|50\nBoost.Example.|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["boost.example", 11],
+      ["ok.example", 1],
+    ]);
+  });
 });

@@ -11,6 +11,7 @@ import {
   parseRedirectList,
   type CompiledRedirect,
 } from "../../../shared/redirects/redirect-rules";
+import { normalizeHostname } from "../../../shared/redirects/redirect-match";
 
 interface BlockPatterns {
   exact: Set<string>;
@@ -98,10 +99,10 @@ const _parseReplaceList = (raw: string): CompiledRedirect[] => {
   return compiled;
 };
 
-// Unlike block entries, any slash-delimited score entry is a regex, including
-// the empty `//` that matches every host.
 const _compileScorePattern = (pattern: string): string | RegExp | null => {
-  if (!(pattern.startsWith("/") && pattern.endsWith("/"))) return pattern.toLowerCase();
+  if (pattern.length < 2 || !(pattern.startsWith("/") && pattern.endsWith("/"))) {
+    return normalizeHostname(pattern);
+  }
   try {
     return new RegExp(pattern.slice(1, -1));
   } catch (err) {
