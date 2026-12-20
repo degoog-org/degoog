@@ -116,6 +116,19 @@
       "theme": "Gruvbox",
       "country": "SE",
       "cloudflare": true
+    },
+    {
+      "id": "g-opnxng-com",
+      "name": "g.opnxng.com",
+      "clearnet": [
+        "https://g.opnxng.com"
+      ],
+      "tor": [],
+      "i2p": [],
+      "appearance": "default",
+      "theme": null,
+      "country": "SG",
+      "cloudflare": false
     }
   ]
 }
