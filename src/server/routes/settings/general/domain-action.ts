@@ -27,7 +27,7 @@ const _appendBlock = (existing: string, source: string): string => {
 };
 
 const _upsertKeyed = (existing: string, source: string, sep: string, line: string): string => {
-  const next = _splitLines(existing).filter((l) => l.split(sep)[0].trim() !== source);
+  const next = _splitLines(existing).filter((l) => normalizeHostname(l.split(sep)[0].trim()) !== source);
   next.push(line);
   return next.join("\n");
 };
