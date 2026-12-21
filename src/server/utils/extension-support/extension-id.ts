@@ -74,13 +74,17 @@ export const folderNameForItem = (
   return `${author}-${name}-${slugifyIdPart(itemFolder)}`;
 };
 
+const _DATA_URL =
+  /url\(\s*(?:"data:[^"\\]*(?:\\[\s\S][^"\\]*)*"|'data:[^'\\]*(?:\\[\s\S][^'\\]*)*'|data:[^()\\]*(?:(?:\\[\s\S]|\([^()]*\))[^()\\]*)*)\s*\)/;
+const _RELATIVE_URL = /url\(\s*(['"]?)(?!https?:|\/|data:|#)([^'"\s)]+)\1\s*\)/;
+const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g");
+
 export const rewriteThemePaths = (content: string, id: string): string =>
   content
     .replace(/__THEME_PATH__/g, `/themes/${id}`)
     .replace(/(["'(`\s])\/themes\/[\w-]+\//g, `$1/themes/${id}/`)
-    .replace(
-      /url\(\s*(['"]?)(?!https?:|\/|data:)([^'"\s)]+)\1\s*\)/g,
-      `url($1/themes/${id}/$2$1)`,
+    .replace(_THEME_URLS, (match, quote: string, path?: string) =>
+      path ? `url(${quote}/themes/${id}/${path}${quote})` : match,
     );
 
 export const rewritePluginPaths = (code: string, id: string): string =>
