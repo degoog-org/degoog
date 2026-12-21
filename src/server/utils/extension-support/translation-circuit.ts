@@ -153,7 +153,7 @@ const hydrateVars = (
 /**
  * Boots up the active translation circuit hook and returns a translator function.
  */
-const bootCircuit = (
+export const bootCircuit = (
   translations: TranslationRecord,
   defaultLocale = "en",
 ): Translate => {
@@ -207,6 +207,16 @@ export const bootCircuitFromPath = async (
 ): Promise<Translate> => {
   const translations = await loadBanks(path);
   return bootCircuit(translations, defaultLocale);
+};
+
+export const tuneCircuit = (
+  t: Translate,
+  locale = t.defaultLocale,
+): Translate => {
+  const spoken = Object.entries(t.translations).filter(([lang]) =>
+    [baseOf(locale), "en"].includes(baseOf(lang)),
+  );
+  return bootCircuit(Object.fromEntries(spoken), locale);
 };
 
 /**
