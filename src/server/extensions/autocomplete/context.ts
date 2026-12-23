@@ -1,6 +1,6 @@
 import type { AutocompleteContext } from "../../types/extension";
-import { asBoolean, asString, getSettings } from "../../utils/settings/plugin-settings";
-import { outgoingFetch, parseOutgoingTransport } from "../../utils/net/outgoing";
+import { asBoolean, asString } from "../../utils/settings/plugin-settings";
+import { extensionFetch } from "../../utils/net/extension-fetch";
 import { createCache, useCache } from "../../utils/cache/cache";
 import { getRandomUserAgent } from "../../utils/net/user-agents";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
@@ -26,13 +26,9 @@ const _resolveLang = (
 export const buildProviderContext = async (
   providerId: string,
 ): Promise<AutocompleteContext> => {
-  const stored = await getSettings(providerId);
-  const raw = asString(stored.outgoingTransport) || undefined;
-  const transportName = parseOutgoingTransport(raw);
   const globalSettings = await getInstanceSettings();
   return {
-    fetch: (url, init) =>
-      outgoingFetch(url, (init ?? {}) as Parameters<typeof outgoingFetch>[1], transportName),
+    fetch: extensionFetch(providerId),
     lang: _resolveLang(globalSettings),
     userAgent: () => getRandomUserAgent(),
     createCache,

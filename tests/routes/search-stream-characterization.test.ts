@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import { createServer, type AddressInfo } from "node:net";
+import { Hono } from "hono";
 import type { SearchEngine } from "../../src/server/types/extension";
 import type { ScoredResult, SearchResult } from "../../src/shared/search-types";
+import { SentinelBreach, THREAT_LEVEL } from "../../src/server/utils/security/sentinel";
 
 const { initServerKey } = await import("../../src/server/utils/security/server-key");
 await initServerKey();
@@ -12,6 +15,7 @@ const PLUGIN_SETTINGS_MOD = "../../src/server/utils/settings/plugin-settings";
 const INDEXER_MOD = "../../src/server/indexer/store/record";
 const INTERCEPTS_MOD = "../../src/server/utils/extension-support/run-interceptors";
 const OUTGOING_MOD = "../../src/server/utils/net/outgoing";
+const TRANSPORTS_MOD = "../../src/server/extensions/transports/registry";
 const DOMAIN_RULES_MOD = "../../src/server/search/domain-rules";
 
 const enginesReal = { ...(await import(ENGINES_MOD)) };
@@ -21,8 +25,11 @@ const pluginSettingsReal = { ...(await import(PLUGIN_SETTINGS_MOD)) };
 const indexerReal = { ...(await import(INDEXER_MOD)) };
 const interceptsReal = { ...(await import(INTERCEPTS_MOD)) };
 const outgoingReal = { ...(await import(OUTGOING_MOD)) };
+const transportsReal = { ...(await import(TRANSPORTS_MOD)) };
 const domainRulesReal = { ...(await import(DOMAIN_RULES_MOD)) };
 
+const { strikeOut } = await import("../../src/server/utils/net/proxy-bench");
+const { rosterIdFor } = await import("../../src/server/utils/net/proxy-roster");
 const { DEGOOG_ENGINE_NAME } = await import("../../src/shared/search-types");
 
 type EngineEntry = { id: string; instance: SearchEngine; score?: number };
@@ -70,6 +77,7 @@ const harness = (opts: {
   indexReturns?: string[];
   indexThrows?: boolean;
   timeoutMs?: string;
+  engineSettings?: Record<string, string>;
 }): void => {
   const engines = opts.engines ?? [];
   const active = engines.map((e) => ({
@@ -99,7 +107,10 @@ const harness = (opts: {
   }));
   mock.module(PLUGIN_SETTINGS_MOD, () => ({
     ...pluginSettingsReal,
-    getSettings: async () => (opts.timeoutMs ? { timeoutMs: opts.timeoutMs } : {}),
+    getSettings: async () => ({
+      ...(opts.timeoutMs ? { timeoutMs: opts.timeoutMs } : {}),
+      ...opts.engineSettings,
+    }),
   }));
   mock.module(INTERCEPTS_MOD, () => ({
     ...interceptsReal,
@@ -325,6 +336,18 @@ describe("GET /api/search/stream client disconnect", () => {
   });
 });
 
+const answering = (name: string, httpStatus: number): EngineEntry => ({
+  id: `${name.toLowerCase()}-engine`,
+  instance: {
+    name,
+    executeSearch: async (_query, _page, _timeFilter, context) => {
+      attemptsByEngine[name] = (attemptsByEngine[name] ?? 0) + 1;
+      context?.sentinel?.({ ok: false, status: httpStatus }, name);
+      return [];
+    },
+  },
+});
+
 describe("GET /api/search/stream auto-retry", () => {
   test("an empty engine is retried and emits engine-retry until it yields", async () => {
     harness({
@@ -446,6 +469,72 @@ describe("GET /api/search/stream auto-retry", () => {
     expect(attemptsByEngine.Flappy).toBe(3);
   });
 
+  const captchaWall = (name: string): EngineEntry => ({
+    id: `${name.toLowerCase()}-engine`,
+    instance: {
+      name,
+      executeSearch: async () => {
+        attemptsByEngine[name] = (attemptsByEngine[name] ?? 0) + 1;
+        throw new SentinelBreach(THREAT_LEVEL.CAPTCHA, `${name} served a captcha`);
+      },
+    },
+  });
+
+  const refusals: { status: string; engine: EngineEntry }[] = [
+    { status: THREAT_LEVEL.RATE_LIMITED, engine: answering("Limited", 429) },
+    { status: THREAT_LEVEL.BLOCKED, engine: answering("Forbidden", 403) },
+    { status: THREAT_LEVEL.CAPTCHA, engine: captchaWall("Captcha") },
+  ];
+
+  for (const { status, engine } of refusals) {
+    test(`a ${status} engine is asked once, and not again while the refusal is cached`, async () => {
+      harness({
+        engines: [engine],
+        settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
+      });
+      const query = uniqueQuery(status);
+      const first = await readEvents(await call(query));
+      const afterFirst = attemptsByEngine[engine.instance.name];
+      const second = await readEvents(await call(query));
+      const afterSecond = attemptsByEngine[engine.instance.name];
+
+      expect({ afterFirst, afterSecond }).toEqual({ afterFirst: 1, afterSecond: 1 });
+      for (const events of [first, second]) {
+        expect(events.map((e) => e.event)).toEqual(["engine-result", "done"]);
+        expect((events[0].data.timing as { status: string }).status).toBe(status);
+      }
+    });
+
+    test(`a manual retry still reaches a ${status} engine`, async () => {
+      harness({
+        engines: [engine],
+        settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
+      });
+      const query = uniqueQuery(`manual-${status}`);
+      await readEvents(await call(query));
+      const before = attemptsByEngine[engine.instance.name];
+      const { registerSearchRoutes } = await import("../../src/server/routes/search/search-routes");
+      const router = new Hono();
+      registerSearchRoutes(router);
+      const res = await router.request(
+        `http://localhost/api/search/retry?q=${encodeURIComponent(query)}&engine=${engine.id}`,
+      );
+
+      expect(res.status).toBe(200);
+      expect(attemptsByEngine[engine.instance.name]).toBe(before + 1);
+    });
+  }
+
+  test("an upstream server error is still retried", async () => {
+    harness({
+      engines: [answering("Broken", 503)],
+      settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
+    });
+    await readEvents(await call(uniqueQuery("servererror")));
+
+    expect(attemptsByEngine.Broken).toBe(3);
+  });
+
   test("with auto-retry off an empty engine runs exactly once", async () => {
     harness({
       engines: [emptyThenFull("Flaky", 2)],
@@ -455,6 +544,212 @@ describe("GET /api/search/stream auto-retry", () => {
 
     expect(attemptsByEngine.Flaky).toBe(1);
     expect(events.filter((e) => e.event === "engine-retry")).toHaveLength(0);
+  });
+});
+
+describe("GET /api/search/stream refusals behind proxies", () => {
+  const TUNNEL_OPEN = "HTTP/1.1 200 Connection established\r\n\r\n";
+  const closers: (() => void)[] = [];
+  let knocks: string[] = [];
+  let siteCounter = 0;
+
+  beforeEach(() => {
+    knocks = [];
+  });
+
+  afterEach(() => {
+    for (const close of closers.splice(0)) close();
+  });
+
+  const proxyAnswering = async (label: string, ...statuses: number[]): Promise<string> => {
+    let answered = 0;
+    const server = createServer((socket) => {
+      let tunnelled = false;
+      socket.on("error", () => socket.destroy());
+      socket.on("data", () => {
+        if (!tunnelled) {
+          tunnelled = true;
+          socket.write(TUNNEL_OPEN);
+          return;
+        }
+        const status = statuses[Math.min(answered++, statuses.length - 1)];
+        knocks.push(label);
+        socket.end(`HTTP/1.1 ${status} X\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx`);
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    closers.push(() => server.close());
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  };
+
+  const siteEngine = (name: string): EngineEntry => {
+    const site = `http://site-${++siteCounter}.test/`;
+    return {
+      id: `${name.toLowerCase()}-engine`,
+      instance: {
+        name,
+        executeSearch: async (_query, _page, _timeFilter, context) => {
+          const res = await context!.fetch(site);
+          context?.sentinel?.(res, name);
+          return [makeResult(name, 1)];
+        },
+      },
+    };
+  };
+
+  const settingsFor = (urls: string[], extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+    streamingAutoRetry: true,
+    streamingMaxRetries: "5",
+    proxyEnabled: "true",
+    proxyUrls: urls.join("\n"),
+    ...extra,
+  });
+
+  const statusOf = (events: SseEvent[]): string | undefined =>
+    (events.find((e) => e.event === "engine-result")?.data.timing as { status?: string })?.status;
+
+  for (const refusal of [429, 403]) {
+    test(`a proxy answered with ${refusal} hands over to the ones not used yet`, async () => {
+      const urls = [
+        await proxyAnswering("a", refusal),
+        await proxyAnswering("b", refusal),
+        await proxyAnswering("c", 200),
+      ];
+      for (let i = 0; i < urls.length; i++) {
+        knocks = [];
+        harness({ engines: [siteEngine("Prox")], settings: settingsFor(urls) });
+        const events = await readEvents(await call(uniqueQuery("failover")));
+
+        expect(statusOf(events)).toBe("ok");
+        expect(knocks.at(-1)).toBe("c");
+        expect(new Set(knocks).size).toBe(knocks.length);
+      }
+    });
+  }
+
+  test("every refusing proxy is asked once", async () => {
+    const urls = [await proxyAnswering("a", 429), await proxyAnswering("b", 429)];
+    harness({ engines: [siteEngine("Refused")], settings: settingsFor(urls) });
+    const events = await readEvents(await call(uniqueQuery("allrefuse")));
+
+    expect(knocks.toSorted()).toEqual(["a", "b"]);
+    expect(statusOf(events)).toBe("rate_limited");
+  });
+
+  const benchless: [string, Record<string, unknown>][] = [
+    ["a zero cooldown", { proxyCooldownMinutes: "0" }],
+    ["no cooldown triggers", { proxyCooldownMinutes: "10", proxyCooldownTriggers: "" }],
+    ["a refusal that is not a trigger", { proxyCooldownMinutes: "10", proxyCooldownTriggers: "captcha" }],
+  ];
+
+  for (const [reason, cooldown] of benchless) {
+    test(`${reason} lets a rotating gateway try again from its next exit`, async () => {
+      harness({
+        engines: [siteEngine("Gateway")],
+        settings: settingsFor([await proxyAnswering("gateway", 429, 200)], cooldown),
+      });
+      const events = await readEvents(await call(uniqueQuery("gateway")));
+
+      expect(knocks).toEqual(["gateway", "gateway"]);
+      expect(statusOf(events)).toBe("ok");
+    });
+  }
+
+  test("a benched proxy stays out while a used one that is not benched may go again", async () => {
+    const urls = [await proxyAnswering("benched", 200), await proxyAnswering("free", 429, 200)];
+    const engine = siteEngine("Mixed");
+    const site = `site-${siteCounter}.test`;
+    const settings = settingsFor(urls, { proxyCooldownTriggers: "captcha" });
+    harness({ engines: [engine], settings });
+    await strikeOut(rosterIdFor(urls[0]), site, "captcha");
+    const events = await readEvents(await call(uniqueQuery("mixed")));
+
+    expect(knocks).toEqual(["free", "free"]);
+    expect(statusOf(events)).toBe("ok");
+  });
+
+  test("a transport that ignores proxies is asked once", async () => {
+    const urls = [await proxyAnswering("a", 429), await proxyAnswering("b", 429)];
+    mock.module(TRANSPORTS_MOD, () => ({
+      ...transportsReal,
+      resolveTransport: (name: string) => {
+        const transport = transportsReal.resolveTransport(name);
+        return {
+          name: transport.name,
+          available: () => true,
+          fetch: transport.fetch.bind(transport),
+          usesContextProxy: false,
+        };
+      },
+    }));
+    harness({ engines: [siteEngine("Stubborn")], settings: settingsFor(urls) });
+    await readEvents(await call(uniqueQuery("ignoresproxies")));
+    mock.module(TRANSPORTS_MOD, () => transportsReal);
+
+    expect(knocks).toHaveLength(1);
+  });
+
+  test("a zero cooldown tries unused proxies first and stops at the retry limit", async () => {
+    const urls = [await proxyAnswering("a", 429), await proxyAnswering("b", 429)];
+    harness({
+      engines: [siteEngine("Lineup")],
+      settings: settingsFor(urls, { proxyCooldownMinutes: "0", streamingMaxRetries: "2" }),
+    });
+    await readEvents(await call(uniqueQuery("zerolimit")));
+
+    expect(knocks.slice(0, 2).toSorted()).toEqual(["a", "b"]);
+    expect(knocks).toHaveLength(3);
+  });
+
+  test("a zero cooldown without proxies still asks once", async () => {
+    harness({
+      engines: [answering("Direct", 429)],
+      settings: settingsFor([], { proxyCooldownMinutes: "0" }),
+    });
+    await readEvents(await call(uniqueQuery("zerodirect")));
+
+    expect(attemptsByEngine.Direct).toBe(1);
+  });
+
+  test("a single proxy is asked once", async () => {
+    harness({
+      engines: [siteEngine("Lonely")],
+      settings: settingsFor([await proxyAnswering("a", 429)]),
+    });
+    await readEvents(await call(uniqueQuery("oneproxy")));
+
+    expect(knocks).toEqual(["a"]);
+  });
+
+  test("the engine's own proxy list decides, not the instance list", async () => {
+    const own = [await proxyAnswering("own-a", 429), await proxyAnswering("own-b", 429)];
+    harness({
+      engines: [siteEngine("Override")],
+      settings: settingsFor([await proxyAnswering("shared", 200)]),
+      engineSettings: { proxyOverrideEnabled: "true", proxyOverrideUrls: own.join("\n") },
+    });
+    await readEvents(await call(uniqueQuery("override")));
+
+    expect(knocks.toSorted()).toEqual(["own-a", "own-b"]);
+  });
+
+  test("a cached refusal goes again once a fresh proxy is available, and only then", async () => {
+    const engine = siteEngine("Cached");
+    const refusing = await proxyAnswering("a", 429);
+    const query = uniqueQuery("cachedrefusal");
+    harness({ engines: [engine], settings: settingsFor([refusing]) });
+    await readEvents(await call(query));
+    await readEvents(await call(query));
+    expect(knocks).toEqual(["a"]);
+
+    harness({
+      engines: [engine],
+      settings: settingsFor([refusing, await proxyAnswering("b", 200)]),
+    });
+    const events = await readEvents(await call(query));
+
+    expect(knocks).toEqual(["a", "b"]);
+    expect(statusOf(events)).toBe("ok");
   });
 });
 

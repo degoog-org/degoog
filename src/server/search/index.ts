@@ -36,12 +36,19 @@ import {
 
 import {
   THREAT_LEVEL,
+  isRefusal,
   isSentinelBreach,
   type ThreatLevel,
 } from "../utils/security/sentinel";
 import { logger } from "../utils/logger";
 import { reportEngineRun } from "../utils/extension-support/run-observers";
-import { createSearchEngineContext, endRunSession, boxScore } from "./engine-context";
+import {
+  boxScore,
+  canSwitchProxy,
+  createSearchEngineContext,
+  endRunSession,
+  type BoxScore,
+} from "./engine-context";
 import { getEngineBudget, getEngineTimeout } from "./engine-timeout";
 import { makeEngineEmitter } from "./engine-emit";
 import { scoreResults } from "./scoring";
@@ -110,6 +117,24 @@ const _keepRun = async (key: string, run: CachedEngineRun): Promise<void> => {
   }
 };
 
+export interface EngineRunOutcome extends CachedEngineRun {
+  cached?: boolean;
+  canSwitchProxy?: boolean;
+}
+
+const _afterRefusal = async (
+  timing: EngineTiming,
+  engineId: string | undefined,
+  score: BoxScore,
+  struckOut?: readonly string[],
+): Promise<Pick<EngineRunOutcome, "proxyId" | "canSwitchProxy">> =>
+  timing.status && isRefusal(timing.status)
+    ? {
+        proxyId: score.proxyId,
+        canSwitchProxy: await canSwitchProxy(engineId, score, timing.status, struckOut),
+      }
+    : {};
+
 const _tellObservers = (
   timing: EngineTiming,
   engineId: string | undefined,
@@ -153,8 +178,9 @@ export const searchSingleEngine = async (
     region?: string;
     onPartial?: (results: SearchResult[], expected?: number) => void;
     hardTimeout?: boolean;
+    struckOut?: readonly string[];
   },
-): Promise<CachedEngineRun & { cached?: boolean }> => {
+): Promise<EngineRunOutcome> => {
   const engine = resolveEngine(engineName);
   if (!engine) {
     return {
@@ -208,7 +234,11 @@ export const searchSingleEngine = async (
         `cache hit engine="${engine.name}" results=${hit.timing.resultCount} status=${hit.timing.status ?? "ok"}`,
       );
       _tellObservers(hit.timing, engineSettingsId, scope, true);
-      return { ..._public({ ...hit, timing: { ...hit.timing, id: engineSettingsId } }), cached: true };
+      return {
+        ..._public({ ...hit, timing: { ...hit.timing, id: engineSettingsId } }),
+        ...(await _afterRefusal(hit.timing, engineSettingsId, hit, opts?.struckOut)),
+        cached: true,
+      };
     }
   }
 
@@ -222,6 +252,7 @@ export const searchSingleEngine = async (
   const firstPage = cacheable && p > 1 ? await _firstPageRun(cacheId, scope) : null;
   const engineContext = createSearchEngineContext(engineSettingsId, {
     firstPage,
+    struckOut: opts?.struckOut,
     lang,
     region: opts?.region,
     dateFrom,
@@ -274,8 +305,9 @@ export const searchSingleEngine = async (
       timing: { name: engine.name, id: engineSettingsId, time: elapsed, resultCount: 0, status: classified.status, errorReason: classified.reason, httpStatus: classified.httpStatus },
     };
     _tellObservers(run.timing, engineSettingsId, scope, false);
-    await _keepRun(key, { ...run, ...(await boxScore(engineContext)) });
-    return run;
+    const score = await boxScore(engineContext);
+    await _keepRun(key, { ...run, ...score });
+    return { ...run, ...(await _afterRefusal(run.timing, engineSettingsId, score, opts?.struckOut)) };
   } finally {
     void endRunSession(engineContext, outcome);
   }

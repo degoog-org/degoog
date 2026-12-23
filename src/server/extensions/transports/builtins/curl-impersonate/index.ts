@@ -16,6 +16,7 @@ import {
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
+import { hideProxy } from "../../../../utils/net/proxy-url";
 import { DIRECT_EGRESS } from "../../../../utils/net/proxy-bench";
 import { impersonateAvailable, impersonateFetch } from "../../../../utils/net/impersonate";
 
@@ -92,7 +93,7 @@ async function _run(
   args: string[],
   cookieJarText: string,
   signal: AbortSignal | undefined,
-  proxied: boolean,
+  proxyUrl: string | undefined,
 ): Promise<CurlRunResult> {
   signal?.throwIfAborted();
   const proc = Bun.spawn([binary, ...args], {
@@ -123,8 +124,8 @@ async function _run(
   if (exitCode !== 0) {
     throw curlFailure(
       exitCode,
-      stderrText.trim() || `curl-impersonate failed (${exitCode})`,
-      proxied,
+      hideProxy(stderrText.trim(), proxyUrl) || `curl-impersonate failed (${exitCode})`,
+      Boolean(proxyUrl),
     );
   }
 
@@ -176,10 +177,10 @@ const _viaLibrary = (context: TransportContext): Send => async (url, options, ja
 };
 
 const _viaBinary = (binary: string, context: TransportContext): Send => {
-  const proxied = Boolean(context.proxyUrl?.trim());
+  const proxyUrl = context.proxyUrl?.trim();
   return (url, options, jar) =>
     withCurlBodyArgs(options, (bodyArgs) =>
-      _run(binary, _buildCurlArgs(url, options, context.proxyUrl, bodyArgs), jar, options.signal, proxied),
+      _run(binary, _buildCurlArgs(url, options, context.proxyUrl, bodyArgs), jar, options.signal, proxyUrl),
     );
 };
 

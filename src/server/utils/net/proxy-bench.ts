@@ -72,6 +72,14 @@ const _config = async (): Promise<CooldownConfig> => {
   };
 };
 
+const _isTrigger = (config: CooldownConfig, trigger: string): boolean =>
+  config.triggers.has(trigger.toLowerCase());
+
+export const getsBenched = async (trigger: string): Promise<boolean> => {
+  const config = await _config();
+  return config.cooldownMs > 0 && _isTrigger(config, trigger);
+};
+
 const _coversHost = (entry: string, host: string): boolean =>
   host === entry || host.endsWith(`.${entry}`);
 
@@ -106,7 +114,7 @@ export const strikeOut = async (
   trigger: string,
 ): Promise<boolean> => {
   const config = await _config();
-  if (!config.triggers.has(trigger.toLowerCase())) return false;
+  if (!_isTrigger(config, trigger)) return false;
   const site = ballparkFor(host, config.groups);
   const key = `${proxyId}|${site}`;
   const epoch = (await _jerseys.get(key)) ?? 0;

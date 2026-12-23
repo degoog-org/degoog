@@ -491,8 +491,6 @@
     display: flex;
     flex-direction: column;
     gap: $space-2;
-    max-height: 50vh;
-    overflow-y: auto;
   }
 
   &-row {
@@ -568,6 +566,10 @@
 
   &-add {
     align-self: flex-start;
+  }
+
+  .settings-show-all[hidden] {
+    display: none;
   }
 }
 

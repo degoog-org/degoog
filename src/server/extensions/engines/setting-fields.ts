@@ -59,7 +59,7 @@ export const PROXY_OVERRIDE_ENABLED_FIELD: SettingField = {
   type: "toggle",
   default: "false",
   description:
-    "When enabled, this engine uses its own proxy list and ignores global proxy settings.",
+    "When enabled, requests from this extension use its own proxy list and ignore global proxy settings. With an empty list they connect directly and expose the server's own IP.",
   advanced: true,
 };
 
@@ -69,7 +69,7 @@ export const PROXY_OVERRIDE_URLS_FIELD: SettingField = {
   type: "textarea",
   default: "",
   description:
-    "One proxy URL per line. Used only when override is enabled for this engine.",
+    "One proxy URL per line. Used only when override is enabled. Leave empty to connect directly from the server's own IP.",
   advanced: true,
   visibleWhen: { key: "proxyOverrideEnabled", equals: "true" },
 };

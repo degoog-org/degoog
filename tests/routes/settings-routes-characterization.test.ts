@@ -293,6 +293,16 @@ describe("POST /api/settings/domain-action hostname handling", () => {
     expect((await domainLists.readDomainLists()).domainScoreList).toBe("a.com|-1");
   });
 
+  test("a score replaces an entry written with capital letters", async () => {
+    await domainLists.writeDomainList("domainScoreList", "A.com|10");
+    await post("/api/settings/domain-action", {
+      kind: "score",
+      source: "a.com",
+      score: 5,
+    });
+    expect((await domainLists.readDomainLists()).domainScoreList).toBe("a.com|5");
+  });
+
   test("a non-numeric score is refused", async () => {
     const res = await post("/api/settings/domain-action", {
       kind: "score",

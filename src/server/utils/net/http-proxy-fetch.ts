@@ -2,6 +2,7 @@ import net from "node:net";
 import type { TransportFetchOptions } from "../../types/extension";
 import { fetchOverSocket } from "./raw-http";
 import { asProxyConnectError } from "./proxy-error";
+import { parseProxy } from "./proxy-url";
 
 const CONNECT_TIMEOUT_MS = 8_000;
 
@@ -10,7 +11,7 @@ function parseProxyUrl(proxyUrl: string): {
   port: number;
   auth: string | undefined;
 } {
-  const url = new URL(proxyUrl);
+  const url = parseProxy(proxyUrl);
   const username = decodeURIComponent(url.username);
   const password = decodeURIComponent(url.password);
   const auth =
