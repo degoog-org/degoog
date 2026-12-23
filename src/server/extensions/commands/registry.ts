@@ -18,7 +18,7 @@ import { createRegistry } from "../registry-factory";
 import { isEngineBangAllowed } from "../../search/engine-bang";
 import type { EngineConfig } from "../../types/search";
 import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
-import { buildExtensionMeta, translateSchema } from "../extension-meta";
+import { buildExtensionMeta, metaTranslator, translateSchema } from "../extension-meta";
 import { logger } from "../../utils/logger";
 import {
   isExtensionRestartFlagVisible,
@@ -295,6 +295,7 @@ function schemaWithNaturalLanguage(
 
 export async function getPluginExtensionMeta(
   coreT?: Translate,
+  locale?: string,
 ): Promise<ExtensionMeta[]> {
   const results: ExtensionMeta[] = [];
   const middlewareSettings = await getSettings("middleware");
@@ -336,21 +337,13 @@ export async function getPluginExtensionMeta(
       }
     }
     const t = entry.instance.t;
-    const nameKey = `${entry.id}.name`;
-    const descKey = `${entry.id}.description`;
-    const translatedName = t ? t(nameKey) : nameKey;
-    const translatedDesc = t ? t(descKey) : descKey;
-    const translatedSchema = translateSchema(entry.id, schema, t);
+    const say = metaTranslator(entry.id, t, locale);
     const meta = await buildExtensionMeta({
       id: entry.id,
-      displayName:
-        translatedName !== nameKey ? translatedName : entry.displayName,
-      description:
-        translatedDesc !== descKey
-          ? translatedDesc
-          : entry.instance.description,
+      displayName: say("name", entry.displayName),
+      description: say("description", entry.instance.description),
       type: "command",
-      schema: translatedSchema,
+      schema: translateSchema(entry.id, schema, t, locale),
       rawSettings,
       extra: {
         trigger: entry.trigger,

@@ -1,0 +1,50 @@
+import { describe, expect, test } from "bun:test";
+import { rewriteThemePaths } from "../../src/server/utils/extension-support/extension-id";
+
+const ID = "fccview-store-satan-theme";
+const BASE = `/themes/${ID}`;
+
+const rewrite = (css: string): string => rewriteThemePaths(css, ID);
+
+describe("rewriteThemePaths", () => {
+  test("relative references point at the theme folder whatever the quotes", () => {
+    expect(rewrite(`url("fonts/a.woff2")`)).toBe(`url("${BASE}/fonts/a.woff2")`);
+    expect(rewrite(`url('images/a.webp')`)).toBe(`url('${BASE}/images/a.webp')`);
+    expect(rewrite(`url( images/a.webp )`)).toBe(`url(${BASE}/images/a.webp)`);
+    expect(rewrite(`url(__THEME_PATH__/a.svg)`)).toBe(`url(${BASE}/a.svg)`);
+  });
+
+  test("absolute references are left alone", () => {
+    const css = `a{b:url("https://example.com/a.png")}c{d:url(/public/a.png)}`;
+    expect(rewrite(css)).toBe(css);
+  });
+
+  test.each([`url(#n)`, `url("#n")`, `url('#n')`, `url( #n )`, `<path fill="url(#grad)"/>`])(
+    "fragment reference survives: %s",
+    (css) => {
+      expect(rewrite(css)).toBe(css);
+    },
+  );
+
+  test.each([
+    `url("data:image/svg+xml,%3Csvg%3E%3Crect filter='url(%23n)'/%3E%3C/svg%3E")`,
+    `url("data:image/svg+xml,%3Csvg%3E%3Crect filter='url(#n)'/%3E%3C/svg%3E")`,
+    `url('data:image/svg+xml,%3Csvg%3E%3Crect filter="url(%23n)"/%3E%3C/svg%3E')`,
+    `url("data:image/svg+xml,%3Csvg%3E%3Crect filter=\\"url(%23n)\\"/%3E%3C/svg%3E")`,
+    `url(data:image/svg+xml,%3Csvg%3E%3Crect filter='url(%23n)' mask='url(%23m)'/%3E%3C/svg%3E)`,
+    `url(data:image/svg+xml,%3Csvg%3E%3Crect%20filter=%22url\\(%23n\\)%22/%3E%3C/svg%3E)`,
+    `url("data:image/svg+xml,%3Csvg%3E%3Crect filter='url%28%23n%29'/%3E%3C/svg%3E")`,
+    `url( "data:image/svg+xml,%3Csvg%3E%3Crect filter='url(%23n)'/%3E%3C/svg%3E" )`,
+    `url(data:image/webp;base64,UklGRh==)`,
+  ])("data uri survives byte for byte: %s", (uri) => {
+    const css = `a{background:${uri}, url("images/a.webp")}\nb{background:url(images/b.webp)}`;
+    expect(rewrite(css)).toBe(
+      `a{background:${uri}, url("${BASE}/images/a.webp")}\nb{background:url(${BASE}/images/b.webp)}`,
+    );
+  });
+
+  test("a huge data uri does not choke the rewrite", () => {
+    const uri = `url("data:image/webp;base64,${"A".repeat(4_000_000)}")`;
+    expect(rewrite(`${uri} url(a.webp)`)).toBe(`${uri} url(${BASE}/a.webp)`);
+  });
+});

@@ -2,6 +2,7 @@ import type { ExtensionMeta, Translate } from "../types/extension";
 import type { SettingField } from "../../shared/settings/setting-field";
 import { maskSecrets, type SettingValue } from "../utils/settings/plugin-settings";
 import { extensionReadmeExists } from "../utils/extension-support/extension-docs";
+import { tuneCircuit } from "../utils/extension-support/translation-circuit";
 import { proxyMarkdownImages } from "../utils/net/proxy-sign";
 
 interface BuildMetaInput {
@@ -38,33 +39,49 @@ export const buildExtensionMeta = async (
   return meta;
 };
 
+const _ownNamespace = (id: string, t: Translate): string => {
+  const namespaces = Object.values(t.translations).flatMap((bank) => Object.keys(bank));
+  if (namespaces.includes(id)) return id;
+  const [longest] = namespaces
+    .filter((namespace) => namespace.includes("-") && id.endsWith(`-${namespace}`))
+    .sort((a, b) => b.length - a.length);
+  return longest ?? id;
+};
+
+export const metaTranslator = (
+  id: string,
+  t: Translate | undefined,
+  locale?: string,
+): ((path: string, fallback: string) => string) => {
+  if (!t) return (_path, fallback) => fallback;
+  const tuned = tuneCircuit(t, locale);
+  const namespace = _ownNamespace(id, tuned);
+  return (path, fallback) => {
+    const key = `${namespace}.${path}`;
+    const text = tuned(key);
+    return text && text !== key ? text : fallback;
+  };
+};
+
 export const translateSchema = (
   id: string,
   schema: SettingField[],
   t: Translate | undefined,
-): SettingField[] =>
-  t
-    ? schema.map((field) => {
-        const base = `${id}.settings.${field.key}`;
-        const label = t(`${base}.label`);
-        const desc =
-          field.description !== undefined
-            ? t(`${base}.description`)
-            : undefined;
-        const placeholder =
-          field.placeholder !== undefined
-            ? t(`${base}.placeholder`)
-            : undefined;
-        return {
-          ...field,
-          label: label !== `${base}.label` ? label : field.label,
-          ...(desc !== undefined && desc !== `${base}.description`
-            ? { description: desc }
-            : {}),
-          ...(placeholder !== undefined &&
-          placeholder !== `${base}.placeholder`
-            ? { placeholder }
-            : {}),
-        };
-      })
-    : schema;
+  locale?: string,
+): SettingField[] => {
+  if (!t) return schema;
+  const say = metaTranslator(id, t, locale);
+  return schema.map((field) => {
+    const { key, label, description, placeholder } = field;
+    return {
+      ...field,
+      label: say(`settings.${key}.label`, label),
+      ...(description !== undefined
+        ? { description: say(`settings.${key}.description`, description) }
+        : {}),
+      ...(placeholder !== undefined
+        ? { placeholder: say(`settings.${key}.placeholder`, placeholder) }
+        : {}),
+    };
+  });
+};

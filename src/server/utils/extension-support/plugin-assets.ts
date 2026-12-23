@@ -85,6 +85,7 @@ import type { PluginContext } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
+import { getBasePath } from "../net/base-url";
 import { outgoingFetch } from "../net/outgoing";
 import { buildSignedProxyUrl, signFaviconUrl } from "../net/proxy-sign";
 import {
@@ -105,7 +106,7 @@ const _initedPlugins = new WeakSet<object>();
 export const PLUGIN_API_PREFIX = "/api/plugin";
 
 const buildApiBase = (pluginId: string): string =>
-  `${PLUGIN_API_PREFIX}/${pluginId}`;
+  `${getBasePath()}${PLUGIN_API_PREFIX}/${pluginId}`;
 
 export const buildRouteUrl = (pluginId: string, path = ""): string => {
   const apiBase = buildApiBase(pluginId);

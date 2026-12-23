@@ -66,7 +66,7 @@ type OptionsHost = {
   pluginManifest?: { getFieldOptions?: GetFieldOptions };
 };
 
-export const getExtensionMetaGroups = async () => {
+export const getExtensionMetaGroups = async (locale?: string) => {
   const coreT = await getCoreTranslator();
   const [
     engines,
@@ -81,9 +81,9 @@ export const getExtensionMetaGroups = async () => {
     shortcuts,
     favicon,
   ] = await Promise.all([
-    getEngineExtensionMeta(coreT),
-    getPluginExtensionMeta(coreT),
-    getSlotExtensionMeta(coreT),
+    getEngineExtensionMeta(coreT, locale),
+    getPluginExtensionMeta(coreT, locale),
+    getSlotExtensionMeta(coreT, locale),
     getInterceptorMeta(),
     getSearchBarActionExtensionMeta(),
     getSearchResultTabExtensionMeta(),
