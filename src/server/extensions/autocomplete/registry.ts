@@ -28,7 +28,11 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
-import { outgoingTransportField } from "../engines/setting-fields";
+import {
+  outgoingTransportField,
+  PROXY_OVERRIDE_ENABLED_FIELD,
+  PROXY_OVERRIDE_URLS_FIELD,
+} from "../engines/setting-fields";
 
 interface PluginEntry {
   id: string;
@@ -74,6 +78,13 @@ const pluginRegistry = createRegistry<PluginEntry>({
 const OUTGOING_TRANSPORT_FIELD = outgoingTransportField(
   "The outgoing HTTP client to use for this autocomplete provider.",
 );
+
+const CORE_FIELD_KEYS = new Set([
+  OUTGOING_TRANSPORT_SETTING_KEY,
+  "score",
+  PROXY_OVERRIDE_ENABLED_FIELD.key,
+  PROXY_OVERRIDE_URLS_FIELD.key,
+]);
 
 const SCORE_FIELD: SettingField = {
   key: "score",
@@ -188,9 +199,7 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
 
   for (const p of _all()) {
     const providerSchema: SettingField[] = p.instance.settingsSchema ?? [];
-    const userSchema = providerSchema.filter(
-      (f) => f.key !== OUTGOING_TRANSPORT_SETTING_KEY && f.key !== "score",
-    );
+    const userSchema = providerSchema.filter((f) => !CORE_FIELD_KEYS.has(f.key));
     const transportDefault =
       providerSchema.find((f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY)?.default ??
       OUTGOING_TRANSPORT_FIELD.default;
@@ -208,7 +217,13 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
 
     const scoreField: SettingField = { ...SCORE_FIELD, default: scoreDefault };
 
-    const schema: SettingField[] = [scoreField, transportField, ...userSchema];
+    const schema: SettingField[] = [
+      scoreField,
+      transportField,
+      PROXY_OVERRIDE_ENABLED_FIELD,
+      PROXY_OVERRIDE_URLS_FIELD,
+      ...userSchema,
+    ];
     const rawSettings = await getSettings(p.id);
     const maskedSettings = maskSecrets(rawSettings, schema);
 

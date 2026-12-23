@@ -27,6 +27,7 @@ import { fetchViaSocks, isSocksProxy } from "./socks-fetch";
 import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
 import { rosterIdFor } from "./proxy-roster";
+import { MASKED_PROXY, parseProxy } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
 import { benchedUntil, jerseyFor } from "./proxy-bench";
 export function parseOutgoingTransport(raw: string | undefined): string {
@@ -102,13 +103,13 @@ export function proxyEnv(value: string): string {
   });
 }
 
-const MASKED_PROXY = "***";
-
 export function maskProxy(proxyUrl: string): string {
   try {
-    const parsed = new URL(proxyUrl);
-    if (parsed.username) parsed.username = "***";
-    if (parsed.password) parsed.password = "***";
+    const parsed = parseProxy(proxyUrl);
+    const hasLogin = Boolean(parsed.username || parsed.password);
+    if (!hasLogin && proxyUrl.includes("@")) return MASKED_PROXY;
+    if (parsed.username) parsed.username = MASKED_PROXY;
+    if (parsed.password) parsed.password = MASKED_PROXY;
     return parsed.toString();
   } catch {
     return MASKED_PROXY;

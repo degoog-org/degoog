@@ -60,6 +60,11 @@ describe("proxy env placeholders", () => {
     );
   });
 
+  test("masks a proxy line whose login is not where a url has it", () => {
+    expect(maskProxy("user:pass@proxy.example:8080")).toBe("***");
+    expect(maskProxy("http://user:12/34@proxy.example:8080")).toBe("***");
+  });
+
   test("never leaks resolved credentials from a malformed proxy url", () => {
     process.env.DEGOOG_PROXY_ENV_ALLOWLIST = "REPLIT_*";
     process.env.REPLIT_PROXY_SECRET = "s3cr3t";

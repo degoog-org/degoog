@@ -3,6 +3,7 @@ import type { Socket } from "node:net";
 import type { TransportFetchOptions } from "../../types/extension";
 import { fetchOverSocket } from "./raw-http";
 import { asProxyConnectError } from "./proxy-error";
+import { parseProxy } from "./proxy-url";
 
 const SOCKS_PREFIX_RE = /^socks[45ah]*:\/\//i;
 const SOCKS_TIMEOUT_MS = 8_000;
@@ -12,7 +13,7 @@ export function isSocksProxy(proxyUrl: string): boolean {
 }
 
 function parseSocksUrl(proxyUrl: string): SocksProxy {
-  const url = new URL(proxyUrl);
+  const url = parseProxy(proxyUrl);
   const proto = url.protocol.replace(":", "").toLowerCase();
   let type: 4 | 5 = 5;
   if (proto === "socks4" || proto === "socks4a") type = 4;
