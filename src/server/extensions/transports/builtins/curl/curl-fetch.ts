@@ -4,6 +4,7 @@ import { logger } from "../../../../utils/logger";
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
+import { hideProxy } from "../../../../utils/net/proxy-url";
 
 const DEFAULT_TIMEOUT_SEC = 60;
 const DELIMITER = randomUUID();
@@ -56,7 +57,7 @@ export async function fetchViaCurl(
     _runCurl(
       buildCurlArgs(url, options, proxyUrl, DEFAULT_TIMEOUT_SEC, bodyArgs),
       options,
-      Boolean(proxyUrl?.trim()),
+      proxyUrl?.trim(),
     ),
   );
 }
@@ -64,7 +65,7 @@ export async function fetchViaCurl(
 async function _runCurl(
   args: string[],
   options: TransportFetchOptions,
-  proxied: boolean,
+  proxyUrl: string | undefined,
 ): Promise<Response> {
   options.signal?.throwIfAborted();
 
@@ -103,7 +104,11 @@ async function _runCurl(
 
   options.signal?.throwIfAborted();
   if (exitCode !== 0) {
-    throw curlFailure(exitCode, stderrText.trim() || `Curl failed (${exitCode})`, proxied);
+    throw curlFailure(
+      exitCode,
+      hideProxy(stderrText.trim(), proxyUrl) || `Curl failed (${exitCode})`,
+      Boolean(proxyUrl),
+    );
   }
 
   const output = new TextDecoder().decode(stdoutBuf);
