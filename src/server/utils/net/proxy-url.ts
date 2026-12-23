@@ -3,12 +3,14 @@ import { ProxyConnectError } from "./proxy-error";
 export const MASKED_PROXY = "***";
 
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
-const LOGIN_PAST_HOST_RE = /[/\\?#].*@/s;
+const HOST_END_RE = /[/\\?#]/;
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
 export const refuseSpilledLogin = (proxyUrl: string): void => {
-  if (LOGIN_PAST_HOST_RE.test(proxyUrl.trim().replace(SCHEME_RE, ""))) throw _notValid();
+  const line = proxyUrl.trim().replace(SCHEME_RE, "");
+  const hostEnd = line.search(HOST_END_RE);
+  if (hostEnd >= 0 && line.lastIndexOf("@") > hostEnd) throw _notValid();
 };
 
 export const parseProxy = (proxyUrl: string): URL => {
