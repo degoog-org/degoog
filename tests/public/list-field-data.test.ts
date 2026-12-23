@@ -4,6 +4,7 @@ import {
   serializeRows,
   defaultListRow,
   rowSummary,
+  isRowClipped,
 } from "../../src/client/modules/modals/settings-modal/list-field/list-field-data";
 import type { SettingField } from "../../src/shared/settings/setting-field";
 
@@ -107,5 +108,23 @@ describe("public/list-field-data", () => {
         { key: "on", label: "On", type: "toggle" },
       ]),
     ).toBe("GitHub");
+  });
+});
+
+describe("public/list-field-data clipping", () => {
+  const clippedRows = (count: number, open: boolean): number[] =>
+    Array.from({ length: count }, (_, at) => at).filter((at) =>
+      isRowClipped(at, count, open),
+    );
+
+  test("lists of up to 10 rows show in full", () => {
+    expect(clippedRows(2, false)).toEqual([]);
+    expect(clippedRows(10, false)).toEqual([]);
+  });
+
+  test("a longer list shows its first 8 rows until opened", () => {
+    expect(clippedRows(11, false)).toEqual([8, 9, 10]);
+    expect(clippedRows(100, false)).toHaveLength(92);
+    expect(clippedRows(100, true)).toEqual([]);
   });
 });
