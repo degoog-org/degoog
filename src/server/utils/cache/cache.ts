@@ -195,6 +195,7 @@ export interface CachedEngineRun {
   timing: EngineTiming;
   pages?: number;
   proxyId?: string;
+  host?: string;
   carry?: Record<string, string>;
 }
 

@@ -16,6 +16,15 @@ export const THREAT_LEVEL = {
 
 export type ThreatLevel = (typeof THREAT_LEVEL)[keyof typeof THREAT_LEVEL];
 
+const REFUSALS: ReadonlySet<string> = new Set([
+  THREAT_LEVEL.RATE_LIMITED,
+  THREAT_LEVEL.BLOCKED,
+  THREAT_LEVEL.CAPTCHA,
+]);
+
+export const isRefusal = (status?: string): boolean =>
+  status !== undefined && REFUSALS.has(status);
+
 const ENGINE_ERROR_NAME = "SentinelBreach";
 
 export class SentinelBreach extends Error {

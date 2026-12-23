@@ -257,7 +257,7 @@
       "proxy-status-leak": "Exit IP {ip} is the server's own IP, this proxy is not hiding it",
       "proxy-status-fail": "Unreachable",
       "proxy-cooldown-minutes-label": "Cooldown",
-      "proxy-cooldown-minutes-desc": "When a site blocks a proxy, skip that proxy for that site this long. 0 only drops its sessions.",
+      "proxy-cooldown-minutes-desc": "When a site blocks a proxy, skip that proxy for that site this long. 0 only drops its sessions. Use 0 for a single proxy that changes its IP by itself.",
       "proxy-cooldown-triggers-label": "What starts a cooldown",
       "proxy-cooldown-triggers-desc": "One per line, from rate_limited, captcha, blocked, interstitial, timeout, network, parse_error, connect. Empty turns cooldowns off.",
       "proxy-host-groups-label": "Hosts that share a cooldown",

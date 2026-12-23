@@ -28,7 +28,7 @@ import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
 import { rosterIdFor } from "./proxy-roster";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
-import { benchedUntil, jerseyFor } from "./proxy-bench";
+import { benchedUntil, getsBenched, jerseyFor } from "./proxy-bench";
 export function parseOutgoingTransport(raw: string | undefined): string {
   return raw?.trim() || "fetch";
 }
@@ -190,25 +190,41 @@ const _firstOffTheBench = (untils: number[]): number =>
 
 const _suitUp = (url: string): Batter => ({ url, id: rosterIdFor(url) });
 
+export const hasPinchHitter = async (
+  opts: OutgoingProxyOptions,
+  host: string,
+  struckOut: readonly string[],
+  trigger: string,
+): Promise<boolean> => {
+  const ids = (await _proxyUrls(opts)).map(rosterIdFor);
+  const eligible = (await getsBenched(trigger))
+    ? ids.filter((id) => !struckOut.includes(id))
+    : ids;
+  const untils = await Promise.all(eligible.map((id) => benchedUntil(id, host)));
+  return untils.includes(0);
+};
+
 export async function pickBatter(
   opts?: OutgoingProxyOptions,
   host?: string,
   preferredId?: string,
+  struckOut: readonly string[] = [],
 ): Promise<Batter | undefined> {
   const urls = await _proxyUrls(opts);
   if (urls.length === 0) return undefined;
+  const isFresh = (url: string): boolean => !struckOut.includes(rosterIdFor(url));
   const preferred = preferredId
-    ? urls.find((url) => rosterIdFor(url) === preferredId)
+    ? urls.find((url) => rosterIdFor(url) === preferredId && isFresh(url))
     : undefined;
   if (preferred && (!host || (await benchedUntil(preferredId!, host)) === 0)) {
     return _suitUp(preferred);
   }
   const start = proxyIndex++;
   const ordered = urls.map((_, i) => urls[(start + i) % urls.length]);
-  if (!host) return _suitUp(ordered[0]);
+  if (!host) return _suitUp(ordered.find(isFresh) ?? ordered[0]);
   const untils = await Promise.all(ordered.map((url) => benchedUntil(rosterIdFor(url), host)));
-  const free = untils.indexOf(0);
-  return _suitUp(ordered[free >= 0 ? free : _firstOffTheBench(untils)]);
+  const free = ordered.filter((_, i) => untils[i] === 0);
+  return _suitUp(free.find(isFresh) ?? free[0] ?? ordered[_firstOffTheBench(untils)]);
 }
 
 async function buildTransportContext(

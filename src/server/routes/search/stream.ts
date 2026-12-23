@@ -38,6 +38,7 @@ import { logger } from "../../utils/logger";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { numberSetting } from "../../utils/settings/settings-schema";
 import { applyRateLimit } from "../../utils/security/rate-limit";
+import { isRefusal } from "../../utils/security/sentinel";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
 import { guardApiKey } from "../../utils/security/api-key-guard";
@@ -210,6 +211,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
         onEmitting: () => void,
       ): Promise<void> => {
           const engineName = instance.name;
+          const struckOut: string[] = [];
           let attempt = 0;
           let lastTiming: EngineTiming = {
             name: engineName,
@@ -229,7 +231,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
               visual: input === ENGINE_INPUT.IMAGE,
             });
             const feed = partialFeed(toRun, id, onEmitting);
-            const { results, timing, pages, cached } = await searchSingleEngine(
+            const { results, timing, pages, cached, proxyId, canSwitchProxy } = await searchSingleEngine(
               id,
               engineQuery(input, query, runInputs),
               page,
@@ -242,6 +244,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
               type,
               {
                 forceFresh: isRetry,
+                struckOut,
                 image: runInputs.image,
                 region,
                 onPartial: feed.onPartial,
@@ -270,6 +273,8 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
             }
             feed.settle();
 
+            if (isRefusal(timing.status) && !canSwitchProxy) break;
+            if (proxyId) struckOut.push(proxyId);
             if (!cached && timing.errorReason === ENGINE_TIMEOUT_REASON) break;
             attempt++;
             if (attempt <= (autoRetry ? maxRetries : 0)) {
