@@ -16,14 +16,19 @@ import {
   clearPluginSettingsCache,
   setSettings,
 } from "../../src/server/utils/settings/plugin-settings";
-import { updateInstanceSettings } from "../../src/server/utils/settings/server-settings";
+import {
+  clearServerSettingsCache,
+  updateInstanceSettings,
+} from "../../src/server/utils/settings/server-settings";
 
 const PROVIDER_ID = "lookout-autocomplete";
+const SECRETIVE_ID = "vault-autocomplete";
 const ALLOWED_HOST = "localhost";
 const PASSWORD = "hunter2";
 const ENV_KEYS = [
   "DEGOOG_AUTOCOMPLETE_DIR",
   "DEGOOG_PLUGIN_SETTINGS_FILE",
+  "DEGOOG_SERVER_SETTINGS_FILE",
   "DEGOOG_OUTGOING_ALLOWED_HOSTS",
 ] as const;
 
@@ -78,8 +83,10 @@ beforeAll(async () => {
   workDir = await mkdtemp(join(tmpdir(), "degoog-ac-proxy-"));
   process.env.DEGOOG_AUTOCOMPLETE_DIR = join(workDir, "autocomplete");
   process.env.DEGOOG_PLUGIN_SETTINGS_FILE = join(workDir, "plugin-settings.json");
+  process.env.DEGOOG_SERVER_SETTINGS_FILE = join(workDir, "server-settings.json");
   process.env.DEGOOG_OUTGOING_ALLOWED_HOSTS = ALLOWED_HOST;
   clearPluginSettingsCache();
+  clearServerSettingsCache();
   target = Bun.serve({
     port: 0,
     fetch: () => {
@@ -100,6 +107,17 @@ beforeAll(async () => {
       },
     };`,
   );
+  await mkdir(join(workDir, "autocomplete", "vault"), { recursive: true });
+  await Bun.write(
+    join(workDir, "autocomplete", "vault", "index.js"),
+    `export default {
+      name: "Vault",
+      settingsSchema: ["proxyOverrideEnabled", "proxyOverrideUrls"].map((key) => ({
+        key, label: key, type: "text", secret: true,
+      })),
+      getSuggestions: async () => [],
+    };`,
+  );
   await initAutocomplete();
 });
 
@@ -116,7 +134,6 @@ beforeEach(async () => {
 afterEach(() => closeIdleConnections());
 
 afterAll(async () => {
-  await updateInstanceSettings({ proxyEnabled: "false", proxyUrls: "" });
   target.stop(true);
   globalProxy.close();
   ownProxy.close();
@@ -125,6 +142,7 @@ afterAll(async () => {
     else process.env[key] = savedEnv[key];
   }
   clearPluginSettingsCache();
+  clearServerSettingsCache();
   await rm(workDir, { recursive: true, force: true });
 });
 
@@ -166,6 +184,7 @@ describe("autocomplete proxy override", () => {
   });
 
   test("a bad proxy fails without going direct or logging the credentials", async () => {
+    expect(Bun.which("curl")).not.toBeNull();
     const warn = spyOn(logger, "warn");
     const debug = spyOn(logger, "debug");
     try {
@@ -196,12 +215,21 @@ describe("autocomplete proxy override", () => {
   });
 
   test("the settings offer both fields and warn about the server's IP", async () => {
-    const [meta] = await getAutocompleteExtensionMeta();
+    const meta = (await getAutocompleteExtensionMeta()).find((m) => m.id === PROVIDER_ID)!;
     const fields = meta.settingsSchema.filter((f) => f.key.startsWith("proxyOverride"));
     expect(fields.map((f) => [f.key, f.default])).toEqual([
       ["proxyOverrideEnabled", "false"],
       ["proxyOverrideUrls", ""],
     ]);
     expect(fields.map((f) => f.description).join(" ")).toContain("server's own IP");
+  });
+
+  test("a list the provider declared secret stays masked, and its toggle stays readable", async () => {
+    await setSettings(SECRETIVE_ID, {
+      proxyOverrideEnabled: "true",
+      proxyOverrideUrls: `http://user:${PASSWORD}@proxy.example:8080`,
+    });
+    const meta = (await getAutocompleteExtensionMeta()).find((m) => m.id === SECRETIVE_ID)!;
+    expect(meta.settings).toEqual({ proxyOverrideEnabled: "true", proxyOverrideUrls: "__SET__" });
   });
 });

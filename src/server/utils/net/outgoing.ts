@@ -106,8 +106,8 @@ export function proxyEnv(value: string): string {
 export function maskProxy(proxyUrl: string): string {
   try {
     const parsed = parseProxy(proxyUrl);
-    const hasLogin = Boolean(parsed.username || parsed.password);
-    if (!hasLogin && proxyUrl.includes("@")) return MASKED_PROXY;
+    const afterHost = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    if (afterHost.includes("@")) return MASKED_PROXY;
     if (parsed.username) parsed.username = MASKED_PROXY;
     if (parsed.password) parsed.password = MASKED_PROXY;
     return parsed.toString();

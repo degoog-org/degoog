@@ -217,11 +217,18 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
 
     const scoreField: SettingField = { ...SCORE_FIELD, default: scoreDefault };
 
+    const proxyUrlsField: SettingField = {
+      ...PROXY_OVERRIDE_URLS_FIELD,
+      secret: providerSchema.some(
+        (f) => f.key === PROXY_OVERRIDE_URLS_FIELD.key && f.secret,
+      ),
+    };
+
     const schema: SettingField[] = [
       scoreField,
       transportField,
       PROXY_OVERRIDE_ENABLED_FIELD,
-      PROXY_OVERRIDE_URLS_FIELD,
+      proxyUrlsField,
       ...userSchema,
     ];
     const rawSettings = await getSettings(p.id);
