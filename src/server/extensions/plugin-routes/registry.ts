@@ -6,7 +6,7 @@ import { logger } from "../../utils/logger";
 import { pluginsDir } from "../../utils/paths";
 import { normalizePath } from "../../utils/net/route-path";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
-import { INDEX_FILES, getPluginRegistryReloadGeneration } from "../registry-factory";
+import { INDEX_FILES } from "../registry-factory";
 
 export interface RouteEntry {
   pluginId: string;
@@ -91,7 +91,7 @@ export const registerPluginRoutesFromModule = async (
   _addEntry(_entries, await _routeEntry(folderName, entryPath, mod));
 };
 
-export async function initPluginRoutes(bust = false): Promise<void> {
+export async function initPluginRoutes(): Promise<void> {
   const dir = pluginsDir();
   let entries: string[];
   try {
@@ -105,10 +105,7 @@ export async function initPluginRoutes(bust = false): Promise<void> {
     const resolved = await resolvePluginEntry(dir, entryName);
     if (!resolved) continue;
     try {
-      const href = pathToFileURL(resolved.fullPath).href;
-      const url = bust
-        ? `${href}?r=${getPluginRegistryReloadGeneration()}`
-        : href;
+      const url = pathToFileURL(resolved.fullPath).href;
       const mod = (await import(url)) as Record<string, unknown>;
       _addEntry(next, await _routeEntry(resolved.base, join(dir, resolved.base), mod));
     } catch (err) {
