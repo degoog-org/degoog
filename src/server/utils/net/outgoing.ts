@@ -27,7 +27,7 @@ import { fetchViaSocks, isSocksProxy } from "./socks-fetch";
 import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
 import { rosterIdFor } from "./proxy-roster";
-import { MASKED_PROXY, parseProxy } from "./proxy-url";
+import { MASKED_PROXY, parseProxy, refuseSpilledLogin } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
 import { benchedUntil, jerseyFor } from "./proxy-bench";
 export function parseOutgoingTransport(raw: string | undefined): string {
@@ -106,8 +106,6 @@ export function proxyEnv(value: string): string {
 export function maskProxy(proxyUrl: string): string {
   try {
     const parsed = parseProxy(proxyUrl);
-    const afterHost = `${parsed.pathname}${parsed.search}${parsed.hash}`;
-    if (afterHost.includes("@")) return MASKED_PROXY;
     if (parsed.username) parsed.username = MASKED_PROXY;
     if (parsed.password) parsed.password = MASKED_PROXY;
     return parsed.toString();
@@ -221,6 +219,7 @@ async function buildTransportContext(
     opts?.pinnedProxy !== undefined
       ? opts.pinnedProxy ?? undefined
       : await pickBatter(opts, host);
+  if (proxy) refuseSpilledLogin(proxy.url);
   const transport = resolveTransport(transportName);
   const egressKey = await jerseyFor(proxy?.id, host);
   const impersonate: TransportImpersonate | undefined = (await impersonateAvailable())

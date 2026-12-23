@@ -214,6 +214,36 @@ describe("autocomplete proxy override", () => {
     }
   });
 
+  test("a login that spills past the host is refused before anything connects", async () => {
+    const warn = spyOn(logger, "warn");
+    const own = new URL(ownProxy.url).host;
+    const spilled = [
+      `http://user:pa@${own}/${PASSWORD}@proxy.example:1`,
+      `http://user:pa@${own}?${PASSWORD}@proxy.example:1`,
+      `http://user:pa@${own}#${PASSWORD}@proxy.example:1`,
+      `socks5://user:pa@${own}/${PASSWORD}@proxy.example:1`,
+      `user:pa@${own}/${PASSWORD}@proxy.example:1`,
+    ];
+    try {
+      for (const outgoingTransport of ["fetch", "curl"]) {
+        for (const [i, proxyOverrideUrls] of spilled.entries()) {
+          await setSettings(PROVIDER_ID, {
+            outgoingTransport,
+            proxyOverrideEnabled: "true",
+            proxyOverrideUrls,
+          });
+          expect(await suggest(`spilled ${outgoingTransport} ${i}`)).toEqual([]);
+        }
+      }
+      expect(routes()).toEqual({ global: 0, own: 0, target: 0 });
+      const reasons = warn.mock.calls.map((call) => (call[2] as Error).message);
+      expect(reasons).toEqual(Array(spilled.length * 2).fill("Proxy URL is not valid"));
+    } finally {
+      warn.mockRestore();
+      await setSettings(PROVIDER_ID, { outgoingTransport: "fetch" });
+    }
+  });
+
   test("the settings offer both fields and warn about the server's IP", async () => {
     const meta = (await getAutocompleteExtensionMeta()).find((m) => m.id === PROVIDER_ID)!;
     const fields = meta.settingsSchema.filter((f) => f.key.startsWith("proxyOverride"));

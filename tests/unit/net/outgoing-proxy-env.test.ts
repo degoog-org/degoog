@@ -66,9 +66,12 @@ describe("proxy env placeholders", () => {
     for (const split of ["/", "?", "#"]) {
       expect(maskProxy(`http://user:pa@ss${split}word@proxy.example:8080`)).toBe("***");
     }
-    expect(maskProxy("http://user:pa%40ss%2Fword@proxy.example:8080")).toBe(
-      "http://***:***@proxy.example:8080/",
-    );
+    for (const login of ["user:pa%40ss%2Fword", "user:pa@ss"]) {
+      expect(maskProxy(`http://${login}@proxy.example:8080`)).toBe(
+        "http://***:***@proxy.example:8080/",
+      );
+    }
+    expect(maskProxy("http://proxy.example:8080/path")).toBe("http://proxy.example:8080/path");
   });
 
   test("never leaks resolved credentials from a malformed proxy url", () => {
