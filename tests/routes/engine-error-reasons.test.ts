@@ -4,14 +4,20 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { EngineRunReport } from "../../src/server/types/extension";
+import type { SettingField } from "../../src/shared/settings/setting-field";
 import type { EngineTiming } from "../../src/shared/search-types";
 import { listEngines } from "../../src/server/extensions/engines/catalog";
 import { initEngines } from "../../src/server/extensions/engines/loader";
-import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
+import {
+  getInterceptorBySettingsId,
+  getInterceptorMeta,
+  initInterceptors,
+} from "../../src/server/extensions/interceptors/registry";
 import { THREAT_LEVEL } from "../../src/server/utils/security/sentinel";
 import { initServerKey } from "../../src/server/utils/security/server-key";
 import {
   clearPluginSettingsCache,
+  getSettings,
   setSettings,
 } from "../../src/server/utils/settings/plugin-settings";
 import {
@@ -27,7 +33,6 @@ const ENV_KEYS = [
   "DEGOOG_PLUGINS_DIR",
   "DEGOOG_PLUGIN_SETTINGS_FILE",
   "DEGOOG_SERVER_SETTINGS_FILE",
-  "DEGOOG_SETTINGS_PASSWORDS",
 ] as const;
 
 const FAILURE = {
@@ -48,7 +53,7 @@ type Failure = (typeof FAILURE)[keyof typeof FAILURE];
 const API_KEY = "Zq/7 x+é&9=Lm";
 const PIN = "4711";
 const OVERRIDE_PASSWORD = "p@ss for one engine";
-const SETTINGS_PASSWORD = "open-settings-please";
+const PROXY_USER = "homeserver";
 const PUBLIC_ID = "public-client-id";
 const REFUSAL_TEXT = "Wire upstream returned HTTP 429";
 
@@ -98,7 +103,6 @@ beforeAll(async () => {
   process.env.DEGOOG_PLUGINS_DIR = join(workDir, "plugins");
   process.env.DEGOOG_PLUGIN_SETTINGS_FILE = join(workDir, "plugin-settings.json");
   process.env.DEGOOG_SERVER_SETTINGS_FILE = join(workDir, "server-settings.json");
-  process.env.DEGOOG_SETTINGS_PASSWORDS = SETTINGS_PASSWORD;
   shared.__reports = reports;
   clearPluginSettingsCache();
   clearServerSettingsCache();
@@ -141,8 +145,7 @@ beforeAll(async () => {
           const { apiKey, code, pin, client } = this.settings;
           const path = "http://${HOST}/v1/" + encodeURIComponent(apiKey) + "/find?q=a+cat&"
             + new URLSearchParams({ appid: apiKey, code, pin }) + "&page=2";
-          const headers = { authorization: "Bearer ${PASSWORD}", "x-login": btoa("me:" + apiKey), client,
-            proxy: btoa("keeper:${PASSWORD}"), other: "${OVERRIDE_PASSWORD}", admin: "${SETTINGS_PASSWORD}" };
+          const headers = { authorization: "Bearer ${PASSWORD}", client, other: "${OVERRIDE_PASSWORD}", from: "${PROXY_USER}" };
           throw Object.assign(new Error("Unable to connect as a visitor"), { path, headers });
         }
         if (query.startsWith("${FAILURE.CRASH}")) return query.nothing.here;
@@ -174,7 +177,7 @@ beforeAll(async () => {
     code: "a",
     pin: PIN,
     client: PUBLIC_ID,
-    proxyOverrideUrls: `http://keeper:${encodeURIComponent(OVERRIDE_PASSWORD)}@${HOST}:${deadPort}`,
+    proxyOverrideUrls: `http://${PROXY_USER}:${encodeURIComponent(OVERRIDE_PASSWORD)}@${HOST}:${deadPort}`,
   });
   await initEngines(true);
 });
@@ -248,16 +251,8 @@ describe("what a failing engine tells people", () => {
       expect(logged).toContain("Bearer ***");
       expect(logged).toContain("Unable to connect as a visitor");
       expect(logged).toContain(PUBLIC_ID);
-      const secrets = [
-        API_KEY,
-        encodeURIComponent(API_KEY),
-        btoa(`me:${API_KEY}`),
-        PIN,
-        PASSWORD,
-        btoa(`keeper:${PASSWORD}`),
-        OVERRIDE_PASSWORD,
-        SETTINGS_PASSWORD,
-      ];
+      expect(logged).toContain(PROXY_USER);
+      const secrets = [API_KEY, encodeURIComponent(API_KEY), PIN, PASSWORD, OVERRIDE_PASSWORD];
       for (const secret of secrets) {
         expect(logged).not.toContain(secret);
       }
@@ -266,8 +261,29 @@ describe("what a failing engine tells people", () => {
     }
   });
 
+  for (const [how, schema] of Object.entries({ "a hole in": [null], "no list as": {} })) {
+    test(`a plugin with ${how} its settings schema changes nothing for an engine`, async () => {
+      const { id } = (await getInterceptorMeta())[0];
+      const plugin = getInterceptorBySettingsId(id)!;
+      await setSettings(id, { apiKey: "something" });
+      plugin.settingsSchema = schema as unknown as SettingField[];
+      const warn = spyOn(logger, "warn");
+      try {
+        await viaJson(FAILURE.KEYS);
+        const logged = Bun.inspect(warn.mock.calls, { depth: 10 });
+        expect(logged).toContain("Unable to connect as a visitor");
+        expect(logged).toContain("appid=***");
+        expect(logged).not.toContain(PIN);
+      } finally {
+        plugin.settingsSchema = [];
+        warn.mockRestore();
+      }
+    });
+  }
+
   test("the saved secrets come from memory, not from disk for every error", async () => {
     const settings = join(workDir, "plugin-settings.json");
+    await getSettings(engineId);
     const warn = spyOn(logger, "warn");
     await rename(settings, `${settings}.away`);
     try {

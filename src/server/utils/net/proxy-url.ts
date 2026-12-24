@@ -8,7 +8,7 @@ const HOST_END_RE = /[/\\?#]/;
 const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
 const BEARER_RE = /\b(Bearer\s+)[^\s"',]+/gi;
 const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
-export const UNREADABLE_ERROR = "the engine threw something that can't be shown";
+const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
@@ -38,12 +38,8 @@ const _decoded = (part: string): string => {
   }
 };
 
-export const proxyLogin = (proxyUrl: string): string[] => {
-  if (!URL.canParse(proxyUrl)) return [proxyUrl];
-  const { username, password } = new URL(proxyUrl);
-  const [name, pass] = [_decoded(username), _decoded(password)];
-  return name || pass ? [name, pass, `${name}:${pass}`] : [];
-};
+export const proxyPassword = (proxyUrl: string): string =>
+  URL.canParse(proxyUrl) ? _decoded(new URL(proxyUrl).password) : proxyUrl;
 
 export const withoutSecrets = (err: unknown, secrets: string[]): unknown => {
   try {
