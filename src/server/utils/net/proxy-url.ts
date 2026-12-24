@@ -30,14 +30,16 @@ export const hideProxy = (text: string, proxyUrl: string | undefined): string =>
   return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
 };
 
+const _mask = (text: string): string =>
+  text
+    .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
+    .replace(URL_KEY_RE, `$1${MASKED_PROXY}`)
+    .replace(BEARER_RE, `$1${MASKED_PROXY}`);
+
 export const withoutSecrets = (err: unknown): unknown => {
   try {
-    const shown = Bun.inspect(err).replace(SOURCE_FRAME_RE, "");
-    const hidden = shown
-      .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
-      .replace(URL_KEY_RE, `$1${MASKED_PROXY}`)
-      .replace(BEARER_RE, `$1${MASKED_PROXY}`);
-    return hidden === shown ? err : hidden;
+    const shown = Bun.inspect(err);
+    return _mask(shown) === shown ? err : _mask(shown.replace(SOURCE_FRAME_RE, ""));
   } catch {
     return UNREADABLE_ERROR;
   }

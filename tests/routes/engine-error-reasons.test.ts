@@ -34,6 +34,7 @@ const FAILURE = {
   REFUSED: "refused",
   UNREADABLE: "unreadable",
   KEYS: "keys",
+  SOURCE: "source",
 } as const;
 
 type Failure = (typeof FAILURE)[keyof typeof FAILURE];
@@ -102,6 +103,10 @@ beforeAll(async () => {
         if (query.startsWith("${FAILURE.ADDRESS}")) throw new Error("Too many redirects: " + address);
         if (query.startsWith("${FAILURE.UNREADABLE}")) {
           throw { [Symbol.for("nodejs.util.inspect.custom")]() { throw new Error("no looking"); } };
+        }
+        if (query.startsWith("${FAILURE.SOURCE}")) {
+          const login = "http://keeper:${PASSWORD}@${HOST}/";
+          throw new Error("nothing to hide");
         }
         if (query.startsWith("${FAILURE.KEYS}")) {
           const path = "http://${HOST}/find?q=cats&" + ${JSON.stringify(KEY_PARAMS)}.map((name) => name + "=${PASSWORD}").join("&") + "&page=2";
@@ -199,6 +204,18 @@ describe("what a failing engine tells people", () => {
 
       expect(logged).toContain(`http://${HOST}/find?q=cats&${masked}&page=2`);
       expect(logged).toContain("Bearer ***");
+      expect(logged).not.toContain(PASSWORD);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test("the logged error carries no login from the engine's source lines", async () => {
+    const warn = spyOn(logger, "warn");
+    try {
+      await viaJson(FAILURE.SOURCE);
+      const logged = Bun.inspect(warn.mock.calls, { depth: 10 });
+      expect(logged).toContain("nothing to hide");
       expect(logged).not.toContain(PASSWORD);
     } finally {
       warn.mockRestore();
