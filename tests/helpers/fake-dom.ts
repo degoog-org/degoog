@@ -141,6 +141,14 @@ export class FakeElement extends FakeNode {
 
   focus(): void {}
 
+  after(node: FakeNode): void {
+    this.parentNode?.insertBefore(node, this.nextSibling);
+  }
+
+  insertAdjacentHTML(_position: "beforeend", html: string): void {
+    for (const node of parseHtml(html)) this.appendChild(node);
+  }
+
   replaceChild(next: FakeNode, old: FakeNode): FakeNode {
     this.insertBefore(next, old);
     return this.removeChild(old);

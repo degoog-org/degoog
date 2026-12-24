@@ -9,6 +9,8 @@ import { getEngines } from "../engines";
 import { renderImgEngines } from "../../../modules/filters/image-filters";
 import { renderSidebar } from "../../../modules/renderer/sidebar/render-sidebar";
 import { renderResults } from "../../../modules/renderer/render";
+import { setupInfinite } from "../../../modules/renderer/infinite-scroll/infinite-scroll";
+import { visibleResults } from "../junk/junk-results";
 import { performSearch } from "./search-actions-perform";
 import { buildSearchBody, buildSearchParams } from "../../net/url";
 import {
@@ -82,6 +84,7 @@ export async function retryEngine(
     }
 
     if (data.results && (shouldMergeResults || data.results.length > state.currentResults.length)) {
+      const wasEmpty = visibleResults(state.currentResults).length === 0;
       state.currentResults = shouldMergeResults
         ? mergeScoredResults(state.currentResults, data.results)
         : data.results;
@@ -97,6 +100,7 @@ export async function retryEngine(
         });
 
       renderResults(state.currentResults, { paginate: !infinite });
+      if (infinite && wasEmpty) setupInfinite(state.currentType);
     }
 
     if (isImage && state.currentData) {

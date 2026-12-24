@@ -32,7 +32,8 @@ beforeAll(async () => {
   Object.assign(document, {
     documentElement: { lang: "en" },
     querySelector: () => null,
-    querySelectorAll: () => [{ innerHTML: TEMPLATE }],
+    querySelectorAll: (selector: string) =>
+      selector.startsWith("template") ? [{ innerHTML: TEMPLATE }] : [],
     getElementById: (id: string) =>
       id === "results-list" ? list : id === "results-layout" ? new FakeElement("div") : null,
   });

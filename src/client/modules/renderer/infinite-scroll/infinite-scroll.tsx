@@ -11,12 +11,16 @@ import {
   type SearchResponse,
 } from "../../../../shared/search-types";
 import { declaredPages } from "../../../utils/search/search-helpers";
-import { visibleResults } from "../../../utils/search/junk/junk-results";
+import { showJunk, visibleResults } from "../../../utils/search/junk/junk-results";
+import { JunkNotice } from "../../../utils/search/junk/junk-notice";
+import { NoticeButton } from "../../../utils/search/junk/notice-button";
+import { NoResults } from "../../../../shared/ui/components/feedback/no-results";
+import { focusResult } from "../../../utils/search/junk/junk-notice-render";
 import { hasMorePages } from "../../../utils/pagination/page-flow";
 import { fetchResultsPage } from "../../../utils/net/url";
 import { mergeEngineTimings } from "../../../utils/search/engine-stats/engine-stats";
 import { renderEngineStats } from "../sidebar/render-sidebar";
-import { appendResults } from "../render";
+import { appendResults, renderResults } from "../render";
 import { canStreamPages } from "../../../utils/search/streaming/stream-request";
 import {
   streamAppendPage,
@@ -26,11 +30,17 @@ import {
 const PULL_RATIOS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const LOAD_ROOT_MARGIN = "0px 0px 320px";
 const SKELETON_COUNT = 3;
+const MAX_EMPTY_PAGES = 2;
+
+const t = window.scopedT("themes/degoog");
 
 let observer: IntersectionObserver | null = null;
 let sentinel: HTMLElement | null = null;
 let loading = false;
 let exhausted = false;
+let pauseNotice: Element | null = null;
+let emptyPages = 0;
+let hiddenFrom: number | null = null;
 
 const _detached = (node: JSX.Element): Element | null => {
   const wrapper = document.createElement("div");
@@ -46,9 +56,45 @@ export const teardownInfinite = (): void => {
   observer = null;
   sentinel?.remove();
   sentinel = null;
+  pauseNotice?.remove();
+  pauseNotice = null;
+  emptyPages = 0;
+  hiddenFrom = null;
   loading = false;
   exhausted = false;
 };
+
+function _countEmpty(results: ScoredResult[], startIndex: number): void {
+  if (visibleResults(results).length > 0) {
+    emptyPages = 0;
+    hiddenFrom = null;
+    return;
+  }
+  emptyPages += 1;
+  if (results.length > 0) hiddenFrom ??= startIndex;
+}
+
+function _pause(): void {
+  const firstHidden = hiddenFrom;
+  teardownInfinite();
+  const onMore = (): void => setupInfinite(state.currentType);
+  const onShow = (): void => {
+    showJunk();
+    renderResults(state.currentResults, { paginate: false });
+    setupInfinite(state.currentType);
+    focusResult(firstHidden ?? 0);
+  };
+  pauseNotice = _detached(
+    firstHidden === null ? (
+      <NoResults>
+        <NoticeButton label={t("search-templates.load-more")} onClick={onMore} />
+      </NoResults>
+    ) : (
+      <JunkNotice onShow={onShow} onMore={onMore} />
+    ),
+  );
+  if (pauseNotice) document.getElementById("results-list")?.after(pauseNotice);
+}
 
 const _setPull = (ratio: number): void => {
   sentinel?.style.setProperty("--degoog-pull", ratio.toFixed(3));
@@ -161,8 +207,14 @@ const _applyPage = async (
 
     if (!data?.rendered) appendResults(results, startIndex);
     _syncHistory();
-    if (!_hasMorePages()) teardownInfinite();
-    return true;
+    if (!_hasMorePages()) {
+      teardownInfinite();
+      return true;
+    }
+    _countEmpty(results, startIndex);
+    if (emptyPages < MAX_EMPTY_PAGES) return true;
+    _pause();
+    return false;
   } catch (err) {
     console.warn("[infinite-scroll] next page failed", err);
     if (!isCurrentSearch(seq)) return false;
