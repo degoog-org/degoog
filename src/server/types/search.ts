@@ -115,5 +115,6 @@ export interface EngineContext {
   carry?: (data: Record<string, string>) => void;
   carried?: Readonly<Record<string, string>>;
   signal?: AbortSignal;
+  readonly handlesChallenges?: boolean;
   emit?: (results: SearchResult[], progress?: { expected?: number }) => void;
 }

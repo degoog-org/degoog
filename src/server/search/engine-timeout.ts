@@ -1,8 +1,7 @@
-import { getEngineDefaultTransport } from "../extensions/engines/catalog";
 import { ENGINE_TIMEOUT_MS } from "../extensions/engines/setting-fields";
 import { resolveTransport } from "../extensions/transports/registry";
-import { parseOutgoingTransport } from "../utils/net/outgoing";
 import { asString, getSettings } from "../utils/settings/plugin-settings";
+import { pickEngineTransport } from "./engine-transport";
 
 export const ENGINE_TIMEOUT_REASON = "Engine timeout";
 export const ENGINE_TIMEOUT_BUFFER_MS = 5000;
@@ -23,10 +22,7 @@ export const getEngineTimeout = async (
     Number.isFinite(configured) && configured > 0
       ? configured
       : ENGINE_TIMEOUT_MS;
-  let raw = asString(stored.outgoingTransport) || undefined;
-  if (!raw) raw = getEngineDefaultTransport(engineSettingsId) ?? undefined;
-  const transportName = parseOutgoingTransport(raw);
-  const transport = resolveTransport(transportName);
+  const transport = resolveTransport(pickEngineTransport(engineSettingsId, stored));
   if (transport.timeoutMs && transport.timeoutMs > base) {
     return clampTimeout(transport.timeoutMs + ENGINE_TIMEOUT_BUFFER_MS);
   }

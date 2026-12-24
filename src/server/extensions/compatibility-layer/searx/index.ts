@@ -7,6 +7,7 @@ import type { SettingField } from "../../../../shared/settings/setting-field";
 import { CompatLayerId } from "../../../../shared/engines/compat-layers";
 import type { CompatEntry } from "../registry";
 import { logger } from "../../../utils/logger";
+import { SentinelBreach, THREAT_LEVEL } from "../../../utils/security/sentinel";
 import {
   asBoolean,
   getSettings,
@@ -233,7 +234,10 @@ class SearxCompatEngine implements SearchEngine {
       context?.signal,
     );
     if (!req.url || !/^https?:\/\//i.test(req.url)) {
-      throw new Error(`${this.name} needs an instance URL configured before it can search`);
+      throw new SentinelBreach(
+        THREAT_LEVEL.NETWORK,
+        `${this.name} needs an instance URL configured before it can search`,
+      );
     }
     const headers = withCookies({ ...(req.headers ?? {}) }, req.cookies);
     const init: RequestInit = {

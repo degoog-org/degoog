@@ -1,9 +1,14 @@
+import { secretPattern } from "../security/secret-pattern";
 import { ProxyConnectError } from "./proxy-error";
 
 export const MASKED_PROXY = "***";
 
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
 const HOST_END_RE = /[/\\?#]/;
+const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
+const BEARER_RE = /\b(Bearer\s+)[^\s"',]+/gi;
+const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
+const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
@@ -23,4 +28,29 @@ export const parseProxy = (proxyUrl: string): URL => {
 export const hideProxy = (text: string, proxyUrl: string | undefined): string => {
   const proxy = proxyUrl?.trim();
   return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
+};
+
+const _decoded = (part: string): string => {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+};
+
+export const proxyPassword = (proxyUrl: string): string =>
+  URL.canParse(proxyUrl) ? _decoded(new URL(proxyUrl).password) : proxyUrl;
+
+export const withoutSecrets = (err: unknown, secrets: string[]): unknown => {
+  try {
+    const known = secretPattern(secrets);
+    const mask = (text: string): string =>
+      (known ? text.replace(known, MASKED_PROXY) : text)
+        .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
+        .replace(BEARER_RE, `$1${MASKED_PROXY}`);
+    const shown = Bun.inspect(err);
+    return mask(shown) === shown ? err : mask(shown.replace(SOURCE_FRAME_RE, ""));
+  } catch {
+    return UNREADABLE_ERROR;
+  }
 };

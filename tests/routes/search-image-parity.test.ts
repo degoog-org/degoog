@@ -1,8 +1,12 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { mkdtemp, mkdir, rm, writeFile } from "fs/promises";
 import { join } from "path";
 import { tmpdir } from "os";
 import type { ScoredResult } from "../../src/shared/search-types";
+import { logger } from "../../src/server/utils/logger";
+import { curlFailure } from "../../src/server/utils/net/curl-failure";
+import { fetchWithinAllowlist } from "../../src/server/utils/net/outgoing";
+import type { TransportContext } from "../../src/server/types/extension";
 
 const { initServerKey } = await import("../../src/server/utils/security/server-key");
 await initServerKey();
@@ -10,7 +14,7 @@ const { initEngines } = await import("../../src/server/extensions/engines/loader
 const { listEngines } = await import("../../src/server/extensions/engines/catalog");
 const { initPlugins } = await import("../../src/server/extensions/commands/registry");
 
-type Describer = { mode: "ok" | "fail" | "off"; calls: { text: string; mime: string }[] };
+type Describer = { mode: "ok" | "fail" | "broken" | "off"; error?: Error; calls: { text: string; mime: string }[] };
 const describer = (): Describer => (globalThis as unknown as { __describer: Describer }).__describer;
 (globalThis as unknown as { __describer: Describer }).__describer = { mode: "ok", calls: [] };
 
@@ -23,6 +27,7 @@ const DESCRIBER = `export default {
   async imageQuery(image, ctx) {
     globalThis.__describer.calls.push({ text: ctx.text, mime: image.mime });
     if (globalThis.__describer.mode === "fail") throw new Error("model is down");
+    if (globalThis.__describer.mode === "broken") throw globalThis.__describer.error;
     return "crimson bicycle" + (ctx.text ? " " + ctx.text : "");
   },
 };
@@ -188,6 +193,51 @@ describe("image search parity between the stream and JSON paths", () => {
     expect(json.imageQueryError).toBe("model is down");
     expect(stream.engines).toEqual(["Lookalike"]);
     expect(json.engines).toEqual(["Lookalike"]);
+  });
+
+  const redirecting = async (allowed: string[]): Promise<Error> => {
+    const url = "http://127.0.0.1:9/v1";
+    const transport = { fetch: async () => new Response(null, { status: 302, headers: { location: url } }) };
+    const start = "http://localhost:9/";
+    return fetchWithinAllowlist(transport, start, {}, {} as TransportContext, allowed).then(
+      () => new Error("expected the redirect to be refused"),
+      (err: Error) => err,
+    );
+  };
+
+  const technical: Record<string, () => Error | Promise<Error>> = {
+    "too many redirects": () => redirecting(["*"]),
+    "a refused redirect": () => redirecting(["localhost"]),
+    "a curl failure": () => curlFailure(7, "curl: (7) Failed to connect to 127.0.0.1 port 9", false),
+    "a code": () => Object.assign(new Error("connect 127.0.0.1:9"), { code: "ECONNREFUSED" }),
+    "a cause": () => new Error("connect 127.0.0.1:9", { cause: new Error("offline") }),
+    "its own name": () => Object.assign(new Error("connect 127.0.0.1:9"), { name: "ProxyConnectError" }),
+  };
+
+  for (const [what, make] of Object.entries(technical)) {
+    test(`a describer error with ${what} only says there is no query`, async () => {
+      describer().mode = "broken";
+      describer().error = await make();
+      const [stream, json] = await Promise.all([viaStream(body()), viaJson(body())]);
+      const error = "The image could not be turned into a search query";
+      expect(stream.queryEvent).toEqual({ query: null, error });
+      expect(stream.imageQueryError).toBe(error);
+      expect(json.imageQueryError).toBe(error);
+    });
+  }
+
+  test("a describer error is logged without its login", async () => {
+    describer().mode = "broken";
+    describer().error = new Error("no answer from http://keeper:hunter2@127.0.0.1:9/");
+    const warn = spyOn(logger, "warn");
+    try {
+      await viaJson(body());
+      const logged = Bun.inspect(warn.mock.calls);
+      expect(logged).toContain("no answer from http://***@127.0.0.1:9/");
+      expect(logged).not.toContain("hunter2");
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("with a generated query from the client, text engines join without asking the describer again", async () => {
