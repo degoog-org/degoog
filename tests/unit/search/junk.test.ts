@@ -128,6 +128,60 @@ describe("markLikelyJunk", () => {
     ).toEqual([]);
   });
 
+  test("marks a page about a filler word of the query, such as best", () => {
+    const best = [
+      "BEST | English meaning",
+      "Best definition",
+      "Best Shop, online store",
+      "Best synonyms and antonyms",
+      "best - free dictionary",
+      "Best, a family name",
+    ];
+    const hikes = ["Lake district hiking", "Hiking trails", "Trails by the lake", "District walks", "Best lake trails"];
+    const beside = (titles: string[]): ScoredResult[] => [
+      ...page("Alpha", titles),
+      ...page("Beta", hikes),
+    ];
+    const query = "best hiking trails lake district";
+    const walks = ["Best lake walks", "Best trails", "Best lake views", "Best trail maps", "Best lake towns"];
+    expect(junkTitles(beside(walks), query)).toEqual([]);
+    expect(junkTitles(beside(best), query)).toEqual(best);
+    expect(junkTitles(beside(best.map((t) => t.replace(/best/i, "Good"))), query)).toEqual([]);
+  });
+
+  test.each([
+    [
+      "best mecanical kebord swiches",
+      ["The best keyboards", "Best keyboard for you", "Best quiet keyboards", "Best keyboard kits", "Our best keyboards"],
+    ],
+    [
+      "how to mend leeky spigot",
+      ["How to fix a tap", "How to stop a dripping tap", "How to repair any tap", "How to change a tap", "How to fit a tap"],
+    ],
+    [
+      "what is paediatric hypovitaminosis rickets",
+      ["What is a vitamin?", "What is vitamin D", "What is low vitamin D", "What is a vitamin test", "What is vitamin K"],
+    ],
+  ])("leaves a page alone that is about one other thing: %s", (query, titles) => {
+    const literal = Array.from({ length: 5 }, (_u, i) => `${query} ${i}`);
+    expect(junkTitles([...page("Alpha", titles), ...page("Beta", literal)], query)).toEqual([]);
+  });
+
+  test("marks a page where half the results match a second word by chance", () => {
+    const electric = [
+      "Electricity",
+      "Electric meaning, as in an electric car",
+      "Electric cars for sale",
+      "Electricity and gas tariffs",
+      "Electric car reviews",
+      "Electricity for schools",
+    ];
+    const good = ["Electric car battery recycling", "Battery recycling", "Recycling car batteries", "Recycle a battery", "Battery recycling plant"];
+    expect(
+      junkTitles([...page("Alpha", electric), ...page("Beta", good)], "electric car battery recycling"),
+    ).toEqual(electric);
+  });
+
   test("does not judge a page of bare titles", () => {
     const titles = [
       "Jellyfin keeps buffering",

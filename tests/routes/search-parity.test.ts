@@ -227,7 +227,8 @@ describe("page one over SSE and later pages over JSON agree", () => {
       };
       return entry;
     };
-    const offTopic = pageOf("Alpha", "Recycle guide", 6);
+    const titles = ["Recycle news", "Recycling guide", "Recycle centres", "Recycled art", "Recycling week", "Recycle bins"];
+    const offTopic = pageOf("Alpha", "", 6).map((r, i) => ({ ...r, title: titles[i] }));
     harness([
       engine("Alpha", 1, offTopic),
       late("Beta", 30, pageOf("Beta", "Recycle an old camera battery", 5)),
