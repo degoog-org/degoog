@@ -603,6 +603,21 @@ describe("SearX engine configuration", () => {
     });
   });
 
+  test("an engine without a usable instance url tells people what is missing", async () => {
+    await withSearxEnv(async (dir) => {
+      writeEngine(dir, "needy", NEEDY_ENGINE);
+      const { setSettings } = await import(
+        "../../src/server/utils/settings/plugin-settings"
+      );
+      await setSettings("searx-needy-engine", { searxOpt_base_url: "mine.example" });
+      await initEngines(true);
+      const { searchSingleEngine } = await import("../../src/server/search");
+      const { timing } = await searchSingleEngine("searx-needy-engine", "no url yet");
+      expect(timing.status).toBe("network");
+      expect(timing.errorReason).toEndWith("needs an instance URL configured before it can search");
+    });
+  });
+
   test("instance bang defaults live in default-engines.json and default to on", async () => {
     await withSearxEnv(async (dir) => {
       writeEngine(dir, "needy", NEEDY_ENGINE);

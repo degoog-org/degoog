@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { TransportWsSession } from "../../src/server/extensions/transports/ws-session";
 import type { TransportWsSocket } from "../../src/server/types/extension";
+import { THREAT_LEVEL, isSentinelBreach } from "../../src/server/utils/security/sentinel";
 
 const connected = (): { session: TransportWsSession; sent: string[] } => {
   const sent: string[] = [];
@@ -22,6 +23,23 @@ describe("transport ws session", () => {
     await expect(new TransportWsSession().cmd("open")).rejects.toThrow(
       "4play: no browser extension connected",
     );
+  });
+
+  test("a broken session gives a reason engines may show", async () => {
+    const { session } = connected();
+    const loading = session.awaitDom(3, 1000);
+    session.dispatch(JSON.stringify({ action: "dom_load_fail", data: { id: 3 } }));
+    const failures = await Promise.allSettled([
+      new TransportWsSession().cmd("open"),
+      session.cmd("open", {}, 5),
+      session.awaitDom(9, 5),
+      loading,
+    ]);
+    for (const failure of failures) {
+      const { reason } = failure as PromiseRejectedResult;
+      expect(isSentinelBreach(reason)).toBe(true);
+      expect(reason.status).toBe(THREAT_LEVEL.NETWORK);
+    }
   });
 
   test("dom_ready resolves the waiting tab with its data", async () => {

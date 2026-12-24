@@ -1,4 +1,5 @@
 import { logger } from "../../utils/logger";
+import { SentinelBreach, THREAT_LEVEL, isSentinelBreach } from "../../utils/security/sentinel";
 
 const RUNNER_TIMEOUT_MS = 60_000;
 const RUNNER_KILL_SIGNAL = "SIGKILL";
@@ -105,15 +106,22 @@ const _serve = async (
   handlers: RpcHandlers,
   stdin: RpcStdin,
   label: string,
-): Promise<void> => {
+): Promise<string | undefined> => {
   try {
     _reply(stdin, msg.id, await _handle(msg, handlers));
+    return undefined;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     logger.debug(label, `rpc ${String(msg.rpc)} failed: ${message}`);
     _reply(stdin, msg.id, null, message);
+    return isSentinelBreach(err) ? message : undefined;
   }
 };
+
+const _runnerError = (text: string, refusal: string | undefined): Error =>
+  refusal && text.includes(refusal)
+    ? new SentinelBreach(THREAT_LEVEL.NETWORK, refusal)
+    : new Error(text);
 
 const _asMessage = (line: string, label: string): RpcMessage | null => {
   try {
@@ -145,6 +153,7 @@ export const runBridge = async <T>(
   let envelope: RpcEnvelope<T> | null = null;
   let lastLine = "";
   let garbled = false;
+  let refusal: string | undefined;
   try {
     proc.stdin.write(`${JSON.stringify(payload)}\n`);
     proc.stdin.flush();
@@ -162,7 +171,7 @@ export const runBridge = async <T>(
           if (!msg) garbled = true;
           else if (msg.rpc) {
             lastLine = "";
-            await _serve(msg, handlers, proc.stdin, spec.label);
+            refusal = (await _serve(msg, handlers, proc.stdin, spec.label)) ?? refusal;
           } else envelope = msg as unknown as RpcEnvelope<T>;
         }
         cut = buffer.indexOf("\n");
@@ -199,11 +208,14 @@ export const runBridge = async <T>(
     );
   }
   if (!envelope && proc.signalCode === RUNNER_KILL_SIGNAL) {
-    throw new Error(`${spec.label} runner timed out after ${RUNNER_TIMEOUT_MS}ms`);
+    throw new SentinelBreach(
+      THREAT_LEVEL.NETWORK,
+      `${spec.label} runner timed out after ${RUNNER_TIMEOUT_MS}ms`,
+    );
   }
   if (!envelope) throw new Error(stderr.trim() || lastLine || failure);
   if (exitCode !== 0 || !envelope.ok || envelope.data === undefined) {
-    throw new Error(envelope.error || stderr.trim() || failure);
+    throw _runnerError(envelope.error || stderr.trim() || failure, refusal);
   }
   return envelope.data;
 };

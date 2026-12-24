@@ -41,7 +41,7 @@ import {
   type ThreatLevel,
 } from "../utils/security/sentinel";
 import { logger } from "../utils/logger";
-import { withoutLogins } from "../utils/net/proxy-url";
+import { withoutSecrets } from "../utils/net/proxy-url";
 import { reportEngineRun } from "../utils/extension-support/run-observers";
 import {
   boxScore,
@@ -284,7 +284,7 @@ export const searchSingleEngine = async (
     if (signal?.aborted) return _abandonedRun(engine.name, engineSettingsId, elapsed);
     outcome = THREAT_LEVEL.OK;
     if (partial) {
-      logger.warn("engine", `${engine.name} stopped early after ${elapsed}ms results=${results.length}, keeping what it emitted`, withoutLogins(error));
+      logger.warn("engine", `${engine.name} stopped early after ${elapsed}ms results=${results.length}, keeping what it emitted`, withoutSecrets(error));
     }
     const run: CachedEngineRun = {
       results,
@@ -305,7 +305,7 @@ export const searchSingleEngine = async (
     if (signal?.aborted) return _abandonedRun(engine.name, engineSettingsId, elapsed);
     const classified = _classifyReject(err);
     outcome = classified.status;
-    logger.warn("engine", `${engine.name} failed after ${elapsed}ms status=${classified.status}`, withoutLogins(err));
+    logger.warn("engine", `${engine.name} failed after ${elapsed}ms status=${classified.status}`, withoutSecrets(err));
     const run: CachedEngineRun = {
       results: [],
       timing: { name: engine.name, id: engineSettingsId, time: elapsed, resultCount: 0, status: classified.status, errorReason: classified.reason, httpStatus: classified.httpStatus },

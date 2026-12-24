@@ -32,10 +32,13 @@ const FAILURE = {
   ADDRESS: "address",
   CRASH: "crash",
   REFUSED: "refused",
+  UNREADABLE: "unreadable",
+  KEYS: "keys",
 } as const;
 
 type Failure = (typeof FAILURE)[keyof typeof FAILURE];
 
+const KEY_PARAMS = ["key", "api_key", "api-key", "token", "secret", "password"];
 const REFUSAL_TEXT = "Wire upstream returned HTTP 429";
 
 const reports: EngineRunReport[] = [];
@@ -97,6 +100,13 @@ beforeAll(async () => {
         const address = "http://keeper:${PASSWORD}@${HOST}:${deadPort}/find";
         if (query.startsWith("${FAILURE.TIMEOUT}")) throw new Error("Connect Timeout Error " + address);
         if (query.startsWith("${FAILURE.ADDRESS}")) throw new Error("Too many redirects: " + address);
+        if (query.startsWith("${FAILURE.UNREADABLE}")) {
+          throw { [Symbol.for("nodejs.util.inspect.custom")]() { throw new Error("no looking"); } };
+        }
+        if (query.startsWith("${FAILURE.KEYS}")) {
+          const path = "http://${HOST}/find?q=cats&" + ${JSON.stringify(KEY_PARAMS)}.map((name) => name + "=${PASSWORD}").join("&") + "&page=2";
+          throw Object.assign(new Error("Unable to connect"), { path });
+        }
         if (query.startsWith("${FAILURE.CRASH}")) return query.nothing.here;
         if (query.startsWith("${FAILURE.REFUSED}")) ctx.sentinel({ ok: false, status: 429 }, "Wire");
         return (await ctx.fetch("http://${HOST}:${deadPort}/")).json();
@@ -143,6 +153,7 @@ describe("what a failing engine tells people", () => {
     { failure: FAILURE.PROXY, status: THREAT_LEVEL.NETWORK },
     { failure: FAILURE.ADDRESS, status: THREAT_LEVEL.NETWORK },
     { failure: FAILURE.CRASH, status: THREAT_LEVEL.NETWORK },
+    { failure: FAILURE.UNREADABLE, status: THREAT_LEVEL.NETWORK },
     { failure: FAILURE.TIMEOUT, status: THREAT_LEVEL.TIMEOUT },
   ];
 
@@ -176,6 +187,20 @@ describe("what a failing engine tells people", () => {
       errorReason: REFUSAL_TEXT,
       httpStatus: 429,
     });
+  });
+
+  test("the log keeps the address of a failed request and drops the keys in it", async () => {
+    const warn = spyOn(logger, "warn");
+    try {
+      await viaJson(FAILURE.KEYS);
+      const logged = Bun.inspect(warn.mock.calls, { depth: 10 });
+      const masked = KEY_PARAMS.map((name) => `${name}=***`).join("&");
+
+      expect(logged).toContain(`http://${HOST}/find?q=cats&${masked}&page=2`);
+      expect(logged).not.toContain(PASSWORD);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("the log keeps the real cause and drops the login", async () => {

@@ -1,6 +1,10 @@
 import type { TransportWsSocket } from "../../types/extension";
+import { SentinelBreach, THREAT_LEVEL } from "../../utils/security/sentinel";
 
 const FETCH_TIMEOUT_MS = 30000;
+
+const _broken = (what: string): SentinelBreach =>
+  new SentinelBreach(THREAT_LEVEL.NETWORK, `4play: ${what}`);
 
 interface Waiter {
   resolve: (value: unknown) => void;
@@ -48,7 +52,7 @@ export class TransportWsSession {
     clearTimeout(entry.timer);
     this.domReady.delete(tabId);
     if (msg.action === "dom_ready") entry.resolve(msg.data);
-    else entry.reject(new Error("4play: page load failed"));
+    else entry.reject(_broken("page load failed"));
   }
 
   cmd(
@@ -58,13 +62,13 @@ export class TransportWsSession {
   ): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (!this.browser) {
-        reject(new Error("4play: no browser extension connected"));
+        reject(_broken("no browser extension connected"));
         return;
       }
       const id = ++this.seqid;
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`4play: "${action}" timed out`));
+        reject(_broken(`"${action}" timed out`));
       }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
       this.browser.send(JSON.stringify({ action, seqid: id, ...params }));
@@ -75,7 +79,7 @@ export class TransportWsSession {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.domReady.delete(tabid);
-        reject(new Error("4play: dom_ready timed out"));
+        reject(_broken("dom_ready timed out"));
       }, timeoutMs);
       this.domReady.set(tabid, { resolve, reject, timer });
     });

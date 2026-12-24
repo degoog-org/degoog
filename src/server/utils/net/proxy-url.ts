@@ -5,6 +5,9 @@ export const MASKED_PROXY = "***";
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
 const HOST_END_RE = /[/\\?#]/;
 const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
+const URL_KEY_RE = /([?&][\w-]*(?:key|token|secret|password)=)[^&\s"#]+/gi;
+const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
+const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
@@ -26,8 +29,14 @@ export const hideProxy = (text: string, proxyUrl: string | undefined): string =>
   return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
 };
 
-export const withoutLogins = (err: unknown): unknown => {
-  const shown = Bun.inspect(err);
-  const hidden = shown.replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`);
-  return hidden === shown ? err : hidden;
+export const withoutSecrets = (err: unknown): unknown => {
+  try {
+    const shown = Bun.inspect(err).replace(SOURCE_FRAME_RE, "");
+    const hidden = shown
+      .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
+      .replace(URL_KEY_RE, `$1${MASKED_PROXY}`);
+    return hidden === shown ? err : hidden;
+  } catch {
+    return UNREADABLE_ERROR;
+  }
 };
