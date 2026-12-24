@@ -1,5 +1,6 @@
 import { getEngineDefaultTransport } from "../extensions/engines/catalog";
 import { resolveTransport } from "../extensions/transports/registry";
+import { logger } from "../utils/logger";
 import { parseOutgoingTransport } from "../utils/net/outgoing";
 import {
   asString,
@@ -22,6 +23,11 @@ export const transportHandlesChallenges = (transport: string): boolean =>
 export const engineHandlesChallenges = async (
   engineSettingsId: string | undefined,
 ): Promise<boolean> => {
-  const settings = engineSettingsId ? await getSettings(engineSettingsId) : {};
-  return transportHandlesChallenges(pickEngineTransport(engineSettingsId, settings));
+  try {
+    const settings = engineSettingsId ? await getSettings(engineSettingsId) : {};
+    return transportHandlesChallenges(pickEngineTransport(engineSettingsId, settings));
+  } catch (err) {
+    logger.debug("engine", "could not tell whether the transport handles challenges", err);
+    return false;
+  }
 };

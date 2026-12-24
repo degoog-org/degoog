@@ -88,7 +88,11 @@ const withSessionEnv = async (fn: (engineId: string) => Promise<void>) => {
       globalThis.__sessionSpy = { fetches: [], ended: [], proxied: true, carried: [], handlesChallenges: undefined, seen: [] };
       export default class SessionSpyTransport {
         name = "session-spy";
-        get handlesChallenges() { return globalThis.__sessionSpy.handlesChallenges; }
+        get handlesChallenges() {
+          const flag = globalThis.__sessionSpy.handlesChallenges;
+          if (flag === "broken") throw new Error("no flag today");
+          return flag;
+        }
         get usesContextProxy() { return globalThis.__sessionSpy.proxied; }
         available() { return true; }
         async fetch(url, _options, context) {
@@ -296,6 +300,16 @@ describe("engine run session", () => {
       await searchSingleEngine("Session", "default");
 
       expect(spyLog().seen).toEqual([true, false, false, true]);
+    });
+  });
+
+  test("a transport that can't say whether it handles challenges doesn't take the search down", async () => {
+    await withSessionEnv(async () => {
+      spyLog().handlesChallenges = "broken";
+      const run = await searchSingleEngine("Session", "broken flag");
+
+      expect(spyLog().seen).toEqual([false]);
+      expect(run.results).toHaveLength(1);
     });
   });
 
