@@ -31,6 +31,8 @@ export const state: AppState = {
   stickySidebar: false,
   hideUrlParams: false,
   showResultDates: true,
+  hideJunkResults: false,
+  junkShownSeq: null,
   isInitialLoad: false,
   imageFilter: defaultImageFilter(),
   searchSeq: 0,

@@ -369,6 +369,10 @@
   padding: $space-8 0;
   color: var(--text-secondary);
   font-size: $font-size-md;
+
+  .degoog-link-btn {
+    font: inherit;
+  }
 }
 
 .loading-dots {

@@ -3,6 +3,7 @@ import {
   CENTERED_MODE,
   DISPLAY_ENGINE_PERFORMANCE,
   DISPLAY_SEARCH_SUGGESTIONS,
+  HIDE_JUNK_RESULTS,
   HIDE_URL_PARAMS,
   INLINE_GIF_PLAYBACK,
   OPEN_IN_NEW_TAB_KEY,
@@ -307,6 +308,9 @@ export async function init(): Promise<void> {
 
   const hideUrlParams = await idbGet<boolean>(HIDE_URL_PARAMS);
   if (hideUrlParams !== null) state.hideUrlParams = hideUrlParams;
+
+  const hideJunkResults = await idbGet<boolean>(HIDE_JUNK_RESULTS);
+  if (hideJunkResults !== null) state.hideJunkResults = hideJunkResults;
 
   exposeResultsApi(_search);
   void initSearchImage();

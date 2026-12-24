@@ -69,6 +69,7 @@ export const mergeScoredResults = (
     merged.set(result.url, {
       ...prev,
       ...result,
+      junk: result.junk,
       score: Math.max(prev.score, result.score),
       ...(prev.visual || result.visual ? { visual: true } : {}),
       sources: Array.from(new Set([...prev.sources, ...result.sources])),

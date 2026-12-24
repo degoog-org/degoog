@@ -47,6 +47,7 @@
       "centered-mode": "Center search results",
       "hide-url-params": "Hide query parameters in result URLs",
       "show-result-dates": "Show publication dates",
+      "hide-junk-results": "Hide potential junk results",
       "engine-origins": "Engine badges",
       "engine-origins-instance-default": "Instance default",
       "engine-origins-favicon": "Engine favicons",
@@ -59,6 +60,7 @@
       "engine-origins-desc": "The icon next to each engine in the results sidebar.",
       "region-desc": "Engines that support it favour local results.",
       "show-result-dates-desc": "Only when the engine reports one.",
+      "hide-junk-results-desc": "Results that hardly match your search. It is a guess, so a good one can go missing.",
       "post-method-desc": "Turns streaming off, they cannot run together."
     },
     "sync": {

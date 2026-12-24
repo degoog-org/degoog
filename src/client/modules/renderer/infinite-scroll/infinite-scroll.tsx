@@ -11,6 +11,7 @@ import {
   type SearchResponse,
 } from "../../../../shared/search-types";
 import { declaredPages } from "../../../utils/search/search-helpers";
+import { visibleResults } from "../../../utils/search/junk/junk-results";
 import { hasMorePages } from "../../../utils/pagination/page-flow";
 import { fetchResultsPage } from "../../../utils/net/url";
 import { mergeEngineTimings } from "../../../utils/search/engine-stats/engine-stats";
@@ -210,7 +211,7 @@ export const setupInfinite = (type: string): void => {
   if (isImageSearchType(type)) return;
 
   const container = document.getElementById("results-list");
-  if (!container || state.currentResults.length === 0) return;
+  if (!container || visibleResults(state.currentResults).length === 0) return;
   if (!_hasMorePages()) return;
 
   const sentinelEl = _detached(<InfiniteSentinel />);
@@ -232,5 +233,5 @@ export const setupInfinite = (type: string): void => {
 
 export const armInfinite = (type: string, restorePage: number): void => {
   setupInfinite(type);
-  if (restorePage > 1) void restoreInfinitePages(restorePage);
+  if (sentinel && restorePage > 1) void restoreInfinitePages(restorePage);
 };

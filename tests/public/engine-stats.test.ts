@@ -85,6 +85,18 @@ describe("engine stats", () => {
     ]);
   });
 
+  test("a retried result that is no longer junk loses the old mark", () => {
+    const row = {
+      title: "Page",
+      url: "https://example.com",
+      snippet: "",
+      source: "Google",
+      score: 1,
+      sources: ["Google"],
+    };
+    expect(mergeScoredResults([{ ...row, junk: true }], [row])[0].junk).toBeUndefined();
+  });
+
   test("merges retried results by url", () => {
     expect(
       mergeScoredResults(

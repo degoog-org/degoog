@@ -9,6 +9,9 @@ import {
   isImageSearchType,
   type ScoredResult,
 } from "../../../shared/search-types";
+import { visibleResults } from "../../utils/search/junk/junk-results";
+import { renderJunkNotice } from "../../utils/search/junk/junk-notice-render";
+import { setupInfinite } from "./infinite-scroll/infinite-scroll";
 import { cleanUrl } from "../../utils/dom/dom";
 import { linkHref, faviconHostname } from "../../../shared/utils/url";
 import { Pagination } from "../../utils/pagination/pagination";
@@ -77,6 +80,7 @@ export const buildResultContext = (
     link_target: state.openInNewTab ? "_blank" : "_self",
     link_rel: state.openInNewTab ? "noopener" : "",
     insecure: !!r.insecure,
+    junk: !!r.junk,
     show_actions: showBlock || showReplace || showScore || showRefresh,
     action_block: showBlock,
     action_replace: showReplace,
@@ -161,7 +165,17 @@ export function renderResults(
 
   destroyMediaObserver();
 
-  container.innerHTML = results
+  const visible = visibleResults(results);
+  if (visible.length === 0) {
+    renderHiddenPage(container, opts);
+    if (opts.paginate !== false) {
+      renderPagination(state.lastPage, state.currentPage);
+    }
+    window.dispatchEvent(new CustomEvent(RESULTS_READY));
+    return;
+  }
+
+  container.innerHTML = visible
     .map(
       (r, i) => renderTemplate("degoog-result", buildResultContext(r, i)) ?? "",
     )
@@ -179,16 +193,27 @@ export function renderResults(
   window.dispatchEvent(new CustomEvent(RESULTS_READY));
 }
 
+export function renderHiddenPage(
+  container: HTMLElement,
+  opts: { paginate?: boolean } = {},
+): void {
+  renderJunkNotice(container, () => {
+    renderResults(state.currentResults, opts);
+    if (opts.paginate === false) setupInfinite(state.currentType);
+  });
+}
+
 export function appendResults(
   results: ScoredResult[],
   startIndex: number,
 ): void {
   const container = document.getElementById("results-list");
-  if (!container || results.length === 0) return;
+  const visible = visibleResults(results);
+  if (!container || visible.length === 0) return;
 
   container.insertAdjacentHTML(
     "beforeend",
-    results
+    visible
       .map(
         (r, i) =>
           renderTemplate(
