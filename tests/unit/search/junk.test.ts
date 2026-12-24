@@ -4,7 +4,9 @@ import { DEGOOG_ENGINE_NAME, type ScoredResult } from "../../../src/shared/searc
 
 const QUERY = "how to recycle an old camera battery";
 
-const page = (source: string, titles: string[], snippet = ""): ScoredResult[] =>
+const SNIPPET = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+
+const page = (source: string, titles: string[], snippet = SNIPPET): ScoredResult[] =>
   titles.map((title, i) => ({
     title,
     url: `https://${source.toLowerCase()}.test/${i}`,
@@ -31,6 +33,11 @@ const ON_TOPIC = [
   "Battery recycling points",
 ];
 
+const besideGood = (titles: string[], snippet?: string): ScoredResult[] => [
+  ...page("Alpha", titles, snippet),
+  ...page("Beta", ON_TOPIC),
+];
+
 const junkTitles = (results: ScoredResult[], query = QUERY, type = "web"): string[] =>
   markLikelyJunk(results, { query, type, hasImage: false })
     .filter((r) => r.junk)
@@ -38,25 +45,29 @@ const junkTitles = (results: ScoredResult[], query = QUERY, type = "web"): strin
 
 describe("markLikelyJunk", () => {
   test("marks a page that only ever matches one word of the query", () => {
-    expect(junkTitles(page("Alpha", OFF_TOPIC))).toEqual(OFF_TOPIC);
+    expect(junkTitles(besideGood(OFF_TOPIC))).toEqual(OFF_TOPIC);
   });
 
   test("keeps the results on a bad page that do have one of the missing words", () => {
-    const results = page("Alpha", [...OFF_TOPIC, "Recycle anything with a battery"]);
-    expect(junkTitles(results)).toEqual(OFF_TOPIC);
+    const more = ["Recycled news", "Recycling week", "Recycle bins"];
+    const results = besideGood([...OFF_TOPIC, ...more, "Recycle with a battery"]);
+    expect(junkTitles(results)).toEqual([...OFF_TOPIC, ...more]);
   });
 
   test("leaves a good page alone, plurals and other word endings included", () => {
     expect(junkTitles(page("Alpha", ON_TOPIC))).toEqual([]);
   });
 
-  test("judges each engine by its own page", () => {
-    const results = [...page("Alpha", OFF_TOPIC), ...page("Beta", ON_TOPIC)];
-    expect(junkTitles(results)).toEqual(OFF_TOPIC);
+  test("marks nothing when no second engine has results to compare with", () => {
+    const alone = page("Alpha", OFF_TOPIC);
+    const index = page(DEGOOG_ENGINE_NAME, ON_TOPIC);
+    expect(junkTitles(alone)).toEqual([]);
+    expect(junkTitles([...alone, ...page("Beta", ON_TOPIC.slice(0, 2))])).toEqual([]);
+    expect(junkTitles([...alone, ...index])).toEqual([]);
   });
 
   test("trusts a result another engine found too, but not one only the index remembers", () => {
-    const results = page("Alpha", OFF_TOPIC);
+    const results = besideGood(OFF_TOPIC);
     results[0].sources = ["Alpha", "Beta"];
     results[1].sources = [DEGOOG_ENGINE_NAME, "Alpha"];
     expect(junkTitles(results)).toEqual(OFF_TOPIC.slice(1));
@@ -90,15 +101,59 @@ describe("markLikelyJunk", () => {
     ).toEqual([]);
   });
 
-  test("leaves a page alone when most results match more than one word", () => {
-    const lists = ["Sort a list", "List order", "Lists explained", "List methods", "Tutorial"];
+  test("leaves good results alone when the query is misspelled", () => {
+    const vitamin = ["Vitamin D in children", "Low vitamin D", "Vitamin D signs", "Vitamin D", "Vitamin D facts"];
+    const query = "vitamin defficiency simptoms todlers";
+    expect(junkTitles(page("Alpha", vitamin), query)).toEqual([]);
+  });
+
+  test("leaves good results alone when they use other words for the same thing", () => {
+    const tap = [
+      "How to fix a dripping kitchen tap",
+      "Dripping tap in the kitchen",
+      "Dripping tap guide",
+      "Fix a dripping tap",
+      "Kitchen tap dripping again",
+      "Dripping mixer tap",
+    ];
+    const faucet = [
+      "Repair a dripping kitchen faucet",
+      "Dripping faucet repair",
+      "Kitchen faucet repair",
+      "Faucet repair cost",
+      "Repair dripping faucets",
+    ];
     expect(
-      junkTitles(page("Alpha", lists.map((t) => `Python: ${t}`)), "python liste sortieren absteigend"),
+      junkTitles([...page("Alpha", tap), ...page("Beta", faucet)], "repair dripping kitchen faucet"),
     ).toEqual([]);
   });
 
+  test("does not judge a page of bare titles", () => {
+    const titles = [
+      "Jellyfin keeps buffering",
+      "Jellyfin and quicksync",
+      "Jellyfin playback is choppy",
+      "Jellyfin on a NAS",
+      "Jellyfin update is out",
+    ];
+    const web = ["Jellyfin hardware acceleration", "Transcoding stutter", "Hardware transcoding", "Jellyfin stutter", "Jellyfin acceleration"];
+    const beside = (snippet: string): ScoredResult[] => [
+      ...page("Alpha", titles, snippet),
+      ...page("Beta", web),
+    ];
+    const query = "jellyfin transcoding stutter hardware acceleration";
+    expect(junkTitles(beside(""), query)).toEqual([]);
+    expect(junkTitles(beside(SNIPPET), query)).toEqual(titles);
+  });
+
+  test.each(["web", "images", "news"])("clears a mark an engine sends itself on %s", (type) => {
+    const claimed = page("Alpha", ["One", "Two"]).map((r) => ({ ...r, junk: true }));
+    const marked = markLikelyJunk(claimed, { query: "one", type, hasImage: false });
+    expect(marked.some((r) => "junk" in r)).toBe(false);
+  });
+
   test.each([
-    ["two words", "recycle battery"],
+    ["two words", "recycle batteries"],
     ["quotes", 'recycle "camera battery" old'],
     ["a site operator", "recycle old camera battery site:alpha.test"],
     ["an excluded word", "recycle camera battery laptop -phone"],
@@ -106,12 +161,12 @@ describe("markLikelyJunk", () => {
     ["a pasted paragraph", "recycle bakery comet dragon ember falcon garden harbor island jungle kettle"],
     ["names and numbers", "recycle 90210 2026 x100v"],
   ])("does not judge a query with %s", (_label, query) => {
-    expect(junkTitles(page("Alpha", OFF_TOPIC), query)).toEqual([]);
+    expect(junkTitles(besideGood(OFF_TOPIC), query)).toEqual([]);
   });
 
   test("does not judge a handful of results, other types or an image search", () => {
-    const results = page("Alpha", OFF_TOPIC);
-    expect(junkTitles(results.slice(0, 4))).toEqual([]);
+    const results = besideGood(OFF_TOPIC);
+    expect(junkTitles(results.slice(2))).toEqual([]);
     expect(junkTitles(results, QUERY, "images")).toEqual([]);
     expect(
       markLikelyJunk(results, { query: QUERY, type: "web", hasImage: true }).some((r) => r.junk),

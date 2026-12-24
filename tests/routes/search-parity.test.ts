@@ -213,16 +213,26 @@ describe("page one over SSE and later pages over JSON agree", () => {
     expect(shape(json.results)).toEqual(shape(stream.results));
   });
 
-  test("likely junk is marked the same way, and a late second opinion clears it", async () => {
-    const offTopic = [1, 2, 3, 4, 5, 6].map((n) =>
-      result("Alpha", `https://a.test/${n}`, { title: `Recycle guide ${n}`, snippet: "" }),
-    );
-    const slow = engine("Beta", 1, []);
-    slow.instance.executeSearch = async () => {
-      await Bun.sleep(30);
-      return [result("Beta", "https://a.test/1", { title: "Recycle guide 1", snippet: "" })];
+  test("likely junk is marked the same way, and only the last event decides", async () => {
+    const snippet = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+    const pageOf = (name: string, title: string, count: number): SearchResult[] =>
+      Array.from({ length: count }, (_u, i) =>
+        result(name, `https://${name.toLowerCase()}.test/${i}`, { title: `${title} ${i}`, snippet }),
+      );
+    const late = (name: string, ms: number, results: SearchResult[]): EngineEntry => {
+      const entry = engine(name, 1, []);
+      entry.instance.executeSearch = async () => {
+        await Bun.sleep(ms);
+        return results;
+      };
+      return entry;
     };
-    harness([engine("Alpha", 1, offTopic), slow]);
+    const offTopic = pageOf("Alpha", "Recycle guide", 6);
+    harness([
+      engine("Alpha", 1, offTopic),
+      late("Beta", 30, pageOf("Beta", "Recycle an old camera battery", 5)),
+      late("Gamma", 90, [{ ...offTopic[0], source: "Gamma" }]),
+    ]);
     const junkUrls = (results: ScoredResult[]): string[] =>
       results.filter((r) => r.junk).map((r) => r.url);
 
@@ -232,12 +242,15 @@ describe("page one over SSE and later pages over JSON agree", () => {
       const events = (
         await readEvents(await router.request(`http://localhost/api/search/stream?${qs}`))
       ).filter((e) => e.event === "engine-result");
-      const [first, last] = events.map((e) => e.data.results as ScoredResult[]);
+      const [alone, compared, last] = events.map((e) => e.data.results as ScoredResult[]);
       const json = await viaJson(qs);
+      const byUrl = (results: ScoredResult[]) =>
+        shape(results).sort((a, b) => a.url.localeCompare(b.url));
 
-      expect(junkUrls(first)).toHaveLength(6);
-      expect(junkUrls(last)).toEqual([2, 3, 4, 5, 6].map((n) => `https://a.test/${n}`));
-      expect(shape(json.results)).toEqual(shape(last));
+      expect(junkUrls(alone)).toEqual([]);
+      expect(junkUrls(compared).sort()).toEqual(offTopic.map((r) => r.url));
+      expect(junkUrls(last).sort()).toEqual(offTopic.slice(1).map((r) => r.url));
+      expect(byUrl(json.results)).toEqual(byUrl(last));
 
       const search = (await import("../../src/server/routes/search/index")).default;
       const retried = (await (

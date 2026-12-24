@@ -13,6 +13,8 @@ const STEM_SHARE = 0.7;
 const MIN_PAGE_RESULTS = 5;
 const ANCHOR_SHARE = 0.8;
 const MISSING_SHARE = 0.2;
+const ONE_WORD_SHARE = 0.9;
+const MIN_SNIPPET_CHARS = 40;
 const MIN_MISSING_WORDS = 2;
 const MIN_ENGLISH_MARKERS = 2;
 const MAX_TITLE_CHARS = 300;
@@ -91,10 +93,8 @@ const _queryWords = (query: string): QueryWord[] => {
   return words.length >= MIN_WORDS ? words : [];
 };
 
-const _voters = (result: ScoredResult): string[] => {
-  const engines = result.sources.filter((source) => source !== DEGOOG_ENGINE_NAME);
-  return engines.length > 0 ? engines : result.sources;
-};
+const _voters = (result: ScoredResult): string[] =>
+  result.sources.filter((source) => source !== DEGOOG_ENGINE_NAME);
 
 const _judge = (result: ScoredResult, words: QueryWord[]): Judged => {
   const text = _fold(
@@ -132,7 +132,10 @@ const _hasWord = (word: number) => (entry: Judged): boolean => entry.hits.has(wo
 
 const _matchesOneWord = (page: Judged[], words: QueryWord[]): boolean =>
   words.some((_, i) => _share(page, _hasWord(i)) >= ANCHOR_SHARE) &&
-  _share(page, ({ hits }) => hits.size <= 1) >= 0.5;
+  _share(page, ({ hits }) => hits.size <= 1) >= ONE_WORD_SHARE;
+
+const _hasText = (page: Judged[]): boolean =>
+  _share(page, ({ result }) => result.snippet.trim().length >= MIN_SNIPPET_CHARS) >= 0.5;
 
 const _answersInEnglishOnly = (page: Judged[], others: Judged[], missing: number[]): boolean => {
   const onTopic = others.filter(({ hits }) => missing.some((i) => hits.has(i)));
@@ -144,11 +147,11 @@ const _answersInEnglishOnly = (page: Judged[], others: Judged[], missing: number
 };
 
 const _missingWords = (page: Judged[], others: Judged[][], words: QueryWord[]): number[] => {
-  if (!_matchesOneWord(page, words)) return [];
+  if (!_hasText(page) || !_matchesOneWord(page, words)) return [];
   const missing = words.flatMap(({ key }, i) =>
     key &&
     _share(page, _hasWord(i)) <= MISSING_SHARE &&
-    (others.length === 0 || others.some((other) => _share(other, _hasWord(i)) > MISSING_SHARE))
+    others.some((other) => _share(other, _hasWord(i)) > MISSING_SHARE)
       ? [i]
       : [],
   );
@@ -158,7 +161,13 @@ const _missingWords = (page: Judged[], others: Judged[][], words: QueryWord[]): 
   return enough && !_answersInEnglishOnly(page, others.flat(), missing) ? missing : [];
 };
 
-export const markLikelyJunk = (results: ScoredResult[], scope: JunkScope): ScoredResult[] => {
+const _withoutJunk = ({ junk: _junk, ...result }: ScoredResult): ScoredResult => result;
+
+export const clearJunk = (results: ScoredResult[]): ScoredResult[] =>
+  results.map((result) => ("junk" in result ? _withoutJunk(result) : result));
+
+export const markLikelyJunk = (merged: ScoredResult[], scope: JunkScope): ScoredResult[] => {
+  const results = clearJunk(merged);
   if (scope.type !== DEFAULT_SEARCH_TYPE || scope.hasImage) return results;
   if (results.length < MIN_PAGE_RESULTS) return results;
   const words = _queryWords(scope.query);
