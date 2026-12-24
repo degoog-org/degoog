@@ -51,6 +51,7 @@ import {
   type BoxScore,
 } from "./engine-context";
 import { ENGINE_TIMEOUT_REASON, getEngineBudget, getEngineTimeout } from "./engine-timeout";
+import { engineHandlesChallenges } from "./engine-transport";
 import { makeEngineEmitter } from "./engine-emit";
 import { scoreResults } from "./scoring";
 import { rewriteEngineRuns } from "./domain-rules";
@@ -269,6 +270,7 @@ export const searchSingleEngine = async (
     searchType,
     pageCounter,
     challenges: engine.challenges,
+    handlesChallenges: await engineHandlesChallenges(engineSettingsId),
     engineName: engine.name,
     routeBase: engineRouteBase(engineSettingsId),
     emit: emitter.emit,

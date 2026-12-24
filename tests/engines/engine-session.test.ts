@@ -7,12 +7,13 @@ import {
   updateInstanceSettings,
 } from "../../src/server/utils/settings/server-settings";
 import { initEngines, listEngineIds } from "../../src/server/extensions/engines/loader";
+import { getEngineMap } from "../../src/server/extensions/engines/catalog";
 import { clearTypeCache } from "../../src/server/extensions/engines/search-types";
 import {
   initTransports,
   transportPicks,
 } from "../../src/server/extensions/transports/registry";
-import { setSettings } from "../../src/server/utils/settings/plugin-settings";
+import { getSettings, setSettings } from "../../src/server/utils/settings/plugin-settings";
 import {
   createSearchEngineContext,
   endRunSession,
@@ -26,6 +27,8 @@ type SpyLog = {
   ended: string[];
   proxied: boolean;
   carried: (string | null)[];
+  handlesChallenges: unknown;
+  seen: unknown[];
 };
 
 const ENV_KEYS = [
@@ -70,6 +73,7 @@ const withSessionEnv = async (fn: (engineId: string) => Promise<void>) => {
       export default class SessionEngine {
         name = "Session";
         async executeSearch(query, page, _time, context) {
+          globalThis.__sessionSpy.seen.push(context.handlesChallenges);
           await context.fetch(\`https://pages.test/search?q=\${query}&p=\${page}\`);
           if (page === 1) context.carry({ token: \`token-for-\${query}\` });
           globalThis.__sessionSpy.carried.push(context.carried?.token ?? null);
@@ -81,9 +85,10 @@ const withSessionEnv = async (fn: (engineId: string) => Promise<void>) => {
   writeFileSync(
     join(transportsDir, "session-spy", "index.js"),
     `
-      globalThis.__sessionSpy = { fetches: [], ended: [], proxied: true, carried: [] };
+      globalThis.__sessionSpy = { fetches: [], ended: [], proxied: true, carried: [], handlesChallenges: undefined, seen: [] };
       export default class SessionSpyTransport {
         name = "session-spy";
+        get handlesChallenges() { return globalThis.__sessionSpy.handlesChallenges; }
         get usesContextProxy() { return globalThis.__sessionSpy.proxied; }
         available() { return true; }
         async fetch(url, _options, context) {
@@ -271,6 +276,26 @@ describe("engine run session", () => {
         expect(run).not.toHaveProperty("proxyId");
         expect(run).not.toHaveProperty("carry");
       }
+    });
+  });
+
+  test("an engine is told whether the transport it runs on handles challenges", async () => {
+    await withSessionEnv(async (engineId) => {
+      const spyName = String((await getSettings(engineId)).outgoingTransport);
+      spyLog().handlesChallenges = true;
+      await searchSingleEngine("Session", "browser");
+      spyLog().handlesChallenges = undefined;
+      await searchSingleEngine("Session", "plain");
+      spyLog().handlesChallenges = true;
+      await setSettings(engineId, { outgoingTransport: "uninstalled-transport" });
+      await searchSingleEngine("Session", "fallback");
+      await setSettings(engineId, { outgoingTransport: "" });
+      getEngineMap()[engineId].settingsSchema = [
+        { key: "outgoingTransport", label: "Transport", type: "text", default: spyName },
+      ];
+      await searchSingleEngine("Session", "default");
+
+      expect(spyLog().seen).toEqual([true, false, false, true]);
     });
   });
 
