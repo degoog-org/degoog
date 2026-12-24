@@ -1578,6 +1578,7 @@
       "ip": "IPv4 or IPv6 address",
       "item-folder": "Item folder name",
       "item-path": "Item path inside the repo",
+      "junk": "True when the result is likely junk, left out otherwise",
       "lang": "Language code",
       "limit": "How many rows to return",
       "logo-date": "Logo day",

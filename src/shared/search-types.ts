@@ -18,6 +18,7 @@ export interface ScoredResult extends SearchResult {
   score: number;
   sources: string[];
   insecure?: boolean;
+  junk?: boolean;
   idx?: IndexRelation;
   seal?: string;
   favicon?: string;

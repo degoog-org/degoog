@@ -141,6 +141,7 @@ const shape = (results: ScoredResult[]) =>
     thumbnail: r.thumbnail,
     imageUrl: r.imageUrl,
     idx: (r as { idx?: string }).idx,
+    junk: r.junk,
   }));
 
 const overlapping = (): EngineEntry[] => [
@@ -210,5 +211,39 @@ describe("page one over SSE and later pages over JSON agree", () => {
     expect(stream.totalPages).toBeUndefined();
     expect(json.totalPages).toBeUndefined();
     expect(shape(json.results)).toEqual(shape(stream.results));
+  });
+
+  test("likely junk is marked the same way, and a late second opinion clears it", async () => {
+    const offTopic = [1, 2, 3, 4, 5, 6].map((n) =>
+      result("Alpha", `https://a.test/${n}`, { title: `Recycle guide ${n}`, snippet: "" }),
+    );
+    const slow = engine("Beta", 1, []);
+    slow.instance.executeSearch = async () => {
+      await Bun.sleep(30);
+      return [result("Beta", "https://a.test/1", { title: "Recycle guide 1", snippet: "" })];
+    };
+    harness([engine("Alpha", 1, offTopic), slow]);
+    const junkUrls = (results: ScoredResult[]): string[] =>
+      results.filter((r) => r.junk).map((r) => r.url);
+
+    for (const page of [1, 2]) {
+      const qs = `q=${encodeURIComponent("recycle old camera battery")}&page=${page}`;
+      const router = (await import("../../src/server/routes/search/stream")).default;
+      const events = (
+        await readEvents(await router.request(`http://localhost/api/search/stream?${qs}`))
+      ).filter((e) => e.event === "engine-result");
+      const [first, last] = events.map((e) => e.data.results as ScoredResult[]);
+      const json = await viaJson(qs);
+
+      expect(junkUrls(first)).toHaveLength(6);
+      expect(junkUrls(last)).toEqual([2, 3, 4, 5, 6].map((n) => `https://a.test/${n}`));
+      expect(shape(json.results)).toEqual(shape(last));
+
+      const search = (await import("../../src/server/routes/search/index")).default;
+      const retried = (await (
+        await search.request(`http://localhost/api/search/retry?${qs}&engine=alpha-engine`)
+      ).json()) as { results: ScoredResult[] };
+      expect(junkUrls(retried.results).sort()).toEqual(junkUrls(last).sort());
+    }
   });
 });
