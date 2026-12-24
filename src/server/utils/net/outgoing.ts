@@ -26,6 +26,7 @@ import { logger } from "../logger";
 import { fetchViaSocks, isSocksProxy } from "./socks-fetch";
 import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
+import { OutgoingError } from "./outgoing-error";
 import { rosterIdFor } from "./proxy-roster";
 import { MASKED_PROXY, parseProxy, refuseSpilledLogin } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
@@ -268,7 +269,7 @@ const _assertAllowed = (url: string, allowed: string[] | null): void => {
   const parsed = new URL(url);
   const host = parsed.hostname || parsed.protocol;
   logger.warn("outgoing", `${ALLOWED_HOSTS_ENV} refused -> ${host}`);
-  throw new Error(`Outgoing host not allowed: ${host}`);
+  throw new OutgoingError(`Outgoing host not allowed: ${host}`);
 };
 
 const _nextHopOptions = (
@@ -310,7 +311,7 @@ export const fetchWithinAllowlist = async (
     const res = await transport.fetch(current, hopOptions, context);
     const location = res.headers.get("location");
     if (!REDIRECT_STATUSES.has(res.status) || !location) return res;
-    if (hop >= MAX_REDIRECTS) throw new Error(`Too many redirects: ${url}`);
+    if (hop >= MAX_REDIRECTS) throw new OutgoingError(`Too many redirects: ${url}`);
     const next = new URL(location, current).href;
     _assertAllowed(next, allowed);
     await res.body?.cancel().catch(() => {});

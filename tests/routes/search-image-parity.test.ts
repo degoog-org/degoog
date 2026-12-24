@@ -4,6 +4,9 @@ import { join } from "path";
 import { tmpdir } from "os";
 import type { ScoredResult } from "../../src/shared/search-types";
 import { logger } from "../../src/server/utils/logger";
+import { curlFailure } from "../../src/server/utils/net/curl-failure";
+import { fetchWithinAllowlist } from "../../src/server/utils/net/outgoing";
+import type { TransportContext } from "../../src/server/types/extension";
 
 const { initServerKey } = await import("../../src/server/utils/security/server-key");
 await initServerKey();
@@ -192,7 +195,20 @@ describe("image search parity between the stream and JSON paths", () => {
     expect(json.engines).toEqual(["Lookalike"]);
   });
 
-  const technical: Record<string, () => Error> = {
+  const redirecting = async (allowed: string[]): Promise<Error> => {
+    const url = "http://127.0.0.1:9/v1";
+    const transport = { fetch: async () => new Response(null, { status: 302, headers: { location: url } }) };
+    const start = "http://localhost:9/";
+    return fetchWithinAllowlist(transport, start, {}, {} as TransportContext, allowed).then(
+      () => new Error("expected the redirect to be refused"),
+      (err: Error) => err,
+    );
+  };
+
+  const technical: Record<string, () => Error | Promise<Error>> = {
+    "too many redirects": () => redirecting(["*"]),
+    "a refused redirect": () => redirecting(["localhost"]),
+    "a curl failure": () => curlFailure(7, "curl: (7) Failed to connect to 127.0.0.1 port 9", false),
     "a code": () => Object.assign(new Error("connect 127.0.0.1:9"), { code: "ECONNREFUSED" }),
     "a cause": () => new Error("connect 127.0.0.1:9", { cause: new Error("offline") }),
     "its own name": () => Object.assign(new Error("connect 127.0.0.1:9"), { name: "ProxyConnectError" }),
@@ -201,7 +217,7 @@ describe("image search parity between the stream and JSON paths", () => {
   for (const [what, make] of Object.entries(technical)) {
     test(`a describer error with ${what} only says there is no query`, async () => {
       describer().mode = "broken";
-      describer().error = make();
+      describer().error = await make();
       const [stream, json] = await Promise.all([viaStream(body()), viaJson(body())]);
       const error = "The image could not be turned into a search query";
       expect(stream.queryEvent).toEqual({ query: null, error });

@@ -5,7 +5,8 @@ export const MASKED_PROXY = "***";
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
 const HOST_END_RE = /[/\\?#]/;
 const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
-const URL_KEY_RE = /([?&][\w-]*(?:key|token|secret|password)=)[^&\s"#]+/gi;
+const URL_KEY_RE = /([?&][\w-]*(?:key|token|secret|password|pass|auth|sig)=)[^&\s"#]+/gi;
+const BEARER_RE = /\b(Bearer\s+)[^\s"',]+/gi;
 const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
 const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
@@ -34,7 +35,8 @@ export const withoutSecrets = (err: unknown): unknown => {
     const shown = Bun.inspect(err).replace(SOURCE_FRAME_RE, "");
     const hidden = shown
       .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
-      .replace(URL_KEY_RE, `$1${MASKED_PROXY}`);
+      .replace(URL_KEY_RE, `$1${MASKED_PROXY}`)
+      .replace(BEARER_RE, `$1${MASKED_PROXY}`);
     return hidden === shown ? err : hidden;
   } catch {
     return UNREADABLE_ERROR;

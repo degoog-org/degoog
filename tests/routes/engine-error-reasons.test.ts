@@ -38,7 +38,7 @@ const FAILURE = {
 
 type Failure = (typeof FAILURE)[keyof typeof FAILURE];
 
-const KEY_PARAMS = ["key", "api_key", "api-key", "token", "secret", "password"];
+const KEY_PARAMS = ["key", "api_key", "api-key", "token", "secret", "password", "pass", "auth", "sig"];
 const REFUSAL_TEXT = "Wire upstream returned HTTP 429";
 
 const reports: EngineRunReport[] = [];
@@ -105,7 +105,8 @@ beforeAll(async () => {
         }
         if (query.startsWith("${FAILURE.KEYS}")) {
           const path = "http://${HOST}/find?q=cats&" + ${JSON.stringify(KEY_PARAMS)}.map((name) => name + "=${PASSWORD}").join("&") + "&page=2";
-          throw Object.assign(new Error("Unable to connect"), { path });
+          const headers = { authorization: "Bearer ${PASSWORD}" };
+          throw Object.assign(new Error("Unable to connect"), { path, headers });
         }
         if (query.startsWith("${FAILURE.CRASH}")) return query.nothing.here;
         if (query.startsWith("${FAILURE.REFUSED}")) ctx.sentinel({ ok: false, status: 429 }, "Wire");
@@ -197,6 +198,7 @@ describe("what a failing engine tells people", () => {
       const masked = KEY_PARAMS.map((name) => `${name}=***`).join("&");
 
       expect(logged).toContain(`http://${HOST}/find?q=cats&${masked}&page=2`);
+      expect(logged).toContain("Bearer ***");
       expect(logged).not.toContain(PASSWORD);
     } finally {
       warn.mockRestore();
