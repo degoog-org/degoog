@@ -1,8 +1,8 @@
 import { getImageQueryCommands } from "../extensions/commands/registry";
+import { safeToLog } from "../extensions/known-secrets";
 import type { BangCommand } from "../types/extension";
 import type { SearchImage } from "../types/search";
 import { logger } from "../utils/logger";
-import { withoutSecrets } from "../utils/net/proxy-url";
 import { parseImageQuery } from "./search-image";
 
 export interface ImageQueryOutcome {
@@ -61,7 +61,7 @@ export const queryImage = async (
       logger.warn(NS, `${provider.name} timed out describing the image`);
       return { error: TIMED_OUT };
     }
-    logger.warn(NS, `${provider.name} could not describe the image`, withoutSecrets(err));
+    logger.warn(NS, `${provider.name} could not describe the image`, await safeToLog(err));
     return { error: _isWrittenForPeople(err) ? err.message : NO_QUERY };
   }
 };

@@ -174,13 +174,16 @@ export interface Batter {
   id: string;
 }
 
+export const savedProxyUrls = (value: unknown): string[] =>
+  parseProxyUrlsList(_asList(value));
+
 const _proxyUrls = async (opts?: OutgoingProxyOptions): Promise<string[]> => {
   if (opts?.proxyOverrideEnabled === true) {
-    return parseProxyUrlsList(_asList(opts.proxyOverrideUrls));
+    return savedProxyUrls(opts.proxyOverrideUrls);
   }
   const settings = await getInstanceSettings();
   if (!asBoolean(settings.proxyEnabled)) return [];
-  return parseProxyUrlsList(_asList(settings.proxyUrls));
+  return savedProxyUrls(settings.proxyUrls);
 };
 
 export const lineupUrls = (): Promise<string[]> => _proxyUrls();

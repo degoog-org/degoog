@@ -1,3 +1,4 @@
+import { secretPattern } from "../security/secret-pattern";
 import { ProxyConnectError } from "./proxy-error";
 
 export const MASKED_PROXY = "***";
@@ -5,10 +6,9 @@ export const MASKED_PROXY = "***";
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
 const HOST_END_RE = /[/\\?#]/;
 const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
-const URL_KEY_RE = /([?&][\w-]*(?:key|token|secret|password|pass|auth|sig)=)[^&\s"#]+/gi;
 const BEARER_RE = /\b(Bearer\s+)[^\s"',]+/gi;
 const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
-const UNREADABLE_ERROR = "the engine threw something that can't be shown";
+export const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
@@ -30,16 +30,30 @@ export const hideProxy = (text: string, proxyUrl: string | undefined): string =>
   return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
 };
 
-const _mask = (text: string): string =>
-  text
-    .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
-    .replace(URL_KEY_RE, `$1${MASKED_PROXY}`)
-    .replace(BEARER_RE, `$1${MASKED_PROXY}`);
-
-export const withoutSecrets = (err: unknown): unknown => {
+const _decoded = (part: string): string => {
   try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+};
+
+export const proxyLogin = (proxyUrl: string): string[] => {
+  if (!URL.canParse(proxyUrl)) return [proxyUrl];
+  const { username, password } = new URL(proxyUrl);
+  const [name, pass] = [_decoded(username), _decoded(password)];
+  return name || pass ? [name, pass, `${name}:${pass}`] : [];
+};
+
+export const withoutSecrets = (err: unknown, secrets: string[]): unknown => {
+  try {
+    const known = secretPattern(secrets);
+    const mask = (text: string): string =>
+      (known ? text.replace(known, MASKED_PROXY) : text)
+        .replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`)
+        .replace(BEARER_RE, `$1${MASKED_PROXY}`);
     const shown = Bun.inspect(err);
-    return _mask(shown) === shown ? err : _mask(shown.replace(SOURCE_FRAME_RE, ""));
+    return mask(shown) === shown ? err : mask(shown.replace(SOURCE_FRAME_RE, ""));
   } catch {
     return UNREADABLE_ERROR;
   }

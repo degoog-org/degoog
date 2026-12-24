@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +10,10 @@ import { initEngines } from "../../src/server/extensions/engines/loader";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { THREAT_LEVEL } from "../../src/server/utils/security/sentinel";
 import { initServerKey } from "../../src/server/utils/security/server-key";
-import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
 import {
   clearServerSettingsCache,
   updateInstanceSettings,
@@ -24,6 +27,7 @@ const ENV_KEYS = [
   "DEGOOG_PLUGINS_DIR",
   "DEGOOG_PLUGIN_SETTINGS_FILE",
   "DEGOOG_SERVER_SETTINGS_FILE",
+  "DEGOOG_SETTINGS_PASSWORDS",
 ] as const;
 
 const FAILURE = {
@@ -41,7 +45,11 @@ const FAILURE = {
 
 type Failure = (typeof FAILURE)[keyof typeof FAILURE];
 
-const KEY_PARAMS = ["key", "api_key", "api-key", "token", "secret", "password", "pass", "auth", "sig"];
+const API_KEY = "Zq/7 x+é&9=Lm";
+const PIN = "4711";
+const OVERRIDE_PASSWORD = "p@ss for one engine";
+const SETTINGS_PASSWORD = "open-settings-please";
+const PUBLIC_ID = "public-client-id";
 const REFUSAL_TEXT = "Wire upstream returned HTTP 429";
 
 const reports: EngineRunReport[] = [];
@@ -90,6 +98,7 @@ beforeAll(async () => {
   process.env.DEGOOG_PLUGINS_DIR = join(workDir, "plugins");
   process.env.DEGOOG_PLUGIN_SETTINGS_FILE = join(workDir, "plugin-settings.json");
   process.env.DEGOOG_SERVER_SETTINGS_FILE = join(workDir, "server-settings.json");
+  process.env.DEGOOG_SETTINGS_PASSWORDS = SETTINGS_PASSWORD;
   shared.__reports = reports;
   clearPluginSettingsCache();
   clearServerSettingsCache();
@@ -104,6 +113,14 @@ beforeAll(async () => {
     `export const type = "web";
     export default class {
       name = "Wire";
+      settings = {};
+      settingsSchema = [
+        { key: "apiKey", label: "Key", type: "text", secret: true },
+        { key: "code", label: "Code", type: "text", secret: true },
+        { key: "pin", label: "Pin", type: "password" },
+        { key: "client", label: "Client", type: "text" },
+      ];
+      configure(settings) { this.settings = settings; }
       async executeSearch(query, page, time, ctx) {
         const address = "http://keeper:${PASSWORD}@${HOST}:${deadPort}/find";
         const wait = () => fetch("http://${HOST}:${silentPort}/", { signal: AbortSignal.timeout(20) });
@@ -121,9 +138,12 @@ beforeAll(async () => {
           throw new Error("nothing to hide");
         }
         if (query.startsWith("${FAILURE.KEYS}")) {
-          const path = "http://${HOST}/find?q=cats&" + ${JSON.stringify(KEY_PARAMS)}.map((name) => name + "=${PASSWORD}").join("&") + "&page=2";
-          const headers = { authorization: "Bearer ${PASSWORD}" };
-          throw Object.assign(new Error("Unable to connect"), { path, headers });
+          const { apiKey, code, pin, client } = this.settings;
+          const path = "http://${HOST}/v1/" + encodeURIComponent(apiKey) + "/find?q=a+cat&"
+            + new URLSearchParams({ appid: apiKey, code, pin }) + "&page=2";
+          const headers = { authorization: "Bearer ${PASSWORD}", "x-login": btoa("me:" + apiKey), client,
+            proxy: btoa("keeper:${PASSWORD}"), other: "${OVERRIDE_PASSWORD}", admin: "${SETTINGS_PASSWORD}" };
+          throw Object.assign(new Error("Unable to connect as a visitor"), { path, headers });
         }
         if (query.startsWith("${FAILURE.CRASH}")) return query.nothing.here;
         if (query.startsWith("${FAILURE.REFUSED}")) ctx.sentinel({ ok: false, status: 429 }, "Wire");
@@ -149,6 +169,14 @@ beforeAll(async () => {
   await initEngines(true);
   await initInterceptors();
   engineId = (await listEngines()).find((e) => e.displayName === "Wire")!.id;
+  await setSettings(engineId, {
+    apiKey: API_KEY,
+    code: "a",
+    pin: PIN,
+    client: PUBLIC_ID,
+    proxyOverrideUrls: `http://keeper:${encodeURIComponent(OVERRIDE_PASSWORD)}@${HOST}:${deadPort}`,
+  });
+  await initEngines(true);
 });
 
 beforeEach(() => {
@@ -210,17 +238,45 @@ describe("what a failing engine tells people", () => {
     });
   });
 
-  test("the log keeps the address of a failed request and drops the keys in it", async () => {
+  test("the log keeps the address of a failed request and drops the saved secrets in it", async () => {
     const warn = spyOn(logger, "warn");
     try {
       await viaJson(FAILURE.KEYS);
       const logged = Bun.inspect(warn.mock.calls, { depth: 10 });
-      const masked = KEY_PARAMS.map((name) => `${name}=***`).join("&");
 
-      expect(logged).toContain(`http://${HOST}/find?q=cats&${masked}&page=2`);
+      expect(logged).toContain(`http://${HOST}/v1/***/find?q=a+cat&appid=***&code=***&pin=***&page=2`);
       expect(logged).toContain("Bearer ***");
-      expect(logged).not.toContain(PASSWORD);
+      expect(logged).toContain("Unable to connect as a visitor");
+      expect(logged).toContain(PUBLIC_ID);
+      const secrets = [
+        API_KEY,
+        encodeURIComponent(API_KEY),
+        btoa(`me:${API_KEY}`),
+        PIN,
+        PASSWORD,
+        btoa(`keeper:${PASSWORD}`),
+        OVERRIDE_PASSWORD,
+        SETTINGS_PASSWORD,
+      ];
+      for (const secret of secrets) {
+        expect(logged).not.toContain(secret);
+      }
     } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test("the saved secrets come from memory, not from disk for every error", async () => {
+    const settings = join(workDir, "plugin-settings.json");
+    const warn = spyOn(logger, "warn");
+    await rename(settings, `${settings}.away`);
+    try {
+      await viaJson(FAILURE.KEYS);
+      const logged = Bun.inspect(warn.mock.calls, { depth: 10 });
+      expect(logged).toContain("appid=***");
+      expect(logged).not.toContain(PIN);
+    } finally {
+      await rename(`${settings}.away`, settings);
       warn.mockRestore();
     }
   });
