@@ -113,11 +113,18 @@
   }
 
   &--junk {
+    @include flex-center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0 (-$space-1);
     flex-shrink: 0;
     color: var(--text-secondary);
     font-size: $font-size-small;
-    line-height: 1;
     cursor: help;
+
+    &[data-tooltip]::after {
+      line-height: 1.4;
+    }
 
     @media (max-width: 767px) {
       &[data-tooltip] {
