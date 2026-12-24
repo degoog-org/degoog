@@ -1,10 +1,8 @@
 import type { TransportWsSocket } from "../../types/extension";
+import { logger } from "../../utils/logger";
 import { SentinelBreach, THREAT_LEVEL } from "../../utils/security/sentinel";
 
 const FETCH_TIMEOUT_MS = 30000;
-
-const _broken = (what: string): SentinelBreach =>
-  new SentinelBreach(THREAT_LEVEL.NETWORK, `4play: ${what}`);
 
 interface Waiter {
   resolve: (value: unknown) => void;
@@ -17,6 +15,12 @@ export class TransportWsSession {
   private seqid = 0;
   private pending = new Map<number, Waiter>();
   private domReady = new Map<number, Waiter>();
+
+  constructor(private readonly name: string) {}
+
+  private broken(what: string): SentinelBreach {
+    return new SentinelBreach(THREAT_LEVEL.NETWORK, `${this.name}: ${what}`);
+  }
 
   connected(): boolean {
     return this.browser !== null;
@@ -31,7 +35,7 @@ export class TransportWsSession {
     try {
       msg = JSON.parse(raw) as Record<string, unknown>;
     } catch {
-      console.error("[4play] failed to parse message:", raw);
+      logger.warn("transports", `${this.name} sent a message that is not json length=${raw.length}`);
       return;
     }
 
@@ -52,7 +56,7 @@ export class TransportWsSession {
     clearTimeout(entry.timer);
     this.domReady.delete(tabId);
     if (msg.action === "dom_ready") entry.resolve(msg.data);
-    else entry.reject(_broken("page load failed"));
+    else entry.reject(this.broken("page load failed"));
   }
 
   cmd(
@@ -62,13 +66,13 @@ export class TransportWsSession {
   ): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (!this.browser) {
-        reject(_broken("no browser extension connected"));
+        reject(this.broken("no browser extension connected"));
         return;
       }
       const id = ++this.seqid;
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(_broken(`"${action}" timed out`));
+        reject(this.broken(`"${action}" timed out`));
       }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
       this.browser.send(JSON.stringify({ action, seqid: id, ...params }));
@@ -79,7 +83,7 @@ export class TransportWsSession {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.domReady.delete(tabid);
-        reject(_broken("dom_ready timed out"));
+        reject(this.broken("dom_ready timed out"));
       }, timeoutMs);
       this.domReady.set(tabid, { resolve, reject, timer });
     });
@@ -91,7 +95,7 @@ const _sessions = new Map<string, TransportWsSession>();
 export const getTransportWsSession = (name: string): TransportWsSession => {
   let session = _sessions.get(name);
   if (!session) {
-    session = new TransportWsSession();
+    session = new TransportWsSession(name);
     _sessions.set(name, session);
   }
   return session;
