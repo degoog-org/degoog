@@ -2,6 +2,7 @@ import { getImageQueryCommands } from "../extensions/commands/registry";
 import type { BangCommand } from "../types/extension";
 import type { SearchImage } from "../types/search";
 import { logger } from "../utils/logger";
+import { isProxyConnectError } from "../utils/net/proxy-error";
 import { parseImageQuery } from "./search-image";
 
 export interface ImageQueryOutcome {
@@ -54,6 +55,7 @@ export const queryImage = async (
       return { error: TIMED_OUT };
     }
     logger.warn(NS, `${provider.name} could not describe the image`, err);
+    if (isProxyConnectError(err)) return { error: NO_QUERY };
     return { error: err instanceof Error && err.message ? err.message : NO_QUERY };
   }
 };

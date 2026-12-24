@@ -41,6 +41,7 @@ import {
   type ThreatLevel,
 } from "../utils/security/sentinel";
 import { logger } from "../utils/logger";
+import { withoutLogins } from "../utils/net/proxy-url";
 import { reportEngineRun } from "../utils/extension-support/run-observers";
 import {
   boxScore,
@@ -49,7 +50,7 @@ import {
   endRunSession,
   type BoxScore,
 } from "./engine-context";
-import { getEngineBudget, getEngineTimeout } from "./engine-timeout";
+import { ENGINE_TIMEOUT_REASON, getEngineBudget, getEngineTimeout } from "./engine-timeout";
 import { makeEngineEmitter } from "./engine-emit";
 import { scoreResults } from "./scoring";
 import { rewriteEngineRuns } from "./domain-rules";
@@ -57,6 +58,8 @@ import { engineRouteBase } from "../extensions/engines/engine-routes";
 
 const NEEDS_IMAGE = "This engine searches with an image";
 const NEEDS_TEXT = "This engine needs the image described as text";
+const ENGINE_FAILED_REASON = "The engine failed, the server log says why";
+const REQUEST_TIMEOUT_REASON = "Request timeout";
 
 export { ENGINE_TIMEOUT_REASON } from "./engine-timeout";
 
@@ -72,9 +75,12 @@ const _classifyReject = (
   }
   const msg = err instanceof Error ? err.message : String(err);
   if (/timeout/i.test(msg)) {
-    return { status: THREAT_LEVEL.TIMEOUT, reason: msg };
+    return {
+      status: THREAT_LEVEL.TIMEOUT,
+      reason: msg === ENGINE_TIMEOUT_REASON ? msg : REQUEST_TIMEOUT_REASON,
+    };
   }
-  return { status: THREAT_LEVEL.NETWORK, reason: msg };
+  return { status: THREAT_LEVEL.NETWORK, reason: ENGINE_FAILED_REASON };
 };
 
 const resolveEngine = (engineName: string): SearchEngine | null => {
@@ -278,7 +284,7 @@ export const searchSingleEngine = async (
     if (signal?.aborted) return _abandonedRun(engine.name, engineSettingsId, elapsed);
     outcome = THREAT_LEVEL.OK;
     if (partial) {
-      logger.warn("engine", `${engine.name} stopped early after ${elapsed}ms results=${results.length}, keeping what it emitted`, error);
+      logger.warn("engine", `${engine.name} stopped early after ${elapsed}ms results=${results.length}, keeping what it emitted`, withoutLogins(error));
     }
     const run: CachedEngineRun = {
       results,
@@ -299,7 +305,7 @@ export const searchSingleEngine = async (
     if (signal?.aborted) return _abandonedRun(engine.name, engineSettingsId, elapsed);
     const classified = _classifyReject(err);
     outcome = classified.status;
-    logger.warn("engine", `${engine.name} failed after ${elapsed}ms status=${classified.status}`, err);
+    logger.warn("engine", `${engine.name} failed after ${elapsed}ms status=${classified.status}`, withoutLogins(err));
     const run: CachedEngineRun = {
       results: [],
       timing: { name: engine.name, id: engineSettingsId, time: elapsed, resultCount: 0, status: classified.status, errorReason: classified.reason, httpStatus: classified.httpStatus },

@@ -4,6 +4,7 @@ export const MASKED_PROXY = "***";
 
 const SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|https?:[\\/]*)/i;
 const HOST_END_RE = /[/\\?#]/;
+const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
 
@@ -23,4 +24,10 @@ export const parseProxy = (proxyUrl: string): URL => {
 export const hideProxy = (text: string, proxyUrl: string | undefined): string => {
   const proxy = proxyUrl?.trim();
   return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
+};
+
+export const withoutLogins = (err: unknown): unknown => {
+  const shown = Bun.inspect(err);
+  const hidden = shown.replace(URL_LOGIN_RE, `//${MASKED_PROXY}@`);
+  return hidden === shown ? err : hidden;
 };
