@@ -29,6 +29,8 @@ const ENV_KEYS = [
 const FAILURE = {
   PROXY: "proxy",
   TIMEOUT: "timeout",
+  WRAPPED: "wrapped",
+  WORDING: "session timeout php",
   ADDRESS: "address",
   CRASH: "crash",
   REFUSED: "refused",
@@ -49,6 +51,8 @@ const savedEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]
 let workDir = "";
 let engineId = "";
 let deadPort = 0;
+let silentPort = 0;
+let silent: net.Server;
 let queries = 0;
 
 const unusedPort = async (): Promise<number> => {
@@ -91,6 +95,9 @@ beforeAll(async () => {
   clearServerSettingsCache();
   await initServerKey();
   deadPort = await unusedPort();
+  silent = net.createServer();
+  await new Promise<void>((resolve) => silent.listen(0, HOST, resolve));
+  silentPort = (silent.address() as net.AddressInfo).port;
   await mkdir(join(workDir, "engines", "wire"), { recursive: true });
   await Bun.write(
     join(workDir, "engines", "wire", "index.js"),
@@ -99,7 +106,12 @@ beforeAll(async () => {
       name = "Wire";
       async executeSearch(query, page, time, ctx) {
         const address = "http://keeper:${PASSWORD}@${HOST}:${deadPort}/find";
-        if (query.startsWith("${FAILURE.TIMEOUT}")) throw new Error("Connect Timeout Error " + address);
+        const wait = () => fetch("http://${HOST}:${silentPort}/", { signal: AbortSignal.timeout(20) });
+        if (query.startsWith("${FAILURE.TIMEOUT}")) return (await wait()).json();
+        if (query.startsWith("${FAILURE.WRAPPED}")) {
+          return wait().catch((cause) => { throw new Error("no answer from " + address, { cause }); });
+        }
+        if (query.startsWith("${FAILURE.WORDING}")) throw new Error("Too many redirects: " + address + "?q=" + query);
         if (query.startsWith("${FAILURE.ADDRESS}")) throw new Error("Too many redirects: " + address);
         if (query.startsWith("${FAILURE.UNREADABLE}")) {
           throw { [Symbol.for("nodejs.util.inspect.custom")]() { throw new Error("no looking"); } };
@@ -149,6 +161,7 @@ afterAll(async () => {
     else process.env[key] = savedEnv[key];
   }
   delete shared.__reports;
+  silent.close();
   clearPluginSettingsCache();
   clearServerSettingsCache();
   await rm(workDir, { recursive: true, force: true });
@@ -161,6 +174,8 @@ describe("what a failing engine tells people", () => {
     { failure: FAILURE.CRASH, status: THREAT_LEVEL.NETWORK },
     { failure: FAILURE.UNREADABLE, status: THREAT_LEVEL.NETWORK },
     { failure: FAILURE.TIMEOUT, status: THREAT_LEVEL.TIMEOUT },
+    { failure: FAILURE.WRAPPED, status: THREAT_LEVEL.TIMEOUT },
+    { failure: FAILURE.WORDING, status: THREAT_LEVEL.NETWORK },
   ];
 
   for (const { failure, status } of statuses) {
@@ -180,7 +195,7 @@ describe("what a failing engine tells people", () => {
       expect(new Set(told.map((t) => t.errorReason)).size).toBe(1);
       expect(told[0].errorReason).toBeTruthy();
       const everything = [stream, json, retry, JSON.stringify(reports)].join("\n");
-      for (const detail of [HOST, String(deadPort), PASSWORD, "keeper", "undefined"]) {
+      for (const detail of [HOST, String(deadPort), String(silentPort), PASSWORD, "keeper", "undefined"]) {
         expect(everything).not.toContain(detail);
       }
     });

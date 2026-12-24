@@ -49,6 +49,23 @@ describe("a bridged engine that fails", () => {
     });
   });
 
+  test("stays a timeout when the page it asked for never came", async () => {
+    const err = await failWith(() => {
+      throw new DOMException("The operation timed out.", "TimeoutError");
+    });
+    expect(err).toMatchObject({
+      name: "TimeoutError",
+      message: "page 1 in /srv/runner: The operation timed out.",
+    });
+  });
+
+  test("is no timeout just because the page's address says so", async () => {
+    const err = await failWith(() => {
+      throw new Error("Too many redirects: http://127.0.0.1/?q=timeout");
+    });
+    expect(err).toMatchObject({ name: "Error" });
+  });
+
   test("does not turn any other failure into a reason for people", async () => {
     const err = await failWith(() => {
       throw new Error("connect 127.0.0.1:9");

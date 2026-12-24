@@ -42,6 +42,7 @@ import {
 } from "../utils/security/sentinel";
 import { logger } from "../utils/logger";
 import { withoutSecrets } from "../utils/net/proxy-url";
+import { isTimeoutError } from "../utils/net/timeout-error";
 import { reportEngineRun } from "../utils/extension-support/run-observers";
 import {
   boxScore,
@@ -74,11 +75,11 @@ const _classifyReject = (
       reason: err.message,
     };
   }
-  const msg = err instanceof Error ? err.message : String(err);
-  if (/timeout/i.test(msg)) {
+  if (isTimeoutError(err)) {
+    const ownLimit = err instanceof Error && err.message === ENGINE_TIMEOUT_REASON;
     return {
       status: THREAT_LEVEL.TIMEOUT,
-      reason: msg === ENGINE_TIMEOUT_REASON ? msg : REQUEST_TIMEOUT_REASON,
+      reason: ownLimit ? ENGINE_TIMEOUT_REASON : REQUEST_TIMEOUT_REASON,
     };
   }
   return { status: THREAT_LEVEL.NETWORK, reason: ENGINE_FAILED_REASON };

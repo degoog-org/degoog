@@ -12,7 +12,6 @@ const LIB_NAMES = ["libcurl-impersonate.so", "libcurl-impersonate.dylib"];
 const LIB_DIRS = ["/usr/local/lib", "/usr/lib", "/opt/homebrew/lib", join(homedir(), ".local", "lib")];
 const DEFAULT_TARGET = "firefox135";
 const DEFAULT_TIMEOUT_MS = 30_000;
-const TIMEOUT_EXIT_CODE = 28;
 const DECODED_HEADERS = ["content-encoding", "content-length", "transfer-encoding"];
 const BODILESS = new Set([204, 205, 304]);
 const DECODABLE_ENCODINGS = new Set(["gzip", "deflate", "br", "zstd", "identity"]);
@@ -136,12 +135,6 @@ const _parseHead = (head: string): { statusText: string; headers: Headers } => {
   return { statusText, headers };
 };
 
-const _failure = (reply: { code: number; message: string }, proxied: boolean): Error => {
-  const err = curlFailure(reply.code, reply.message, proxied);
-  if (reply.code === TIMEOUT_EXIT_CODE) err.name = "TimeoutError";
-  return err;
-};
-
 const _abortError = (signal: AbortSignal): Error =>
   signal.reason instanceof Error
     ? signal.reason
@@ -190,7 +183,7 @@ export const impersonateFetch: ImpersonateFetch = async (request) => {
     signal?.addEventListener("abort", onAbort, { once: true });
     live.postMessage(message);
   });
-  if (reply.type === "failed") throw _failure(reply, Boolean(request.proxyUrl));
+  if (reply.type === "failed") throw curlFailure(reply.code, reply.message, Boolean(request.proxyUrl));
   if (reply.type !== "done") throw new Error("impersonated request was cancelled");
   const { statusText, headers } = _parseHead(reply.head);
   const status = reply.status >= 200 && reply.status <= 599 ? reply.status : BAD_GATEWAY;
