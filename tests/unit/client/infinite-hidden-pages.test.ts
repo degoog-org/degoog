@@ -45,6 +45,14 @@ const result = (name: string, junk = false): ScoredResult => ({
   ...(junk ? { junk: true } : {}),
 });
 
+const _stream = (results: ScoredResult[]): Response => {
+  const timing = { name: "Beta", time: 1, resultCount: results.length };
+  const events = { "engine-result": { engine: "Beta", timing, results }, done: { totalTime: 1, engineTimings: [timing], relatedSearches: [] } };
+  return new Response(
+    Object.entries(events).map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join(""),
+  );
+};
+
 const titles = (): string[] => list.querySelectorAll("a.result-title").map((a) => a.textContent);
 const button = (label: string): FakeElement | undefined =>
   main.querySelectorAll("button").find((b) => b.textContent.includes(label));
@@ -79,10 +87,11 @@ beforeAll(async () => {
     if (url.includes("/api/settings/streaming")) return Response.json({ enabled: false, infiniteScroll: true });
     if (url.includes("/api/search/retry"))
       return Response.json({ results: [result("junk-1", true), result("good")], engineTimings: [], timing: { name: "Beta", time: 1, resultCount: 2 } });
-    if (!/\/api\/(search|command)($|\?)/.test(url)) return Response.json({ engines: [], defaults: {} });
+    if (!/\/api\/(search|command)(\/stream)?($|\?)/.test(url)) return Response.json({ engines: [], defaults: {} });
     const page = Number(init?.body ? JSON.parse(init.body).page : new URL(url, "http://localhost").searchParams.get("page"));
     asked.push(page);
-    return Response.json({ results: page > RUNAWAY ? [] : answer(page), engineTimings: [] });
+    const results = page > RUNAWAY ? [] : answer(page);
+    return url.includes("/stream") ? _stream(results) : Response.json({ results, engineTimings: [] });
   };
   const { fetchStreamingConfig } = await import("../../../src/client/utils/search/streaming/streaming-config");
   await fetchStreamingConfig();
@@ -149,6 +158,28 @@ describe("infinite scroll over pages with nothing to show", () => {
     await settle();
     expect(asked).toEqual([2, 3, 4, 5]);
     expect(titles()).toEqual(["good", "row-3"]);
+  });
+
+  test("pages that only repeat known results never stop normal scrolling", async () => {
+    state.hideJunkResults = false;
+    state.currentBangQuery = "";
+    answer = (page) => [result(page < 5 ? "good" : `new-${page}`)];
+    start([result("good")]);
+    await settle();
+    expect(asked.slice(0, 5)).toEqual([2, 3, 4, 5, 6]);
+    expect(titles().slice(0, 3)).toEqual(["good", "new-5", "new-6"]);
+  });
+
+  test("repeats after a hidden page count as nothing to show", async () => {
+    state.currentBangQuery = "";
+    answer = () => [result("good"), result("junk", true)];
+    start([result("good")]);
+    await settle();
+    expect(asked).toEqual([2, 3]);
+    button("load-more")?.dispatch("click");
+    await settle();
+    expect(asked).toEqual([2, 3, 4, 5]);
+    expect(button("junk-show")).toBeDefined();
   });
 
   test("a retry that finds the first visible result switches infinite scroll on", async () => {

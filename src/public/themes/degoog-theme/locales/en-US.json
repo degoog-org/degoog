@@ -90,7 +90,7 @@
     },
     "no-results": "No results found.",
     "junk-hidden": "All results here may be junk, so they are hidden. {show}",
-    "junk-more-hidden": "The next results may be junk too, so they are hidden. {more} · {show}",
+    "junk-more-hidden": "The next results may be junk, so they are hidden. {more} · {show}",
     "load-more": "Load more",
     "junk-show": "Show them anyway",
     "search-failed": "Search failed. Please try again.",

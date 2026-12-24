@@ -13,8 +13,6 @@ import {
 import { declaredPages } from "../../../utils/search/search-helpers";
 import { showJunk, visibleResults } from "../../../utils/search/junk/junk-results";
 import { JunkNotice } from "../../../utils/search/junk/junk-notice";
-import { NoticeButton } from "../../../utils/search/junk/notice-button";
-import { NoResults } from "../../../../shared/ui/components/feedback/no-results";
 import { focusResult } from "../../../utils/search/junk/junk-notice-render";
 import { hasMorePages } from "../../../utils/pagination/page-flow";
 import { fetchResultsPage } from "../../../utils/net/url";
@@ -31,8 +29,6 @@ const PULL_RATIOS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const LOAD_ROOT_MARGIN = "0px 0px 320px";
 const SKELETON_COUNT = 3;
 const MAX_EMPTY_PAGES = 2;
-
-const t = window.scopedT("themes/degoog");
 
 let observer: IntersectionObserver | null = null;
 let sentinel: HTMLElement | null = null;
@@ -65,34 +61,30 @@ export const teardownInfinite = (): void => {
 };
 
 function _countEmpty(results: ScoredResult[], startIndex: number): void {
+  if (results.length === 0 && hiddenFrom === null) return;
   if (visibleResults(results).length > 0) {
     emptyPages = 0;
     hiddenFrom = null;
     return;
   }
   emptyPages += 1;
-  if (results.length > 0) hiddenFrom ??= startIndex;
+  hiddenFrom ??= startIndex;
 }
 
 function _pause(): void {
-  const firstHidden = hiddenFrom;
+  const firstHidden = hiddenFrom ?? 0;
   teardownInfinite();
-  const onMore = (): void => setupInfinite(state.currentType);
+  const onMore = (): void => {
+    setupInfinite(state.currentType);
+    hiddenFrom = firstHidden;
+  };
   const onShow = (): void => {
     showJunk();
     renderResults(state.currentResults, { paginate: false });
     setupInfinite(state.currentType);
-    focusResult(firstHidden ?? 0);
+    focusResult(firstHidden);
   };
-  pauseNotice = _detached(
-    firstHidden === null ? (
-      <NoResults>
-        <NoticeButton label={t("search-templates.load-more")} onClick={onMore} />
-      </NoResults>
-    ) : (
-      <JunkNotice onShow={onShow} onMore={onMore} />
-    ),
-  );
+  pauseNotice = _detached(<JunkNotice onShow={onShow} onMore={onMore} />);
   if (pauseNotice) document.getElementById("results-list")?.after(pauseNotice);
 }
 
