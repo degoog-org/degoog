@@ -35,8 +35,6 @@ import { getBase } from "../../utils/net/base-url";
 import { buildSearchBody, buildSearchParams } from "../../utils/net/url";
 import { appendSearchAuthParams, searchAuthHeaders } from "../../utils/net/request";
 import { getEngines } from "../../utils/search/engines";
-import { visibleResults } from "../../utils/search/junk/junk-results";
-import { renderJunkNotice } from "../../utils/search/junk/junk-notice-render";
 import { prepareResultsUi } from "../../utils/search/actions/search-actions-render";
 
 const t = window.scopedT("themes/degoog");
@@ -212,13 +210,7 @@ function _renderTabResults(
     return;
   }
 
-  const visible = visibleResults(results);
-  if (visible.length === 0) {
-    renderJunkNotice(container, () => _renderTabResults(results, container));
-    return;
-  }
-
-  container.innerHTML = visible
+  container.innerHTML = results
     .map((r) => {
       const ctx = buildResultContext(r);
       ctx.link_target = "_blank";

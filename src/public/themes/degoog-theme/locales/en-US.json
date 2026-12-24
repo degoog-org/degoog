@@ -89,10 +89,6 @@
       "white": "White"
     },
     "no-results": "No results found.",
-    "junk-hidden": "All results here may be junk, so they are hidden. {show}",
-    "junk-more-hidden": "The next results may be junk, so they are hidden. {more} · {show}",
-    "load-more": "Load more",
-    "junk-show": "Show them anyway",
     "search-failed": "Search failed. Please try again.",
     "rate-limited": "Too many requests. Please wait a moment and try again.",
     "no-engines": "No search engines installed. {store} to browse and install some.",
@@ -125,7 +121,6 @@
       "saving-to-index": "Saving to your index",
       "insecure": "Insecure",
       "insecure-tooltip": "This site is served over an unencrypted HTTP connection.",
-      "junk-tooltip": "May be junk, it hardly matches your search.",
       "favicon-missing": "No favicon extension installed",
       "actions": {
         "menu-aria": "Domain actions",

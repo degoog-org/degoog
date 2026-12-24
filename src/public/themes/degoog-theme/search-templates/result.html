@@ -62,16 +62,6 @@
           >{{t:search-templates.result.insecure}}</span
         >
         {{/if insecure}}
-        {{#if junk}}
-        <span
-          class="result-junk degoog-result--junk"
-          data-tooltip="{{t:search-templates.result.junk-tooltip}}"
-          aria-label="{{t:search-templates.result.junk-tooltip}}"
-          role="img"
-          tabindex="0"
-          ><i class="fa-solid fa-circle-question" aria-hidden="true"></i
-        ></span>
-        {{/if junk}}
         {{#if show_actions}}
         <div
           id="result-actions-{{ index }}"

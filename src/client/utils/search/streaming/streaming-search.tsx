@@ -7,7 +7,7 @@ import {
   renderEngineStats,
   renderSidebar,
 } from "../../../modules/renderer/sidebar/render-sidebar";
-import { attachVideoPlayers, renderHiddenPage, renderPagination } from "../../../modules/renderer/render";
+import { attachVideoPlayers, renderPagination } from "../../../modules/renderer/render";
 import { streamImageGrid } from "../../../modules/renderer/media/render-media";
 import { announceSettled, RESULTS_READY } from "../../../modules/renderer/media/result-ranking";
 import { renderImgEngines } from "../../../modules/filters/image-filters";
@@ -21,7 +21,6 @@ import {
   type SearchResponse,
 } from "../../../../shared/search-types";
 import { getEngines } from "../engines";
-import { visibleResults } from "../junk/junk-results";
 import {
   abortGlancePanels,
   abortSlotFetch,
@@ -250,12 +249,11 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
     } else {
       currentResults = results;
       state.currentResults = currentResults;
-      const nothingToShow = results.length > 0 && visibleResults(results).length === 0;
-      if (firstResult && !nothingToShow) {
+      if (firstResult) {
         firstResult = false;
         if (resultsList) clear(resultsList);
       }
-      if (!firstResult) updateResults(resultsList, currentResults, renderedUrls);
+      updateResults(resultsList, currentResults, renderedUrls);
       if (resultsList) attachVideoPlayers(resultsList);
     }
 
@@ -348,8 +346,6 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
           t("search-templates.no-results")
         ));
       render(<NoResults>{body}</NoResults>, resultsList);
-    } else if (!isImageType && resultsList && visibleResults(currentResults).length === 0) {
-      renderHiddenPage(resultsList, { paginate: !infiniteScrollOn() });
     }
 
     if (resultsList) attachVideoPlayers(resultsList);

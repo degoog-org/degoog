@@ -592,14 +592,4 @@ describe("/api/tab-search privacy parity with normal search", () => {
     expect(r.url).toBe("https://solo.test/x?k=1");
     expect(r.title).toBe("solo");
   });
-
-  test("a plugin tab cannot call its own results junk", async () => {
-    const claimed = { ...makeResult("Solo", 1), junk: true };
-    harness({
-      tab: { id: "solo-tab", name: "Solo", executeSearch: async () => ({ results: [claimed] }) },
-    });
-    const [r] = (await body(await call("?tab=solo-tab&q=parity7"))).results;
-    expect(r.title).toBe("Solo 1");
-    expect("junk" in r).toBe(false);
-  });
 });

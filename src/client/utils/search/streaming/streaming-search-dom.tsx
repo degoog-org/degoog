@@ -12,7 +12,6 @@ import {
   buildResultContext,
   hydrateFavicons,
 } from "../../../modules/renderer/render";
-import { visibleResults } from "../junk/junk-results";
 import { engineCount } from "../engine-stats/engine-failure";
 import { originSlot, paintOrigins } from "../engine-stats/engine-origins";
 import { PANEL_LAYOUT_BREAKPOINT } from "../../../modules/renderer/media/render-media";
@@ -33,7 +32,6 @@ const _fingerprint = (r: ScoredResult): string =>
     r.favicon ?? "",
     r.duration ?? "",
     !!r.insecure,
-    !!r.junk,
   ]);
 
 export function renderResultEl(
@@ -55,12 +53,10 @@ export function renderResultEl(
 
 export function updateResults(
   container: HTMLElement | null,
-  found: ScoredResult[],
+  results: ScoredResult[],
   renderedUrls: Set<string>,
 ): void {
   if (!container) return;
-
-  const results = visibleResults(found);
 
   const existingEls = new Map<string, HTMLElement>();
   container.querySelectorAll<HTMLElement>("[data-result-url]").forEach((el) => {
@@ -119,12 +115,11 @@ const _inPageOrder = (container: HTMLElement, rows: HTMLElement[]): boolean => {
 
 export function updatePageRows(
   container: HTMLElement | null,
-  found: ScoredResult[],
+  results: ScoredResult[],
   page: number,
   startIndex: number,
 ): void {
   if (!container) return;
-  const results = visibleResults(found);
   const tag = String(page);
   const mine = (Array.from(container.children) as HTMLElement[]).filter(
     (el) => el.dataset.streamPage === tag,

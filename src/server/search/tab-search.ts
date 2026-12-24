@@ -12,7 +12,6 @@ import { logger } from "../utils/logger";
 import { isDisabled } from "../utils/settings/plugin-settings";
 import { handleSearch } from "./handlers";
 import type { RunOptions } from "./index";
-import { clearJunk } from "./junk";
 import { scoreResults } from "./scoring";
 
 const FALLBACK_TAB_PAGES = 10;
@@ -113,7 +112,7 @@ export async function handleTabSearch({
         resultCount: result.results.length,
       });
       tabResults = signResultThumbnails(
-        clearJunk(await applyDomainRules(scoreResults([{ results: result.results }]))),
+        await applyDomainRules(scoreResults([{ results: result.results }])),
       );
       if (result.totalPages && result.totalPages > totalPages)
         totalPages = result.totalPages;

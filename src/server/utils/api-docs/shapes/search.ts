@@ -93,7 +93,6 @@ const RESULT = shape({
   score: decimal(),
   sources: list(text()),
   favicon: text(),
-  junk: flag("junk"),
 });
 
 const ENGINE_TIMING = shape({

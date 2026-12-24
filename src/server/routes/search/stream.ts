@@ -41,7 +41,6 @@ import { applyRateLimit } from "../../utils/security/rate-limit";
 import { isRefusal } from "../../utils/security/sentinel";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
-import { markLikelyJunk } from "../../search/junk";
 import { guardApiKey } from "../../utils/security/api-key-guard";
 import { applyMergedDomainRules, rewriteEngineRuns } from "../../search/domain-rules";
 import { signResultThumbnails } from "../../utils/net/proxy-sign";
@@ -145,15 +144,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
       const merged = (): Promise<ScoredResult[]> => {
         const scored = scoreResults([...allRawResults, ...[...partialRuns.values()].flat()]);
         const next = mergeQueue.then(async () =>
-          signResultThumbnails(
-            tagIndexRelation(
-              markLikelyJunk(await applyMergedDomainRules(scored), {
-                query,
-                type,
-                hasImage: !!inputs.image,
-              }),
-            ),
-          ),
+          signResultThumbnails(tagIndexRelation(await applyMergedDomainRules(scored))),
         );
         mergeQueue = next.catch(() => undefined);
         return next;

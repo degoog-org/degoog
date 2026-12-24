@@ -5,7 +5,6 @@ import { signResultThumbnails } from "../utils/net/proxy-sign";
 import { applyMergedDomainRules, rewriteEngineRuns } from "./domain-rules";
 import { resolveSearchOverrides } from "./overrides";
 import { recordIndexBasis } from "./indexing";
-import { markLikelyJunk } from "./junk";
 import { getInstanceSettings } from "../utils/settings/server-settings";
 import { asBoolean } from "../utils/settings/plugin-settings";
 import { tagIndexRelation } from "../indexer/store/record";
@@ -112,10 +111,7 @@ export async function handleSearch(params: SearchParams, runOpts: RunOptions = {
     ...response,
     ...imageQueryFields(inputs, outcome),
     results: signResultThumbnails(
-      tagIndexRelation(
-        markLikelyJunk(displayResults, { query, type, hasImage: !!inputs.image }),
-        new Set(indexedUrls),
-      ),
+      tagIndexRelation(displayResults, new Set(indexedUrls)),
     ),
   };
 }
@@ -252,10 +248,7 @@ export async function handleRetry(
       retriedPages,
     ]),
     results: signResultThumbnails(
-      tagIndexRelation(
-        markLikelyJunk(displayMerged, { query, type, hasImage: !!inputs.image }),
-        new Set(indexedUrls),
-      ),
+      tagIndexRelation(displayMerged, new Set(indexedUrls)),
     ),
   };
 }

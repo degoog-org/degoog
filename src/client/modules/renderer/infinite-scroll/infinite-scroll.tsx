@@ -11,14 +11,11 @@ import {
   type SearchResponse,
 } from "../../../../shared/search-types";
 import { declaredPages } from "../../../utils/search/search-helpers";
-import { showJunk, visibleResults } from "../../../utils/search/junk/junk-results";
-import { JunkNotice } from "../../../utils/search/junk/junk-notice";
-import { focusResult } from "../../../utils/search/junk/junk-notice-render";
 import { hasMorePages } from "../../../utils/pagination/page-flow";
 import { fetchResultsPage } from "../../../utils/net/url";
 import { mergeEngineTimings } from "../../../utils/search/engine-stats/engine-stats";
 import { renderEngineStats } from "../sidebar/render-sidebar";
-import { appendResults, renderResults } from "../render";
+import { appendResults } from "../render";
 import { canStreamPages } from "../../../utils/search/streaming/stream-request";
 import {
   streamAppendPage,
@@ -28,15 +25,11 @@ import {
 const PULL_RATIOS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const LOAD_ROOT_MARGIN = "0px 0px 320px";
 const SKELETON_COUNT = 3;
-const MAX_EMPTY_PAGES = 2;
 
 let observer: IntersectionObserver | null = null;
 let sentinel: HTMLElement | null = null;
 let loading = false;
 let exhausted = false;
-let pauseNotice: Element | null = null;
-let emptyPages = 0;
-let hiddenFrom: number | null = null;
 
 const _detached = (node: JSX.Element): Element | null => {
   const wrapper = document.createElement("div");
@@ -52,41 +45,9 @@ export const teardownInfinite = (): void => {
   observer = null;
   sentinel?.remove();
   sentinel = null;
-  pauseNotice?.remove();
-  pauseNotice = null;
-  emptyPages = 0;
-  hiddenFrom = null;
   loading = false;
   exhausted = false;
 };
-
-function _countEmpty(results: ScoredResult[], startIndex: number): void {
-  if (results.length === 0 && hiddenFrom === null) return;
-  if (visibleResults(results).length > 0) {
-    emptyPages = 0;
-    hiddenFrom = null;
-    return;
-  }
-  emptyPages += 1;
-  hiddenFrom ??= startIndex;
-}
-
-function _pause(): void {
-  const firstHidden = hiddenFrom ?? 0;
-  teardownInfinite();
-  const onMore = (): void => {
-    setupInfinite(state.currentType);
-    hiddenFrom = firstHidden;
-  };
-  const onShow = (): void => {
-    showJunk();
-    renderResults(state.currentResults, { paginate: false });
-    setupInfinite(state.currentType);
-    focusResult(firstHidden);
-  };
-  pauseNotice = _detached(<JunkNotice onShow={onShow} onMore={onMore} />);
-  if (pauseNotice) document.getElementById("results-list")?.after(pauseNotice);
-}
 
 const _setPull = (ratio: number): void => {
   sentinel?.style.setProperty("--degoog-pull", ratio.toFixed(3));
@@ -199,14 +160,8 @@ const _applyPage = async (
 
     if (!data?.rendered) appendResults(results, startIndex);
     _syncHistory();
-    if (!_hasMorePages()) {
-      teardownInfinite();
-      return true;
-    }
-    _countEmpty(results, startIndex);
-    if (emptyPages < MAX_EMPTY_PAGES) return true;
-    _pause();
-    return false;
+    if (!_hasMorePages()) teardownInfinite();
+    return true;
   } catch (err) {
     console.warn("[infinite-scroll] next page failed", err);
     if (!isCurrentSearch(seq)) return false;
@@ -255,7 +210,7 @@ export const setupInfinite = (type: string): void => {
   if (isImageSearchType(type)) return;
 
   const container = document.getElementById("results-list");
-  if (!container || visibleResults(state.currentResults).length === 0) return;
+  if (!container || state.currentResults.length === 0) return;
   if (!_hasMorePages()) return;
 
   const sentinelEl = _detached(<InfiniteSentinel />);
@@ -277,5 +232,5 @@ export const setupInfinite = (type: string): void => {
 
 export const armInfinite = (type: string, restorePage: number): void => {
   setupInfinite(type);
-  if (sentinel && restorePage > 1) void restoreInfinitePages(restorePage);
+  if (restorePage > 1) void restoreInfinitePages(restorePage);
 };

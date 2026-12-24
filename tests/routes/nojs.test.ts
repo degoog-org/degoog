@@ -529,16 +529,6 @@ describe("nojs results layout matches the real page", () => {
     expect(html).not.toContain("result-actions-menu");
   });
 
-  test("only a result marked as junk carries the hint, with a text for screen readers", async () => {
-    harness({
-      settings: enabled(),
-      results: [makeResult(), makeResult({ url: "https://example.test/two", junk: true })],
-    });
-    const html = await text("/nojs/search?q=hello");
-    expect(html.match(/degoog-result--junk/g)).toHaveLength(1);
-    expect(html).toContain('aria-label="May be junk');
-  });
-
   test("with no favicon provider the card shows the placeholder and never asks the proxy", async () => {
     fakeFaviconProviders(false);
     harness({

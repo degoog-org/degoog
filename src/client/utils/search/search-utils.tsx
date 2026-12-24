@@ -1,4 +1,3 @@
-import { visibleResults } from "./junk/junk-results";
 import { CommandGlance } from "./command-glance";
 import {
   orderedChildren,
@@ -148,8 +147,7 @@ export async function streamGlancePanels(
   results?: ScoredResult[],
 ): Promise<void> {
   abortGlancePanels();
-  const visible = results && visibleResults(results);
-  if (visible?.length === 0) {
+  if (results !== undefined && results.length === 0) {
     const glanceEl = _glanceBox();
     if (glanceEl) clear(glanceEl);
     return;
@@ -160,7 +158,7 @@ export async function streamGlancePanels(
   const placed = new Set<Element>();
   const live = (): boolean =>
     isCurrentSearch(seq) && !_skipSlotPanels(state.currentType);
-  await _readSlotStream(GLANCE_PATH, query, visible, controller.signal, {
+  await _readSlotStream(GLANCE_PATH, query, results, controller.signal, {
     onPanel: (panel) => {
       if (live()) _placeGlancePanel(panel, placed);
     },
@@ -169,7 +167,7 @@ export async function streamGlancePanels(
     },
   });
   if (controller.signal.aborted || !live()) return;
-  if (visible !== undefined) _sweepGlance(placed);
+  if (results !== undefined) _sweepGlance(placed);
 }
 
 function _placeStreamedPanel(panel: OrderedSlotPanel): void {
@@ -192,8 +190,7 @@ export async function streamSlotPanels(
     slotsAbortController = new AbortController();
   }
   const seq = state.searchSeq;
-  const visible = results && visibleResults(results);
-  await _readSlotStream(SLOTS_PATH, query, visible, slotsAbortController.signal, {
+  await _readSlotStream(SLOTS_PATH, query, results, slotsAbortController.signal, {
     onPanel: (panel) => {
       if (!isCurrentSearch(seq) || _skipSlotPanels(state.currentType)) return;
       _placeStreamedPanel(panel);

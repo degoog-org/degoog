@@ -10,7 +10,6 @@ import { feedSearchStream } from "./stream-feed";
 import type { StreamingTiming } from "../../../../shared/streams/search-stream";
 import { openSearchStream, streamsProgressively } from "./stream-request";
 import { claimStream, isActiveStream, releaseStream } from "./active-stream";
-import { visibleResults } from "../junk/junk-results";
 import { shownKeys, unseenRows } from "./page-rows";
 
 export interface AppendedPage {
@@ -62,7 +61,7 @@ export async function streamAppendPage(
         fetched = frame.length;
         rows = unseenRows(frame, shown);
         updatePageRows(container, rows, page, startIndex);
-        if (firstRows && visibleResults(rows).length > 0) {
+        if (firstRows && rows.length > 0) {
           firstRows = false;
           onFirstRows();
         }

@@ -88,7 +88,6 @@
   }
 
   &--url-row {
-    position: relative;
     display: flex;
     align-items: center;
     gap: $space-2;
@@ -110,32 +109,6 @@
     color: var(--text-secondary);
     font-size: $font-size-xs;
     cursor: help;
-  }
-
-  &--junk {
-    @include flex-center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin: 0 (-$space-1);
-    flex-shrink: 0;
-    color: var(--text-secondary);
-    font-size: $font-size-small;
-    cursor: help;
-
-    &[data-tooltip]::after {
-      line-height: 1.4;
-    }
-
-    @media (max-width: 767px) {
-      &[data-tooltip] {
-        position: static;
-      }
-
-      &[data-tooltip]::after {
-        left: 0;
-        transform: none;
-      }
-    }
   }
 
   &--cite {

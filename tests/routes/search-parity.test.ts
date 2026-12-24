@@ -141,7 +141,6 @@ const shape = (results: ScoredResult[]) =>
     thumbnail: r.thumbnail,
     imageUrl: r.imageUrl,
     idx: (r as { idx?: string }).idx,
-    junk: r.junk,
   }));
 
 const overlapping = (): EngineEntry[] => [
@@ -211,53 +210,5 @@ describe("page one over SSE and later pages over JSON agree", () => {
     expect(stream.totalPages).toBeUndefined();
     expect(json.totalPages).toBeUndefined();
     expect(shape(json.results)).toEqual(shape(stream.results));
-  });
-
-  test("likely junk is marked the same way, and only the last event decides", async () => {
-    const snippet = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
-    const pageOf = (name: string, title: string, count: number): SearchResult[] =>
-      Array.from({ length: count }, (_u, i) =>
-        result(name, `https://${name.toLowerCase()}.test/${i}`, { title: `${title} ${i}`, snippet }),
-      );
-    const late = (name: string, ms: number, results: SearchResult[]): EngineEntry => {
-      const entry = engine(name, 1, []);
-      entry.instance.executeSearch = async () => {
-        await Bun.sleep(ms);
-        return results;
-      };
-      return entry;
-    };
-    const titles = ["Recycle news", "Recycling guide", "Recycle centres", "Recycled art", "Recycling week", "Recycle bins"];
-    const offTopic = pageOf("Alpha", "", 6).map((r, i) => ({ ...r, title: titles[i] }));
-    harness([
-      engine("Alpha", 1, offTopic),
-      late("Beta", 30, pageOf("Beta", "Recycle an old camera battery", 5)),
-      late("Gamma", 90, [{ ...offTopic[0], source: "Gamma" }]),
-    ]);
-    const junkUrls = (results: ScoredResult[]): string[] =>
-      results.filter((r) => r.junk).map((r) => r.url);
-
-    for (const page of [1, 2]) {
-      const qs = `q=${encodeURIComponent("recycle old camera battery")}&page=${page}`;
-      const router = (await import("../../src/server/routes/search/stream")).default;
-      const events = (
-        await readEvents(await router.request(`http://localhost/api/search/stream?${qs}`))
-      ).filter((e) => e.event === "engine-result");
-      const [alone, compared, last] = events.map((e) => e.data.results as ScoredResult[]);
-      const json = await viaJson(qs);
-      const byUrl = (results: ScoredResult[]) =>
-        shape(results).sort((a, b) => a.url.localeCompare(b.url));
-
-      expect(junkUrls(alone)).toEqual([]);
-      expect(junkUrls(compared).sort()).toEqual(offTopic.map((r) => r.url));
-      expect(junkUrls(last).sort()).toEqual(offTopic.slice(1).map((r) => r.url));
-      expect(byUrl(json.results)).toEqual(byUrl(last));
-
-      const search = (await import("../../src/server/routes/search/index")).default;
-      const retried = (await (
-        await search.request(`http://localhost/api/search/retry?${qs}&engine=alpha-engine`)
-      ).json()) as { results: ScoredResult[] };
-      expect(junkUrls(retried.results).sort()).toEqual(junkUrls(last).sort());
-    }
   });
 });

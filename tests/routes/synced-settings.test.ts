@@ -57,11 +57,6 @@ describe("utils/synced-settings", () => {
     expect(await writeSyncedDefaults({ search_region: true })).toEqual({});
   });
 
-  test("an instance can publish hiding junk results as a default", async () => {
-    expect(await writeSyncedDefaults({ hide_junk_results: true })).toEqual({ hide_junk_results: true });
-    expect(await writeSyncedDefaults({ hide_junk_results: "yes" })).toEqual({});
-  });
-
   test("read recovers from a corrupt syncedDefaults value", async () => {
     await updateInstanceSettings({ syncedDefaults: "{not json" });
     clearServerSettingsCache();

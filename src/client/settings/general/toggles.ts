@@ -8,7 +8,6 @@ import {
   CENTERED_MODE,
   HIDE_URL_PARAMS,
   SHOW_RESULT_DATES,
-  HIDE_JUNK_RESULTS,
   SHOW_LOGOS,
 } from "../../constants";
 
@@ -35,7 +34,6 @@ export const RESULT_CHECKS: PrefCheck[] = [
   { id: "display-related-queries", labelKey: `${KEY}.related-queries` },
   { id: "display-engine-performance", labelKey: `${KEY}.engine-performance` },
   { id: "settings-show-result-dates", labelKey: `${KEY}.show-result-dates`, descKey: `${KEY}.show-result-dates-desc` },
-  { id: "settings-hide-junk-results", labelKey: `${KEY}.hide-junk-results`, descKey: `${KEY}.hide-junk-results-desc` },
   { id: "settings-inline-gif-playback", labelKey: `${KEY}.inline-gif-playback` },
   { id: "settings-hide-url-params", labelKey: `${KEY}.hide-url-params` },
 ];
@@ -60,6 +58,5 @@ export const PREF_TOGGLES: {
   { id: "settings-centered-mode", key: CENTERED_MODE, defaultVal: false },
   { id: "settings-hide-url-params", key: HIDE_URL_PARAMS, defaultVal: false },
   { id: "settings-show-result-dates", key: SHOW_RESULT_DATES, defaultVal: true },
-  { id: "settings-hide-junk-results", key: HIDE_JUNK_RESULTS, defaultVal: false },
   { id: "settings-show-logos", key: SHOW_LOGOS, defaultVal: true },
 ];

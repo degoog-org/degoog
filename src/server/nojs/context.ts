@@ -70,7 +70,6 @@ export const buildResultContext = (
     link_target: "_self",
     link_rel: "noopener noreferrer",
     insecure: !!result.insecure,
-    junk: !!result.junk,
     show_actions: false,
     action_block: false,
     action_replace: false,

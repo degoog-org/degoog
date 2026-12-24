@@ -46,32 +46,6 @@ export class FakeText extends FakeNode {
   }
 }
 
-interface FakeClassList {
-  add: (name: string) => void;
-  remove: (name: string) => void;
-}
-
-const _dataAttribute = (key: string): string =>
-  `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
-
-const _datasetOf = (el: FakeElement): Record<string, string> =>
-  new Proxy({} as Record<string, string>, {
-    get: (_, key: string) => el.attributes.get(_dataAttribute(key)),
-    set: (_, key: string, value: string) => {
-      el.attributes.set(_dataAttribute(key), value);
-      return true;
-    },
-  });
-
-const _classListOf = (el: FakeElement): FakeClassList => {
-  const names = (): string[] => (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
-  const without = (name: string): string[] => names().filter((n) => n !== name);
-  return {
-    add: (name) => el.setAttribute("class", [...without(name), name].join(" ")),
-    remove: (name) => el.setAttribute("class", without(name).join(" ")),
-  };
-};
-
 export class FakeElement extends FakeNode {
   tagName: string;
   localName: string;
@@ -79,8 +53,6 @@ export class FakeElement extends FakeNode {
   attributes = new Map<string, string>();
   listeners: Array<{ type: string; fn: (event: unknown) => void }> = [];
   content?: FakeElement;
-  dataset: Record<string, string> = _datasetOf(this);
-  classList: FakeClassList = _classListOf(this);
 
   constructor(tag: string, namespaceURI?: string) {
     super();
@@ -127,51 +99,6 @@ export class FakeElement extends FakeNode {
     for (const listener of [...this.listeners]) {
       if (listener.type === type) listener.fn(event);
     }
-  }
-
-  get textContent(): string {
-    return this.childNodes
-      .map((n) => (n instanceof FakeText ? n.nodeValue : n instanceof FakeElement ? n.textContent : ""))
-      .join("");
-  }
-
-  remove(): void {
-    this.parentNode?.removeChild(this);
-  }
-
-  focus(): void {}
-
-  after(node: FakeNode): void {
-    this.parentNode?.insertBefore(node, this.nextSibling);
-  }
-
-  insertAdjacentHTML(_position: "beforeend", html: string): void {
-    for (const node of parseHtml(html)) this.appendChild(node);
-  }
-
-  replaceChild(next: FakeNode, old: FakeNode): FakeNode {
-    this.insertBefore(next, old);
-    return this.removeChild(old);
-  }
-
-  replaceWith(next: FakeNode): void {
-    this.parentNode?.replaceChild(next, this);
-  }
-
-  querySelectorAll(selector: string): FakeElement[] {
-    const [, tag, attr, name] = /^([\w-]*)(?:\[([\w-]+)\]|\.([\w-]+))?/.exec(selector) ?? [];
-    const matches = (el: FakeElement): boolean =>
-      (!tag || el.tagName === tag) &&
-      (!attr || el.attributes.has(attr)) &&
-      (!name || (el.getAttribute("class") ?? "").split(/\s+/).includes(name));
-    return this.children.flatMap((el) => [
-      ...(matches(el) ? [el] : []),
-      ...el.querySelectorAll(selector),
-    ]);
-  }
-
-  querySelector(selector: string): FakeElement | null {
-    return this.querySelectorAll(selector)[0] ?? null;
   }
 
   replaceChildren(...nodes: FakeNode[]): void {

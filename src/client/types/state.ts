@@ -30,8 +30,6 @@ export interface AppState {
   stickySidebar: boolean;
   hideUrlParams: boolean;
   showResultDates: boolean;
-  hideJunkResults: boolean;
-  junkShownSeq: number | null;
   isInitialLoad: boolean;
   imageFilter: ImageFilter;
   searchSeq: number;
