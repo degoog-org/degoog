@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdir, rm, writeFile } from "fs/promises";
+import { mkdir, rm, utimes, writeFile } from "fs/promises";
 import { join } from "path";
 import { initThemes, setActiveTheme } from "../../src/server/extensions/themes/registry";
 import pluginAssetsRouter from "../../src/server/routes/extensions/plugin-assets";
@@ -78,6 +78,20 @@ describe("asset versions", () => {
     await writeFile(THEME_SCRIPT, "two(); again();");
     expect(await linkedVersion()).not.toBe(before);
     expect(await cacheControl(`/themes/${THEME_ID}/theme.js?v=${before}`)).toBe("no-cache");
+  });
+
+  test("hidden scripts and edits that keep the size and date count too", async () => {
+    const hidden = join(THEME_DIR, ".assets", "hidden.js");
+    const date = new Date(0);
+    const before = await linkedVersion();
+    await mkdir(join(THEME_DIR, ".assets"));
+    await writeFile(hidden, "one();");
+    await utimes(hidden, date, date);
+    const added = await linkedVersion();
+    expect(added).not.toBe(before);
+    await writeFile(hidden, "two();");
+    await utimes(hidden, date, date);
+    expect(await linkedVersion()).not.toBe(added);
   });
 
   test("editing a plugin script stops the old version from being kept", async () => {
