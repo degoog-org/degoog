@@ -1,6 +1,5 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
-import pkg from "../../../../package.json";
 import { getAllCommandTranslators } from "../../extensions/commands/registry";
 import { getAllEngineTranslators } from "../../extensions/engines/loader";
 import { getAllMiddlewareTranslators } from "../../extensions/middleware/registry";
@@ -18,7 +17,9 @@ import {
   getEnabledPluginCss,
   getPluginScriptFolders,
   getPluginSettingsIds,
+  PLUGIN_SCRIPT,
 } from "../../utils/extension-support/plugin-assets";
+import { assetVersion, fillVersions, pluginScriptVersion } from "../../utils/net/asset-version";
 import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
@@ -101,7 +102,6 @@ export async function getTranslator(
 }
 
 async function pluginAssetsPlaceholder(): Promise<string> {
-  const v = pkg.version;
   const parts: string[] = [];
   const css = await getEnabledPluginCss();
   if (css)
@@ -118,8 +118,10 @@ async function pluginAssetsPlaceholder(): Promise<string> {
       }
     }
     if (disabled) continue;
+    const version = await pluginScriptVersion(folder);
+    if (!version) continue;
     parts.push(
-      `<script type="module" src="/plugins/${folder}/script.js?v=${v}"><\/script>`,
+      `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
   return parts.join("\n  ");
@@ -159,7 +161,7 @@ export async function applyPagePlaceholders(
   }
 
   const clientTranslations = compileLexicons(entries, resolvedLocale);
-  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${pkg.version}"></script>`;
+  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion()}"></script>`;
 
   let result = subFirst(html, "__LANG_ATTR__", resolvedLocale);
   result = subFirst(result, "__THEME_CSS__", await themeCssLink());
@@ -177,7 +179,7 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
-  result = result.replaceAll("__APP_VERSION__", pkg.version);
+  result = await fillVersions(result);
 
   const pageSettings = await getInstanceSettings();
   const anyApiKeyEnabled =
@@ -224,7 +226,7 @@ export async function applyPagePlaceholders(
 
   result = beforeHeadEnd(
     result,
-    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${pkg.version}">`,
+    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${await assetVersion()}">`,
   );
 
   if (await cssCheckOn()) {

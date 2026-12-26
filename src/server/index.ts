@@ -8,6 +8,7 @@ import pkg from "../../package.json";
 import { getBasePath } from "./utils/net/base-url";
 import { trimSlash } from "./utils/net/trailing-slash";
 import { getLocale } from "./utils/net/hono";
+import { assetCacheControl } from "./utils/net/asset-version";
 import { initPlugins } from "./extensions/commands/registry";
 import { initUovadipasquas } from "./extensions/uovadipasqua/registry";
 import { initEngines } from "./extensions/engines/loader";
@@ -76,9 +77,14 @@ app.use("*", async (c, next) => {
   for (const [name, value] of Object.entries(policy)) c.res.headers.set(name, value);
 });
 
-app.use(`${BASE_PATH}/public/*.js`, async (c, next) => {
+app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
-  c.res.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  const type = c.res.headers.get("content-type") ?? "";
+  if (!c.res.ok || type.includes("text/html")) return;
+  c.res.headers.set(
+    "Cache-Control",
+    await assetCacheControl(c.req.path, c.req.query("v")),
+  );
 });
 app.use(
   `${BASE_PATH}/public/*`,
