@@ -1,4 +1,5 @@
 import { getEngineDefaultTransport } from "../extensions/engines/catalog";
+import { safeToLog } from "../extensions/known-secrets";
 import { resolveTransport } from "../extensions/transports/registry";
 import { logger } from "../utils/logger";
 import { parseOutgoingTransport } from "../utils/net/outgoing";
@@ -27,7 +28,7 @@ export const engineHandlesChallenges = async (
     const settings = engineSettingsId ? await getSettings(engineSettingsId) : {};
     return transportHandlesChallenges(pickEngineTransport(engineSettingsId, settings));
   } catch (err) {
-    logger.debug("engine", "could not tell whether the transport handles challenges", err);
+    logger.debug("engine", "could not tell whether the transport handles challenges", await safeToLog(err));
     return false;
   }
 };
