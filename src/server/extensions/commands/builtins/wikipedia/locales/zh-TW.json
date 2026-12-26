@@ -1,0 +1,7 @@
+{
+  "wikipedia": {
+    "name": "Wikipedia",
+    "description": "當搜尋詞匹配到條目時，在側邊欄顯示 Wikipedia 摘要卡片。",
+    "view-on-wikipedia": "在 Wikipedia 檢視 ↗"
+  }
+}

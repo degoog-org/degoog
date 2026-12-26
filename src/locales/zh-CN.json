@@ -1,0 +1,1627 @@
+{
+  "settings-page": {
+    "meta": {
+      "title": "设置 · degoog",
+      "description": "degoog 搜索设置。"
+    },
+    "back": "返回",
+    "page-title": "设置",
+    "nav": {
+      "aria-section": "设置分区",
+      "aria-sections": "设置分区",
+      "general": "通用",
+      "server": "服务器",
+      "engines": "引擎",
+      "plugins": "插件",
+      "transports": "传输",
+      "autocomplete": "自动补全",
+      "favicon": "Favicon",
+      "themes": "主题",
+      "store": "商店",
+      "indexer": "索引器",
+      "shortcuts": "快捷键",
+      "api": "API 试验台"
+    },
+    "tab-search": {
+      "placeholder": "搜索设置...",
+      "no-results": "无结果"
+    },
+    "appearance": {
+      "heading": "外观",
+      "theme-label": "主题"
+    },
+    "theme": {
+      "system": "系统默认",
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "search-options": {
+      "open-new-tab": "在新标签页中打开结果链接",
+      "engine-performance": "显示引擎性能",
+      "related-queries": "显示相关搜索",
+      "inline-gif-playback": "在图片结果中禁用 GIF 动画",
+      "post-method": "搜索使用 POST 方法",
+      "sticky-sidebar": "滚动时固定结果侧边栏",
+      "show-logos": "显示 Dedoodle 涂鸦",
+      "show-logos-desc": "在特殊的日子里，把 degoog 的标志换成社区绘制的版本。",
+      "centered-mode": "搜索结果居中",
+      "hide-url-params": "隐藏结果 URL 中的查询参数",
+      "show-result-dates": "显示发布日期",
+      "engine-origins": "引擎徽标",
+      "engine-origins-instance-default": "实例默认",
+      "engine-origins-favicon": "引擎 favicon",
+      "engine-origins-provenance": "引擎的来源",
+      "engine-origins-off": "隐藏",
+      "region": "地区",
+      "region-none": "无地区",
+      "results-heading": "结果",
+      "searching-heading": "搜索中",
+      "engine-origins-desc": "结果侧边栏中每个引擎旁边的图标。",
+      "region-desc": "支持该功能的引擎会优先返回本地结果。",
+      "show-result-dates-desc": "仅在引擎提供发布日期时显示。",
+      "post-method-desc": "会关闭流式返回，两者不能同时使用。"
+    },
+    "sync": {
+      "heading": "实例默认值",
+      "desc": "把本浏览器的设置作为初始默认值。访客自己的修改仍然优先。",
+      "save-button": "把当前设置保存为默认值",
+      "saved": "默认值已保存",
+      "reset-button": "重置为实例默认值",
+      "reset-confirm": "这会清除本浏览器中保存的设置，并恢复实例默认值。是否继续？",
+      "reset-heading": "重置设置",
+      "reset-desc": "在本浏览器上恢复实例默认值。你在本地做过的任何修改都会被覆盖。",
+      "label": "新访客的默认值",
+      "reset-label": "重置本浏览器"
+    },
+    "install": {
+      "heading": "安装应用",
+      "desc": "把 Degoog 添加到主屏幕。需要 HTTPS 和受支持的浏览器。",
+      "prompt-button": "显示安装提示"
+    },
+    "update-check": {
+      "new-desc": "有新版本可用。",
+      "check-now-button": "立即检查",
+      "open-link-button": "查看发布说明",
+      "last-checked": "上次检查",
+      "unknown": "未知",
+      "never": "从未",
+      "version": "版本 {version}",
+      "newest": "最新版本为"
+    },
+    "server": {
+      "config": {
+        "heading": "预设与备份",
+        "desc": "套用常见配置，或把这台实例迁移到别处。"
+      },
+      "backup": {
+        "desc": "包含所有服务器设置、访客默认值、别名、快捷键、仓库和商店扩展。请像对待密码一样对待它。",
+        "export-button": "下载备份",
+        "exporting": "准备中...",
+        "exported": "备份已下载",
+        "export-failed": "导出失败",
+        "export-too-large": "你的设置太大，放不进一个备份文件，具体超出多少请看服务器日志",
+        "import-choose": "选择备份",
+        "import-drop": "或将 .json 文件拖到此处",
+        "import-button": "恢复",
+        "import-confirm": "这会覆盖备份中列出的服务器设置，克隆其中提到的任何仓库，安装其中列出的扩展，并写回其快捷键代码，而这些代码随后会在本服务器上运行。然后会重新加载本页面。克隆可能需要一段时间。无法撤销。",
+        "importing": "恢复中...",
+        "imported": "已恢复 {count} 项设置",
+        "imported-extensions": "已恢复 {count} 项设置、{repos} 个仓库和 {extensions} 个扩展",
+        "imported-partial": "已恢复 {count} 项设置，但有 {failed} 项没有恢复成功，具体是哪些请看服务器日志",
+        "imported-reloading": "设置已恢复，正在重新加载...",
+        "import-invalid": "该文件不是 Degoog 设置备份",
+        "import-empty": "该备份里没有这个版本能识别的任何内容",
+        "import-too-large": "该备份超出了本实例可接受的大小",
+        "import-failed": "导入失败",
+        "export-label": "下载备份",
+        "import-label": "恢复备份",
+        "import-desc": "会覆盖文件里列出的内容并安装其中的扩展。无法撤销。你手动复制到 data/ 的扩展不包含在内。"
+      },
+      "presets": {
+        "desc": "会覆盖它列出的设置。环境变量和你自己的列表保持不变。",
+        "select-label": "预设",
+        "select-placeholder": "选择预设",
+        "warnings-heading": "应用前须知",
+        "changes-heading": "此预设将修改的设置",
+        "apply": "应用预设",
+        "applying": "应用中...",
+        "applied": "预设已应用",
+        "apply-failed": "预设应用失败",
+        "no-changes": "已经一致，无需更改。",
+        "value-on": "开",
+        "value-off": "关",
+        "value-empty": "空",
+        "change-row": "{field}：{current} -> {next}",
+        "personal-local": {
+          "label": "个人 / 仅本地",
+          "desc": "一个人在局域网或家庭实验室里用。图方便胜过过度防备，因为你信任这个网络。"
+        },
+        "private-team": {
+          "label": "家庭 / 半宽松",
+          "desc": "少数几个你信任的人，躲在认证、VPN 或私有反向代理后面。"
+        },
+        "public-web": {
+          "label": "公开网络实例",
+          "desc": "开启流式返回、蜜罐和速率限制的公开实例，不至于立刻被打垮。"
+        },
+        "hardened-public": {
+          "label": "加固的公开实例",
+          "desc": "暴露在公网上，且预期会有人滥用。更严格的限制，API 密钥开启。"
+        },
+        "indexer-discovery": {
+          "label": "索引器 / 发现模式",
+          "desc": "开启索引器，结果记录在本地，公开实例的常规防护仍然保留。"
+        },
+        "compat-low-resource": {
+          "label": "兼容 / 低资源",
+          "desc": "关闭流式返回。更适合老浏览器、会缓冲的代理和小型 VPS。"
+        },
+        "warnings": {
+          "local-only": "仅限可信的本地网络。不要就这样放到公网上。",
+          "private-team": "请把它放在认证、VPN 或反向代理后面。不要让管理后台和设置页面裸露在外。",
+          "public-password": "请在环境变量中设置 DEGOOG_SETTINGS_PASSWORDS。界面无法替你设置。",
+          "public-https": "如果放在公网上，请使用 HTTPS 和你确实配置好的反向代理。",
+          "public-monitor": "留意滥用行为。不要在公开路径上暴露管理后台和设置。",
+          "api-key": "只有当客户端发送有效的签名请求、且没有别人持有该密钥时，API 密钥才有用。",
+          "hardened": "如果流量充满敌意，请加固代理、容器和主机。WAF 也有帮助。",
+          "indexer-storage": "索引器很吃磁盘。在依赖它之前先规划好存储。",
+          "compat": "没有流式返回后，结果会一次性到达。看着慢一些，但更容易调试，有些代理也更喜欢这样。"
+        },
+        "fields": {
+          "streamingEnabled": "流式返回结果",
+          "streamingAutoRetry": "流式返回自动重试",
+          "streamingMaxRetries": "流式返回最大重试次数",
+          "rateLimitEnabled": "搜索速率限制",
+          "rateLimitBurstWindow": "搜索突发窗口",
+          "rateLimitBurstMax": "搜索突发上限",
+          "rateLimitLongWindow": "搜索长窗口",
+          "rateLimitLongMax": "搜索长窗口上限",
+          "rateLimitSuggestEnabled": "自动补全速率限制",
+          "rateLimitSuggestBurstWindow": "自动补全突发窗口",
+          "rateLimitSuggestBurstMax": "自动补全突发上限",
+          "rateLimitSuggestLongWindow": "自动补全长窗口",
+          "rateLimitSuggestLongMax": "自动补全长窗口上限",
+          "acDebounceMs": "自动补全延迟",
+          "requestBodyMaxKb": "请求体最大大小",
+          "imageProxyAllowLocal": "允许访问本地图片代理",
+          "honeypotEnabled": "蜜罐陷阱",
+          "honeypotCssCheck": "浏览器验证",
+          "honeypotBanDuration": "蜜罐封禁时长",
+          "apiKeySearchEnabled": "搜索 API 密钥强制校验",
+          "apiKeySuggestEnabled": "建议词 API 密钥强制校验",
+          "degoogIndexerEnabled": "Degoog 索引器",
+          "domainBlockUiEnabled": "域名屏蔽界面",
+          "domainReplaceUiEnabled": "域名替换界面",
+          "domainScoreUiEnabled": "域名权重分界面"
+        }
+      },
+      "valkey-unreachable-title": "Valkey 无法连接",
+      "valkey-unreachable-body": "Degoog 连不上 DEGOOG_VALKEY_URL 里的 Valkey 服务器。如果连接在启动之后断开，Degoog 会持续重试，在此期间在其他实例上做的修改不会传到本实例。如果从未连上过 Valkey，设置和缓存变更会改为通过 data 文件夹同步。这样单实例运行没问题。多个实例如果没有共享的 data 文件夹，就会各自跑偏。请检查 URL 是否正确，以及 Valkey 是否和本服务在同一个 Docker 网络上。如果 Degoog 启动时 Valkey 正好停着，请在 Valkey 恢复后重启一次 Degoog。",
+      "restart-heading": "重启服务器",
+      "restart-desc": "重启 Degoog 进程。",
+      "restart-button": "重启服务器",
+      "restart-confirm": "这会重启 Degoog。正在进行的搜索会被中断几秒钟。是否继续？",
+      "restarting": "重启中...",
+      "cache-heading": "缓存",
+      "cache-desc": "清空缓存的条目。搜索、自动补全和扩展各自独立缓存。",
+      "cache-clear": "清除搜索缓存",
+      "cache-clear-search": "清除搜索",
+      "cache-clear-autocomplete": "清除自动补全",
+      "cache-clear-extensions": "清除扩展",
+      "cache-clear-all": "清除全部",
+      "cache-cleared": "已清除",
+      "cache-failed": "失败",
+      "api-key-heading": "API 密钥",
+      "api-key-no-password": "设置 DEGOOG_SETTINGS_PASSWORDS 后才能查看和管理 API 密钥。",
+      "api-key-desc": "客户端用这个密钥对 nonce 签名。可在下方按路由要求携带它。",
+      "api-key-reveal": "显示",
+      "api-key-hide": "隐藏",
+      "api-key-copy": "复制",
+      "api-key-copied": "已复制",
+      "api-key-regenerate": "重新生成",
+      "api-key-regenerated": "已重新生成",
+      "api-key-regenerate-failed": "失败",
+      "api-key-search-enable": "保护搜索路由",
+      "api-key-search-tooltip": "/api/search、/api/search/stream、/api/search/retry",
+      "api-key-suggest-enable": "保护建议词路由",
+      "api-key-suggest-tooltip": "/api/suggest、/api/suggest/opensearch",
+      "api-playground-enable": "API 试验台",
+      "api-playground-desc": "在设置里加一个 API 标签页，可以试调用每个端点，包括扩展添加的端点。默认关闭。",
+      "search-options-heading": "搜索选项",
+      "search-options-desc": "流式返回、语言，以及结果的分页方式。",
+      "streaming-desc": "每个引擎一响应就显示结果，不用等最慢的那个。与 POST 搜索不兼容。",
+      "streaming-enable": "流式返回结果",
+      "streaming-auto-retry": "自动重试失败的引擎",
+      "streaming-max-retries-label": "每个引擎的重试次数",
+      "streaming-panels-max-wait-label": "结果面板的最大等待时间",
+      "streaming-panels-max-wait-desc": "需要搜索结果的面板会在等这么久之后，用已经到达的内容开始，即使还有引擎在跑。0 表示等所有引擎。",
+      "languages-desc": "关闭时，下拉列表里会显示全部约 90 种内置语言。",
+      "languages-toggle": "限制搜索语言",
+      "languages-codes-label": "语言代码",
+      "proxy-heading": "代理",
+      "proxy-desc": "让服务端搜索通过代理发出，并在列表中轮流使用。",
+      "proxy-enable": "搜索使用代理",
+      "proxy-store-enable": "商店使用代理",
+      "proxy-store-desc": "安装和更新商店扩展时也走这些代理。关闭时，商店直接连接。",
+      "proxy-urls-label": "代理 URL",
+      "proxy-url-aria": "代理 {n}",
+      "proxy-remove-aria": "移除代理",
+      "proxy-add-row": "+ 添加代理",
+      "proxy-bulk-add": "批量添加",
+      "proxy-bulk-title": "批量添加代理",
+      "proxy-bulk-desc": "每行粘贴一个代理 URL。列表里已有的代理会被跳过。",
+      "proxy-bulk-confirm": "添加代理",
+      "proxy-status-idle": "尚未检查",
+      "proxy-status-pending": "检查中…",
+      "proxy-status-ok": "出口 IP {ip}（{ms} ms）",
+      "proxy-status-leak": "出口 IP {ip} 就是服务器自己的 IP，这个代理没有隐藏它",
+      "proxy-status-fail": "无法连接",
+      "proxy-cooldown-minutes-label": "冷却时间",
+      "proxy-cooldown-minutes-desc": "当某个站点封禁了某个代理时，对该站点跳过这个代理这么久。0 表示只丢弃它的会话。",
+      "proxy-cooldown-triggers-label": "触发冷却的情况",
+      "proxy-cooldown-triggers-desc": "每行一个，可选值：rate_limited、captcha、blocked、interstitial、timeout、network、parse_error、connect。留空则关闭冷却。",
+      "proxy-host-groups-label": "共享冷却的主机",
+      "proxy-host-groups-desc": "每行一组，主机之间用空格分隔。子域名也算在内。",
+      "image-proxy-allow-local": "允许本地网络图片",
+      "image-proxy-allow-list-label": "允许的本地主机",
+      "image-proxy-allow-list-desc": "每行一个正则，例如自托管的 Jellyfin。留空则允许所有本地地址。",
+      "block-client-leaks": "拦截任何会泄露访客 IP 的内容",
+      "block-client-leaks-desc": "阻止页面从其他站点加载图片、脚本或字体。会让 !ip、!speedtest 和部分扩展失效。",
+      "privacy-policy-label": "隐私政策",
+      "privacy-policy-desc": "Markdown 内容，会从首页链接过去。留空则隐藏该链接。",
+      "privacy-policy-placeholder": "## 本实例保留什么\n\n不保留关于你的任何信息。搜索是由本服务器发往各引擎的，而不是你的浏览器。",
+      "proxy-test": "测试代理连接",
+      "proxy-testing": "测试中…",
+      "rate-limit-heading": "速率限制",
+      "rate-limit-desc": "限制每个 IP 的请求数，避免本实例和它的引擎被狂轰滥炸。",
+      "rate-limit-enable": "限制搜索请求频率",
+      "rate-limit-defaults": "留空的字段使用默认值：20 秒 15 次，10 分钟 150 次。",
+      "rate-limit-suggest-enable": "限制自动补全请求频率",
+      "rate-limit-suggest-defaults": "留空的字段使用默认值：20 秒 60 次，每分钟 120 次。",
+      "ac-debounce": "自动补全延迟",
+      "request-body-max": "请求体最大大小",
+      "request-body-max-desc": "用于公开的搜索、自动补全和面板请求。留空则使用 DEGOOG_BODY_SIZE 或 3 MB。",
+      "domain-management-heading": "域名管理",
+      "domain-management-desc": "在每个结果列表里屏蔽、替换域名或调整域名权重分。",
+      "domain-block-desc": "隐藏来自这些域名及其子域名的结果。",
+      "domain-block-enable": "屏蔽域名",
+      "domain-block-list-label": "被屏蔽的域名",
+      "domain-block-regex-help": "示例：/(^|\\.)instagram\\.com$/ 会屏蔽 instagram.com 及其所有子域名。JavaScript RegExp，不带标志位。",
+      "domain-block-ui-enable": "允许在结果中直接屏蔽",
+      "domain-block-ui-desc": "已登录的用户会在结果菜单里看到「屏蔽」。在公开实例上隐藏。",
+      "domain-replace-desc": "为某个站点改写结果链接，例如换成一个注重隐私的前端。",
+      "domain-replace-enable": "替换域名",
+      "domain-replace-ui-enable": "允许在结果中直接替换",
+      "domain-replace-ui-desc": "已登录的用户会在结果菜单里看到「替换」。在公开实例上隐藏。",
+      "redirect-gen-show": "显示正则生成器（beta）",
+      "redirect-gen-hide": "隐藏正则生成器",
+      "redirect-gen-before-label": "这个链接：",
+      "redirect-gen-after-label": "应该变成：",
+      "redirect-gen-bad-link": "请粘贴两个完整链接，例如 https://golf.happygilmore.com/swing/tips",
+      "redirect-gen-all-subdomains": "同时匹配其他子域名",
+      "redirect-gen-keep-rest": "保留链接的其余部分",
+      "redirect-gen-left": "左侧：",
+      "redirect-gen-right": "右侧：",
+      "redirect-gen-also-works": "同样适用于：",
+      "redirect-gen-no-change": "这个链接不会发生变化",
+      "redirect-gen-mismatch": "推导不出能把第一个链接精确变成第二个链接的规则。请检查两个链接。",
+      "redirect-gen-use": "使用这条规则",
+      "redirect-preview-before": "修改前",
+      "redirect-preview-after": "修改后",
+      "redirect-rules-label": "规则",
+      "redirect-rules-desc": "左侧是要匹配的内容，右侧是要发往的目标。纯域名会匹配该域名及其子域名，其他内容都当作正则处理。规则从上到下执行，第一个匹配的生效，拖动可调整顺序。",
+      "redirect-match-placeholder": "happygilmore.com",
+      "redirect-replace-placeholder": "billymadison.com",
+      "redirect-match-aria": "规则 {n}，要匹配的内容",
+      "redirect-replace-aria": "规则 {n}，要替换成的内容",
+      "redirect-remove-aria": "移除规则",
+      "redirect-kind-domain": "域名",
+      "redirect-kind-regex": "正则",
+      "redirect-kind-domain-tip": "匹配该域名及其所有子域名",
+      "redirect-kind-regex-tip": "对主机名进行测试的正则表达式",
+      "redirect-add-empty": "+ 添加规则",
+      "redirect-empty": "还没有规则。用上面的生成器，或手动添加一条。",
+      "redirect-legacy-note": "有 {count} 条规则是按旧的「a -> b」格式保存的。它们仍然有效，这里以匹配项和替换项的形式显示。保存后会按新格式存储。",
+      "redirect-unreadable-note": "以下这些行读不出来，保存时会被丢弃：",
+      "redirect-fix-before-save": "保存前请先修正高亮标出的规则。",
+      "redirect-test-label": "用一条链接测试所有规则",
+      "redirect-test-hit": "规则 {n} 匹配",
+      "redirect-test-miss": "没有规则匹配，链接保持不变",
+      "redirect-test-invalid": "请粘贴以 https:// 开头的完整链接",
+      "redirect-problem-missing-match": "请填写要匹配的内容。",
+      "redirect-problem-missing-replace": "请填写要发往的目标。",
+      "redirect-problem-invalid-regex": "这个正则无法编译：{detail}",
+      "redirect-problem-slow-regex": "这个正则重复了一个本身就已经重复的分组，例如 (a+)+，可能让搜索卡住。请简化它。",
+      "redirect-problem-too-long": "模式长度请保持在 300 个字符以内。",
+      "redirect-problem-bad-target": "这不是一个可用的地址。请用类似 example.com 的域名或完整的 https:// 链接。",
+      "domain-score-desc": "在排名中提升或降低域名的位置。子域名同样匹配。",
+      "domain-score-enable": "启用域名打分",
+      "domain-score-list-label": "权重分",
+      "domain-score-domain-placeholder": "domain.com",
+      "domain-score-value-placeholder": "score",
+      "domain-score-add-row": "+ 添加域名",
+      "domain-score-remove-aria": "删除规则",
+      "domain-score-ui-enable": "允许在结果中打分",
+      "domain-score-ui-desc": "已登录用户会在结果菜单中看到 Score（权重分）。公开实例上不显示。",
+      "oversized": "<内容过大，无法渲染> 共 {lines} 条（{size}）。请直接编辑 data/search/search-lists.json 中的该列表。",
+      "custom-css-heading": "自定义 CSS",
+      "custom-css-desc": "注入到每个页面，位于主题和插件样式之后，因此优先级最高。",
+      "custom-css-label": "自定义 CSS",
+      "logos-heading": "Dedoodles",
+      "logos-desc": "社区为特殊日子绘制的 logo。本服务器每天检查一次 dedoodles 仓库，并自行提供当天的 logo，访客无需访问 GitHub。",
+      "logos-enable": "启用 dedoodles",
+      "logos-today-label": "今天",
+      "logos-status-none": "今天没有 dedoodle",
+      "logos-status-failed": "无法访问 dedoodles 仓库",
+      "logos-status-loading": "检查中…",
+      "logos-status-unchecked": "尚未检查，下次加载页面时会检查",
+      "logos-status-disabled": "已关闭",
+      "honeypot-heading": "机器人管控",
+      "honeypot-desc": "诱捕爬虫并按 IP 封禁。",
+      "honeypot-enable": "蜜罐陷阱",
+      "honeypot-css-check-enable": "浏览器验证",
+      "honeypot-ban-duration-label": "封禁时长",
+      "honeypot-ban-duration-desc": "0 表示永久封禁。",
+      "honeypot-blocklist-label": "已封禁的 IP",
+      "honeypot-ban-add": "封禁 IP",
+      "honeypot-ban-since": "封禁于",
+      "honeypot-ban-expires": "到期",
+      "honeypot-ban-permanent": "永久",
+      "nojs-heading": "无 JS 页面",
+      "nojs-desc": "不含 JavaScript 的精简搜索页面，位于 /nojs。",
+      "nojs-enable": "启用无 JS 页面",
+      "nojs-css-check-enable": "启用 CSS 机器人检查",
+      "nojs-css-check-desc": "lynx、w3m 等文本浏览器会被封禁。除非遇到滥用，否则不要开启。",
+      "honeypot-unban": "解封",
+      "honeypot-blocklist-empty": "当前没有封禁任何 IP。",
+      "indexer-heading": "Degoog 索引器",
+      "indexer-desc": "保存用户看到的结果，再以 Degoog 引擎的形式提供回去。",
+      "indexer-enable": "启用索引器",
+      "indexer-enable-desc": "将结果存到磁盘。会在此设置中新增一个「索引器」标签页。",
+      "searx-enable": "SearX 兼容层",
+      "searx-enable-desc": "可在「引擎」标签页安装 SearXNG 仓库中的引擎。",
+      "searx-api-enable": "SearXNG API 格式",
+      "searx-api-enable-desc": "按 Open WebUI 等 SearXNG 客户端期望的方式响应 /api/search?format=json。其他请求不受影响。",
+      "saved": "已保存",
+      "save-failed-network": "保存失败，请重试。",
+      "infinite-scroll-enable": "用无限滚动替代分页",
+      "infinite-scroll-enable-desc": "滚动到底部时加载下一页。",
+      "group-instance": "实例",
+      "group-search": "搜索",
+      "group-network": "网络与隐私",
+      "group-security": "安全",
+      "compat-heading": "兼容层",
+      "compat-desc": "运行其他搜索聚合器编写的引擎。",
+      "4get-enable": "4get 兼容层",
+      "4get-enable-desc": "把 4get 抓取器当作引擎运行。服务器需要 PHP 8.1+。",
+      "engine-origins-label": "引擎标识",
+      "engine-origins-desc": "结果侧边栏中每个引擎旁的默认图标。访客可以自行选择。",
+      "engine-origins-favicon": "引擎 favicon",
+      "engine-origins-provenance": "引擎的来源",
+      "engine-origins-off": "不显示",
+      "restart-now": "立即重启",
+      "restart-now-desc": "正在进行的搜索会中断几秒钟。",
+      "cache-search-label": "搜索结果",
+      "cache-autocomplete-label": "自动补全建议词",
+      "cache-extensions-label": "扩展缓存",
+      "cache-extensions-desc": "已注册扩展的缓存，例如 wiki 或 ai-summary。",
+      "cache-all-label": "全部",
+      "one-per-line": "每行一个。",
+      "streaming-types-label": "使用流式返回的类型",
+      "streaming-types-count": "{on}/{total} 使用流式返回。",
+      "streaming-types-filter": "筛选类型",
+      "domain-block-list-desc": "每行一个。用 /斜杠/ 包裹一行即可对主机名使用正则。uBlock Origin 列表可直接粘贴。",
+      "domain-block-regex-example": "示例",
+      "domain-score-list-desc": "数值越大排名越靠前，负值排名靠后。",
+      "entry-count": "{count} 条",
+      "proxy-count": "{count} 个代理",
+      "privacy-heading": "隐私",
+      "privacy-desc": "访客浏览器可以加载什么，以及你向他们展示的策略。",
+      "image-proxy-allow-local-desc": "未开启此项时，图片代理会屏蔽私有地址。",
+      "rate-limit-burst": "突发限制",
+      "rate-limit-long": "长期限制",
+      "rate-limit-per": "请求数，每",
+      "rate-limit-requests": "请求",
+      "ac-debounce-desc": "输入后等待多久再去请求建议词。",
+      "unit-seconds": "秒",
+      "unit-minutes": "分钟",
+      "unit-hours": "小时",
+      "unit-days": "天",
+      "show-all": "显示全部 {count} 项",
+      "api-key-label": "密钥",
+      "honeypot-enable-desc": "只有爬虫会跟随的隐藏链接，跟随即封禁该 IP。",
+      "honeypot-css-check-desc": "每个页面都会加载一个签名的 CSS 令牌，因此从不获取它的客户端会被判为失败。",
+      "honeypot-ban-count": "已封禁 {count} 个",
+      "honeypot-ban-placeholder": "查找或封禁 IP"
+    },
+    "proxy-test": {
+      "not-enabled": "代理未启用。请先启用并保存，然后再测试。",
+      "ip-unreachable": "无法访问 IP 检测服务。请检查网络连接。",
+      "summary": "{total} 个代理中有 {ok} 个可用",
+      "direct": "不使用代理时的服务器 IP：{ip}",
+      "row-ok": "{ip}（{ms} ms）",
+      "row-leak": "{ip}，与服务器相同。该代理没有隐藏你的 IP。",
+      "row-fail": "无法访问",
+      "server-error": "服务器返回 {status}。请确认你已完成认证。",
+      "request-failed": "请求失败。请检查网络连接。"
+    },
+    "actions": {
+      "save": "保存"
+    },
+    "modal": {
+      "close-aria": "关闭",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "save-failed": "保存失败，请重试。",
+      "configure-title": "配置 {name}",
+      "advanced": "高级",
+      "test-connection": "测试连接",
+      "test-testing": "测试中…",
+      "test-request-failed": "请求失败",
+      "field-remove-aria": "删除",
+      "field-edit-aria": "编辑",
+      "field-add": "添加",
+      "field-choose-file": "选择文件",
+      "field-drop-hint": "或拖放到此处",
+      "field-uploading": "上传中…",
+      "field-upload-failed": "上传失败",
+      "field-fetch": "获取",
+      "field-fetching": "获取中…",
+      "field-fetch-failed": "无法加载选项",
+      "field-fetch-empty": "未返回任何选项"
+    },
+    "extensions": {
+      "configure": "配置",
+      "active": "使用中",
+      "built-in-theme-name": "内置",
+      "built-in-theme-desc": "Degoog 自带的外观。",
+      "builtin-badge": "内置",
+      "group-transports": "传输",
+      "group-builtin-transports": "内置传输",
+      "group-autocomplete": "自动补全提供方",
+      "group-favicon": "favicon 提供方",
+      "favicon-order-desc": "Degoog 会从上到下依次尝试各个提供方，并使用第一个找到的图标。拖动可调整顺序。",
+      "favicon-degoog-name": "Degoog",
+      "favicon-degoog-desc": "本实例已经保存的图标。先于任何提供方检查。",
+      "favicon-shape-label": "favicon 形状",
+      "favicon-shape-note": "自定义主题可能会忽略此项。",
+      "favicon-shape-circle": "圆形",
+      "favicon-shape-rounded": "圆角方形",
+      "favicon-shape-square": "方形",
+      "favicon-shape-squircle": "超椭圆",
+      "favicon-shape-hexagon": "六边形",
+      "favicon-shape-star": "星形",
+      "favicon-shape-flower": "花朵形",
+      "group-themes": "主题",
+      "save-defaults": "保存为实例默认值",
+      "reset-defaults": "重置为实例默认值",
+      "reset-confirm": "这会用实例默认值替换你在此浏览器上的引擎选择。是否继续？",
+      "tabs-heading": "搜索标签页",
+      "tabs-desc": "哪些引擎默认启用，以及结果标签页的顺序。",
+      "order-tabs": "排列标签页",
+      "drag-to-reorder": "拖动可重新排序",
+      "exposure-exposed": "浏览器可能直接连接外部服务",
+      "exposure-safe": "浏览器请求经由服务器转发",
+      "exposure-unknown": "未声明网络行为",
+      "status-configured": "已配置",
+      "status-needs-config": "需要配置",
+      "extra-types": "额外类型：",
+      "bang-on-title": "{bang} 只搜索此引擎。点击可关闭。",
+      "bang-off-title": "{bang} 已关闭。点击可开启。",
+      "bang-only": "常规搜索中不参与，但仍可用 {bang} 调用。",
+      "requires-newer-version": "需要更新版本的 Degoog",
+      "no-engines": "尚未安装引擎。请在「{store}」标签页中查找。",
+      "no-engines-store": "商店",
+      "no-autocomplete": "尚未安装自动补全提供方。请在「{store}」标签页中查找。",
+      "no-autocomplete-store": "商店",
+      "no-favicon": "尚未安装 favicon 提供方，因此结果会显示占位符。请从「{store}」标签页添加一个。",
+      "no-favicon-store": "商店",
+      "restart-required": "请重启服务器，否则该扩展无法正常加载。",
+      "compat-search": "搜索可用的 {layer} 引擎…",
+      "compat-install": "安装",
+      "compat-installed": "已安装",
+      "compat-uninstall": "卸载",
+      "compat-uninstall-title": "卸载 {engine}？",
+      "compat-uninstall-message": "这会从你的服务器上移除该引擎，并清除它的全部设置。此操作无法撤销。",
+      "compat-update": "从 {layer} 拉取最新代码",
+      "compat-installing": "正在下载引擎…",
+      "compat-updating": "正在拉取最新的引擎代码…",
+      "compat-uninstalling": "正在移除引擎…",
+      "compat-restart": "完成。引擎列表已刷新。",
+      "compat-add": "添加不在本列表中的引擎",
+      "compat-add-placeholder": "引擎名称（例如 seekninja）或 .py 文件的链接",
+      "compat-adding": "正在下载并检查引擎…",
+      "compat-added": "已添加。它现在显示在下方，也出现在你的引擎列表中。",
+      "compat-updated": "完成。该引擎现在运行最新的 {layer} 代码。",
+      "compat-updated-icon": "已更新到最新的 {layer} 代码",
+      "compat-empty": "没有匹配该搜索的 {layer} 引擎。",
+      "compat-types-label": "额外类型",
+      "compat-types-hint": "该引擎还支持的其他搜索类型。",
+      "compat-missing": "本主机上缺少",
+      "compat-shared-label": "同时安装",
+      "compat-shared-hint": "随它一并安装的共享 {layer} 文件",
+      "compat-deps-title": "需要依赖文件",
+      "compat-deps-body": "{engine} 借用了其他 {layer} 引擎的代码，因此 Degoog 还会下载 \"{deps}\"。这些文件作为共享代码保留，不会单独显示为引擎。仍然安装吗？",
+      "compat-runtime-label": "在主机上需要",
+      "compat-runtime-hint": "该引擎需要在服务器上安装的东西",
+      "compat-runtime-title": "本服务器上缺少",
+      "compat-runtime-body": "{engine} 需要本服务器上没有的东西：\"{packages}\"。请先安装并重启 Degoog，否则该引擎会加载失败。仍然安装吗？",
+      "compat-experimental": "实验性",
+      "compat-heading": "兼容层",
+      "compat-desc": "运行由其他维护者为其他聚合器编写的引擎。",
+      "compat-open": "浏览 {layer} 引擎",
+      "compat-title": "{layer} 引擎",
+      "compat-intro-searx": "{link} 是一个免费的互联网元搜索引擎，聚合来自各类搜索服务和数据库的结果。用户不会被追踪，也不会被画像。",
+      "compat-intro-4get": "{link} 是一个不烂的代理搜索引擎。",
+      "compat-intro-link-searx": "SearXNG",
+      "compat-intro-link-4get": "4get",
+      "compat-notes-label": "注意",
+      "compat-notes-hint": "安装前请先阅读。",
+      "compat-note-needs-api-key": "需要 API 密钥",
+      "compat-note-custom": "手动添加，不在已测试列表中",
+      "compat-note-wants-impersonation": "需要浏览器的 TLS 指纹",
+      "compat-note-native": "安装后它们的行为和其他引擎一样。权重分、安全搜索、Bang 命令、代理和传输都适用。",
+      "compat-note-upstream": "该引擎由上游编写，不是 Degoog。当它抓取的站点发生变化时可能会失效。",
+      "compat-note-updates": "文件按需下载。更新会从上游拉取最新代码。",
+      "compat-note-needs": "有些引擎需要 API 密钥，或服务器上的额外软件，列表中有标注。",
+      "docs-button": "文档",
+      "docs-loading": "加载中…",
+      "docs-empty": "（README 为空）",
+      "docs-error": "加载文档失败。"
+    },
+    "errors": {
+      "load-extensions": "加载扩展失败。",
+      "load-transports": "加载传输失败。",
+      "load-autocomplete": "加载自动补全提供方失败。",
+      "load-favicon": "加载 favicon 提供方失败。",
+      "load-themes": "加载主题失败。",
+      "load-engines": "加载引擎失败。"
+    },
+    "gate": {
+      "desc": "设置已锁定。请输入密码。",
+      "password-placeholder": "密码",
+      "unlock": "解锁",
+      "incorrect-password": "密码错误。",
+      "network-error": "出了点问题，请重试。",
+      "misconfigured": "设置入口指向了一个未加载的中间件。请修正该入口设置，或设置 DEGOOG_SETTINGS_PASSWORDS。",
+      "generated-password-note": "未设置 DEGOOG_SETTINGS_PASSWORDS，因此 Degoog 为本次运行生成了一个临时密码。请在服务器日志中查看它。如果想主动关闭此入口，请设置 DEGOOG_DANGEROUSLY_NO_PASSWORD=true。"
+    },
+    "public": {
+      "engines-heading": "引擎",
+      "engines-desc": "你的搜索使用哪些引擎。更改只保留在此浏览器中。"
+    },
+    "indexer": {
+      "desc": "用户见过的结果，以 Degoog 引擎的形式提供回去。",
+      "filters-heading": "索引过滤",
+      "domain-allowlist": "域名白名单",
+      "domain-allowlist-desc": "每行一个域名。非空时只索引这些域名。",
+      "domain-blocklist": "域名屏蔽列表",
+      "domain-blocklist-desc": "每行一个域名。这些域名永不被索引。",
+      "word-blocklist": "词语屏蔽列表",
+      "word-blocklist-desc": "每行一个词。标题、摘要或 URL 中含该词的结果永不被索引。",
+      "oversized": "<内容过大，无法渲染> 共 {lines} 条（{size}）。请直接编辑 data/indexer/indexer-config.json 中的该列表。",
+      "storage-heading": "存储与限制",
+      "max-per-search": "每次搜索保存的结果数",
+      "max-per-search-desc": "只保存每次搜索靠前的那些结果。0 表示不限制。",
+      "max-urls": "不重复页面上限",
+      "max-urls-desc": "0 表示不限制。",
+      "max-hits": "已保存结果上限",
+      "max-hits-desc": "0 表示不限制。",
+      "max-age-days": "结果最长保留时间",
+      "max-age-days-desc": "丢弃超过这段时间没有再出现的结果。0 表示永久保留。",
+      "prune-enabled": "超出限制时裁剪",
+      "prune-enabled-desc": "达到页面上限或结果上限时，删除最旧的记录。",
+      "fuzzy-enabled": "模糊召回",
+      "fuzzy-enabled-desc": "与历史搜索相近的查询也能召回页面。",
+      "query-limit": "每次搜索显示的结果数",
+      "query-limit-desc": "索引最多能为一次搜索追加多少条结果。",
+      "ranking-window": "排名记忆",
+      "ranking-window-desc": "参与排名的最近出现次数。数值越低适应越快，越高越稳定。",
+      "favicon-store-heading": "已保存的 favicon",
+      "favicon-store-desc": "索引中保留的图标，让重复搜索可以跳过 favicon 提供方。可在 favicon 标签页关闭。",
+      "favicon-store-max-age-days": "favicon 最长保留时间",
+      "favicon-store-max-age-days-desc": "更旧的图标会重新获取。没有图标的站点会在一天后重试。",
+      "stats-heading": "索引",
+      "total-hits": "已保存结果",
+      "total-urls": "不重复页面",
+      "total-queries": "已记住的搜索",
+      "db-size": "数据库大小",
+      "by-type": "按引擎类型",
+      "export-btn": "下载索引（.db）",
+      "export-modal-title": "下载索引",
+      "export-modal-desc": "选择要导出的引擎类型。",
+      "export-memory-warning": "该浏览器不会把下载直接写入磁盘，因此整个文件会在内存中待到下载结束。索引很大时会导致标签页崩溃。Firefox 和 Safari 没有保存文件的 API，部分 Chromium 浏览器也把它关掉了。",
+      "export-insecure-warning": "此页面不在 HTTPS 上，因此浏览器会隐藏保存文件的 API，整个下载会在内存中待到结束。索引很大时会导致标签页崩溃。请通过 HTTPS 提供该实例，或在 localhost 上打开它。",
+      "export-done": "下载完成。",
+      "import-btn": "导入索引文件",
+      "import-modal-title": "导入索引数据",
+      "import-modal-desc": "将 .db（SQLite）或 .sql 转储文件导入你当前的索引后端。先选择引擎类型，再选取要上传的文件。",
+      "import-type-custom": "自定义类型…",
+      "import-choose-file": "选择文件",
+      "import-drop-hint": "或拖放到此处",
+      "import-missing": "请选择类型和文件。",
+      "import-progress": "导入中…",
+      "import-processing": "正在导入。大文件需要一些时间。",
+      "import-close": "关闭",
+      "import-done": "完成。已导入 {urls} 个 URL 和 {hits} 条链接，类型：{type}。",
+      "manage-btn": "管理索引",
+      "manage-title": "管理已索引的结果",
+      "manage-search-placeholder": "搜索已索引的结果…",
+      "manage-type-all": "全部类型",
+      "manage-col-query": "查询",
+      "manage-col-type": "类型",
+      "manage-col-title": "结果",
+      "manage-col-score": "权重分",
+      "manage-delete": "删除",
+      "manage-delete-selected": "删除所选",
+      "manage-select-all-aria": "选择本页所有已索引的结果",
+      "manage-select-row-aria": "选择这条已索引的结果",
+      "manage-empty": "没有已索引的结果。",
+      "manage-prev": "上一页",
+      "manage-next": "下一页",
+      "manage-page": "第 {page} 页，共 {pages} 页",
+      "clear-btn": "清空索引",
+      "clear-modal-title": "清空索引？",
+      "clear-modal-desc": "这会永久删除本地索引中的每一行。请输入 CLEAR 以确认。",
+      "clear-confirm": "清空",
+      "clear-failed": "无法清空索引",
+      "disabled": "索引器已停用。请在服务器设置中启用它。",
+      "filters-desc": "选择允许进入索引的结果。",
+      "storage-desc": "索引保留多少数据，以及为每次搜索追加多少。",
+      "ranking-window-unit": "次命中"
+    },
+    "store": {
+      "repos-heading": "仓库",
+      "repos-desc": "扩展来自 git 仓库。社区仓库未经审核，安装即会在你的服务器上运行它们的代码。",
+      "attention-aria": "需要你处理",
+      "views-aria": "商店视图",
+      "view-browse": "浏览",
+      "view-installed": "已安装",
+      "view-repos": "仓库",
+      "view-repos-short": "仓库",
+      "repo-error-aria": "有一个仓库未刷新",
+      "updates-one": "有 1 个更新",
+      "updates-many": "有 {count} 个更新",
+      "updating": "正在更新",
+      "update-all": "全部更新",
+      "update-failed-message": "更新失败：{message}",
+      "show-all": "显示全部 {count} 项",
+      "restart-desc-one": "{names} 在服务器重启前不会生效。",
+      "restart-desc-many": "{names} 在服务器重启前不会生效。",
+      "restart-failed": "服务器没有恢复。请检查它的日志。",
+      "restarted-flash": "服务器已重启，所有内容均已加载。",
+      "repo-failed": "{name} 未刷新",
+      "repo-failed-desc": "显示的是 {ago} 最后一次成功抓取的内容。",
+      "manage": "管理",
+      "retry": "重试",
+      "retrying": "正在重试…",
+      "behind-title-one": "{name} 有 1 个新提交",
+      "behind-title-many": "{name} 有 {count} 个新提交",
+      "behind-repos": "{count} 个仓库有新提交",
+      "behind-desc-one": "刷新即可看到它的新版本。",
+      "behind-desc-many": "{names}。刷新即可看到新版本。",
+      "refresh": "刷新",
+      "refreshing": "正在刷新…",
+      "refreshing-lower": "正在刷新…",
+      "refresh-all": "全部刷新",
+      "search-placeholder": "搜索扩展",
+      "search-clear-aria": "清空搜索",
+      "filters": "筛选",
+      "kind-aria": "扩展类型",
+      "status-aria": "状态",
+      "status-any": "任意状态",
+      "status-installed": "已安装（{count}）",
+      "status-available": "未安装（{count}）",
+      "status-updates": "有更新（{count}）",
+      "status-orphaned": "无仓库（{count}）",
+      "engine-type-aria": "引擎类型",
+      "plugin-type-aria": "插件类型",
+      "all-engine-types": "全部引擎类型",
+      "all-plugin-types": "全部插件类型",
+      "all-repos": "全部仓库",
+      "n-repos": "{count} 个仓库",
+      "repos-aria": "仓库：{label}",
+      "repo-pop-aria": "显示来自此处的扩展",
+      "find-repo": "查找仓库",
+      "repo-no-match": "没有匹配“{q}”的仓库。",
+      "n-selected": "已选 {count} 项",
+      "every-repo": "显示全部仓库",
+      "clear": "清空",
+      "extensions-one": "1 个扩展",
+      "extensions-many": "{count} 个扩展",
+      "sub-matching": "匹配“{q}”",
+      "sub-of-type": "类型为 {type}",
+      "sub-from": "来自",
+      "sub-installed": "已安装",
+      "sub-available": "未安装",
+      "sub-updates": "有更新",
+      "sub-orphaned": "无仓库",
+      "and": "和",
+      "and-more": "以及另外 {count} 个",
+      "list-and": "{list} 和 {last}",
+      "list-more": "{list} 以及另外 {count} 个",
+      "n-installed": "已安装 {count} 个",
+      "nothing-installed": "尚未安装任何内容。",
+      "no-match-query": "没有匹配“{q}”的扩展。",
+      "no-match-filters": "没有符合这些筛选条件的扩展。",
+      "clear-filters": "清空筛选",
+      "filter-all": "全部",
+      "filter-plugins": "插件",
+      "filter-themes": "主题",
+      "filter-engines": "引擎",
+      "filter-transports": "传输",
+      "filter-autocomplete": "自动补全",
+      "filter-favicon": "favicon",
+      "filter-shortcuts": "快捷键",
+      "type-plugin": "插件",
+      "type-engine": "引擎",
+      "type-transport": "传输",
+      "type-theme": "主题",
+      "type-autocomplete": "自动补全",
+      "type-favicon": "favicon",
+      "type-shortcut": "快捷键",
+      "plugin-type-bang": "Bang 命令",
+      "plugin-type-slot": "插槽",
+      "plugin-type-search-tab": "搜索标签页",
+      "plugin-type-search-bar": "搜索栏",
+      "view-shot": "查看 {name} 的截图",
+      "view-shots-one": "查看 {name} 的 1 张截图",
+      "view-shots-many": "查看 {name} 的 {count} 张截图",
+      "busy-installing": "正在安装…",
+      "busy-updating": "正在更新…",
+      "busy-uninstalling": "正在卸载…",
+      "busy-deleting": "正在删除…",
+      "busy-waiting": "请稍候…",
+      "install-failed": "安装失败",
+      "update-failed": "更新失败",
+      "uninstall-failed": "卸载失败",
+      "delete-failed": "删除失败",
+      "installed": "已安装",
+      "loads-after-restart": "重启后加载",
+      "by-author": "作者：{author}",
+      "show-more": "展开更多",
+      "show-less": "收起",
+      "show-more-named": "展开更多 {name} 的信息",
+      "show-less-named": "收起 {name} 的信息",
+      "not-in-repo": "不在任何仓库中",
+      "needs-newer": "需要 degoog {min} 或更高版本。你运行的是 {current}，因此部分功能可能无法使用。",
+      "untracked-note": "在 {kind} 文件夹中找到。商店无法更新它。",
+      "orphaned-note": "其仓库已不再列出它，因此无法更新。",
+      "install": "安装",
+      "update": "更新",
+      "uninstall": "卸载",
+      "uninstall-aria": "卸载 {name}",
+      "delete": "删除",
+      "install-plugin-title": "安装插件？",
+      "install-plugin-message": "该插件会在你的服务器上运行代码。请只从你信任的来源安装。",
+      "uninstall-title": "卸载 {name}？",
+      "uninstall-message": "这会从你的服务器上移除该{kind}并清除它的所有设置。此操作无法撤销。",
+      "delete-title": "删除？",
+      "delete-message": "要从磁盘上永久删除 {name} 并清除它的所有设置吗？此操作无法撤销。",
+      "installed-flash": "{name} 已安装",
+      "updated-flash": "{name} 已更新到 v{version}",
+      "uninstalled-flash": "{name} 已卸载",
+      "deleted-flash": "{name} 已删除",
+      "updated-all-flash-one": "已更新 1 个扩展",
+      "updated-all-flash-many": "已更新 {count} 个扩展",
+      "update-all-failed-one": "1 个更新失败",
+      "update-all-failed-many": "{count} 个更新失败",
+      "add-label": "添加仓库",
+      "placeholder-url": "https://github.com/user/repo.git",
+      "add-repo": "添加仓库",
+      "adding": "正在添加…",
+      "add-invalid": "这看起来不像 git URL。请使用 https://... 或 ssh://...",
+      "add-duplicate": "该仓库已经添加过了。",
+      "failed-add-repo": "添加仓库失败",
+      "repo-image-before": "仓库作者：在 package.json 中设置 ",
+      "repo-image-after": " 即可在此显示图片。",
+      "repositories-one": "1 个仓库",
+      "repositories-many": "{count} 个仓库",
+      "n-did-not-refresh": "{count} 个未刷新",
+      "n-behind": "{count} 个落后",
+      "did-not-refresh": "未刷新",
+      "new-commits-one": "1 个新提交",
+      "new-commits-many": "{count} 个新提交",
+      "beta-aria": "为 {name} 切换 develop 分支",
+      "beta-label": "使用 develop 分支",
+      "beta-global-note": "所有仓库都已开启 develop 分支（DEGOOG_BETA_STORE）",
+      "beta-on-note": "现在跟踪 develop 分支。",
+      "beta-off-note": "已切回默认分支。",
+      "beta-failed": "无法切换分支。",
+      "official": "官方",
+      "repo-details-aria": "{name} 的详情",
+      "fetched-ago": "抓取于 {ago}",
+      "last-refresh-failed": "上次刷新失败：",
+      "showing-last-fetch": "显示的是上次成功抓取的内容。",
+      "upstream-commits-one": "上游有 1 个新提交。刷新即可获取。",
+      "upstream-commits-many": "上游有 {count} 个新提交。刷新即可获取。",
+      "browse-extensions-one": "浏览 1 个扩展",
+      "browse-extensions-many": "浏览 {count} 个扩展",
+      "refresh-aria": "刷新 {name}",
+      "remove": "移除",
+      "remove-aria": "移除 {name}",
+      "remove-repo-title": "移除 {name}？",
+      "remove-repo-message": "它的扩展会从目录中消失。请先卸载你从它安装的任何内容。",
+      "failed-remove-repo": "移除仓库失败",
+      "still-failing": "仍然失败。请检查 URL，或移除该仓库。",
+      "up-to-date": "已是最新。",
+      "up-to-date-updates-one": "已是最新。有 1 个新更新。",
+      "up-to-date-updates-many": "已是最新。有 {count} 个新更新。",
+      "cant-remove-one": "暂时无法移除。请先卸载它已安装的 1 个扩展。",
+      "cant-remove-many": "暂时无法移除。请先卸载它已安装的 {count} 个扩展。",
+      "show-them": "查看它们",
+      "added-note-one": "已添加。找到 1 个扩展。",
+      "added-note-many": "已添加。找到 {count} 个扩展。",
+      "added-flash": "{name} 已添加",
+      "removed-flash": "{name} 已移除",
+      "did-not-refresh-flash": "{name} 未刷新",
+      "up-to-date-flash": "{name} 已是最新",
+      "repos-failed-flash-one": "1 个仓库未刷新",
+      "repos-failed-flash-many": "{count} 个仓库未刷新",
+      "all-refreshed": "全部仓库已刷新",
+      "time-just-now": "刚刚",
+      "time-min-ago": "{n} 分钟前",
+      "time-hours-ago-one": "1 小时前",
+      "time-hours-ago-many": "{count} 小时前",
+      "time-days-ago-one": "1 天前",
+      "time-days-ago-many": "{count} 天前",
+      "lightbox-aria": "截图图库",
+      "close-aria": "关闭",
+      "prev-aria": "上一张",
+      "next-aria": "下一张",
+      "shot-alt": "{name}，第 {n} 张截图",
+      "shot-counter": "{name} · 第 {n} 张，共 {total} 张",
+      "failed-load-store": "加载商店失败。"
+    },
+    "wizard": {
+      "next": "下一步",
+      "back": "上一步",
+      "done": "完成",
+      "skip": "跳过引导",
+      "progress": "{current} / {total}",
+      "welcome-title": "欢迎使用 Degoog",
+      "welcome-body": "简短介绍一下设置流程。随时可以跳过。",
+      "search-title": "这是你的搜索栏",
+      "search-body": "输入查询并按回车。安装引擎之后，结果就是从这里来的。",
+      "goto-settings-title": "打开设置",
+      "goto-settings-body": "设置就在这个图标后面。点「下一步」会跳到商店，方便你安装引擎。",
+      "store-repos-title": "1. 添加仓库",
+      "store-repos-body": "仓库是一个 git URL，里面装着引擎、自动补全、主题、插件和传输。在这里添加一个，它的扩展就会出现在「浏览」下。找到新的仓库时再来添加。",
+      "store-repos-link": "浏览社区扩展列表",
+      "store-engines-title": "2. 安装第一批引擎",
+      "store-engines-body": "Degoog 出厂不带任何引擎。在安装至少一个引擎之前，搜索不会返回任何结果。下面的目录已筛选为引擎。挑你想要的。",
+      "store-engines-hint": "已安装 {count} 个引擎。至少需要一个才能继续。",
+      "store-autocomplete-title": "3. 安装自动补全提供方",
+      "store-autocomplete-body": "搜索栏下方的建议词来自自动补全提供方。默认不带任何提供方。目录已筛选为这类扩展。想要实时建议词就安装一个。",
+      "store-autocomplete-hint": "已安装 {count} 个自动补全提供方。",
+      "store-themes-title": "4. 主题（可选）",
+      "store-themes-body": "主题会重塑整个界面外观。可以安装几个，也可以跳过、沿用默认样式。",
+      "store-plugins-title": "5. 插件（可选）",
+      "store-plugins-body": "插件可增加命令、插槽、中间件和额外路由。它们会在你的服务器上运行代码，所以只安装你信任的。",
+      "store-transports-title": "6. 传输（可选）",
+      "store-transports-body": "传输决定了 Degoog 如何发出请求：直连、代理、自定义 HTTP 客户端。默认不够用就安装一个。",
+      "engines-title": "7. 启用并配置引擎",
+      "engines-body": "开启你安装的引擎、给它们分组、设置各自的选项。这里开启的内容会参与每一次搜索。",
+      "autocomplete-title": "8. 选择自动补全",
+      "autocomplete-body": "选择由哪个提供方填充建议词框。富建议词还会带上缩略图和描述。",
+      "server-title": "9. 服务器设置",
+      "server-body": "速率限制、语言、蜜罐、代理、API 密钥。私人自用的话默认值就够了。如果你要把它放到公网上，请回到这里再检查一遍。",
+      "security-title": "最后一件事",
+      "security-body": "如果陌生人能访问这个实例，就把它锁上。设置 DEGOOG_SETTINGS_PASSWORDS，或设置 DEGOOG_PUBLIC_INSTANCE=true。两者都不设的话，任何能打开页面的人都能安装扩展，而扩展会在你的服务器上运行代码。",
+      "security-link": "如何设置 DEGOOG_SETTINGS_PASSWORDS",
+      "done-title": "设置完成",
+      "done-body": "引导结束了。如果找不到位置，可以在「常规」标签页里再跑一遍。",
+      "restart-heading": "设置引导",
+      "restart-desc": "再走一遍搜索、设置、商店和引擎。",
+      "restart-button": "重新开始引导"
+    },
+    "schema": {
+      "natural-language": {
+        "label": "自然语言",
+        "description": "不带 ! 直接输入触发词或短语，命令仍然会执行，并在下方显示搜索结果。"
+      },
+      "score": {
+        "label": "Score（权重分）",
+        "description": "该引擎的排序乘数。数值越大，其结果排名越靠前。"
+      },
+      "outgoing-transport": {
+        "label": "出站 HTTP 客户端",
+        "description": "该引擎发出请求时使用的 HTTP 客户端。"
+      },
+      "timeout": {
+        "label": "超时（毫秒）",
+        "description": "等待该引擎的最长毫秒数，超时即放弃。留空则使用默认值。"
+      },
+      "slot-position": {
+        "label": "位置",
+        "description": "该插槽在页面上的渲染位置。"
+      },
+      "slot-search-types": {
+        "label": "搜索类型",
+        "description": "该插槽在哪些结果标签页上渲染。不支持图片。"
+      }
+    },
+    "shortcuts": {
+      "heading": "键盘快捷键",
+      "desc": "点击某个快捷键即可录制新的组合键。录制时按 Escape 可取消。",
+      "reset": "重置为默认",
+      "reset-all": "全部重置为默认",
+      "add": "添加快捷键",
+      "delete": "删除快捷键",
+      "file-name": "文件名",
+      "source": "JavaScript 源码",
+      "recording": "请按下按键…",
+      "recording-numeric": "按下一个修饰键 + 任意键…",
+      "enable-aria": "启用或停用此快捷键",
+      "actions": {
+        "focus-search": {
+          "label": "聚焦搜索框",
+          "desc": "将光标移到搜索框。"
+        },
+        "next-tab": {
+          "label": "下一个标签页",
+          "desc": "切换到下一个结果标签页。"
+        },
+        "prev-tab": {
+          "label": "上一个标签页",
+          "desc": "切换到上一个结果标签页。"
+        },
+        "tab-by-number": {
+          "label": "按数字切换标签页",
+          "desc": "按住录制的修饰键，再按 1-9 即可跳到对应标签页。"
+        },
+        "go-home": {
+          "label": "回到首页",
+          "desc": "返回 Degoog 首页。"
+        },
+        "go-settings": {
+          "label": "打开设置",
+          "desc": "打开设置页面。"
+        },
+        "result-down": {
+          "label": "高亮下一个结果",
+          "desc": "将焦点移到下一个结果链接。"
+        },
+        "result-up": {
+          "label": "高亮上一个结果",
+          "desc": "将焦点移到上一个结果链接。"
+        },
+        "result-open": {
+          "label": "打开高亮的结果",
+          "desc": "打开当前聚焦的结果。"
+        }
+      }
+    },
+    "restart": {
+      "heading": "需要重启",
+      "modal-intro": "这些扩展在服务器重启前不会生效：",
+      "modal-note": "重启会让 degoog 停止几秒钟。你也可以稍后从这里或从「服务器」页面重启。",
+      "later": "暂不",
+      "button": "重启服务器",
+      "restarting": "正在重启…"
+    },
+    "about": {
+      "heading": "关于"
+    },
+    "ext-filter": {
+      "search-engines": "搜索引擎",
+      "search-plugins": "搜索插件",
+      "search-transports": "搜索传输",
+      "search-clear-aria": "清空搜索",
+      "filters": "筛选",
+      "status-aria": "状态",
+      "status-any": "任意状态",
+      "status-on": "已开启（{count}）",
+      "status-off": "已关闭（{count}）",
+      "types-aria": "类型",
+      "all": "全部",
+      "engines-one": "1 个引擎",
+      "engines-many": "{count} 个引擎",
+      "sub-matching": "匹配“{q}”",
+      "sub-on": "已开启",
+      "sub-off": "已关闭",
+      "clear": "清空",
+      "clear-filters": "清空筛选",
+      "plugins-one": "1 个插件",
+      "plugins-many": "{count} 个插件",
+      "transports-one": "1 个传输",
+      "transports-many": "{count} 个传输",
+      "no-match-query": "没有匹配“{q}”的内容。",
+      "no-match-filters": "没有符合这些筛选条件的内容。"
+    }
+  },
+  "leak-guard": {
+    "title": "已拦截，以保护你的 IP",
+    "intro": "该实例不允许你的浏览器直接与其他站点通信。以下请求已被拦下：",
+    "kind-img-src": "图片",
+    "kind-media-src": "媒体",
+    "kind-font-src": "字体",
+    "kind-script-src": "脚本",
+    "kind-script-src-elem": "脚本",
+    "kind-style-src": "样式表",
+    "kind-style-src-elem": "样式表",
+    "kind-connect-src": "连接",
+    "kind-frame-src": "嵌入页面",
+    "kind-child-src": "嵌入页面",
+    "kind-worker-src": "Worker",
+    "kind-default-src": "请求",
+    "from": "由 {source} 请求",
+    "from-page": "由页面请求",
+    "outro": "如果是扩展添加的，请停用该扩展或联系它的开发者。如果来自 degoog 本身，请上报。",
+    "report": "上报",
+    "close": "知道了",
+    "console-reported": "[degoog] {url}（{kind}）直接从 {host} 加载，这会把你的 IP 地址暴露给该主机。如果是扩展添加的，请停用该扩展或联系它的开发者。如果来自 degoog 本身，请到 {reportUrl} 上报。",
+    "console-blocked": "[degoog] 已拦截来自 {host} 的 {url}（{kind}），使该主机无法看到你的 IP 地址。",
+    "continue": "仍然继续",
+    "continue-hint": "「仍然继续」会在本次浏览器会话中放行这些请求，并重新加载页面。",
+    "kind-webrtc": "点对点连接（WebRTC）",
+    "webrtc-no-servers": "可能暴露你 IP 地址的直接连接"
+  },
+  "privacy-policy": {
+    "title": "隐私政策",
+    "loading": "加载中…",
+    "error": "无法加载隐私政策。"
+  },
+  "search-image": {
+    "title": "图片搜索",
+    "pick": "以图搜索",
+    "remove": "移除图片",
+    "refine": "添加关键词以缩小范围",
+    "drop-title": "拖入图片即可搜索",
+    "drop-hint": "或者粘贴图片，或使用镜头按钮",
+    "not-image": "该文件不是图片",
+    "read-failed": "无法读取该图片，换一张试试",
+    "crop": "裁剪图片",
+    "crop-title": "搜索图片的局部",
+    "crop-hint": "拖动四角、移动选框，或重新画一个。方向键可移动，Shift 加方向键可缩放。",
+    "crop-area": "裁剪区域",
+    "crop-reset": "整张图片",
+    "crop-cancel": "取消",
+    "crop-search": "搜索"
+  },
+  "daily-logo": {
+    "credit-prefix": "今日 dedoodle 作者："
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "degoog {version} 响应的每一个 HTTP 端点，包括扩展新增的那些。请求是真实的：它们带着你的设置会话打到本实例，所以删除就真的会删。",
+      "options-heading": "选项",
+      "options-desc": "筛选列表，并选择请求以什么身份发出。",
+      "filter": "筛选",
+      "filter-placeholder": "路径、方法、摘要或扩展",
+      "source": "来源",
+      "source-all": "全部",
+      "source-core": "核心",
+      "source-plugin": "插件",
+      "source-engine": "引擎",
+      "source-plugin-desc": "{id} 插件声明的路由。",
+      "source-engine-desc": "{id} 引擎声明的路由。",
+      "source-uovadipasqua-desc": "{id} 彩蛋声明的路由。",
+      "paesant-test": "以访客身份发送",
+      "paesant-test-desc": "不带你的设置会话和 API 密钥，看看没有这些凭据的人会拿到什么。",
+      "use-api-key": "发送 API 密钥",
+      "use-api-key-desc": "在支持的路由上把 API 密钥作为 Bearer 令牌附上。",
+      "access-public": "公开",
+      "access-public-desc": "任何人都能调用。",
+      "access-admin": "管理员",
+      "access-admin-desc": "需要设置会话。",
+      "access-api-key": "API 密钥",
+      "access-api-key-desc": "默认开放，除非这类路由要求 API 密钥。",
+      "destructive": "破坏性操作",
+      "destructive-title": "要发送这个请求吗？",
+      "destructive-confirm": "{method} {path} 会删除或覆盖本实例上的数据，且无法撤销。",
+      "disabled": "已停用",
+      "undocumented": "无 schema",
+      "undocumented-desc": "该扩展尚未描述此路由，请手动填写请求。",
+      "extra-query": "附加查询字符串",
+      "extra-query-desc": "原样附加在末尾，用于表单中未列出的参数。",
+      "body": "请求体",
+      "copy-curl": "复制为 curl 命令",
+      "curl-copied": "curl 命令已复制，密钥已替换为占位符",
+      "curl-copy-failed": "无法复制 curl 命令",
+      "send": "发送",
+      "stop": "停止",
+      "no-matches": "没有匹配该筛选条件的内容。",
+      "no-content-type": "无 Content-Type",
+      "truncated": "已截断，响应内容比这更长。",
+      "stream-closed": "流已关闭。",
+      "stream-stopped": "流已停止。",
+      "request-cancelled": "请求已取消。",
+      "request-failed": "该请求未收到响应。",
+      "redirect-opaque": "服务器返回了重定向。浏览器隐藏了它的目标地址。",
+      "empty-response": "无内容。",
+      "binary-response": "{size} 字节的二进制数据。",
+      "download": "下载",
+      "load-disabled": "API 演练场已关闭。请在「服务器」的 API 密钥中开启。",
+      "load-failed": "无法加载 API 目录。",
+      "eggs-unlocked": "彩蛋已解锁"
+    },
+    "groups": {
+      "search": {
+        "title": "搜索",
+        "desc": "搜索、重试、流式返回、建议词、标签页和插槽面板。"
+      },
+      "commands": {
+        "title": "命令",
+        "desc": "Bang 命令，也就是 !help、!ip、!uuid 这类。"
+      },
+      "extensions": {
+        "title": "扩展",
+        "desc": "已安装的扩展及其设置、主题、快捷方式和兼容层。"
+      },
+      "store": {
+        "title": "商店",
+        "desc": "仓库、安装、更新和卸载。"
+      },
+      "indexer": {
+        "title": "索引器",
+        "desc": "统计、浏览、导出、导入以及清空本地索引。"
+      },
+      "settings": {
+        "title": "设置",
+        "desc": "服务器设置、认证、备份、代理、快捷方式和重启。"
+      },
+      "media": {
+        "title": "媒体",
+        "desc": "带签名的图片和 favicon 代理，以及每日 logo。"
+      },
+      "misc": {
+        "title": "其他",
+        "desc": "其余无处安放的内容。"
+      },
+      "easter-eggs": {
+        "title": "彩蛋",
+        "desc": "你找到了。干得不错。"
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "随机一条 Chuck Norris 冷知识。大概是真的。"
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "删除你编写的自定义快捷方式"
+      },
+      "delete-store-repos": {
+        "summary": "移除一个社区商店仓库"
+      },
+      "delete-store-untracked": {
+        "summary": "删除商店未跟踪的扩展文件夹"
+      },
+      "get-command": {
+        "summary": "运行一条 Bang 命令"
+      },
+      "get-commands": {
+        "summary": "列出所有 Bang 命令及其别名"
+      },
+      "get-compat-layer-engines": {
+        "summary": "列出兼容层可安装的引擎"
+      },
+      "get-docs": {
+        "summary": "描述此调用方可以使用的所有 API 路由"
+      },
+      "get-engines": {
+        "summary": "列出引擎及其默认值和 Bang 默认值"
+      },
+      "get-extensions": {
+        "summary": "列出已安装的扩展，按类型分组"
+      },
+      "get-extensions-id-readme": {
+        "summary": "读取扩展的 README"
+      },
+      "get-indexer-export": {
+        "summary": "将某个索引器类型下载为数据库文件"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "下载进行中的索引器导出的一个分块"
+      },
+      "get-indexer-rows": {
+        "summary": "浏览已索引的行"
+      },
+      "get-indexer-sample": {
+        "summary": "从某个索引器类型中抽样几行"
+      },
+      "get-indexer-stats": {
+        "summary": "索引器总计和数据库大小"
+      },
+      "get-indexer-types": {
+        "summary": "列出已索引的结果类型"
+      },
+      "get-logos-image-date-id": {
+        "summary": "返回缓存的每日 logo 图片"
+      },
+      "get-lucky": {
+        "summary": "直接跳转到第一个结果"
+      },
+      "get-plugins-styles-css": {
+        "summary": "所有已启用插件的合并样式表"
+      },
+      "get-privacy-policy": {
+        "summary": "以 Markdown 给出的实例隐私政策"
+      },
+      "get-proxy-favicon": {
+        "summary": "通过代理返回带签名的 favicon"
+      },
+      "get-proxy-image": {
+        "summary": "通过代理返回带签名的图片"
+      },
+      "get-rate-limit-test": {
+        "summary": "查看当前的速率限制状态（仅调试日志）"
+      },
+      "get-search": {
+        "summary": "搜索所有已启用的引擎并返回合并后的结果"
+      },
+      "get-search-bar-actions": {
+        "summary": "扩展添加到搜索栏的按钮"
+      },
+      "get-search-retry": {
+        "summary": "针对一次查询重试单个引擎"
+      },
+      "get-search-stream": {
+        "summary": "搜索结果随各引擎的响应流式返回"
+      },
+      "get-search-tabs": {
+        "summary": "列出结果页面上显示的标签页"
+      },
+      "get-server-settings": {
+        "summary": "是否应显示设置向导"
+      },
+      "get-settings-api-key": {
+        "summary": "读取 API 密钥以及它能解锁哪些功能"
+      },
+      "get-settings-api-playground": {
+        "summary": "本演练场所依据的目录"
+      },
+      "get-settings-appearance": {
+        "summary": "实例默认主题"
+      },
+      "get-settings-auth": {
+        "summary": "设置是否需要密码，以及你是否已登录"
+      },
+      "get-settings-auth-callback": {
+        "summary": "中间件登录流程的回跳地址"
+      },
+      "get-settings-default-engines": {
+        "summary": "读取实例的默认引擎开关"
+      },
+      "get-settings-export": {
+        "summary": "下载全部设置的备份"
+      },
+      "get-settings-general": {
+        "summary": "读取所有服务器设置"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "蜜罐已封禁的 IP"
+      },
+      "get-settings-languages": {
+        "summary": "搜索筛选条件中提供的语言"
+      },
+      "get-settings-logos": {
+        "summary": "今日每日 logo 的状态"
+      },
+      "get-settings-restart-state": {
+        "summary": "是否有待执行的重启及其原因"
+      },
+      "get-settings-shortcuts": {
+        "summary": "键盘快捷键绑定和自定义快捷方式"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "新建自定义快捷方式的起始源码"
+      },
+      "get-settings-streaming": {
+        "summary": "流式返回和无限滚动设置"
+      },
+      "get-settings-tab-order": {
+        "summary": "结果标签页的顺序"
+      },
+      "get-settings-update-check": {
+        "summary": "GitHub 上最新的 degoog 发布版本"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Valkey 连接状态"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "向浏览器返回快捷方式模块文件"
+      },
+      "get-store-installed": {
+        "summary": "通过商店安装的扩展"
+      },
+      "get-store-items": {
+        "summary": "所有商店仓库中的全部条目"
+      },
+      "get-store-items-reposlug": {
+        "summary": "某个商店仓库中的条目"
+      },
+      "get-store-repos": {
+        "summary": "列出商店仓库"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "刷新所有仓库并流式返回进度"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "返回商店仓库中的图片"
+      },
+      "get-store-repos-status": {
+        "summary": "哪些仓库有待处理的更新"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "返回商店条目的截图"
+      },
+      "get-store-update-all-stream": {
+        "summary": "更新所有扩展并流式返回进度"
+      },
+      "get-suggest": {
+        "summary": "来自所有提供方的自动补全建议词"
+      },
+      "get-suggest-opensearch": {
+        "summary": "以浏览器使用的 OpenSearch 格式提供自动补全"
+      },
+      "get-tab-search": {
+        "summary": "搜索单个插件标签页"
+      },
+      "get-themes": {
+        "summary": "列出主题及当前激活的主题"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "在浏览器中保存状态的彩蛋"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "某次查询会触发哪些彩蛋"
+      },
+      "get-version": {
+        "summary": "此实例运行的 Degoog 版本"
+      },
+      "get-whodis": {
+        "summary": "这是谁？"
+      },
+      "patch-server-settings": {
+        "summary": "开启或关闭设置向导"
+      },
+      "post-cache-clear": {
+        "summary": "清除某个缓存范围"
+      },
+      "post-command": {
+        "summary": "通过 JSON 请求体运行 Bang 命令"
+      },
+      "post-compat-layer-add": {
+        "summary": "从源码向兼容层添加引擎"
+      },
+      "post-compat-layer-install": {
+        "summary": "从兼容层安装引擎"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "卸载兼容层的引擎"
+      },
+      "post-compat-layer-update": {
+        "summary": "更新兼容层的引擎"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "加载动态扩展设置的可选项"
+      },
+      "post-extensions-id-settings": {
+        "summary": "保存扩展的设置"
+      },
+      "post-extensions-id-upload": {
+        "summary": "为扩展设置上传文件"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "针对 example.com 测试传输"
+      },
+      "post-favicon-refresh": {
+        "summary": "为某个域名重新获取 favicon"
+      },
+      "post-indexer-clear": {
+        "summary": "清空整个索引"
+      },
+      "post-indexer-export-end": {
+        "summary": "关闭索引器导出会话"
+      },
+      "post-indexer-export-start": {
+        "summary": "开始分块的索引器导出"
+      },
+      "post-indexer-import": {
+        "summary": "一次性导入索引器数据库文件"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "发送分块导入中的一个分块"
+      },
+      "post-indexer-import-complete": {
+        "summary": "完成分块导入并合并"
+      },
+      "post-indexer-import-start": {
+        "summary": "开始分块的索引器导入"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "删除指定的已索引行"
+      },
+      "post-lucky": {
+        "summary": "通过表单直接跳转到第一个结果"
+      },
+      "post-search": {
+        "summary": "通过 JSON 或表单请求体搜索所有已启用的引擎"
+      },
+      "post-search-retry": {
+        "summary": "通过 JSON 请求体重试单个引擎"
+      },
+      "post-search-stream": {
+        "summary": "通过 JSON 请求体进行流式搜索"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "生成新的 API 密钥"
+      },
+      "post-settings-auth": {
+        "summary": "用密码登录设置"
+      },
+      "post-settings-default-engines": {
+        "summary": "保存实例的默认引擎开关"
+      },
+      "post-settings-domain-action": {
+        "summary": "屏蔽、重定向或设置域名的权重分"
+      },
+      "post-settings-field": {
+        "summary": "保存单个服务器设置"
+      },
+      "post-settings-general": {
+        "summary": "一次保存多个服务器设置"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "封禁 IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "解除 IP 封禁"
+      },
+      "post-settings-import": {
+        "summary": "从备份恢复设置"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "重新获取今日的每日 logo"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "探测代理并报告其出口 IP"
+      },
+      "post-settings-proxy-test": {
+        "summary": "保存前先测试代理配置"
+      },
+      "post-settings-restart": {
+        "summary": "重启服务器"
+      },
+      "post-settings-shortcuts": {
+        "summary": "保存键盘快捷键绑定"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "保存自定义快捷方式的源码"
+      },
+      "post-settings-sync": {
+        "summary": "向访客发布实例默认值"
+      },
+      "post-settings-tab-order": {
+        "summary": "保存结果标签页的顺序"
+      },
+      "post-slots": {
+        "summary": "插件在结果周围显示的面板"
+      },
+      "post-slots-glance": {
+        "summary": "结果上方的速览面板"
+      },
+      "post-store-install": {
+        "summary": "从商店安装扩展"
+      },
+      "post-store-repos": {
+        "summary": "添加社区商店仓库"
+      },
+      "post-store-repos-beta": {
+        "summary": "跟随或退出某个仓库的 beta 分支"
+      },
+      "post-store-repos-refresh": {
+        "summary": "刷新单个仓库或全部仓库"
+      },
+      "post-store-uninstall": {
+        "summary": "卸载商店扩展"
+      },
+      "post-store-update": {
+        "summary": "更新商店扩展"
+      },
+      "post-store-update-all": {
+        "summary": "更新所有商店扩展"
+      },
+      "post-suggest": {
+        "summary": "通过 JSON 请求体获取自动补全建议词"
+      },
+      "post-tab-search": {
+        "summary": "通过 JSON 请求体搜索单个插件标签页"
+      },
+      "post-theme-active": {
+        "summary": "切换当前激活的主题"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "通过 JSON 请求体查询某次查询会触发哪些彩蛋"
+      }
+    },
+    "fields": {
+      "bangs": "允许作为引擎 Bang 的引擎 ID，用逗号分隔",
+      "cache-scope": "要清除哪个缓存",
+      "chunk-end": "结束的字节偏移（不包含）",
+      "chunk-start": "起始字节偏移",
+      "command": "完整命令，含 Bang",
+      "compat-code": "兼容层列表中的引擎代码",
+      "compat-layer": "兼容层",
+      "compat-source": "引擎源码或 URL",
+      "confirm": "必须为 true，这是安全确认",
+      "date-from": "自定义日期范围的开始",
+      "date-to": "自定义日期范围的结束",
+      "default-engines": "引擎 ID 到是否启用的映射，或搜索类型到是否启用的映射",
+      "domain": "一个主机名",
+      "domain-action": "对该域名执行什么操作",
+      "domain-score": "给该域名的权重分，用于 score 操作",
+      "domain-target": "该域名要指向的目标，用于 replace 操作",
+      "engine-name": "引擎名称或 ID",
+      "engine-toggle": "任一引擎 ID 设为 false 即在此请求中关闭该引擎",
+      "engines": "要使用的引擎 ID，省略则使用实例默认值",
+      "extension-id": "规范的扩展 ID，即文件夹名加类型",
+      "extension-settings": "扩展 schema 定义的设置键与值",
+      "extension-type": "只返回此类型的扩展",
+      "folder-name": "数据目录内的文件夹名",
+      "fresh": "设为 1 可跳过缓存的答案",
+      "image": "用于搜索的图片，以 data URL 形式提供",
+      "image-query": "图片的文字描述，会跳过描述器",
+      "img-color": "图片颜色筛选",
+      "img-layout": "图片版式筛选",
+      "img-size": "图片尺寸筛选",
+      "img-type": "图片类型筛选",
+      "index-chunk": "此分块的原始字节",
+      "index-file": "从索引器导出的数据库文件",
+      "index-filter": "在查询、URL 和标题中匹配的文本",
+      "index-row-id": "行 ID",
+      "index-rows": "要删除的行",
+      "index-session": "开始调用返回的会话 ID",
+      "index-type": "已索引的结果类型",
+      "ip": "IPv4 或 IPv6 地址",
+      "item-folder": "条目文件夹名",
+      "item-path": "条目在仓库内的路径",
+      "lang": "语言代码",
+      "limit": "返回多少行",
+      "logo-date": "logo 日期",
+      "logo-id": "logo ID",
+      "page": "结果页码",
+      "password": "设置密码之一",
+      "proxy-enabled": "代理是否开启，取 true 或 false",
+      "proxy-signature": "服务器为此 URL 签发的签名",
+      "proxy-url": "要通过代理获取的 URL",
+      "proxy-url-lines": "代理 URL，每行一个",
+      "proxy-urls": "要探测的代理 URL",
+      "q": "搜索查询",
+      "region": "地区代码",
+      "repo-asset-path": "仓库内的文件路径",
+      "repo-beta": "跟随 beta 分支",
+      "repo-slug": "仓库 slug，与仓库列表中显示的一致",
+      "repo-url": "仓库的 Git URL",
+      "safe-mode": "安全搜索级别",
+      "screenshot-file": "截图文件名",
+      "sealed-results": "搜索响应中的结果，封签原样保留",
+      "search-type": "搜索类型，同时也是标签页",
+      "searx-format": "SearX API 开启时，以 SearXNG JSON 格式返回",
+      "setting-key": "扩展 schema 中的设置键",
+      "setting-name": "服务器设置键",
+      "setting-value": "以字符串给出的值",
+      "settings-backup": "按导出格式提供的备份文件",
+      "settings-map": "服务器设置的键与值",
+      "shortcut-bindings": "快捷方式 ID 到按键绑定的映射",
+      "shortcut-id": "自定义快捷方式 ID",
+      "shortcut-module": "快捷方式模块文件，ID 加 .js",
+      "shortcut-name": "快捷方式的名称",
+      "shortcut-source": "JavaScript 模块源码",
+      "slots-accept": "请求 JSON 或请求面板流",
+      "store-type": "扩展类型",
+      "synced-defaults": "访客偏好键及其实例默认值",
+      "tab-id": "搜索结果标签页列表中的标签页 ID",
+      "tab-order": "按显示顺序排列的标签页 ID",
+      "theme-id": "主题 ID，内置主题为 null",
+      "time": "时间范围",
+      "transport-name": "传输 ID",
+      "transport-settings": "用于测试的未保存传输设置",
+      "upload-file": "文件",
+      "version": "此实例运行的 Degoog 版本",
+      "wizard": "显示设置向导"
+    }
+  }
+}

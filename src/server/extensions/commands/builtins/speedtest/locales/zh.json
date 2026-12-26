@@ -1,0 +1,15 @@
+{
+  "speedtest": {
+    "title": "测速",
+    "description": "运行一次网速测试",
+    "download": "下载 (Mbps)",
+    "upload": "上传 (Mbps)",
+    "latency": "延迟 (ms)",
+    "starting": "正在启动...",
+    "testing-latency": "正在测试延迟...",
+    "testing-download": "正在测试下载速度...",
+    "testing-upload": "正在测试上传速度...",
+    "complete": "完成",
+    "error": "错误"
+  }
+}

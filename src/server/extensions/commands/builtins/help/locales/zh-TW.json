@@ -1,0 +1,10 @@
+{
+  "help": {
+    "description": "列出所有可用的 Bang 命令",
+    "title": "可用命令",
+    "search-placeholder": "搜尋命令...",
+    "aliases": "別名：{aliases}",
+    "prefix-hint": "用型別字首搜尋：{types}",
+    "category-other": "其他"
+  }
+}

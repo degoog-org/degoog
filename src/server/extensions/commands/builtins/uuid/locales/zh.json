@@ -1,0 +1,8 @@
+{
+  "uuid": {
+    "title": "生成的 UUID",
+    "description": "生成随机 UUID v4（默认 10 个，也可指定数量）",
+    "copy": "复制",
+    "copied": "已复制！"
+  }
+}
