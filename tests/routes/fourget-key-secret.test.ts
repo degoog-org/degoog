@@ -7,6 +7,9 @@ import { resetPhpProbe } from "../../src/server/extensions/compatibility-layer/f
 import { fourgetEngineId } from "../../src/server/extensions/compatibility-layer/fourget/paths";
 import { getEngineMap } from "../../src/server/extensions/engines/catalog";
 import { initEngines } from "../../src/server/extensions/engines/loader";
+import { searchSingleEngine } from "../../src/server/search";
+import { engineFingerprint } from "../../src/server/search/engine-selection";
+import { initServerKey } from "../../src/server/utils/security/server-key";
 import {
   clearPluginSettingsCache,
   getSettings,
@@ -31,6 +34,7 @@ const ENV_KEYS = [
 const SCRAPER = "mojeek";
 const KEY = "a-real-looking-key";
 const NEW_KEY = "another-looking-key";
+const WRONG_KEY = "a-wrong-looking-key";
 const engineId = fourgetEngineId(SCRAPER);
 const savedEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 
@@ -42,6 +46,10 @@ if (process.argv.includes("-r")) {
 }
 for await (const line of console) {
   const { action, apiKeys } = JSON.parse(line);
+  if (apiKeys?.${SCRAPER} === "${WRONG_KEY}" && action !== "discover") {
+    console.log(JSON.stringify({ ok: false, error: "wrong key" }));
+    break;
+  }
   const data = action === "discover"
     ? { engines: [{ code: "${SCRAPER}", types: ["web"], filters: {} }] }
     : { results: [{ title: apiKeys.${SCRAPER}, url: "http://127.0.0.1/", snippet: "", source: "" }], npt: null, related: [] };
@@ -90,6 +98,7 @@ beforeAll(async () => {
   await Bun.write(php, FAKE_PHP);
   await chmod(php, 0o755);
   await updateInstanceSettings({ fourgetCompatEnabled: "true" });
+  await initServerKey();
   await initEngines(true);
   router = (await import("../../src/server/routes/extensions/extensions")).default;
 });
@@ -130,6 +139,18 @@ describe("the api key of a 4get engine", () => {
     await save({ apiKey: "" });
     expect((await shown()).settings.apiKey).toBe("");
     expect((await getSettings(engineId)).apiKey).toBe("");
+  });
+
+  test("a new key is tried even when the old one left a failure behind", async () => {
+    await save({ apiKey: WRONG_KEY });
+    expect((await searchSingleEngine(engineId, "dogs")).results).toEqual([]);
+    expect((await searchSingleEngine(engineId, "dogs")).cached).toBe(true);
+
+    await save({ apiKey: KEY });
+    const run = await searchSingleEngine(engineId, "dogs");
+    expect(run.cached).toBeUndefined();
+    expect(run.results[0]?.title).toBe(KEY);
+    expect(await engineFingerprint(engineId)).not.toContain(KEY);
   });
 
   test("no field an engine ships with hides its text but sends its value", async () => {
