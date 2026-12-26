@@ -1,4 +1,7 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
+import { mkdtemp, rm } from "fs/promises";
+import { tmpdir } from "os";
+import { join } from "path";
 
 let proxyRouter: {
   request: (req: Request | string) => Response | Promise<Response>;
@@ -37,17 +40,26 @@ describe("routes/proxy", () => {
 describe("routes/proxy jxl", () => {
   const JXL_BYTES = new Uint8Array([0xff, 0x0a, 0xfa, 0x13]);
   const accepted: string[] = [];
+  const originalSettingsFile = process.env.DEGOOG_SERVER_SETTINGS_FILE;
+  let settingsDir: string;
   let upstream: ReturnType<typeof Bun.serve>;
 
-  const _setLocalImages = async (enabled: boolean): Promise<void> => {
-    const { clearServerSettingsCache, updateInstanceSettings } = await import(
+  const _clearSettings = async (): Promise<void> => {
+    const { clearServerSettingsCache } = await import(
       "../../src/server/utils/settings/server-settings"
     );
-    await updateInstanceSettings({
-      imageProxyAllowLocal: enabled,
-      imageProxyAllowList: enabled ? "127.0.0.1" : "",
-    });
     clearServerSettingsCache();
+  };
+
+  const _allowLocalImages = async (): Promise<void> => {
+    const { updateInstanceSettings } = await import(
+      "../../src/server/utils/settings/server-settings"
+    );
+    await _clearSettings();
+    await updateInstanceSettings({
+      imageProxyAllowLocal: true,
+      imageProxyAllowList: "127.0.0.1",
+    });
   };
 
   const _proxied = async (accept: string): Promise<Response> => {
@@ -59,6 +71,8 @@ describe("routes/proxy jxl", () => {
   };
 
   beforeAll(async () => {
+    settingsDir = await mkdtemp(join(tmpdir(), "degoog-proxy-jxl-"));
+    process.env.DEGOOG_SERVER_SETTINGS_FILE = join(settingsDir, "server-settings.json");
     upstream = Bun.serve({
       port: 0,
       hostname: "127.0.0.1",
@@ -67,12 +81,15 @@ describe("routes/proxy jxl", () => {
         return new Response(JXL_BYTES, { headers: { "Content-Type": "image/jxl" } });
       },
     });
-    await _setLocalImages(true);
+    await _allowLocalImages();
   });
 
   afterAll(async () => {
     await upstream.stop(true);
-    await _setLocalImages(false);
+    if (originalSettingsFile === undefined) delete process.env.DEGOOG_SERVER_SETTINGS_FILE;
+    else process.env.DEGOOG_SERVER_SETTINGS_FILE = originalSettingsFile;
+    await _clearSettings();
+    await rm(settingsDir, { recursive: true, force: true });
   });
 
   test("a jxl image is served with its own type and extension", async () => {
