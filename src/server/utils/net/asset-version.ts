@@ -44,7 +44,9 @@ const _orUnversioned = (version: Promise<string>): Promise<string> =>
   });
 
 const _scriptsAndStyles = async (dir: string): Promise<string[]> => {
-  const files = await Array.fromAsync(SCRIPTS_AND_STYLES.scan({ cwd: dir, dot: true }));
+  const files = await Array.fromAsync(
+    SCRIPTS_AND_STYLES.scan({ cwd: dir, dot: true, followSymlinks: true }),
+  );
   return files.sort().map((file) => join(dir, file));
 };
 

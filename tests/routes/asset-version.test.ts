@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdir, rm, utimes, writeFile } from "fs/promises";
+import { mkdir, rm, symlink, utimes, writeFile } from "fs/promises";
 import { join } from "path";
 import { initThemes, setActiveTheme } from "../../src/server/extensions/themes/registry";
 import pluginAssetsRouter from "../../src/server/routes/extensions/plugin-assets";
@@ -92,6 +92,17 @@ describe("asset versions", () => {
     await writeFile(hidden, "two();");
     await utimes(hidden, date, date);
     expect(await linkedVersion()).not.toBe(added);
+  });
+
+  test("editing a script behind a symlink changes the linked version", async () => {
+    const target = join(THEME_DIR, "target.txt");
+    await writeFile(target, "one();");
+    await symlink(target, join(THEME_DIR, "linked.js"));
+    const before = await linkedVersion();
+    expect(await cacheControl(`/themes/${THEME_ID}/linked.js?v=${before}`)).toBe(KEPT);
+    await writeFile(target, "two(); again();");
+    expect(await linkedVersion()).not.toBe(before);
+    expect(await cacheControl(`/themes/${THEME_ID}/linked.js?v=${before}`)).toBe("no-cache");
   });
 
   test("editing a plugin script stops the old version from being kept", async () => {
