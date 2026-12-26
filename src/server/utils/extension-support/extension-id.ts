@@ -75,7 +75,7 @@ export const folderNameForItem = (
 };
 
 const _DATA_URL =
-  /url\(\s*(?:"data:[^"\\]*(?:\\[\s\S][^"\\]*)*"|'data:[^'\\]*(?:\\[\s\S][^'\\]*)*'|data:[^()\\]*(?:(?:\\[\s\S]|\([^()]*\))[^()\\]*)*)\s*\)/;
+  /url\(\s*(?:"data:[^"\\]*(?:\\[\s\S][^"\\]*)*"\s*|'data:[^'\\]*(?:\\[\s\S][^'\\]*)*'\s*|data:[^()\\]*(?:(?:\\[\s\S]|\([^()]*\))[^()\\]*)*)\)/;
 const _RELATIVE_URL = /url\(\s*(['"]?)(?!https?:|\/|data:|#)([^'"\s)]+)\1\s*\)/;
 const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g");
 

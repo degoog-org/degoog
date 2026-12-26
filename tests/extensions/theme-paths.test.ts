@@ -43,6 +43,19 @@ describe("rewriteThemePaths", () => {
     );
   });
 
+  test("a data uri that never closes does not choke on its spaces", () => {
+    const css = `url(data:image/png;base64,A${" ".repeat(100_000)};`;
+    const start = performance.now();
+    expect(rewrite(css)).toBe(css);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  test("spaces after an unquoted data uri change nothing", () => {
+    expect(rewrite("url( data:image/webp;base64,AA  ) url(a.webp)")).toBe(
+      `url( data:image/webp;base64,AA  ) url(${BASE}/a.webp)`,
+    );
+  });
+
   test("a huge data uri does not choke the rewrite", () => {
     const uri = `url("data:image/webp;base64,${"A".repeat(4_000_000)}")`;
     expect(rewrite(`${uri} url(a.webp)`)).toBe(`${uri} url(${BASE}/a.webp)`);

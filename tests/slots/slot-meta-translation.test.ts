@@ -56,6 +56,7 @@ const listedSlot = async (lang: string): Promise<ExtensionMeta | undefined> => {
 describe("slot extension meta translation", () => {
   let dir = "";
   const orig = process.env.DEGOOG_PLUGINS_DIR;
+  const forced = process.env.DEGOOG_I18N;
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "degoog-slot-t-"));
@@ -69,12 +70,14 @@ describe("slot extension meta translation", () => {
     await writeFile(join(installed, "locales", "en.json"), JSON.stringify(LOCALE_EN));
     await writeFile(join(installed, "locales", "it.json"), JSON.stringify(LOCALE));
     process.env.DEGOOG_PLUGINS_DIR = dir;
+    delete process.env.DEGOOG_I18N;
     await initSlotPlugins();
   });
 
   afterAll(async () => {
     if (orig !== undefined) process.env.DEGOOG_PLUGINS_DIR = orig;
     else delete process.env.DEGOOG_PLUGINS_DIR;
+    if (forced !== undefined) process.env.DEGOOG_I18N = forced;
     await rm(dir, { recursive: true, force: true });
   });
 
