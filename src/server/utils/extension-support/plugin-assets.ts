@@ -79,8 +79,19 @@ export function getScriptFolderSource(
   return scriptFolderSource.get(folder) ?? null;
 }
 
+export const pluginAssetPath = (folder: string, rest: string): string | null =>
+  resolveContained(
+    getScriptFolderSource(folder) === "builtin"
+      ? commandBuiltinsDir
+      : pluginsDir(),
+    folder,
+    rest,
+  );
+
 import { existsSync } from "fs";
 import { join } from "path";
+import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
+import { pluginsDir, resolveContained } from "../paths";
 import type { PluginContext } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
@@ -103,6 +114,7 @@ type PluginLike = {
 const _initedPlugins = new WeakSet<object>();
 
 export const PLUGIN_API_PREFIX = "/api/plugin";
+export const PLUGIN_SCRIPT = "script.js";
 
 const buildApiBase = (pluginId: string): string =>
   `${PLUGIN_API_PREFIX}/${pluginId}`;
@@ -129,7 +141,7 @@ export async function loadPluginAssets(
     () => "",
   );
   if (css) addPluginCss(settingsId, css);
-  const hasScript = await stat(join(entryPath, "script.js")).catch(() => null);
+  const hasScript = await stat(join(entryPath, PLUGIN_SCRIPT)).catch(() => null);
   if (hasScript?.isFile()) registerPluginScript(folderName, source, settingsId);
   return template;
 }

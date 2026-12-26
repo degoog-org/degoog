@@ -1,28 +1,21 @@
 import { Hono } from "hono";
-import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import {
   enginesDir as getEnginesDir,
-  pluginsDir as getPluginsDir,
   themesDir as getThemesDir,
   resolveChild,
   resolveContained,
 } from "../../utils/paths";
 import {
   getPluginNamespace,
-  getScriptFolderSource,
+  pluginAssetPath,
+  PLUGIN_SCRIPT,
 } from "../../utils/extension-support/plugin-assets";
 import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
-import { TTL_MS } from "../../utils/cache/cache";
+import { assetCacheControl, filesVersion } from "../../utils/net/asset-version";
+import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
 import { CSP_HEADER, SVG_CSP } from "../../utils/security/content-policy";
-
-const NO_CACHE = "no-cache";
-const STATIC_ASSET_CACHE = `public, max-age=${Math.floor(TTL_MS / 1000)}`;
-const REWRITTEN_EXTS = new Set([".js", ".mjs", ".css"]);
-
-const cacheFor = (ext: string): string =>
-  REWRITTEN_EXTS.has(ext) ? NO_CACHE : STATIC_ASSET_CACHE;
 
 const MIME_TYPES: Record<string, string> = {
   ".js": "application/javascript",
@@ -52,14 +45,18 @@ router.get("/plugins/:folder/*", async (c) => {
   const ext = rest.substring(rest.lastIndexOf("."));
   const mime = MIME_TYPES[ext];
   if (!mime) return c.notFound();
-  const source = getScriptFolderSource(folder);
-  const rootDir = source === "builtin" ? commandBuiltinsDir : getPluginsDir();
-  const filePath = resolveContained(rootDir, folder, rest);
+  const filePath = pluginAssetPath(folder, rest);
   if (!filePath) return c.notFound();
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
-  c.header("Cache-Control", "no-cache");
+  c.header(
+    "Cache-Control",
+    versionedCacheControl(
+      c.req.query("v"),
+      rest === PLUGIN_SCRIPT ? await filesVersion([filePath]) : undefined,
+    ),
+  );
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 
   if (ext === ".js" || ext === ".mjs") {
@@ -104,7 +101,7 @@ router.get("/themes/:folder/*", async (c) => {
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
-  c.header("Cache-Control", cacheFor(ext));
+  c.header("Cache-Control", await assetCacheControl(rest, c.req.query("v")));
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 
   if (ext === ".js" || ext === ".mjs") {

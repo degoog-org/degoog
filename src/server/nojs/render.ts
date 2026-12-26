@@ -1,4 +1,3 @@
-import pkg from "../../../package.json";
 import { faviconShapeAttr } from "../utils/settings/favicon-shape";
 import { getActiveTheme, getActiveThemeDataAttrs } from "../extensions/themes/registry";
 import type { Translate } from "../types/extension";
@@ -17,6 +16,7 @@ import {
   themeCssLink,
 } from "../render/theme-assets";
 import { sub } from "../render/substitute";
+import { fillVersions } from "../utils/net/asset-version";
 import { isNojsCssCheckOn } from "./settings";
 import { loadNojsTemplate } from "./templates";
 
@@ -41,8 +41,8 @@ export const prefixRootRelativeUrls = (
     ? html.replace(_rootRelativeUrl(prefix), (_match, open: string) => `${open}${prefix}/`)
     : html;
 
-const NOJS_STYLESHEET = `<link rel="stylesheet" href="/public/nojs.css?v=${pkg.version}">`;
-const FONTAWESOME_STYLESHEET = `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${pkg.version}">`;
+const NOJS_STYLESHEET = '<link rel="stylesheet" href="/public/nojs.css?v=__APP_VERSION__">';
+const FONTAWESOME_STYLESHEET = '<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=__APP_VERSION__">';
 
 export const getNojsTranslator = async (): Promise<Translate> => {
   const baseT = await getDefaultThemeTranslator();
@@ -95,7 +95,7 @@ const applyNojsPlaceholders = async (
   result = sub(result, "__CUSTOM_CSS__", await customCssTag());
   result = sub(result, "__PLUGIN_ASSETS__", "");
   result = sub(result, "__THEME_TEMPLATES__", "");
-  result = sub(result, "__APP_VERSION__", pkg.version);
+  result = await fillVersions(result);
 
   result = syncVortexSignal(result, t, locale);
 
