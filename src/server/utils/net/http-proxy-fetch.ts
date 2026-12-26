@@ -3,6 +3,7 @@ import type { TransportFetchOptions } from "../../types/extension";
 import { fetchOverSocket } from "./raw-http";
 import { asProxyConnectError } from "./proxy-error";
 import { parseProxy } from "./proxy-url";
+import { TimeoutError } from "./timeout-error";
 
 const CONNECT_TIMEOUT_MS = 8_000;
 
@@ -38,7 +39,7 @@ const _openConnectTunnel = (
     const sock = net.connect(proxyPort, proxyHost);
     const timer = setTimeout(() => {
       sock.destroy();
-      reject(new Error("CONNECT tunnel timeout"));
+      reject(new TimeoutError("CONNECT tunnel timeout"));
     }, timeoutMs);
 
     sock.once("connect", () => {

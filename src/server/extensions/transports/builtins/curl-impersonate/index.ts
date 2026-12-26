@@ -17,6 +17,7 @@ import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
 import { hideProxy } from "../../../../utils/net/proxy-url";
+import { SentinelBreach, THREAT_LEVEL } from "../../../../utils/security/sentinel";
 import { DIRECT_EGRESS } from "../../../../utils/net/proxy-bench";
 import { impersonateAvailable, impersonateFetch } from "../../../../utils/net/impersonate";
 
@@ -232,7 +233,8 @@ export class CurlImpersonateTransport implements Transport {
     const viaLibrary = await impersonateAvailable();
     const binary = viaLibrary ? null : _resolveBinary();
     if (!viaLibrary && !binary) {
-      throw new Error(
+      throw new SentinelBreach(
+        THREAT_LEVEL.NETWORK,
         "No curl-impersonate found. Install libcurl-impersonate or the curl-impersonate binaries.",
       );
     }

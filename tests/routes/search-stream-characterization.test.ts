@@ -382,13 +382,18 @@ describe("GET /api/search/stream auto-retry", () => {
     expect((result?.data.results as ScoredResult[]).length).toBe(0);
   });
 
-  const failing = (name: string, message: string, emptyRuns = 0): EngineEntry => ({
+  const failing = (
+    name: string,
+    message: string,
+    emptyRuns = 0,
+    errorName = "Error",
+  ): EngineEntry => ({
     id: `${name.toLowerCase()}-engine`,
     instance: {
       name,
       executeSearch: async () => {
         const attempt = (attemptsByEngine[name] = (attemptsByEngine[name] ?? 0) + 1);
-        if (attempt > emptyRuns) throw new Error(message);
+        if (attempt > emptyRuns) throw Object.assign(new Error(message), { name: errorName });
         return [];
       },
     },
@@ -396,7 +401,7 @@ describe("GET /api/search/stream auto-retry", () => {
 
   test("an engine that hits its own deadline is not retried", async () => {
     harness({
-      engines: [failing("Slow", "Engine timeout")],
+      engines: [failing("Slow", "Engine timeout", 0, "TimeoutError")],
       settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
     });
     const events = await readEvents(await call(uniqueQuery("timeout")));
@@ -436,7 +441,7 @@ describe("GET /api/search/stream auto-retry", () => {
 
   test("a cached timeout still gets one fresh attempt", async () => {
     harness({
-      engines: [failing("Cachey", "Engine timeout")],
+      engines: [failing("Cachey", "Engine timeout", 0, "TimeoutError")],
       settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
     });
     const query = uniqueQuery("cachedtimeout");
@@ -451,7 +456,7 @@ describe("GET /api/search/stream auto-retry", () => {
 
   test("a deadline hit on a retry attempt stops further retries", async () => {
     harness({
-      engines: [failing("LateSlow", "Engine timeout", 1)],
+      engines: [failing("LateSlow", "Engine timeout", 1, "TimeoutError")],
       settings: { streamingAutoRetry: true, streamingMaxRetries: "3" },
     });
     await readEvents(await call(uniqueQuery("latetimeout")));
@@ -461,7 +466,7 @@ describe("GET /api/search/stream auto-retry", () => {
 
   test("a transient network timeout is still retried", async () => {
     harness({
-      engines: [failing("Flappy", "Connect Timeout Error")],
+      engines: [failing("Flappy", "Connect Timeout Error", 0, "ConnectTimeoutError")],
       settings: { streamingAutoRetry: true, streamingMaxRetries: "2" },
     });
     await readEvents(await call(uniqueQuery("transient")));

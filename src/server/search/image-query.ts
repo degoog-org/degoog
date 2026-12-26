@@ -1,4 +1,5 @@
 import { getImageQueryCommands } from "../extensions/commands/registry";
+import { safeToLog } from "../extensions/known-secrets";
 import type { BangCommand } from "../types/extension";
 import type { SearchImage } from "../types/search";
 import { logger } from "../utils/logger";
@@ -23,6 +24,13 @@ export const imageQueryProvider = async (): Promise<ImageQueryProvider | undefin
 
 export const canQueryImages = async (): Promise<boolean> =>
   !!(await imageQueryProvider());
+
+const _isWrittenForPeople = (err: unknown): err is Error =>
+  err instanceof Error &&
+  err.name === "Error" &&
+  err.message !== "" &&
+  !("code" in err) &&
+  !("cause" in err);
 
 const _untilAborted = (signal: AbortSignal): Promise<never> =>
   new Promise((_, reject) => {
@@ -53,7 +61,7 @@ export const queryImage = async (
       logger.warn(NS, `${provider.name} timed out describing the image`);
       return { error: TIMED_OUT };
     }
-    logger.warn(NS, `${provider.name} could not describe the image`, err);
-    return { error: err instanceof Error && err.message ? err.message : NO_QUERY };
+    logger.warn(NS, `${provider.name} could not describe the image`, await safeToLog(err));
+    return { error: _isWrittenForPeople(err) ? err.message : NO_QUERY };
   }
 };

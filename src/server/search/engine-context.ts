@@ -1,4 +1,3 @@
-import { getEngineDefaultTransport } from "../extensions/engines/catalog";
 import { noteEngineHost } from "../extensions/engines/engine-hosts";
 import type { PageCounter } from "./page-counter";
 import type {
@@ -19,13 +18,11 @@ import { getRandomUserAgent } from "../utils/net/user-agents";
 import {
   hasPinchHitter,
   outgoingFetch,
-  parseOutgoingTransport,
   type OutgoingProxyOptions,
 } from "../utils/net/outgoing";
 import { fetchPastAnubis } from "../utils/net/challenges/anubis";
 import { jerseyFor } from "../utils/net/proxy-bench";
 import { isProxyConnectError } from "../utils/net/proxy-error";
-import { resolveTransport } from "../extensions/transports/registry";
 import {
   ENGINE_CHALLENGE,
   type EngineChallenge,
@@ -39,6 +36,7 @@ import {
   SESSION_CLOSED_MESSAGE,
   type EngineSession,
 } from "./engine-session";
+import { pickEngineTransport, transportHandlesChallenges } from "./engine-transport";
 
 const _buildRegionalAcceptLanguage = (lang: string, region: string): string =>
   lang === "en"
@@ -77,6 +75,7 @@ interface EngineContextOptions {
   searchType?: SearchType;
   pageCounter?: PageCounter;
   challenges?: readonly EngineChallenge[];
+  handlesChallenges?: boolean;
   engineName?: string;
   routeBase?: string;
   firstPage?: Pick<CachedEngineRun, "proxyId" | "carry"> | null;
@@ -134,7 +133,7 @@ const _solvesAnubis = (
   transport: string,
 ): boolean =>
   !!challenges?.includes(ENGINE_CHALLENGE.ANUBIS) &&
-  resolveTransport(transport).handlesChallenges !== true;
+  !transportHandlesChallenges(transport);
 
 const _runSessions = new WeakMap<EngineContext, EngineSession>();
 const _runCarry = new WeakMap<EngineContext, Record<string, string>>();
@@ -176,6 +175,7 @@ export const createSearchEngineContext = (
     searchType,
     pageCounter,
     challenges,
+    handlesChallenges,
     engineName: engineLabel,
     routeBase,
     firstPage,
@@ -195,21 +195,17 @@ export const createSearchEngineContext = (
     signal,
     fetch: async (url, init) => {
       noteEngineHost(engineSettingsId, typeof url === "string" ? url : String(url));
-      let raw: string | undefined;
+      let settings: Record<string, SettingValue> = {};
       let customUa = "";
       let proxyOptions = _proxyOptions({});
       if (engineSettingsId !== undefined) {
-        const settings = await getSettings(engineSettingsId);
-        raw = asString(settings.outgoingTransport) || undefined;
+        settings = await getSettings(engineSettingsId);
         customUa = _pickRandomUserAgentFromTextarea(
           asString(settings.customUserAgents) || undefined,
         );
         proxyOptions = _proxyOptions(settings);
       }
-      if (!raw && engineSettingsId !== undefined) {
-        raw = getEngineDefaultTransport(engineSettingsId) ?? undefined;
-      }
-      const transport = parseOutgoingTransport(raw);
+      const transport = pickEngineTransport(engineSettingsId, settings);
       const baseInit = { ...(init ?? {}) };
       if (signal && !baseInit.signal) baseInit.signal = signal;
       const requestInit = customUa
@@ -253,6 +249,7 @@ export const createSearchEngineContext = (
       : {}),
     imageFilter,
     ...(image ? { image } : {}),
+    ...(handlesChallenges === undefined ? {} : { handlesChallenges }),
     sentinel: (response, engineName) =>
       sentinel(response, engineName ?? engineSettingsId ?? "engine"),
     engineError: (status, message, opts) =>

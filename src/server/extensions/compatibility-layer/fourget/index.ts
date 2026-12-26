@@ -190,6 +190,7 @@ const _apiKeyField = (displayName: string): SettingField => ({
   key: API_KEY_SETTING,
   label: "API key",
   type: "password",
+  secret: true,
   default: "",
   description: `${displayName} returns nothing without one.`,
 });

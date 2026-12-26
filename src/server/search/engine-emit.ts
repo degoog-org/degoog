@@ -1,4 +1,5 @@
 import type { SearchResult } from "../../shared/search-types";
+import { TimeoutError } from "../utils/net/timeout-error";
 import { ENGINE_TIMEOUT_REASON } from "./engine-timeout";
 import { normalizeUrl } from "./url-normalize";
 
@@ -93,7 +94,7 @@ export const makeEngineEmitter = (
       const expire = (): void => {
         if (!open) return;
         close();
-        keepOrReject(new Error(ENGINE_TIMEOUT_REASON));
+        keepOrReject(new TimeoutError(ENGINE_TIMEOUT_REASON));
         abort();
       };
 
