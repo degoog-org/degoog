@@ -3,10 +3,17 @@ import { stat } from "fs/promises";
 import { join } from "path";
 import pkg from "../../../../package.json";
 import { getActiveTheme } from "../../extensions/themes/registry";
+import {
+  getPluginNamespace,
+  pluginAssetPath,
+  PLUGIN_SCRIPT,
+} from "../extension-support/plugin-assets";
+import { logger } from "../logger";
 import { STATIC_ASSET_CACHE, cssVersion, versionedCacheControl } from "./cache-control";
 
 const PUBLIC_DIR = "src/public";
 const VERSION_PLACEHOLDER = "__APP_VERSION__";
+const UNVERSIONED = "";
 const SCRIPTS_AND_STYLES = new Glob("**/*.{js,mjs,css}");
 
 const _versions = new Map<string, { stamp: string; version: string }>();
@@ -16,26 +23,41 @@ const _stampOf = async (path: string): Promise<string> => {
   return `${path}:${info.mtimeMs}:${info.size}`;
 };
 
-export const filesVersion = async (paths: string[]): Promise<string> => {
+const _hashFiles = async (paths: string[], scope: string): Promise<string> => {
   const key = paths.join("\n");
-  const stamp = (await Promise.all(paths.map(_stampOf))).join("\n");
+  const stamp = [scope, ...(await Promise.all(paths.map(_stampOf)))].join("\n");
   const known = _versions.get(key);
   if (known?.stamp === stamp) return known.version;
   const texts = await Promise.all(paths.map((path) => Bun.file(path).text()));
-  const version = cssVersion([pkg.version, ...texts].join("\n"));
+  const version = cssVersion([pkg.version, scope, ...texts].join("\n"));
   _versions.set(key, { stamp, version });
   return version;
 };
+
+const _orUnversioned = (version: Promise<string>): Promise<string> =>
+  version.catch((err) => {
+    logger.warn("assets", "could not version files, browsers will revalidate them", err);
+    return UNVERSIONED;
+  });
 
 const _scriptsAndStyles = async (dir: string): Promise<string[]> => {
   const files = await Array.fromAsync(SCRIPTS_AND_STYLES.scan({ cwd: dir }));
   return files.sort().map((file) => join(dir, file));
 };
 
-export const assetVersion = async (): Promise<string> => {
+const _hashAssets = async (): Promise<string> => {
   const theme = await getActiveTheme();
   const dirs = theme ? [PUBLIC_DIR, theme.dir] : [PUBLIC_DIR];
-  return filesVersion((await Promise.all(dirs.map(_scriptsAndStyles))).flat());
+  const files = await Promise.all(dirs.map(_scriptsAndStyles));
+  return _hashFiles(files.flat(), "");
+};
+
+export const assetVersion = (): Promise<string> => _orUnversioned(_hashAssets());
+
+export const pluginScriptVersion = async (folder: string): Promise<string> => {
+  const script = pluginAssetPath(folder, PLUGIN_SCRIPT);
+  if (!script || !(await Bun.file(script).exists())) return UNVERSIONED;
+  return _orUnversioned(_hashFiles([script], getPluginNamespace(folder) ?? ""));
 };
 
 export const assetCacheControl = async (

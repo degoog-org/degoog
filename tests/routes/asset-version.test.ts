@@ -3,10 +3,16 @@ import { mkdir, rm, writeFile } from "fs/promises";
 import { join } from "path";
 import { initThemes, setActiveTheme } from "../../src/server/extensions/themes/registry";
 import pluginAssetsRouter from "../../src/server/routes/extensions/plugin-assets";
+import pagesRouter from "../../src/server/routes/pages/pages";
+import {
+  lockinNameSpace,
+  prunePluginAssets,
+  registerPluginScript,
+} from "../../src/server/utils/extension-support/plugin-assets";
 import {
   assetCacheControl,
   fillVersions,
-  filesVersion,
+  pluginScriptVersion,
 } from "../../src/server/utils/net/asset-version";
 import { pluginsDir, themesDir } from "../../src/server/utils/paths";
 
@@ -21,6 +27,9 @@ const PLUGIN_SCRIPT = join(PLUGIN_DIR, "script.js");
 const linkedVersion = async (): Promise<string> =>
   (await fillVersions("?v=__APP_VERSION__")).slice("?v=".length);
 
+const pluginScriptUrl = async (): Promise<string> =>
+  `/plugins/${PLUGIN_ID}/script.js?v=${await pluginScriptVersion(PLUGIN_ID)}`;
+
 const cacheControl = async (path: string): Promise<string | null> => {
   const res = await pluginAssetsRouter.request(`http://localhost${path}`);
   return res.headers.get("Cache-Control");
@@ -34,12 +43,14 @@ beforeAll(async () => {
   await writeFile(PLUGIN_SCRIPT, "one();");
   await initThemes();
   await setActiveTheme(THEME_ID);
+  registerPluginScript(PLUGIN_ID);
 });
 
 afterAll(async () => {
   await setActiveTheme(null);
   await rm(THEME_DIR, { recursive: true, force: true });
   await rm(PLUGIN_DIR, { recursive: true, force: true });
+  prunePluginAssets(pluginsDir());
   await initThemes();
 });
 
@@ -60,13 +71,39 @@ describe("asset versions", () => {
   });
 
   test("editing a plugin script stops the old version from being kept", async () => {
-    const path = `/plugins/${PLUGIN_ID}/script.js?v=${await filesVersion([PLUGIN_SCRIPT])}`;
+    const path = await pluginScriptUrl();
     expect(await cacheControl(path)).toBe(KEPT);
     await writeFile(PLUGIN_SCRIPT, "two(); again();");
     expect(await cacheControl(path)).toBe("no-cache");
   });
 
+  test("a new plugin namespace stops the old version from being kept", async () => {
+    const path = await pluginScriptUrl();
+    lockinNameSpace(PLUGIN_ID, "slots/renamed");
+    expect(await cacheControl(path)).toBe("no-cache");
+    expect(await cacheControl(await pluginScriptUrl())).toBe(KEPT);
+  });
+
   test("the visible version number stays the app version", async () => {
     expect(await fillVersions("degoog __APP_VERSION__")).toMatch(/^degoog \d+\.\d+/);
+  });
+
+  test("pages render without a plugin script that was removed", async () => {
+    const link = `/plugins/${PLUGIN_ID}/script.js`;
+    const page = async (): Promise<string> =>
+      (await pagesRouter.request("http://localhost/")).text();
+    expect(await page()).toContain(link);
+    await rm(PLUGIN_SCRIPT);
+    const html = await page();
+    expect(html).toContain("</html>");
+    expect(html).not.toContain(link);
+  });
+
+  test("files that cannot be read revalidate instead of failing the page", async () => {
+    const kept = await linkedVersion();
+    await rm(THEME_DIR, { recursive: true });
+    expect(await linkedVersion()).toBe("");
+    expect(await assetCacheControl("/public/app.js", kept)).toBe("no-cache");
+    expect(await assetCacheControl("/public/app.js", "")).toBe("no-cache");
   });
 });

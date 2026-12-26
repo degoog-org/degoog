@@ -18,9 +18,8 @@ import {
   getPluginScriptFolders,
   getPluginSettingsIds,
   PLUGIN_SCRIPT,
-  pluginAssetPath,
 } from "../../utils/extension-support/plugin-assets";
-import { assetVersion, fillVersions, filesVersion } from "../../utils/net/asset-version";
+import { assetVersion, fillVersions, pluginScriptVersion } from "../../utils/net/asset-version";
 import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
@@ -118,10 +117,11 @@ async function pluginAssetsPlaceholder(): Promise<string> {
         break;
       }
     }
-    const script = pluginAssetPath(folder, PLUGIN_SCRIPT);
-    if (disabled || !script) continue;
+    if (disabled) continue;
+    const version = await pluginScriptVersion(folder);
+    if (!version) continue;
     parts.push(
-      `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${await filesVersion([script])}"><\/script>`,
+      `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
   return parts.join("\n  ");

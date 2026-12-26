@@ -12,7 +12,7 @@ import {
   PLUGIN_SCRIPT,
 } from "../../utils/extension-support/plugin-assets";
 import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
-import { assetCacheControl, filesVersion } from "../../utils/net/asset-version";
+import { assetCacheControl, pluginScriptVersion } from "../../utils/net/asset-version";
 import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
 import { CSP_HEADER, SVG_CSP } from "../../utils/security/content-policy";
@@ -54,7 +54,7 @@ router.get("/plugins/:folder/*", async (c) => {
     "Cache-Control",
     versionedCacheControl(
       c.req.query("v"),
-      rest === PLUGIN_SCRIPT ? await filesVersion([filePath]) : undefined,
+      rest === PLUGIN_SCRIPT ? await pluginScriptVersion(folder) : undefined,
     ),
   );
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);

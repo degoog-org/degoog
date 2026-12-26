@@ -78,7 +78,8 @@ describe("plugin-assets", () => {
     const root = await mkdtemp(join(tmpdir(), "degoog-assets-"));
     const kept = join(root, "kept-plugin");
     const gone = join(root, "gone-plugin");
-    for (const dir of [kept, gone]) {
+    const scriptless = join(root, "scriptless-plugin");
+    for (const dir of [kept, gone, scriptless]) {
       await mkdir(dir);
       await writeFile(join(dir, "script.js"), "");
     }
@@ -86,9 +87,11 @@ describe("plugin-assets", () => {
     await writeFile(join(kept, "style.css"), ".kept-css { color: red; }");
     await loadPluginAssets(kept, "kept-plugin", "kept-plugin-slot");
     await loadPluginAssets(gone, "gone-plugin", "gone-plugin-slot");
+    await loadPluginAssets(scriptless, "scriptless-plugin", "scriptless-plugin-slot");
     registerPluginScript("builtin-only", "builtin");
 
     await rm(gone, { recursive: true, force: true });
+    await rm(join(scriptless, "script.js"));
     prunePluginAssets(root);
 
     const css = await getEnabledPluginCss();
@@ -96,6 +99,7 @@ describe("plugin-assets", () => {
     expect(css).not.toContain(".gone-css");
     expect(getScriptFolderSource("kept-plugin")).toBe("plugin");
     expect(getScriptFolderSource("gone-plugin")).toBeNull();
+    expect(getScriptFolderSource("scriptless-plugin")).toBeNull();
     expect(getScriptFolderSource("builtin-only")).toBe("builtin");
     await rm(root, { recursive: true, force: true });
   });

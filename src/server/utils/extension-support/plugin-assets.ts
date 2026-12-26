@@ -68,7 +68,7 @@ export function prunePluginAssets(pluginRoot: string): void {
     pluginCss.delete(settingsId);
   }
   for (const [folder, source] of scriptFolderSource) {
-    if (source !== "plugin" || existsSync(join(pluginRoot, folder))) continue;
+    if (source !== "plugin" || existsSync(join(pluginRoot, folder, PLUGIN_SCRIPT))) continue;
     scriptFolderSource.delete(folder);
   }
 }
