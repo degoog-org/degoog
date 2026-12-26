@@ -1,7 +1,7 @@
 {
   "at-a-glance": {
     "found-on": "来源：{sources_text}",
-    "description": "显示置顶搜索结果的快速预览",
+    "description": "显示第一条搜索结果的快速预览",
     "title": "速览"
   }
 }

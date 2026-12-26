@@ -18,6 +18,12 @@ describe("matchField", () => {
     ["english missing falls back to the first bundle", "en", ["it", "fr-FR"], "fr-FR"],
     ["english is preferred over bundle order", "en", ["it", "en-US"], "en-US"],
     ["same-base bundle beats english absence", "fr-CA", ["it", "fr-FR"], "fr-FR"],
+    ["traditional script tag picks traditional chinese", "zh-Hant", ["en-US", "zh-CN", "zh-TW"], "zh-TW"],
+    ["hong kong picks traditional chinese over the base bundle", "zh-HK", ["en", "zh", "zh-TW"], "zh-TW"],
+    ["macau picks traditional chinese", "zh-Hant-MO", ["en-US", "zh-CN", "zh-TW"], "zh-TW"],
+    ["singapore picks simplified chinese", "zh-SG", ["en-US", "zh-CN", "zh-TW"], "zh-CN"],
+    ["simplified script wins over a traditional region", "zh-Hans-HK", ["en-US", "zh-CN", "zh-TW"], "zh-CN"],
+    ["bare chinese picks simplified", "zh", ["en-US", "zh-TW", "zh-CN"], "zh-CN"],
     ["an empty bundle list has no match", "en", [], null],
   ];
 
