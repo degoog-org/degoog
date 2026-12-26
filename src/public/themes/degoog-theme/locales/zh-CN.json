@@ -1,0 +1,174 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "degoog 是一个替代性的搜索引擎聚合器。"
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "仓库",
+      "docs": "文档",
+      "privacy-policy": "隐私政策"
+    },
+    "header": {
+      "settings-title": "设置"
+    },
+    "search": {
+      "search-button": "degoog 搜索",
+      "feeling-lucky": "手气不错",
+      "feeling-curious": "我很好奇",
+      "feeling-adventurous": "我想冒险",
+      "feeling-playful": "想玩玩",
+      "feeling-stellar": "想看星辰",
+      "feeling-trendy": "想看潮流"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "来自：{sources_text}"
+    },
+    "tabs": {
+      "web": "网页",
+      "images": "图片",
+      "videos": "视频",
+      "news": "新闻",
+      "options": "选项",
+      "filter": "筛选",
+      "time": "时间",
+      "any-time": "不限时间",
+      "language": "语言",
+      "any": "不限",
+      "any-language": "不限语言",
+      "hour": "1 小时",
+      "day": "24 小时",
+      "week": "一周",
+      "month": "一个月",
+      "year": "一年",
+      "custom": "自定义...",
+      "date-to": "至",
+      "apply": "应用",
+      "filter-languages": "筛选语言..."
+    },
+    "image-filters": {
+      "title": "筛选条件",
+      "default": "默认",
+      "toggle": "筛选",
+      "close": "关闭筛选",
+      "size": "尺寸",
+      "color": "颜色",
+      "type": "类型",
+      "layout": "版式",
+      "nsfw": "安全模式",
+      "transparent": "透明",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "wallpaper": "壁纸",
+      "bw": "黑白",
+      "photo": "照片",
+      "clipart": "剪贴画",
+      "lineart": "线条画",
+      "animated": "动图",
+      "square": "正方形",
+      "wide": "宽",
+      "tall": "高",
+      "strict": "严格",
+      "moderate": "中等",
+      "off": "关闭",
+      "red": "红",
+      "orange": "橙",
+      "yellow": "黄",
+      "green": "绿",
+      "teal": "青",
+      "blue": "蓝",
+      "purple": "紫",
+      "pink": "粉",
+      "brown": "棕",
+      "gray": "灰",
+      "black": "黑",
+      "white": "白"
+    },
+    "no-results": "未找到结果。",
+    "search-failed": "搜索失败，请重试。",
+    "rate-limited": "请求过多。请稍等片刻再试一次。",
+    "no-engines": "尚未安装搜索引擎，{store} 来浏览并安装。",
+    "no-engines-store": "前往商店",
+    "sidebar": {
+      "engine-origin": "由 {source} 提供",
+      "engine-performance": "引擎性能",
+      "people-also-search": "大家还搜索了",
+      "info": "信息",
+      "results": "{count} 条结果",
+      "from-index": "其中 {count} 条来自你的索引",
+      "retry": "重试",
+      "retrying": "重试中...",
+      "emitting": "已返回 {count}/{total}",
+      "emitting-open": "已返回 {count}",
+      "page-failed": "第 {page} 页失败",
+      "failure-reasons": {
+        "blocked": "被引擎屏蔽",
+        "rate_limited": "触发速率限制",
+        "captcha": "验证码挑战",
+        "parse_error": "无法解析响应",
+        "timeout": "超时",
+        "network": "网络错误",
+        "interstitial": "被中间过渡页拦截",
+        "unknown": "此引擎未返回可用的响应"
+      }
+    },
+    "result": {
+      "from-index": "来自你的索引",
+      "saving-to-index": "正在存入你的索引",
+      "insecure": "不安全",
+      "insecure-tooltip": "该站点通过未加密的 HTTP 连接提供服务。",
+      "favicon-missing": "未安装 favicon 扩展",
+      "actions": {
+        "menu-aria": "域名操作",
+        "block": "屏蔽此域名",
+        "block-confirm-title": "屏蔽该域名？",
+        "block-confirm-message": "该域名将从所有结果中移除。",
+        "replace": "替换此域名",
+        "score": "为此域名设置权重分",
+        "prompt-target-title": "替换域名",
+        "prompt-target": "替换为哪个域名？",
+        "prompt-score-title": "设置域名权重分",
+        "prompt-score": "此域名的权重分（正数提升，负数降低）：",
+        "modal-confirm": "确认",
+        "modal-cancel": "取消",
+        "scored": "已设置权重分",
+        "refresh": "刷新 favicon",
+        "refreshed": "favicon 已刷新",
+        "refresh-failed": "未找到 favicon"
+      }
+    },
+    "pagination": {
+      "previous": "上一页",
+      "next": "下一页",
+      "page": "第 {page} 页",
+      "end": "没有更多结果。"
+    },
+    "status": {
+      "streaming": "约 {count} 条结果（流式返回中...）",
+      "done": "约 {count} 条结果（{time} 秒）",
+      "page": "约 {count} 条结果 - 第 {page} 页",
+      "searching": "搜索中...",
+      "running-command": "正在执行命令..."
+    },
+    "media-preview": {
+      "visit": "访问页面",
+      "watch": "观看视频",
+      "download": "下载"
+    }
+  },
+  "nojs": {
+    "search-label": "搜索查询",
+    "pagination-label": "结果页",
+    "results-meta": "{count} 条结果，耗时 {time} 毫秒",
+    "no-results": "未找到结果。",
+    "rate-limited": "请求过多。请稍等片刻再试一次。",
+    "full-app": "完整版",
+    "command-unsupported": "此扩展未配置为在无 JS 环境中工作。请联系扩展开发者，询问是否可以或计划进行适配。",
+    "command-disabled": "此实例已关闭该命令。",
+    "command-failed": "无法完成该命令，请重试。"
+  }
+}

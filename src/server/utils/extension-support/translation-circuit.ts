@@ -32,6 +32,11 @@ const getBaseline = (langs: string[]): string | undefined => {
   return english.slice().sort()[0];
 };
 
+const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)(-|$)/;
+
+const sameScript = (a: string, b: string): boolean =>
+  TRADITIONAL_CHINESE.test(a) === TRADITIONAL_CHINESE.test(b);
+
 const syncScore = (requested: string, candidate: string): number => {
   const reqTag = tagOf(requested);
   const reqBase = baseOf(requested);
@@ -39,7 +44,7 @@ const syncScore = (requested: string, candidate: string): number => {
   const candBase = baseOf(candidate);
 
   if (candTag === reqTag) return 300;
-  if (candBase === reqBase) return 200;
+  if (candBase === reqBase) return sameScript(reqTag, candTag) ? 250 : 200;
   if (reqTag.startsWith(candBase) || candTag.startsWith(reqBase)) return 100;
   return 0;
 };

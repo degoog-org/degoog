@@ -1,0 +1,10 @@
+{
+  "nojs": {
+    "title": "無 JS 頁面",
+    "description": "開啟無 JavaScript 的頁面；帶上查詢詞時直接在該頁面搜尋",
+    "disabled": "此實例已關閉無 JS 頁面。",
+    "redirecting": "正在前往無 JS 頁面...",
+    "open-link": "開啟無 JS 頁面",
+    "search-link": "不用 JavaScript 搜尋“{query}”"
+  }
+}
