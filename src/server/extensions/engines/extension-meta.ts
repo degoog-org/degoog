@@ -40,6 +40,7 @@ import {
 
 export const getEngineExtensionMeta = async (
   coreT?: Translate,
+  locale?: string,
 ): Promise<ExtensionMeta[]> => {
   const items = allEngineEntries();
   const engineMap = getEngineMap();
@@ -121,7 +122,7 @@ export const getEngineExtensionMeta = async (
         f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY &&
         !sharedKeys.has(f.key),
     );
-    const translatedEngineSchema = translateSchema(entry.id, engineSchemaFiltered, pluginT);
+    const translatedEngineSchema = translateSchema(entry.id, engineSchemaFiltered, pluginT, locale);
 
     const override = await getTypeOverride(entry.id);
     const effectiveTypes = resolveTypes(entry.searchTypes, override);

@@ -20,7 +20,7 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
 import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
-import { readObjectBody } from "../../utils/net/hono";
+import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
 import { logger } from "../../utils/logger";
@@ -194,7 +194,7 @@ router.get(
   apiDoc({ access: "public", query: EXTENSIONS_QUERY, response: "json" }),
   async (c) => {
     const [groups, installedItems] = await Promise.all([
-      getExtensionMetaGroups(),
+      getExtensionMetaGroups(getLocale(c)),
       getInstalledItems(),
     ]);
     const {
