@@ -79,7 +79,8 @@ app.use("*", async (c, next) => {
 
 app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
-  if (!c.res.ok) return;
+  const type = c.res.headers.get("content-type") ?? "";
+  if (!c.res.ok || type.includes("text/html")) return;
   c.res.headers.set(
     "Cache-Control",
     await assetCacheControl(c.req.path, c.req.query("v")),

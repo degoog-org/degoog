@@ -23,13 +23,16 @@ const _stampOf = async (path: string): Promise<string> => {
   return `${path}:${info.mtimeMs}:${info.size}`;
 };
 
+const _versionOf = (scope: string, texts: string[]): string =>
+  cssVersion([pkg.version, scope, ...texts].join("\n"));
+
 const _hashFiles = async (paths: string[], scope: string): Promise<string> => {
   const key = paths.join("\n");
   const stamp = [scope, ...(await Promise.all(paths.map(_stampOf)))].join("\n");
   const known = _versions.get(key);
   if (known?.stamp === stamp) return known.version;
   const texts = await Promise.all(paths.map((path) => Bun.file(path).text()));
-  const version = cssVersion([pkg.version, scope, ...texts].join("\n"));
+  const version = _versionOf(scope, texts);
   _versions.set(key, { stamp, version });
   return version;
 };
@@ -54,6 +57,9 @@ const _hashAssets = async (): Promise<string> => {
 
 export const assetVersion = (): Promise<string> => _orUnversioned(_hashAssets());
 
+export const scriptVersion = (namespace: string, code: string): string =>
+  _versionOf(namespace, [code]);
+
 export const pluginScriptVersion = async (folder: string): Promise<string> => {
   const script = pluginAssetPath(folder, PLUGIN_SCRIPT);
   if (!script || !(await Bun.file(script).exists())) return UNVERSIONED;
@@ -63,10 +69,12 @@ export const pluginScriptVersion = async (folder: string): Promise<string> => {
 export const assetCacheControl = async (
   path: string,
   requested: string | undefined,
-): Promise<string> =>
-  SCRIPTS_AND_STYLES.match(path.replace(/^\/+/, ""))
-    ? versionedCacheControl(requested, await assetVersion())
-    : STATIC_ASSET_CACHE;
+): Promise<string> => {
+  if (!SCRIPTS_AND_STYLES.match(path.replace(/^\/+/, ""))) {
+    return STATIC_ASSET_CACHE;
+  }
+  return versionedCacheControl(requested, requested && (await assetVersion()));
+};
 
 export const fillVersions = async (html: string): Promise<string> =>
   html

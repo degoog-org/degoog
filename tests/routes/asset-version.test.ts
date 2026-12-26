@@ -44,6 +44,7 @@ beforeAll(async () => {
   await initThemes();
   await setActiveTheme(THEME_ID);
   registerPluginScript(PLUGIN_ID);
+  lockinNameSpace(PLUGIN_ID, "slots/original");
 });
 
 afterAll(async () => {
@@ -61,6 +62,15 @@ describe("asset versions", () => {
     expect(await cacheControl(`/themes/${THEME_ID}/theme.js?v=${version}`)).toBe(KEPT);
     expect(await assetCacheControl("/public/app.js", "1.0.0")).toBe("no-cache");
     expect(await cacheControl(`/themes/${THEME_ID}/theme.js`)).toBe("no-cache");
+  });
+
+  test("a theme that is not active always revalidates", async () => {
+    const path = `/themes/${THEME_ID}/theme.js?v=${await linkedVersion()}`;
+    await setActiveTheme(null);
+    const coreOnly = `/themes/${THEME_ID}/theme.js?v=${await linkedVersion()}`;
+    expect(await cacheControl(coreOnly)).toBe("no-cache");
+    await setActiveTheme(THEME_ID);
+    expect(await cacheControl(path)).toBe(KEPT);
   });
 
   test("editing a theme script changes the linked version", async () => {

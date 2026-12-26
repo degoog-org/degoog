@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
+import { getActiveTheme } from "../../extensions/themes/registry";
 import {
   enginesDir as getEnginesDir,
   themesDir as getThemesDir,
@@ -9,10 +10,9 @@ import {
 import {
   getPluginNamespace,
   pluginAssetPath,
-  PLUGIN_SCRIPT,
 } from "../../utils/extension-support/plugin-assets";
 import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
-import { assetCacheControl, pluginScriptVersion } from "../../utils/net/asset-version";
+import { assetCacheControl, scriptVersion } from "../../utils/net/asset-version";
 import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
 import { CSP_HEADER, SVG_CSP } from "../../utils/security/content-policy";
@@ -50,19 +50,18 @@ router.get("/plugins/:folder/*", async (c) => {
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
-  c.header(
-    "Cache-Control",
-    versionedCacheControl(
-      c.req.query("v"),
-      rest === PLUGIN_SCRIPT ? await pluginScriptVersion(folder) : undefined,
-    ),
-  );
+  c.header("Cache-Control", "no-cache");
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 
   if (ext === ".js" || ext === ".mjs") {
     const ns = getPluginNamespace(folder);
     if (ns) {
-      const code = rewritePluginPaths(await file.text(), folder);
+      const source = await file.text();
+      c.header(
+        "Cache-Control",
+        versionedCacheControl(c.req.query("v"), scriptVersion(ns, source)),
+      );
+      const code = rewritePluginPaths(source, folder);
       const scoped = `(function(t){const __PLUGIN_ID__=${JSON.stringify(folder)};${code}\n})(window.scopedT(${JSON.stringify(ns)}));`;
       return c.body(scoped);
     }
@@ -101,19 +100,24 @@ router.get("/themes/:folder/*", async (c) => {
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
-  c.header("Cache-Control", await assetCacheControl(rest, c.req.query("v")));
+  const bytes = await file.arrayBuffer();
+  const isActive = (await getActiveTheme())?.id === folder;
+  c.header(
+    "Cache-Control",
+    await assetCacheControl(rest, isActive ? c.req.query("v") : undefined),
+  );
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 
   if (ext === ".js" || ext === ".mjs") {
     const ns = `themes/${folder}`;
-    const code = await file.text();
+    const code = new TextDecoder().decode(bytes);
     const scoped = `(function(t){${code}\n})(window.scopedT(${JSON.stringify(ns)}));`;
     return c.body(scoped);
   }
   if (ext === ".css") {
-    return c.body(rewriteThemePaths(await file.text(), folder));
+    return c.body(rewriteThemePaths(new TextDecoder().decode(bytes), folder));
   }
-  return c.body(await file.arrayBuffer());
+  return c.body(bytes);
 });
 
 export default router;
