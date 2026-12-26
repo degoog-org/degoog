@@ -1,4 +1,7 @@
 const SHORT_SECRET_LENGTH = 8;
+const TINY_SECRET_LENGTH = 4;
+const WORD_START = "(?<![A-Za-z0-9])";
+const WORD_END = "(?![A-Za-z0-9])";
 const VALUE_START = `(?<=[=:/"'])`;
 const VALUE_END = `(?=$|[\\s&"',;/@)\\]}#?])`;
 const PLAIN_RE = /[A-Za-z0-9]/;
@@ -21,7 +24,8 @@ const _charPattern = (char: string): string =>
 
 const _secretPattern = (secret: string): string => {
   const written = [...secret].map(_charPattern).join("");
-  return secret.length < SHORT_SECRET_LENGTH ? `${VALUE_START}${written}${VALUE_END}` : written;
+  if (secret.length < TINY_SECRET_LENGTH) return `${VALUE_START}${written}${VALUE_END}`;
+  return secret.length < SHORT_SECRET_LENGTH ? `${WORD_START}${written}${WORD_END}` : written;
 };
 
 const _escaped = (secret: string): string => JSON.stringify(secret).slice(1, -1);

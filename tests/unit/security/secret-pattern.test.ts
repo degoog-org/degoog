@@ -24,7 +24,13 @@ describe("finding a known secret in a text", () => {
     });
   }
 
-  test("a short one only where a whole value stands", () => {
+  test("a pin sized one wherever it stands as a whole word", () => {
+    expect(mask("invalid API key abc123, (abc123) ?pin=abc123. xabc123 abc1234", "abc123")).toBe(
+      "invalid API key ***, (***) ?pin=***. xabc123 abc1234",
+    );
+  });
+
+  test("a tiny one only where a whole value stands", () => {
     expect(mask('a cat at http://127.0.0.1/a/?q=a&x=cat "a" after a while', "a")).toBe(
       'a cat at http://127.0.0.1/***/?q=***&x=cat "***" after a while',
     );
