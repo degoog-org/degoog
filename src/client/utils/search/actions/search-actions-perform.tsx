@@ -42,12 +42,9 @@ import {
 } from "../../../modules/search-image/search-image";
 import { triggerUovadipasqua } from "../../app/uovadipasqua";
 import {
-  enabledIds,
-  getEngineBangs,
   getEngines,
   getKnownSearchTypePrefixes,
 } from "../engines";
-import { ENGINE_BANGS_FIELD } from "../../../../shared/settings/sync";
 import { setActiveTab, setTabsForBang } from "../../navigation/navigation";
 import { Pagination } from "../../pagination/pagination";
 import {
@@ -76,24 +73,20 @@ import {
 
 const t = window.scopedT("themes/degoog");
 
-let commandsCache: { key: string; commands: Command[] } | null = null;
+let commandsCache: Command[] | null = null;
 
 onWindowEvent("extensions-saved", () => {
   commandsCache = null;
 });
 
 const _fetchCommands = async (): Promise<Command[]> => {
-  const bangs = await getEngineBangs();
-  const key = new URLSearchParams({
-    [ENGINE_BANGS_FIELD]: enabledIds(bangs).join(","),
-  }).toString();
-  if (commandsCache?.key === key) return commandsCache.commands;
+  if (commandsCache) return commandsCache;
   try {
-    const res = await fetch(`${getBase()}/api/commands?${key}`, { cache: "no-store" });
+    const res = await fetch(`${getBase()}/api/commands`, { cache: "no-store" });
     if (res.ok) {
       const body = (await res.json()) as { commands?: Command[] };
-      commandsCache = { key, commands: body.commands || [] };
-      return commandsCache.commands;
+      commandsCache = body.commands || [];
+      return commandsCache;
     }
   } catch (err) {
     console.debug("[search] commands fetch failed", err);
@@ -151,14 +144,15 @@ export async function performSearch(
 
   state.isInitialLoad = false;
 
-  const commands = image ? [] : await _fetchCommands();
+  const [commands, streamingConfig] = await Promise.all([
+    image ? [] : _fetchCommands(),
+    fetchStreamingConfig(),
+  ]);
   if (!isCurrentSearch(seq)) return;
   const naturalBangQuery = commands.length
     ? getNaturalLanguageBangQuery(query, commands)
     : null;
 
-  const streamingConfig = await fetchStreamingConfig();
-  if (!isCurrentSearch(seq)) return;
   if (!naturalBangQuery) {
     return performStreamingSearch(
       query,
