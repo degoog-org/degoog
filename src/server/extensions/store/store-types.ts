@@ -52,7 +52,7 @@ const reloadPluginBundle = async (bust: boolean): Promise<void> => {
   await reloadCommands(bust);
   await reloadSearchBarActions(bust);
   await reloadMiddlewareRegistry(bust);
-  await initPluginRoutes(bust);
+  await initPluginRoutes();
   prunePluginAssets(pluginsDir());
 };
 

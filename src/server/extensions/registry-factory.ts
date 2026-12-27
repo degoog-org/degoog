@@ -235,10 +235,7 @@ export function createRegistry<T>(opts: RegistryOptions<T>): {
             scope,
             bust && registryDir.source !== "builtin",
           );
-          const base = pathToFileURL(r.fullPath).href;
-          const url = bust
-            ? `${base}?r=${_pluginReloadGeneration}`
-            : base;
+          const url = pathToFileURL(r.fullPath).href;
           const mod = (await import(url)) as Record<string, unknown>;
           const extracted = opts.match(mod);
           return extracted != null ? { extracted, r } : null;

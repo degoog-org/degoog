@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.4-alpine AS base
+FROM oven/bun:1.5.0-alpine AS base
 WORKDIR /app
 
 FROM base AS install

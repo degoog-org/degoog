@@ -27,10 +27,10 @@
     "socks": "2.8.9"
   },
   "engines": {
-    "bun": "1.4.4"
+    "bun": "1.5.0"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "esbuild": "0.28.1",
     "eslint": "10.15.0",
     "typescript": "6.0.3",
