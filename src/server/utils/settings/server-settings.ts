@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { existsSync } from "fs";
 import { readFile } from "fs/promises";
+import { createMutex } from "../cache/mutex";
 import { logger } from "../logger";
 import { serverSettingsFile } from "../paths";
 import { writeJsonAtomic } from "../storage/atomic-json";
@@ -142,7 +143,9 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
   return merged;
 };
 
-export const writeServerSettings = async (
+const _writeMutex = createMutex();
+
+const _mergeAndPersist = async (
   patch: Partial<ServerSettings>,
 ): Promise<ServerSettings> => {
   const current = await readServerSettings();
@@ -161,6 +164,13 @@ export const writeServerSettings = async (
   };
   await _persist(next);
   _cache = next;
+  return next;
+};
+
+export const writeServerSettings = async (
+  patch: Partial<ServerSettings>,
+): Promise<ServerSettings> => {
+  const next = await _writeMutex(() => _mergeAndPersist(patch));
   await publishInvalidate(INVALIDATE_SCOPE.SERVER_SETTINGS);
   return next;
 };

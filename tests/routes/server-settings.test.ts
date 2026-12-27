@@ -3,7 +3,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import setupRouter from "../../src/server/routes/settings/setup";
-import { clearServerSettingsCache } from "../../src/server/utils/settings/server-settings";
+import {
+  clearServerSettingsCache,
+  readServerSettings,
+  updateInstanceSettings,
+  writeServerSettings,
+} from "../../src/server/utils/settings/server-settings";
 
 let tempDir: string;
 let savedDataDir: string | undefined;
@@ -71,6 +76,20 @@ describe("routes/server-settings", () => {
 
     expect(res.status).toBe(200);
     expect(body).toEqual({ wizard: false });
+  });
+
+  test("overlapping wizard and setting writes keep both changes", async () => {
+    await readServerSettings();
+
+    await Promise.all([
+      writeServerSettings({ wizard: true }),
+      updateInstanceSettings({ instanceLanguage: "it" }),
+    ]);
+    clearServerSettingsCache();
+
+    const stored = await readServerSettings();
+    expect(stored.wizard).toBe(true);
+    expect(stored.settings.instanceLanguage).toBe("it");
   });
 
   test("first-run wizard is suppressed only for public instances", async () => {
