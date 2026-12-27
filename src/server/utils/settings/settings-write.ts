@@ -3,9 +3,10 @@ import {
   acknowledgeServerSettingsRecovery,
   getInstanceSettings,
   setInstanceSettings,
+  updateInstanceSettings,
   type ServerSettingValue,
 } from "./server-settings";
-import { SETTINGS_SCHEMA, coerceSetting } from "./settings-schema";
+import { SETTINGS_SCHEMA, coerceSetting, isCosmeticSetting } from "./settings-schema";
 import {
   isDomainListKey,
   readDomainLists,
@@ -119,10 +120,13 @@ const _compatToggled = (
  */
 const _settingsMutex = createMutex();
 
-export const settingsLock = <T>(fn: () => Promise<T>): Promise<T> =>
+export const settingsLock = <T>(
+  fn: () => Promise<T>,
+  savedKeys?: readonly string[],
+): Promise<T> =>
   _settingsMutex(async () => {
     const out = await fn();
-    await acknowledgeServerSettingsRecovery();
+    if (!savedKeys?.every(isCosmeticSetting)) await acknowledgeServerSettingsRecovery();
     return out;
   });
 
@@ -178,7 +182,7 @@ export const applySettingsBatch = async (
     const lists = await _listSnapshot(body);
     const next = _schemaUpdates(body);
     try {
-      await setInstanceSettings({ ...before, ...next });
+      await updateInstanceSettings(next);
       await _persistListFields(body);
       if (after) await after();
     } catch (err) {
@@ -187,7 +191,7 @@ export const applySettingsBatch = async (
       throw err;
     }
     return { updates: next, existing: before };
-  });
+  }, Object.keys(body));
   await syncBlocklist();
   const indexerUp = await reconcileIndexerQueue();
   const toggled = _compatToggled(updates, existing);

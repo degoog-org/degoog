@@ -5,6 +5,7 @@ import { createMutex } from "../cache/mutex";
 import { logger } from "../logger";
 import { serverSettingsFile } from "../paths";
 import { writeJsonAtomic } from "../storage/atomic-json";
+import { withFileLock } from "../storage/file-lock";
 import { quarantineFile, readJsonOrQuarantineDetailed } from "../storage/read-json";
 import {
   INVALIDATE_SCOPE,
@@ -90,6 +91,13 @@ const _normalise = (
     : {}),
 });
 
+const _quarantineLive = (): Promise<string> =>
+  quarantineFile(
+    "server-settings",
+    serverSettingsFile(),
+    new Error("server-settings.json is valid JSON but not an object"),
+  );
+
 export const readServerSettings = async (): Promise<ServerSettings> => {
   if (_cache) return _cache;
   const existed = existsSync(serverSettingsFile());
@@ -100,13 +108,7 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
   if (!isRecord(parsed)) {
     const fresh = _defaults();
     if (existed) {
-      const backup =
-        quarantinedAt ??
-        (await quarantineFile(
-          "server-settings",
-          serverSettingsFile(),
-          new Error("server-settings.json is valid JSON but not an object"),
-        ));
+      const backup = quarantinedAt ?? (await _quarantineLive());
       const salvaged = await _salvageInstanceId(backup);
       if (salvaged) {
         fresh.instanceId = salvaged;
@@ -149,16 +151,41 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
 
 const _writeMutex = createMutex();
 
-// Replicas sharing the file can leave our cache stale, so writes merge onto what is on disk.
+const _reconcile = (
+  onDisk: Record<string, unknown>,
+  cached: ServerSettings,
+): ServerSettings => {
+  const latest = _normalise(onDisk, cached.instanceId);
+  if (!isRecord(onDisk.settings)) return { ...latest, settings: cached.settings };
+  const wasResetElsewhere = !!latest.corruptRecoveredAt && !cached.corruptRecoveredAt;
+  if (!wasResetElsewhere) return latest;
+  return {
+    ...latest,
+    wizard: cached.wizard || latest.wizard,
+    instanceId: cached.instanceId,
+    settings: { ...cached.settings, ...latest.settings },
+  };
+};
+
 const _readLatest = async (): Promise<ServerSettings> => {
   const cached = await readServerSettings();
-  try {
-    const parsed: unknown = JSON.parse(await readFile(serverSettingsFile(), "utf-8"));
-    if (isRecord(parsed)) return _normalise(parsed, cached.instanceId);
-  } catch (err) {
-    logger.warn("server-settings", "could not re-read before writing, using cached copy", err);
+  const { value, quarantinedAt } = await readJsonOrQuarantineDetailed<unknown>(
+    "server-settings",
+    serverSettingsFile(),
+  );
+  if (isRecord(value)) return _reconcile(value, cached);
+  if (!quarantinedAt) {
+    if (!existsSync(serverSettingsFile())) return cached;
+    await _quarantineLive();
   }
-  return cached;
+  const held = { ...cached, corruptRecoveredAt: new Date().toISOString() };
+  _cache = held;
+  logger.error(
+    "server-settings",
+    "server-settings.json became unreadable, kept the settings already in memory. Search and " +
+      "autocomplete refuse every request until an admin saves settings again.",
+  );
+  return held;
 };
 
 type PatchBuilder = (current: ServerSettings) => Partial<ServerSettings>;
@@ -187,7 +214,9 @@ const _mergeAndPersist = async (
 };
 
 const _write = async (toPatch: PatchBuilder): Promise<ServerSettings> => {
-  const next = await _writeMutex(() => _mergeAndPersist(toPatch));
+  const next = await _writeMutex(() =>
+    withFileLock(serverSettingsFile(), () => _mergeAndPersist(toPatch)),
+  );
   await publishInvalidate(INVALIDATE_SCOPE.SERVER_SETTINGS);
   return next;
 };
@@ -213,6 +242,16 @@ export const updateInstanceSettings = async (
   patch: Record<string, ServerSettingValue>,
 ): Promise<void> => {
   await _write((current) => ({ settings: { ...current.settings, ...patch } }));
+};
+
+export const dropInstanceSettings = async (
+  keys: readonly string[],
+): Promise<void> => {
+  await _write((current) => ({
+    settings: Object.fromEntries(
+      Object.entries(current.settings).filter(([key]) => !keys.includes(key)),
+    ),
+  }));
 };
 
 export const getInstanceId = async (): Promise<string> => {

@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import { writeJsonAtomic } from "./atomic-json";
 import {
   getInstanceSettings,
-  setInstanceSettings,
+  dropInstanceSettings,
   type ServerSettingValue,
 } from "../settings/server-settings";
 import { asString } from "../settings/plugin-settings";
@@ -99,9 +99,7 @@ export const createListStore = <K extends string>(
     const settings = await getInstanceSettings();
     const present = keys.filter((k) => k in settings);
     if (present.length === 0) return;
-    const next = { ...settings };
-    for (const k of present) delete next[k];
-    await setInstanceSettings(next);
+    await dropInstanceSettings(present);
   };
 
   const writeList = async (key: K, value: string): Promise<void> => {
