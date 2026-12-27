@@ -1,3 +1,4 @@
+import { splitScoreLine } from "../../../shared/settings/score-line";
 import { clear } from "../../../shared/ui/tribute/dom";
 
 const _scoreT = window.scopedT("core");
@@ -48,8 +49,8 @@ export function renderScoreRows(raw: string): void {
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
     .forEach((line) => {
-      const [domain, score] = line.split("|").map((s) => s.trim());
-      wrap.appendChild(scoreRowTemplate(domain ?? "", score ?? ""));
+      const [domain, score] = splitScoreLine(line);
+      wrap.appendChild(scoreRowTemplate(domain, score));
     });
 }
 

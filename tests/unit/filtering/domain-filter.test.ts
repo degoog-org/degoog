@@ -22,6 +22,7 @@ import {
   publishInvalidate,
 } from "../../../src/server/utils/cache/cache-valkey";
 import type { ScoredResult } from "../../../src/shared/search-types";
+import { splitScoreLine } from "../../../src/shared/settings/score-line";
 
 const result = (url: string): ScoredResult =>
   ({ title: "t", url, snippet: "", source: "test", score: 1 }) as ScoredResult;
@@ -267,5 +268,48 @@ describe("domain scores", () => {
       ["boost.example", 11],
       ["ok.example", 1],
     ]);
+  });
+
+  test("scores regex patterns containing alternation pipes", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList(
+      "domainScoreList",
+      "/\\.(edu|gov)$/|10\n/^(spam|junk)\\.example$/|-5",
+    );
+
+    const out = await applyDomainScores([
+      result("https://spam.example/x"),
+      result("https://ok.example/x"),
+      result("https://mit.edu/x"),
+      result("https://nasa.gov/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["mit.edu", 11],
+      ["nasa.gov", 11],
+      ["ok.example", 1],
+      ["spam.example", -4],
+    ]);
+  });
+
+  test("does not treat a numeric alternation branch as the score", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/foo|10|bar/|5");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://bar.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["bar.example", 6],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("splits domain score lines on the last separator", () => {
+    expect(splitScoreLine("/\\.(edu|gov)$/|10")).toEqual(["/\\.(edu|gov)$/", "10"]);
+    expect(splitScoreLine("example.com | -3")).toEqual(["example.com", "-3"]);
+    expect(splitScoreLine("example.com")).toEqual(["example.com", ""]);
   });
 });
