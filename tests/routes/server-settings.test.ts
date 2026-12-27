@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import setupRouter from "../../src/server/routes/settings/setup";
@@ -90,6 +90,35 @@ describe("routes/server-settings", () => {
     const stored = await readServerSettings();
     expect(stored.wizard).toBe(true);
     expect(stored.settings.instanceLanguage).toBe("it");
+  });
+
+  test("a setting write keeps what another replica saved since we cached", async () => {
+    const cached = await readServerSettings();
+    writeFileSync(
+      join(tempDir, "server-settings.json"),
+      JSON.stringify({ ...cached, settings: { apiKeySearchEnabled: true } }),
+    );
+
+    await updateInstanceSettings({ instanceLanguage: "it" });
+
+    expect((await readServerSettings()).settings).toEqual({
+      apiKeySearchEnabled: true,
+      instanceLanguage: "it",
+    });
+  });
+
+  test("overlapping setting writes keep both keys", async () => {
+    await readServerSettings();
+
+    await Promise.all([
+      updateInstanceSettings({ apiKeySearchEnabled: true }),
+      updateInstanceSettings({ instanceLanguage: "it" }),
+    ]);
+
+    expect((await readServerSettings()).settings).toEqual({
+      apiKeySearchEnabled: true,
+      instanceLanguage: "it",
+    });
   });
 
   test("first-run wizard is suppressed only for public instances", async () => {

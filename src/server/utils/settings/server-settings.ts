@@ -73,6 +73,23 @@ const _warnInstanceIdChanged = (newId: string): void => {
   );
 };
 
+const _normalise = (
+  parsed: Record<string, unknown>,
+  fallbackId: string,
+): ServerSettings => ({
+  wizard: parsed.wizard === true,
+  instanceId:
+    typeof parsed.instanceId === "string" && parsed.instanceId.trim()
+      ? parsed.instanceId
+      : fallbackId,
+  settings: isRecord(parsed.settings)
+    ? (parsed.settings as Record<string, ServerSettingValue>)
+    : {},
+  ...(typeof parsed.corruptRecoveredAt === "string"
+    ? { corruptRecoveredAt: parsed.corruptRecoveredAt }
+    : {}),
+});
+
 export const readServerSettings = async (): Promise<ServerSettings> => {
   if (_cache) return _cache;
   const existed = existsSync(serverSettingsFile());
@@ -115,20 +132,7 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
     return fresh;
   }
 
-  const merged: ServerSettings = {
-    wizard: parsed.wizard === true,
-    instanceId:
-      typeof parsed.instanceId === "string" && parsed.instanceId.trim()
-        ? parsed.instanceId
-        : _defaults().instanceId,
-    settings:
-      isRecord(parsed.settings)
-        ? (parsed.settings as Record<string, ServerSettingValue>)
-        : {},
-    ...(typeof parsed.corruptRecoveredAt === "string"
-      ? { corruptRecoveredAt: parsed.corruptRecoveredAt }
-      : {}),
-  };
+  const merged = _normalise(parsed, _defaults().instanceId);
   if (merged.instanceId !== parsed.instanceId) {
     _warnInstanceIdChanged(merged.instanceId);
     await _persist(merged).catch((err) =>
@@ -145,10 +149,25 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
 
 const _writeMutex = createMutex();
 
+// Replicas sharing the file can leave our cache stale, so writes merge onto what is on disk.
+const _readLatest = async (): Promise<ServerSettings> => {
+  const cached = await readServerSettings();
+  try {
+    const parsed: unknown = JSON.parse(await readFile(serverSettingsFile(), "utf-8"));
+    if (isRecord(parsed)) return _normalise(parsed, cached.instanceId);
+  } catch (err) {
+    logger.warn("server-settings", "could not re-read before writing, using cached copy", err);
+  }
+  return cached;
+};
+
+type PatchBuilder = (current: ServerSettings) => Partial<ServerSettings>;
+
 const _mergeAndPersist = async (
-  patch: Partial<ServerSettings>,
+  toPatch: PatchBuilder,
 ): Promise<ServerSettings> => {
-  const current = await readServerSettings();
+  const current = await _readLatest();
+  const patch = toPatch(current);
   const next: ServerSettings = {
     wizard: typeof patch.wizard === "boolean" ? patch.wizard : current.wizard,
     instanceId:
@@ -167,13 +186,15 @@ const _mergeAndPersist = async (
   return next;
 };
 
-export const writeServerSettings = async (
-  patch: Partial<ServerSettings>,
-): Promise<ServerSettings> => {
-  const next = await _writeMutex(() => _mergeAndPersist(patch));
+const _write = async (toPatch: PatchBuilder): Promise<ServerSettings> => {
+  const next = await _writeMutex(() => _mergeAndPersist(toPatch));
   await publishInvalidate(INVALIDATE_SCOPE.SERVER_SETTINGS);
   return next;
 };
+
+export const writeServerSettings = async (
+  patch: Partial<ServerSettings>,
+): Promise<ServerSettings> => _write(() => patch);
 
 export const getInstanceSettings = async (): Promise<
   Record<string, SettingValue>
@@ -191,8 +212,7 @@ export const setInstanceSettings = async (
 export const updateInstanceSettings = async (
   patch: Record<string, ServerSettingValue>,
 ): Promise<void> => {
-  const current = (await readServerSettings()).settings ?? {};
-  await setInstanceSettings({ ...current, ...patch });
+  await _write((current) => ({ settings: { ...current.settings, ...patch } }));
 };
 
 export const getInstanceId = async (): Promise<string> => {
