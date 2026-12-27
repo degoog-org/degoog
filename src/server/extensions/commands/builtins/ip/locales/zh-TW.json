@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "IP 查詢",
     "title": "IP 查詢",
     "description": "查詢 IP 地址資訊",
     "title-result": "IP 資訊：{ip}",

@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "Alle verfügbaren Bang-Befehle auflisten",
+    "name": "Hilfe",
+    "category-builtin": "Integriert",
+    "category-plugins": "Plugins",
+    "category-engines": "Suchmaschinen-Kürzel",
+    "engine-name": "Nur {engine}",
+    "engine-description": "Nur mit {engine} suchen",
     "title": "Verfügbare Befehle",
     "search-placeholder": "Befehle durchsuchen...",
     "aliases": "Aliase: {aliases}",

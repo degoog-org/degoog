@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "Hastighetstest",
     "title": "Hastighetstest",
     "description": "Kör ett hastighetstest på internet",
     "download": "Nerladdning (Mbit/s)",

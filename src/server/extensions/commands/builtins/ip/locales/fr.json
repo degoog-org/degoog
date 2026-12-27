@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "Recherche IP",
     "title": "Recherche IP",
     "description": "Rechercher les informations d'une adresse IP",
     "title-result": "Info IP : {ip}",

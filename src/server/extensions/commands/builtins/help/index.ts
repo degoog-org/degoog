@@ -6,7 +6,7 @@ import {
   TranslateFunction,
 } from "../../../../types/extension";
 import { getCustomEngineTypes } from "../../../engines/catalog";
-import { getFilteredCommandRegistry } from "../../registry";
+import { getEngineShortcutName, getFilteredCommandRegistry } from "../../registry";
 import {
   renderEngineTypeCode,
   renderHelpContainer,
@@ -14,6 +14,12 @@ import {
   renderPrefixHint,
   renderTabButtons,
 } from "./render";
+
+const CATEGORY_KEYS: Record<string, string> = {
+  "Built-in": "help.category-builtin",
+  Plugins: "help.category-plugins",
+  "Engine shortcuts": "help.category-engines",
+};
 
 let template = "";
 
@@ -39,7 +45,7 @@ export const helpCommand: BangCommand = {
     const nojs = context?.nojs === true;
     const locale = context?.locale;
     const [commands, engineTypes] = await Promise.all([
-      getFilteredCommandRegistry(context?.bangs),
+      getFilteredCommandRegistry(context?.bangs, locale),
       getCustomEngineTypes(),
     ]);
 
@@ -47,10 +53,19 @@ export const helpCommand: BangCommand = {
     for (const c of commands) {
       const cat = c.category || this.t!("help.category-other", undefined, locale);
       if (!groups[cat]) groups[cat] = [];
-      groups[cat].push(c);
+      const engine = c.id ? undefined : getEngineShortcutName(c.trigger);
+      groups[cat].push(
+        engine
+          ? {
+              ...c,
+              name: this.t!("help.engine-name", { engine }, locale),
+              description: this.t!("help.engine-description", { engine }, locale),
+            }
+          : c,
+      );
     }
 
-    const categoryOrder = ["Built-in", "Plugins", "Engine shortcuts"];
+    const categoryOrder = Object.keys(CATEGORY_KEYS);
     const sortedCategories = Object.keys(groups).sort((a, b) => {
       const ai = categoryOrder.indexOf(a);
       const bi = categoryOrder.indexOf(b);
@@ -59,6 +74,11 @@ export const helpCommand: BangCommand = {
 
     const aliasesLabel = (aliases: string): string =>
       this.t!("help.aliases", { aliases }, locale);
+
+    const categoryLabel = (category: string): string =>
+      CATEGORY_KEYS[category]
+        ? this.t!(CATEGORY_KEYS[category], undefined, locale)
+        : category;
 
     const prefixHint =
       engineTypes.length > 0
@@ -71,7 +91,7 @@ export const helpCommand: BangCommand = {
 
     if (!nojs && template) {
       const html = template
-        .replace("{{tabButtons}}", renderTabButtons(sortedCategories, groups))
+        .replace("{{tabButtons}}", renderTabButtons(sortedCategories, groups, categoryLabel))
         .replace(
           "{{panels}}",
           renderPanels(sortedCategories, groups, nojs, aliasesLabel),
@@ -88,6 +108,7 @@ export const helpCommand: BangCommand = {
         prefixHint,
         categories: sortedCategories,
         groups,
+        categoryLabel,
         aliasesLabel,
       }),
     };

@@ -1,5 +1,6 @@
 {
   "nojs": {
+    "name": "No-JS page",
     "title": "No-JS page",
     "description": "Open the JavaScript-free page, or search it when you add a query",
     "disabled": "The no-JS page is turned off on this instance.",

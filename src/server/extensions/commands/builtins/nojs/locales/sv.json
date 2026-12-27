@@ -1,5 +1,6 @@
 {
   "nojs": {
+    "name": "No-JS-sida",
     "title": "No-JS-sida",
     "description": "Öppna sidan utan JavaScript, eller sök på den när du lägger till en fråga",
     "disabled": "No-JS-sidan är avstängd på den här instansen.",

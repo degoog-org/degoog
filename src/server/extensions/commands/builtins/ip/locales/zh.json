@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "IP 查询",
     "title": "IP 查询",
     "description": "查询 IP 地址信息",
     "title-result": "IP 信息：{ip}",

@@ -9,6 +9,7 @@ export interface HelpContainerProps {
   prefixHint: string;
   categories: string[];
   groups: Record<string, HelpRowCommand[]>;
+  categoryLabel: (category: string) => string;
   aliasesLabel: (aliases: string) => string;
 }
 
@@ -18,6 +19,7 @@ export const HelpContainer = ({
   prefixHint,
   categories,
   groups,
+  categoryLabel,
   aliasesLabel,
 }: HelpContainerProps): JSX.Element => (
   <div class="command-result help-container">
@@ -36,7 +38,11 @@ export const HelpContainer = ({
     <div class="help-layout">
       {nojs ? null : (
         <div class="help-tabs">
-          <HelpTabButtons categories={categories} groups={groups} />
+          <HelpTabButtons
+            categories={categories}
+            groups={groups}
+            categoryLabel={categoryLabel}
+          />
         </div>
       )}
       <div class="help-panels">

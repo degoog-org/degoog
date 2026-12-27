@@ -1,5 +1,6 @@
 {
     "uuid": {
+        "name": "מחולל UUID",
         "title": "UUIDs שנוצרו",
         "description": "צור UUIDs v4 אקראיים (ברירת מחדל 10, או ציין מספר)",
         "copy": "העתק",
