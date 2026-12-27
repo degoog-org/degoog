@@ -27,6 +27,7 @@ export const SETTINGS_SCHEMA = {
   proxyHostGroups:              { kind: "lines",   default: "" },
   imageProxyAllowLocal:         { kind: "boolean", default: false },
   imageProxyAllowList:          { kind: "lines",   default: "" },
+  imageProxyJpegXl:             { kind: "boolean", default: true },
   blockClientLeaks:             { kind: "boolean", default: false },
   privacyPolicy:                { kind: "string",  default: "" },
   rateLimitEnabled:             { kind: "boolean", default: false },

@@ -1,4 +1,5 @@
 import { idbDel, idbGet, idbSet } from "./db";
+import { syncJpegXlCookie } from "../app/jpeg-xl";
 import { saveSyncedDefaults } from "../settings/settings-api";
 import { getStoredToken } from "../settings/settings-token";
 import { SYNC_KEYS, isValidSyncValue } from "../../../shared/settings/sync";
@@ -9,7 +10,7 @@ declare global {
   }
 }
 
-export const applyDefaults = async (): Promise<void> => {
+const _fillMissing = async (): Promise<void> => {
   const defaults = window.__DEGOOG_SYNCED_DEFAULTS__;
   if (!defaults) return;
   try {
@@ -25,6 +26,13 @@ export const applyDefaults = async (): Promise<void> => {
   }
 };
 
+export const applyDefaults = async (): Promise<void> => {
+  await _fillMissing();
+  await syncJpegXlCookie().catch((err) => {
+    console.warn("[sync] could not apply the jpeg xl preference", err);
+  });
+};
+
 export const resetDefaults = async (
   keys: readonly string[],
 ): Promise<void> => {
@@ -37,6 +45,7 @@ export const resetDefaults = async (
       await idbSet(key, value);
     }
   }
+  await syncJpegXlCookie();
 };
 
 export const saveDefaults = async (): Promise<boolean> => {

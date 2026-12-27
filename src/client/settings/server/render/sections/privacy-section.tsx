@@ -22,6 +22,14 @@ export const PrivacySection = (): JSX.Element => (
     </SettingGroup>
     <SettingGroup>
       <SettingSwitchRow
+        id="settings-image-proxy-jpeg-xl"
+        label={t("settings-page.server.image-proxy-jpeg-xl")}
+        desc={t("settings-page.server.image-proxy-jpeg-xl-desc")}
+        main={true}
+      />
+    </SettingGroup>
+    <SettingGroup>
+      <SettingSwitchRow
         id="settings-image-proxy-allow-local"
         label={t("settings-page.server.image-proxy-allow-local")}
         desc={t("settings-page.server.image-proxy-allow-local-desc")}
