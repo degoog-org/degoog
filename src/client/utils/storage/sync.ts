@@ -28,9 +28,7 @@ const _fillMissing = async (): Promise<void> => {
 
 export const applyDefaults = async (): Promise<void> => {
   await _fillMissing();
-  await syncJpegXlCookie().catch((err) => {
-    console.warn("[sync] could not apply the jpeg xl preference", err);
-  });
+  await syncJpegXlCookie();
 };
 
 export const resetDefaults = async (
