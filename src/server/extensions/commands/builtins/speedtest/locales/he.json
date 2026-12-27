@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "בדיקת מהירות",
     "title": "בדיקת מהירות",
     "description": "הפעל בדיקת מהירות אינטרנט",
     "download": "הורדה (Mbps)",

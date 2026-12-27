@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "Listar alla tillgängliga bang-kommandon",
+    "name": "Hjälp",
+    "category-builtin": "Inbyggda",
+    "category-plugins": "Plugins",
+    "category-engines": "Sökmotorgenvägar",
+    "engine-name": "Endast {engine}",
+    "engine-description": "Sök endast med {engine}",
     "title": "Tillgängliga kommandon",
     "search-placeholder": "Sök kommandon...",
     "aliases": "Alias: {aliases}",

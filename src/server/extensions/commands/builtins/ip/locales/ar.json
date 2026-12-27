@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "البحث عن عنوان IP",
     "title": "البحث عن عنوان IP",
     "description": "البحث عن معلومات عنوان IP",
     "title-result": "معلومات IP: {ip}",

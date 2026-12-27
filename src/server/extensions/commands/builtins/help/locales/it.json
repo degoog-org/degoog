@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "Elenca tutti i comandi bang disponibili",
+    "name": "Aiuto",
+    "category-builtin": "Integrati",
+    "category-plugins": "Plugin",
+    "category-engines": "Scorciatoie motori",
+    "engine-name": "Solo {engine}",
+    "engine-description": "Cerca solo su {engine}",
     "title": "Comandi disponibili",
     "search-placeholder": "Cerca comandi...",
     "aliases": "Alias: {aliases}",

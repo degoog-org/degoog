@@ -1,5 +1,6 @@
 {
   "uuid": {
+    "name": "UUID 產生器",
     "title": "生成的 UUID",
     "description": "生成隨機 UUID v4（預設 10 個，也可指定數量）",
     "copy": "複製",

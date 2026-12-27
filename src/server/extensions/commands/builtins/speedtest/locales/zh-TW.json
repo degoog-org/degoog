@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "測速",
     "title": "測速",
     "description": "執行一次網速測試",
     "download": "下載 (Mbps)",
