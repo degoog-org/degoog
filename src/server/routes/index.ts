@@ -49,7 +49,7 @@ globalRouter.route("/", health);
 globalRouter.use("*", async (c, next) => {
   const ip = getClientIp(c);
   if (ip && (await isBlocked(ip))) {
-    const locale = getLocale(c);
+    const locale = await getLocale(c);
     return c.html(await buildGandalf(locale), 403);
   }
   if (

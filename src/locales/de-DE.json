@@ -19,7 +19,8 @@
       "themes": "Themes",
       "store": "Store",
       "indexer": "Indexer",
-      "shortcuts": "Tastenkürzel"
+      "shortcuts": "Tastenkürzel",
+      "api": "API-Playground"
     },
     "tab-search": {
       "placeholder": "Einstellungen durchsuchen...",
@@ -224,6 +225,8 @@
       "api-key-search-tooltip": "Eine gültige signierte Nonce für /api/search, /api/search/stream und /api/search/retry verlangen",
       "api-key-suggest-enable": "Vorschlagsrouten schützen",
       "api-key-suggest-tooltip": "Eine gültige signierte Nonce für /api/suggest und /api/suggest/opensearch verlangen",
+      "api-playground-enable": "API-Playground",
+      "api-playground-desc": "Fügt den Einstellungen einen API-Tab hinzu, in dem du jeden Endpunkt ausprobieren kannst, auch die von Erweiterungen. Standardmäßig aus.",
       "search-options-heading": "Suchoptionen",
       "search-options-desc": "Steuere, wie Ergebnisseiten geladen werden, welche Sprachen angeboten werden und wie Suchmaschinen ihre Ergebnisse liefern.",
       "streaming-desc": "Lade Ergebnisse schrittweise, sobald jede Suchmaschine antwortet, statt zu warten, bis alle fertig sind. Dies ist eine experimentelle Funktion.",
@@ -391,6 +394,11 @@
       "compat-desc": "Führe Suchmaschinen aus, die für andere Suchaggregatoren geschrieben wurden.",
       "4get-enable": "4get-Kompatibilitätsschicht",
       "4get-enable-desc": "Führe 4get-Scraper als Suchmaschinen aus. Benötigt PHP 8.1+ auf dem Server. Fügt auf der Seite der Suchmaschinen einen 4get-Button hinzu.",
+      "instance-language-heading": "Sprache",
+      "instance-language-desc": "Die Sprache, in der diese Instanz alle Besucher anspricht.",
+      "instance-language-label": "Sprache der Oberfläche",
+      "instance-language-reload": "Automatisch richtet sich nach dem Browser des Besuchers. Lade die Seite neu, um die Änderung zu sehen. Der Prozentwert zeigt, wie viel übersetzt ist, der Rest erscheint auf Englisch.",
+      "instance-language-browser": "Automatisch",
       "engine-origins-label": "Suchmaschinen-Badges",
       "engine-origins-desc": "Das kleine Symbol neben jeder Suchmaschine in der Ergebnis-Seitenleiste. Favicons zeigen die Website an, die die Suchmaschine durchsucht, die Herkunft gibt an, ob die Suchmaschine aus dem Store, von SearX oder von 4get stammt. Besucher können dies in den allgemeinen Einstellungen selbst festlegen.",
       "engine-origins-favicon": "Favicons der Suchmaschinen",
@@ -1079,5 +1087,546 @@
   },
   "daily-logo": {
     "credit-prefix": "Dedoodle von heute von:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Alle HTTP-Endpunkte, auf die degoog {version} antwortet, auch die deiner Erweiterungen. Die Anfragen sind echt: Sie gehen mit deiner Einstellungssitzung an diese Instanz, und wer löscht, löscht wirklich.",
+      "options-heading": "Optionen",
+      "options-desc": "Filtere die Liste und lege fest, in wessen Namen die Anfragen gesendet werden.",
+      "filter": "Filter",
+      "filter-placeholder": "Pfad, Methode, Beschreibung oder Erweiterung",
+      "source": "Quelle",
+      "source-all": "Alles",
+      "source-core": "Kern",
+      "source-plugin": "Plugins",
+      "source-engine": "Suchmaschinen",
+      "source-plugin-desc": "Routen, die das Plugin {id} bereitstellt.",
+      "source-engine-desc": "Routen, die die Suchmaschine {id} bereitstellt.",
+      "source-uovadipasqua-desc": "Routen, die das Easter Egg {id} bereitstellt.",
+      "paesant-test": "Als Besucher senden",
+      "paesant-test-desc": "Lässt deine Einstellungssitzung und den API-Schlüssel weg, damit du siehst, was jemand ohne beides bekommt.",
+      "use-api-key": "API-Schlüssel mitsenden",
+      "use-api-key-desc": "Sendet den API-Schlüssel als Bearer-Token an Routen, die ihn akzeptieren.",
+      "access-public": "Öffentlich",
+      "access-public-desc": "Kann jeder aufrufen.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Benötigt eine Einstellungssitzung.",
+      "access-api-key": "API-Schlüssel",
+      "access-api-key-desc": "Offen, sofern für diese Art von Route kein API-Schlüssel verlangt wird.",
+      "destructive": "Destruktiv",
+      "destructive-title": "Diese Anfrage senden?",
+      "destructive-confirm": "{method} {path} löscht oder überschreibt Daten auf dieser Instanz. Das lässt sich nicht rückgängig machen.",
+      "disabled": "Deaktiviert",
+      "undocumented": "Kein Schema",
+      "undocumented-desc": "Diese Erweiterung beschreibt diese Route noch nicht. Fülle die Anfrage von Hand aus.",
+      "extra-query": "Zusätzlicher Query-String",
+      "extra-query-desc": "Wird unverändert angehängt, für Parameter, die im Formular fehlen.",
+      "body": "Body",
+      "copy-curl": "Als curl kopieren",
+      "curl-copied": "curl-Befehl kopiert, Geheimnisse durch Platzhalter ersetzt",
+      "curl-copy-failed": "Der curl-Befehl konnte nicht kopiert werden",
+      "send": "Senden",
+      "stop": "Stoppen",
+      "no-matches": "Nichts passt zu diesem Filter.",
+      "no-content-type": "kein Content-Type",
+      "truncated": "Gekürzt, die Antwort ist länger.",
+      "stream-closed": "Stream geschlossen.",
+      "stream-stopped": "Stream gestoppt.",
+      "request-cancelled": "Anfrage abgebrochen.",
+      "request-failed": "Die Anfrage hat keine Antwort erhalten.",
+      "redirect-opaque": "Der Server hat mit einer Weiterleitung geantwortet. Browser verraten nicht, wohin sie führt.",
+      "empty-response": "Kein Inhalt.",
+      "binary-response": "{size} Bytes Binärdaten.",
+      "download": "Herunterladen",
+      "load-disabled": "Der API-Playground ist ausgeschaltet. Aktiviere ihn im Tab „Server“ unter „API-Schlüssel“.",
+      "load-failed": "Der API-Katalog konnte nicht geladen werden.",
+      "eggs-unlocked": "Easter Eggs freigeschaltet"
+    },
+    "groups": {
+      "search": {
+        "title": "Suche",
+        "desc": "Suchen, Wiederholungen, Streaming, Vorschläge, Tabs und Slot-Panels."
+      },
+      "commands": {
+        "title": "Befehle",
+        "desc": "Bang-Befehle wie !help, !ip und !uuid."
+      },
+      "extensions": {
+        "title": "Erweiterungen",
+        "desc": "Installierte Erweiterungen, ihre Einstellungen, Themes, Tastenkürzel und Kompatibilitätsschichten."
+      },
+      "store": {
+        "title": "Store",
+        "desc": "Repos, Installationen, Updates und Deinstallationen."
+      },
+      "indexer": {
+        "title": "Indexer",
+        "desc": "Statistiken, Durchsuchen, Export, Import und Leeren des lokalen Index."
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "desc": "Server-Einstellungen, Authentifizierung, Sicherungen, Proxys, Tastenkürzel und Neustarts."
+      },
+      "media": {
+        "title": "Medien",
+        "desc": "Signierte Proxys für Bilder und Favicons sowie Dedoodles."
+      },
+      "misc": {
+        "title": "Sonstiges",
+        "desc": "Alles, was sonst nirgends hineinpasst."
+      },
+      "easter-eggs": {
+        "title": "Easter Eggs",
+        "desc": "Du hast sie gefunden. Gut gemacht."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Ein zufälliger Chuck-Norris-Fakt. Vermutlich wahr."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Ein selbst geschriebenes Tastenkürzel löschen"
+      },
+      "delete-store-repos": {
+        "summary": "Ein Community-Repo aus dem Store entfernen"
+      },
+      "delete-store-untracked": {
+        "summary": "Einen Erweiterungsordner löschen, den der Store nicht verwaltet"
+      },
+      "get-command": {
+        "summary": "Einen Bang-Befehl ausführen"
+      },
+      "get-commands": {
+        "summary": "Alle Bang-Befehle und ihre Aliase auflisten"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Suchmaschinen auflisten, die eine Kompatibilitätsschicht installieren kann"
+      },
+      "get-docs": {
+        "summary": "Alle API-Routen beschreiben, die dieser Aufrufer nutzen kann"
+      },
+      "get-engines": {
+        "summary": "Suchmaschinen mit ihren Standardwerten und Bang-Standardwerten auflisten"
+      },
+      "get-extensions": {
+        "summary": "Installierte Erweiterungen nach Art gruppiert auflisten"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Die README einer Erweiterung lesen"
+      },
+      "get-indexer-export": {
+        "summary": "Einen Indexer-Typ als Datenbankdatei herunterladen"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Einen Chunk eines laufenden Indexer-Exports herunterladen"
+      },
+      "get-indexer-rows": {
+        "summary": "Indexierte Zeilen durchsuchen"
+      },
+      "get-indexer-sample": {
+        "summary": "Einige Beispielzeilen eines Indexer-Typs abrufen"
+      },
+      "get-indexer-stats": {
+        "summary": "Gesamtzahlen des Indexers und Größe der Datenbank"
+      },
+      "get-indexer-types": {
+        "summary": "Die indexierten Ergebnistypen auflisten"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Das Bild eines gecachten Dedoodles ausliefern"
+      },
+      "get-lucky": {
+        "summary": "Direkt zum ersten Ergebnis springen"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Kombiniertes Stylesheet aller aktivierten Plugins"
+      },
+      "get-privacy-policy": {
+        "summary": "Die Datenschutzerklärung der Instanz als Markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Ein signiertes Favicon über den Proxy ausliefern"
+      },
+      "get-proxy-image": {
+        "summary": "Ein signiertes Bild über den Proxy ausliefern"
+      },
+      "get-rate-limit-test": {
+        "summary": "Deinen aktuellen Stand beim Ratenlimit prüfen (nur bei Debug-Logging)"
+      },
+      "get-search": {
+        "summary": "Alle aktivierten Suchmaschinen durchsuchen und zusammengeführte Ergebnisse erhalten"
+      },
+      "get-search-bar-actions": {
+        "summary": "Schaltflächen, die Erweiterungen der Suchleiste hinzufügen"
+      },
+      "get-search-retry": {
+        "summary": "Eine Suchanfrage bei einer einzelnen Suchmaschine wiederholen"
+      },
+      "get-search-stream": {
+        "summary": "Suchen und Ergebnisse streamen, sobald die einzelnen Suchmaschinen antworten"
+      },
+      "get-search-tabs": {
+        "summary": "Die Tabs der Ergebnisseite auflisten"
+      },
+      "get-server-settings": {
+        "summary": "Ob die Einrichtungstour angezeigt werden soll"
+      },
+      "get-settings-api-key": {
+        "summary": "Den API-Schlüssel lesen und was er freischaltet"
+      },
+      "get-settings-api-playground": {
+        "summary": "Der Katalog, aus dem dieser Playground aufgebaut ist"
+      },
+      "get-settings-appearance": {
+        "summary": "Das Standard-Theme der Instanz"
+      },
+      "get-settings-auth": {
+        "summary": "Ob die Einstellungen ein Passwort brauchen und ob du angemeldet bist"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Rücksprungadresse für einen Login über eine Middleware"
+      },
+      "get-settings-default-engines": {
+        "summary": "Lesen, welche Suchmaschinen auf der Instanz standardmäßig aktiv sind"
+      },
+      "get-settings-export": {
+        "summary": "Eine Sicherung aller Einstellungen herunterladen"
+      },
+      "get-settings-general": {
+        "summary": "Alle Server-Einstellungen lesen"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IPs, die der Honeypot gesperrt hat"
+      },
+      "get-settings-languages": {
+        "summary": "Sprachen, die in den Suchfiltern angeboten werden"
+      },
+      "get-settings-logos": {
+        "summary": "Status des heutigen Dedoodles"
+      },
+      "get-settings-restart-state": {
+        "summary": "Ob ein Neustart aussteht und warum"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Tastenbelegungen und eigene Tastenkürzel"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Startvorlage für den Quellcode eines neuen eigenen Tastenkürzels"
+      },
+      "get-settings-streaming": {
+        "summary": "Einstellungen für Streaming und endloses Scrollen"
+      },
+      "get-settings-tab-order": {
+        "summary": "Reihenfolge der Ergebnis-Tabs"
+      },
+      "get-settings-update-check": {
+        "summary": "Neuestes degoog-Release auf GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Status der Valkey-Verbindung"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Ein Tastenkürzel-Modul an den Browser ausliefern"
+      },
+      "get-store-installed": {
+        "summary": "Über den Store installierte Erweiterungen"
+      },
+      "get-store-items": {
+        "summary": "Alle Einträge aus allen Store-Repos"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Einträge aus einem Store-Repo"
+      },
+      "get-store-repos": {
+        "summary": "Store-Repos auflisten"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Alle Repos aktualisieren, mit gestreamtem Fortschritt"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Ein Bild aus einem Store-Repo ausliefern"
+      },
+      "get-store-repos-status": {
+        "summary": "Für welche Repos Updates bereitstehen"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Den Screenshot eines Store-Eintrags ausliefern"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Alle Erweiterungen aktualisieren, mit gestreamtem Fortschritt"
+      },
+      "get-suggest": {
+        "summary": "Vorschläge aller Anbieter für Autovervollständigung"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Autovervollständigung im OpenSearch-Format, das Browser verwenden"
+      },
+      "get-tab-search": {
+        "summary": "In einem einzelnen Plugin-Tab suchen"
+      },
+      "get-themes": {
+        "summary": "Alle Themes und das aktive Theme auflisten"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Easter Eggs, die sich im Browser etwas merken"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Welche Easter Eggs eine Suchanfrage auslöst"
+      },
+      "get-version": {
+        "summary": "Die Degoog-Version dieser Instanz"
+      },
+      "get-whodis": {
+        "summary": "Wer ist da?"
+      },
+      "patch-server-settings": {
+        "summary": "Die Einrichtungstour ein- oder ausschalten"
+      },
+      "post-cache-clear": {
+        "summary": "Einen Cache-Bereich leeren"
+      },
+      "post-command": {
+        "summary": "Einen Bang-Befehl ausführen, per JSON-Body"
+      },
+      "post-compat-layer-add": {
+        "summary": "Einer Kompatibilitätsschicht eine Suchmaschine aus Quellcode hinzufügen"
+      },
+      "post-compat-layer-install": {
+        "summary": "Eine Suchmaschine aus einer Kompatibilitätsschicht installieren"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Eine Suchmaschine einer Kompatibilitätsschicht deinstallieren"
+      },
+      "post-compat-layer-update": {
+        "summary": "Eine Suchmaschine einer Kompatibilitätsschicht aktualisieren"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Die Optionen einer dynamischen Erweiterungseinstellung laden"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Die Einstellungen einer Erweiterung speichern"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Eine Datei für eine Erweiterungseinstellung hochladen"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Einen Transport mit example.com testen"
+      },
+      "post-favicon-refresh": {
+        "summary": "Das Favicon einer Domain neu abrufen"
+      },
+      "post-indexer-clear": {
+        "summary": "Den gesamten Index leeren"
+      },
+      "post-indexer-export-end": {
+        "summary": "Eine Indexer-Exportsitzung schließen"
+      },
+      "post-indexer-export-start": {
+        "summary": "Einen Indexer-Export in Chunks starten"
+      },
+      "post-indexer-import": {
+        "summary": "Eine Indexer-Datenbankdatei in einem Rutsch importieren"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Einen Chunk eines laufenden Imports senden"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Einen Import in Chunks abschließen und zusammenführen"
+      },
+      "post-indexer-import-start": {
+        "summary": "Einen Indexer-Import in Chunks starten"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Bestimmte indexierte Zeilen löschen"
+      },
+      "post-lucky": {
+        "summary": "Direkt zum ersten Ergebnis springen, per Formular"
+      },
+      "post-search": {
+        "summary": "Alle aktivierten Suchmaschinen durchsuchen, per JSON- oder Formular-Body"
+      },
+      "post-search-retry": {
+        "summary": "Eine einzelne Suchmaschine wiederholen, per JSON-Body"
+      },
+      "post-search-stream": {
+        "summary": "Gestreamte Suche, per JSON-Body"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Einen neuen API-Schlüssel erzeugen"
+      },
+      "post-settings-auth": {
+        "summary": "Mit einem Passwort bei den Einstellungen anmelden"
+      },
+      "post-settings-default-engines": {
+        "summary": "Speichern, welche Suchmaschinen auf der Instanz standardmäßig aktiv sind"
+      },
+      "post-settings-domain-action": {
+        "summary": "Eine Domain sperren, umleiten oder bewerten"
+      },
+      "post-settings-field": {
+        "summary": "Eine einzelne Server-Einstellung speichern"
+      },
+      "post-settings-general": {
+        "summary": "Mehrere Server-Einstellungen auf einmal speichern"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Eine IP sperren"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Eine IP entsperren"
+      },
+      "post-settings-import": {
+        "summary": "Einstellungen aus einer Sicherung wiederherstellen"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Das heutige Dedoodle erneut abrufen"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Proxys anpingen und ihre Exit-IPs melden"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Die Proxy-Konfiguration vor dem Speichern testen"
+      },
+      "post-settings-restart": {
+        "summary": "Den Server neu starten"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Tastenbelegungen speichern"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Den Quellcode eines eigenen Tastenkürzels speichern"
+      },
+      "post-settings-sync": {
+        "summary": "Instanz-Standardwerte für Besucher veröffentlichen"
+      },
+      "post-settings-tab-order": {
+        "summary": "Die Reihenfolge der Ergebnis-Tabs speichern"
+      },
+      "post-slots": {
+        "summary": "Panels, die Plugins rund um die Ergebnisse anzeigen"
+      },
+      "post-slots-glance": {
+        "summary": "Das Überblicks-Panel über den Ergebnissen"
+      },
+      "post-store-install": {
+        "summary": "Eine Erweiterung aus dem Store installieren"
+      },
+      "post-store-repos": {
+        "summary": "Dem Store ein Community-Repo hinzufügen"
+      },
+      "post-store-repos-beta": {
+        "summary": "Dem Beta-Branch eines Repos folgen oder ihn verlassen"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Ein Repo oder alle Repos aktualisieren"
+      },
+      "post-store-uninstall": {
+        "summary": "Eine Store-Erweiterung deinstallieren"
+      },
+      "post-store-update": {
+        "summary": "Eine Store-Erweiterung aktualisieren"
+      },
+      "post-store-update-all": {
+        "summary": "Alle Store-Erweiterungen aktualisieren"
+      },
+      "post-suggest": {
+        "summary": "Vorschläge der Autovervollständigung, per JSON-Body"
+      },
+      "post-tab-search": {
+        "summary": "In einem einzelnen Plugin-Tab suchen, per JSON-Body"
+      },
+      "post-theme-active": {
+        "summary": "Das aktive Theme wechseln"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Welche Easter Eggs eine Suchanfrage auslöst, per JSON-Body"
+      }
+    },
+    "fields": {
+      "bangs": "Kommagetrennte IDs der Suchmaschinen, die als Bang erlaubt sind",
+      "cache-scope": "Welcher Cache geleert werden soll",
+      "chunk-end": "Byte-Offset, an dem gestoppt wird (exklusive)",
+      "chunk-start": "Byte-Offset, an dem begonnen wird",
+      "command": "Der vollständige Befehl, einschließlich Bang",
+      "compat-code": "Code der Suchmaschine aus der Liste der Kompatibilitätsschicht",
+      "compat-layer": "Kompatibilitätsschicht",
+      "compat-source": "Quellcode oder URL der Suchmaschine",
+      "confirm": "Muss true sein, als Sicherung gegen Versehen",
+      "date-from": "Beginn eines eigenen Zeitraums",
+      "date-to": "Ende eines eigenen Zeitraums",
+      "default-engines": "Zuordnung von Suchmaschinen-ID zu Aktivstatus oder von Suchtypen zu Aktivstatus",
+      "domain": "Ein Hostname",
+      "domain-action": "Was mit der Domain geschehen soll",
+      "domain-score": "Wertung für die Domain, bei score",
+      "domain-target": "Wohin die Domain geleitet werden soll, bei replace",
+      "engine-name": "Name oder ID der Suchmaschine",
+      "engine-toggle": "Jede Suchmaschinen-ID mit dem Wert false schaltet diese Suchmaschine für diese Anfrage aus",
+      "engines": "IDs der zu verwendenden Suchmaschinen, für die Instanz-Standardwerte weglassen",
+      "extension-id": "Kanonische ID der Erweiterung, Ordner plus Art",
+      "extension-settings": "Schlüssel und Werte der Einstellungen, wie im Schema der Erweiterung definiert",
+      "extension-type": "Nur Erweiterungen dieser Art zurückgeben",
+      "folder-name": "Ordnername im Datenverzeichnis",
+      "fresh": "Auf 1 setzen, um die gecachte Antwort zu überspringen",
+      "image": "Bild, mit dem gesucht wird, als Data-URL",
+      "image-query": "Textbeschreibung des Bildes, überspringt die automatische Beschreibung",
+      "img-color": "Filter für Bildfarbe",
+      "img-layout": "Filter für Bildformat",
+      "img-size": "Filter für Bildgröße",
+      "img-type": "Filter für Bildtyp",
+      "index-chunk": "Rohe Bytes dieses Chunks",
+      "index-file": "Aus einem Indexer exportierte Datenbankdatei",
+      "index-filter": "Text, nach dem in Suchanfragen, URLs und Titeln gesucht wird",
+      "index-row-id": "Zeilen-ID",
+      "index-rows": "Zu löschende Zeilen",
+      "index-session": "Sitzungs-ID aus dem Startaufruf",
+      "index-type": "Indexierter Ergebnistyp",
+      "ip": "IPv4- oder IPv6-Adresse",
+      "item-folder": "Ordnername des Eintrags",
+      "item-path": "Pfad des Eintrags im Repo",
+      "lang": "Sprachcode",
+      "limit": "Wie viele Zeilen zurückgegeben werden",
+      "logo-date": "Tag des Dedoodles",
+      "logo-id": "ID des Dedoodles",
+      "page": "Ergebnisseite",
+      "password": "Eines der Passwörter für die Einstellungen",
+      "proxy-enabled": "Ob der Proxy aktiv ist, als true oder false",
+      "proxy-signature": "Signatur, die der Server für diese URL ausgestellt hat",
+      "proxy-url": "URL, die über den Proxy abgerufen wird",
+      "proxy-url-lines": "Proxy-URLs, eine pro Zeile",
+      "proxy-urls": "Proxy-URLs, die angepingt werden",
+      "q": "Suchanfrage",
+      "region": "Regionscode",
+      "repo-asset-path": "Dateipfad im Repo",
+      "repo-beta": "Dem Beta-Branch folgen",
+      "repo-slug": "Repo-Slug, wie in der Repo-Liste angezeigt",
+      "repo-url": "Git-URL des Repos",
+      "safe-mode": "Safe-Search-Stufe",
+      "screenshot-file": "Dateiname des Screenshots",
+      "sealed-results": "Ergebnisse aus einer Suchantwort, mit unversehrten Siegeln",
+      "search-type": "Suchtyp, zugleich der Tab",
+      "searx-format": "Im JSON-Format von SearXNG antworten, wenn die SearX-API aktiv ist",
+      "setting-key": "Schlüssel der Einstellung aus dem Schema der Erweiterung",
+      "setting-name": "Schlüssel der Server-Einstellung",
+      "setting-value": "Wert als String",
+      "settings-backup": "Eine Sicherungsdatei, wie sie exportiert wurde",
+      "settings-map": "Schlüssel und Werte der Server-Einstellungen",
+      "shortcut-bindings": "Zuordnung von Kürzel-ID zu Tastenbelegung",
+      "shortcut-id": "ID des eigenen Tastenkürzels",
+      "shortcut-module": "Moduldatei des Tastenkürzels, ID plus .js",
+      "shortcut-name": "Name für das Tastenkürzel",
+      "shortcut-source": "Quellcode des JavaScript-Moduls",
+      "slots-accept": "JSON oder einen Stream von Panels anfordern",
+      "store-type": "Art der Erweiterung",
+      "synced-defaults": "Schlüssel der Besuchereinstellungen und ihre Instanz-Standardwerte",
+      "tab-id": "Tab-ID aus der Liste der Such-Tabs",
+      "tab-order": "Tab-IDs in Anzeigereihenfolge",
+      "theme-id": "Theme-ID, null für das eingebaute Theme",
+      "time": "Zeitraum",
+      "transport-name": "Transport-ID",
+      "transport-settings": "Noch nicht gespeicherte Transport-Einstellungen für den Test",
+      "upload-file": "Die Datei",
+      "version": "Die Degoog-Version dieser Instanz",
+      "wizard": "Die Einrichtungstour anzeigen"
+    }
   }
 }

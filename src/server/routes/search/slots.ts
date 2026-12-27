@@ -76,7 +76,7 @@ const _runInput = async (
   query: (body.query ?? "").trim(),
   clientIp: getClientIp(c),
   results: "results" in body ? _sealedResults(body) : undefined,
-  locale: getLocale(c),
+  locale: await getLocale(c),
   searchType: _requestedType(body.type),
 });
 

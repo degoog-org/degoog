@@ -19,7 +19,8 @@
       "themes": "Teman",
       "store": "Butik",
       "indexer": "Indexering",
-      "shortcuts": "Kortkommandon"
+      "shortcuts": "Kortkommandon",
+      "api": "API-lekplats"
     },
     "tab-search": {
       "placeholder": "Sök inställningar...",
@@ -224,6 +225,8 @@
       "api-key-search-tooltip": "/api/search, /api/search/stream och /api/search/retry",
       "api-key-suggest-enable": "Skydda förslagsrutter",
       "api-key-suggest-tooltip": "/api/suggest och /api/suggest/opensearch",
+      "api-playground-enable": "API-lekplats",
+      "api-playground-desc": "Lägger till en API-flik i inställningarna där du kan testa alla endpoints, även de som tillägg lägger till. Av som standard.",
       "search-options-heading": "Sökalternativ",
       "search-options-desc": "Strömning, språk och hur resultaten pagineras.",
       "streaming-desc": "Visa resultat allt eftersom varje sökmotor svarar, i stället för att vänta på den långsammaste. Fungerar inte med POST-sökning.",
@@ -391,6 +394,11 @@
       "compat-desc": "Kör sökmotorer skrivna för andra sökaggregatorer.",
       "4get-enable": "4get-kompatibilitetslager",
       "4get-enable-desc": "Kör 4get-skrapare som sökmotorer. Kräver PHP 8.1+ på servern.",
+      "instance-language-heading": "Språk",
+      "instance-language-desc": "Språket som den här instansen använder för alla besökare.",
+      "instance-language-label": "Gränssnittsspråk",
+      "instance-language-reload": "Automatiskt följer varje besökares webbläsare. Ladda om sidan för att se ändringen. Procenttalet visar hur mycket som är översatt, resten visas på engelska.",
+      "instance-language-browser": "Automatiskt",
       "engine-origins-label": "Sökmotorssymboler",
       "engine-origins-desc": "Standardikonen bredvid varje sökmotor i resultatpanelen. Besökare kan välja egna.",
       "engine-origins-favicon": "Sökmotorsfavikoner",
@@ -1079,5 +1087,546 @@
   },
   "daily-logo": {
     "credit-prefix": "Dagens dedoodle av:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Alla HTTP-endpoints som degoog {version} svarar på, även de som dina tillägg lägger till. Förfrågningarna är på riktigt: de går mot den här instansen med din inställningssession, så en radering raderar.",
+      "options-heading": "Alternativ",
+      "options-desc": "Filtrera listan och välj vem förfrågningarna kommer från.",
+      "filter": "Filter",
+      "filter-placeholder": "Sökväg, metod, sammanfattning eller tillägg",
+      "source": "Källa",
+      "source-all": "Allt",
+      "source-core": "Kärnan",
+      "source-plugin": "Insticksprogram",
+      "source-engine": "Sökmotorer",
+      "source-plugin-desc": "Rutter som insticksprogrammet {id} deklarerar.",
+      "source-engine-desc": "Rutter som sökmotorn {id} deklarerar.",
+      "source-uovadipasqua-desc": "Rutter som påskägget {id} deklarerar.",
+      "paesant-test": "Skicka som besökare",
+      "paesant-test-desc": "Utelämna din inställningssession och API-nyckel för att se vad någon utan dem får.",
+      "use-api-key": "Skicka API-nyckeln",
+      "use-api-key-desc": "Lägg till API-nyckeln som en Bearer-token på rutter som accepterar den.",
+      "access-public": "Publik",
+      "access-public-desc": "Vem som helst kan anropa den här.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Kräver en inställningssession.",
+      "access-api-key": "API-nyckel",
+      "access-api-key-desc": "Öppen, om inte API-nyckeln krävs för den här typen av rutt.",
+      "destructive": "Destruktiv",
+      "destructive-title": "Skicka den här förfrågan?",
+      "destructive-confirm": "{method} {path} raderar eller skriver över data på den här instansen och kan inte ångras.",
+      "disabled": "Inaktiverad",
+      "undocumented": "Inget schema",
+      "undocumented-desc": "Tillägget beskriver inte den här rutten än, fyll i förfrågan för hand.",
+      "extra-query": "Extra frågesträng",
+      "extra-query-desc": "Läggs till som den är, för parametrar som inte finns i formuläret.",
+      "body": "Innehåll",
+      "copy-curl": "Kopiera som curl",
+      "curl-copied": "curl-kommandot kopierat, hemligheter ersatta med platshållare",
+      "curl-copy-failed": "Kunde inte kopiera curl-kommandot",
+      "send": "Skicka",
+      "stop": "Stoppa",
+      "no-matches": "Inget matchar det filtret.",
+      "no-content-type": "ingen innehållstyp",
+      "truncated": "Avkortat, svaret är längre än så här.",
+      "stream-closed": "Strömmen stängdes.",
+      "stream-stopped": "Strömmen stoppades.",
+      "request-cancelled": "Förfrågan avbröts.",
+      "request-failed": "Förfrågan fick inget svar.",
+      "redirect-opaque": "Servern svarade med en omdirigering. Webbläsare döljer vart den pekar.",
+      "empty-response": "Inget innehåll.",
+      "binary-response": "{size} byte binärdata.",
+      "download": "Ladda ner",
+      "load-disabled": "API-lekplatsen är avstängd. Slå på den i Server, under API-nyckel.",
+      "load-failed": "Kunde inte ladda API-katalogen.",
+      "eggs-unlocked": "Påskägg upplåsta"
+    },
+    "groups": {
+      "search": {
+        "title": "Sökning",
+        "desc": "Sökning, omförsök, strömning, förslag, flikar och paneler."
+      },
+      "commands": {
+        "title": "Kommandon",
+        "desc": "Bang-kommandon, sådana som !help, !ip och !uuid."
+      },
+      "extensions": {
+        "title": "Tillägg",
+        "desc": "Installerade tillägg, deras inställningar, teman, kortkommandon och kompatibilitetslager."
+      },
+      "store": {
+        "title": "Butik",
+        "desc": "Repos, installationer, uppdateringar och avinstallationer."
+      },
+      "indexer": {
+        "title": "Indexerare",
+        "desc": "Statistik, bläddring, export, import och rensning av det lokala indexet."
+      },
+      "settings": {
+        "title": "Inställningar",
+        "desc": "Serverinställningar, autentisering, backuper, proxyer, kortkommandon och omstarter."
+      },
+      "media": {
+        "title": "Media",
+        "desc": "Signerade proxyer för bilder och favikoner, samt dagens logotyper."
+      },
+      "misc": {
+        "title": "Övrigt",
+        "desc": "Allt som inte passar någon annanstans."
+      },
+      "easter-eggs": {
+        "title": "Påskägg",
+        "desc": "Du hittade dem. Bra jobbat."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Ett slumpat Chuck Norris-faktum. Förmodligen sant."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Ta bort ett eget kortkommando som du skrivit"
+      },
+      "delete-store-repos": {
+        "summary": "Ta bort ett community-repo från butiken"
+      },
+      "delete-store-untracked": {
+        "summary": "Ta bort en tilläggsmapp som butiken inte spårar"
+      },
+      "get-command": {
+        "summary": "Kör ett bang-kommando"
+      },
+      "get-commands": {
+        "summary": "Lista alla bang-kommandon och deras alias"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Lista sökmotorerna som ett kompatibilitetslager kan installera"
+      },
+      "get-docs": {
+        "summary": "Beskriv alla API-rutter som den här anroparen kan använda"
+      },
+      "get-engines": {
+        "summary": "Lista sökmotorer med deras standardvärden och bang-standard"
+      },
+      "get-extensions": {
+        "summary": "Lista installerade tillägg, grupperade efter typ"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Läs ett tilläggs README"
+      },
+      "get-indexer-export": {
+        "summary": "Ladda ner en indexerad typ som databasfil"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Ladda ner en del av en pågående indexexport"
+      },
+      "get-indexer-rows": {
+        "summary": "Bläddra bland indexerade rader"
+      },
+      "get-indexer-sample": {
+        "summary": "Hämta några exempelrader från en indexerad typ"
+      },
+      "get-indexer-stats": {
+        "summary": "Indexerarens totalsummor och databasstorlek"
+      },
+      "get-indexer-types": {
+        "summary": "Lista de indexerade resultattyperna"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Servera en cachad bild av dagens logotyp"
+      },
+      "get-lucky": {
+        "summary": "Hoppa direkt till första resultatet"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Samlad stilmall för alla aktiverade insticksprogram"
+      },
+      "get-privacy-policy": {
+        "summary": "Instansens integritetspolicy som markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Servera en signerad favikon via proxyn"
+      },
+      "get-proxy-image": {
+        "summary": "Servera en signerad bild via proxyn"
+      },
+      "get-rate-limit-test": {
+        "summary": "Kolla hur du ligger till mot anropsbegränsningen (endast med debug-loggning)"
+      },
+      "get-search": {
+        "summary": "Sök med alla aktiverade sökmotorer och få sammanslagna resultat"
+      },
+      "get-search-bar-actions": {
+        "summary": "Knappar som tillägg lägger till i sökfältet"
+      },
+      "get-search-retry": {
+        "summary": "Försök igen med en enda sökmotor för en sökfråga"
+      },
+      "get-search-stream": {
+        "summary": "Sök med resultat som strömmas allt eftersom varje sökmotor svarar"
+      },
+      "get-search-tabs": {
+        "summary": "Lista flikarna som visas på resultatsidan"
+      },
+      "get-server-settings": {
+        "summary": "Om inställningsguiden ska visas"
+      },
+      "get-settings-api-key": {
+        "summary": "Läs API-nyckeln och vad den låser upp"
+      },
+      "get-settings-api-playground": {
+        "summary": "Katalogen som den här lekplatsen byggs från"
+      },
+      "get-settings-appearance": {
+        "summary": "Instansens standardtema"
+      },
+      "get-settings-auth": {
+        "summary": "Om inställningarna kräver lösenord och om du är inloggad"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Returpunkt för ett inloggningsflöde via mellanprogram"
+      },
+      "get-settings-default-engines": {
+        "summary": "Läs vilka sökmotorer som är på som standard i instansen"
+      },
+      "get-settings-export": {
+        "summary": "Ladda ner en backup av alla inställningar"
+      },
+      "get-settings-general": {
+        "summary": "Läs alla serverinställningar"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IP-adresser som honungsfällan har bannlyst"
+      },
+      "get-settings-languages": {
+        "summary": "Språk som erbjuds i sökfiltren"
+      },
+      "get-settings-logos": {
+        "summary": "Status för dagens logotyp"
+      },
+      "get-settings-restart-state": {
+        "summary": "Om en omstart väntar och varför"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Tangentkombinationer och egna kortkommandon"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Startkod för ett nytt eget kortkommando"
+      },
+      "get-settings-streaming": {
+        "summary": "Inställningar för strömning och oändlig skrollning"
+      },
+      "get-settings-tab-order": {
+        "summary": "Ordningen på resultatflikarna"
+      },
+      "get-settings-update-check": {
+        "summary": "Senaste degoog-releasen på GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Status för Valkey-anslutningen"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Servera en kortkommandomodul till webbläsaren"
+      },
+      "get-store-installed": {
+        "summary": "Tillägg installerade via butiken"
+      },
+      "get-store-items": {
+        "summary": "Allt innehåll från alla butiksrepos"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Innehåll från ett butiksrepo"
+      },
+      "get-store-repos": {
+        "summary": "Lista butiksrepos"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Uppdatera alla repos med strömmad förloppsinformation"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Servera en bild från ett butiksrepo"
+      },
+      "get-store-repos-status": {
+        "summary": "Vilka repos som har väntande uppdateringar"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Servera en skärmbild av ett butikstillägg"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Uppdatera alla tillägg med strömmad förloppsinformation"
+      },
+      "get-suggest": {
+        "summary": "Autokompletteringsförslag från alla leverantörer"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Autokomplettering i OpenSearch-formatet som webbläsare använder"
+      },
+      "get-tab-search": {
+        "summary": "Sök i en enda insticksprogramsflik"
+      },
+      "get-themes": {
+        "summary": "Lista teman och det aktiva temat"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Påskägg som sparar sitt tillstånd i webbläsaren"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Vilka påskägg en sökfråga utlöser"
+      },
+      "get-version": {
+        "summary": "Degoog-versionen som den här instansen kör"
+      },
+      "get-whodis": {
+        "summary": "Vem där?"
+      },
+      "patch-server-settings": {
+        "summary": "Slå på eller av inställningsguiden"
+      },
+      "post-cache-clear": {
+        "summary": "Rensa en del av cachen"
+      },
+      "post-command": {
+        "summary": "Kör ett bang-kommando, från JSON-innehåll"
+      },
+      "post-compat-layer-add": {
+        "summary": "Lägg till en sökmotor i ett kompatibilitetslager från källkod"
+      },
+      "post-compat-layer-install": {
+        "summary": "Installera en sökmotor från ett kompatibilitetslager"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Avinstallera en sökmotor från ett kompatibilitetslager"
+      },
+      "post-compat-layer-update": {
+        "summary": "Uppdatera en sökmotor från ett kompatibilitetslager"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Ladda alternativen för en dynamisk tilläggsinställning"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Spara ett tilläggs inställningar"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Ladda upp en fil för en tilläggsinställning"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Testa en transport mot example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "Hämta en ny favikon för en domän"
+      },
+      "post-indexer-clear": {
+        "summary": "Töm hela indexet"
+      },
+      "post-indexer-export-end": {
+        "summary": "Avsluta en indexexportsession"
+      },
+      "post-indexer-export-start": {
+        "summary": "Starta en indexexport i delar"
+      },
+      "post-indexer-import": {
+        "summary": "Importera en indexdatabasfil på en gång"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Skicka en del av en uppdelad import"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Slutför en uppdelad import och slå samman den"
+      },
+      "post-indexer-import-start": {
+        "summary": "Starta en indeximport i delar"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Ta bort specifika indexerade rader"
+      },
+      "post-lucky": {
+        "summary": "Hoppa direkt till första resultatet, från ett formulär"
+      },
+      "post-search": {
+        "summary": "Sök med alla aktiverade sökmotorer, från JSON- eller formulärinnehåll"
+      },
+      "post-search-retry": {
+        "summary": "Försök igen med en enda sökmotor, från JSON-innehåll"
+      },
+      "post-search-stream": {
+        "summary": "Strömmad sökning, från JSON-innehåll"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Generera en ny API-nyckel"
+      },
+      "post-settings-auth": {
+        "summary": "Logga in i inställningarna med ett lösenord"
+      },
+      "post-settings-default-engines": {
+        "summary": "Spara vilka sökmotorer som är på som standard i instansen"
+      },
+      "post-settings-domain-action": {
+        "summary": "Blockera, omdirigera eller poängsätt en domän"
+      },
+      "post-settings-field": {
+        "summary": "Spara en serverinställning"
+      },
+      "post-settings-general": {
+        "summary": "Spara flera serverinställningar på en gång"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Bannlys en IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Häv en IP-bannlysning"
+      },
+      "post-settings-import": {
+        "summary": "Återställ inställningar från en backup"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Hämta dagens logotyp igen"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Pinga proxyer och rapportera deras utgående IP-adresser"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Testa proxykonfigurationen innan du sparar den"
+      },
+      "post-settings-restart": {
+        "summary": "Starta om servern"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Spara tangentkombinationer för kortkommandon"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Spara källkoden för ett eget kortkommando"
+      },
+      "post-settings-sync": {
+        "summary": "Publicera instansens standardvärden för besökare"
+      },
+      "post-settings-tab-order": {
+        "summary": "Spara ordningen på resultatflikarna"
+      },
+      "post-slots": {
+        "summary": "Paneler som insticksprogram visar runt resultaten"
+      },
+      "post-slots-glance": {
+        "summary": "Snabböversikten ovanför resultaten"
+      },
+      "post-store-install": {
+        "summary": "Installera ett tillägg från butiken"
+      },
+      "post-store-repos": {
+        "summary": "Lägg till ett community-repo i butiken"
+      },
+      "post-store-repos-beta": {
+        "summary": "Följ eller lämna ett repos betagren"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Uppdatera ett repo eller alla"
+      },
+      "post-store-uninstall": {
+        "summary": "Avinstallera ett butikstillägg"
+      },
+      "post-store-update": {
+        "summary": "Uppdatera ett butikstillägg"
+      },
+      "post-store-update-all": {
+        "summary": "Uppdatera alla butikstillägg"
+      },
+      "post-suggest": {
+        "summary": "Autokompletteringsförslag, från JSON-innehåll"
+      },
+      "post-tab-search": {
+        "summary": "Sök i en enda insticksprogramsflik, från JSON-innehåll"
+      },
+      "post-theme-active": {
+        "summary": "Byt aktivt tema"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Vilka påskägg en sökfråga utlöser, från JSON-innehåll"
+      }
+    },
+    "fields": {
+      "bangs": "Kommaseparerade sökmotor-ID:n som tillåts som sökmotorsbangs",
+      "cache-scope": "Vilken cache som ska rensas",
+      "chunk-end": "Byteposition att sluta före (ingår inte)",
+      "chunk-start": "Byteposition att börja från",
+      "command": "Hela kommandot, inklusive bang",
+      "compat-code": "Sökmotorns kod från kompatibilitetslagrets lista",
+      "compat-layer": "Kompatibilitetslager",
+      "compat-source": "Sökmotorns källkod eller URL",
+      "confirm": "Måste vara true, det är en säkerhetsspärr",
+      "date-from": "Början på ett eget datumintervall",
+      "date-to": "Slutet på ett eget datumintervall",
+      "default-engines": "Sökmotor-ID till aktiverad, eller en mappning från söktyper till aktiverad",
+      "domain": "Ett värdnamn",
+      "domain-action": "Vad som ska göras med domänen",
+      "domain-score": "Poäng att ge domänen, för score",
+      "domain-target": "Vart domänen ska skickas, för replace",
+      "engine-name": "Sökmotorns namn eller ID",
+      "engine-toggle": "Ett sökmotor-ID satt till false stänger av den sökmotorn för den här förfrågan",
+      "engines": "Sökmotor-ID:n att använda, utelämna för instansens standard",
+      "extension-id": "Kanoniskt tilläggs-ID, mapp plus typ",
+      "extension-settings": "Inställningsnycklar och värden, så som tilläggets schema definierar dem",
+      "extension-type": "Returnera bara den här typen av tillägg",
+      "folder-name": "Mappnamn i datakatalogen",
+      "fresh": "Sätt till 1 för att hoppa över det cachade svaret",
+      "image": "Bild att söka med, som en data-URL",
+      "image-query": "Textbeskrivning av bilden, hoppar över bildbeskrivaren",
+      "img-color": "Filter för bildfärg",
+      "img-layout": "Filter för bildlayout",
+      "img-size": "Filter för bildstorlek",
+      "img-type": "Filter för bildtyp",
+      "index-chunk": "Den här delens råa byte",
+      "index-file": "Databasfil exporterad från en indexerare",
+      "index-filter": "Text att matcha i sökfrågor, URL:er och titlar",
+      "index-row-id": "Rad-ID",
+      "index-rows": "Rader att ta bort",
+      "index-session": "Sessions-ID från startanropet",
+      "index-type": "Indexerad resultattyp",
+      "ip": "IPv4- eller IPv6-adress",
+      "item-folder": "Tilläggets mappnamn",
+      "item-path": "Tilläggets sökväg i repot",
+      "lang": "Språkkod",
+      "limit": "Hur många rader som ska returneras",
+      "logo-date": "Logotypens dag",
+      "logo-id": "Logotypens ID",
+      "page": "Resultatsida",
+      "password": "Ett av inställningslösenorden",
+      "proxy-enabled": "Om proxyn är på, som true eller false",
+      "proxy-signature": "Signaturen som servern utfärdade för den här URL:en",
+      "proxy-url": "URL att hämta via proxyn",
+      "proxy-url-lines": "Proxy-URL:er, en per rad",
+      "proxy-urls": "Proxy-URL:er att pinga",
+      "q": "Sökfråga",
+      "region": "Regionskod",
+      "repo-asset-path": "Filens sökväg i repot",
+      "repo-beta": "Följ betagrenen",
+      "repo-slug": "Repots slug, så som repolistan visar den",
+      "repo-url": "Repots git-URL",
+      "safe-mode": "Nivå för safe search",
+      "screenshot-file": "Skärmbildens filnamn",
+      "sealed-results": "Resultat från ett söksvar, med sigillen intakta",
+      "search-type": "Söktyp, som också är fliken",
+      "searx-format": "Svara i SearXNG:s JSON-format, när SearX-API:et är på",
+      "setting-key": "Inställningsnyckel från tilläggets schema",
+      "setting-name": "Serverinställningens nyckel",
+      "setting-value": "Värdet som en sträng",
+      "settings-backup": "En backupfil så som den exporterades",
+      "settings-map": "Serverinställningarnas nycklar och värden",
+      "shortcut-bindings": "Kortkommando-ID till tangentkombination",
+      "shortcut-id": "Det egna kortkommandots ID",
+      "shortcut-module": "Kortkommandots modulfil, ID plus .js",
+      "shortcut-name": "Kortkommandots namn",
+      "shortcut-source": "JavaScript-modulens källkod",
+      "slots-accept": "Be om JSON eller om en ström av paneler",
+      "store-type": "Tilläggstyp",
+      "synced-defaults": "Nycklar för besökarinställningar och deras standardvärden i instansen",
+      "tab-id": "Flik-ID från listan över sökflikar",
+      "tab-order": "Flik-ID:n i visningsordning",
+      "theme-id": "Tema-ID, null för det inbyggda temat",
+      "time": "Tidsintervall",
+      "transport-name": "Transport-ID",
+      "transport-settings": "Osparade transportinställningar att testa med",
+      "upload-file": "Filen",
+      "version": "Degoog-versionen som den här instansen kör",
+      "wizard": "Visa inställningsguiden"
+    }
   }
 }

@@ -19,7 +19,8 @@
       "themes": "Temi",
       "store": "Negozio",
       "indexer": "Indicizzatore",
-      "shortcuts": "Scorciatoie"
+      "shortcuts": "Scorciatoie",
+      "api": "Playground API"
     },
     "tab-search": {
       "placeholder": "Cerca nelle impostazioni...",
@@ -224,6 +225,8 @@
       "api-key-search-tooltip": "Richiedi un nonce firmato valido su /api/search, /api/search/stream e /api/search/retry",
       "api-key-suggest-enable": "Proteggi le route di suggerimento",
       "api-key-suggest-tooltip": "Richiedi un nonce firmato valido su /api/suggest e /api/suggest/opensearch",
+      "api-playground-enable": "Playground API",
+      "api-playground-desc": "Aggiunge alle impostazioni una scheda API dove provare ogni endpoint, compresi quelli aggiunti dalle estensioni. Spento di default.",
       "search-options-heading": "Opzioni di ricerca",
       "search-options-desc": "Streaming, lingue e come i motori mandano i risultati.",
       "streaming-desc": "Mostra i risultati man mano che ogni motore risponde, invece di aspettare il più lento. Sperimentale.",
@@ -391,6 +394,11 @@
       "compat-desc": "Fa girare motori scritti per altri aggregatori di ricerca.",
       "4get-enable": "Livello di compatibilità 4get",
       "4get-enable-desc": "Fa girare gli scraper 4get come motori. Serve PHP 8.1+ sul server. Aggiunge un pulsante 4get nella pagina motori.",
+      "instance-language-heading": "Lingua",
+      "instance-language-desc": "La lingua che questa istanza parla a chiunque la visiti.",
+      "instance-language-label": "Lingua dell'interfaccia",
+      "instance-language-reload": "Automatica segue il browser di ogni visitatore. Ricarica la pagina per vedere la modifica. La percentuale indica quanto è tradotto, il resto appare in inglese.",
+      "instance-language-browser": "Automatica",
       "engine-origins-label": "Badge dei motori",
       "engine-origins-desc": "Icona predefinita accanto a ogni motore nella barra laterale dei risultati. I visitatori possono scegliere la propria.",
       "engine-origins-favicon": "Favicon dei motori",
@@ -1079,5 +1087,546 @@
   },
   "daily-logo": {
     "credit-prefix": "Dedoodle di oggi di:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Tutti gli endpoint HTTP a cui degoog {version} risponde, compresi quelli aggiunti dalle tue estensioni. Le richieste sono vere: colpiscono questa istanza con la tua sessione delle impostazioni, quindi se elimini, elimini davvero.",
+      "options-heading": "Opzioni",
+      "options-desc": "Filtra la lista e scegli da chi arrivano le richieste.",
+      "filter": "Filtro",
+      "filter-placeholder": "Percorso, metodo, descrizione o estensione",
+      "source": "Origine",
+      "source-all": "Tutto",
+      "source-core": "Core",
+      "source-plugin": "Plugin",
+      "source-engine": "Motori",
+      "source-plugin-desc": "Route dichiarate dal plugin {id}.",
+      "source-engine-desc": "Route dichiarate dal motore {id}.",
+      "source-uovadipasqua-desc": "Route dichiarate dall'easter egg {id}.",
+      "paesant-test": "Invia come visitatore",
+      "paesant-test-desc": "Lascia fuori la tua sessione delle impostazioni e la chiave API, per vedere cosa ottiene chi non le ha.",
+      "use-api-key": "Invia la chiave API",
+      "use-api-key-desc": "Aggiunge la chiave API come token Bearer sulle route che la accettano.",
+      "access-public": "Pubblica",
+      "access-public-desc": "Chiunque può chiamarla.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Serve una sessione delle impostazioni.",
+      "access-api-key": "Chiave API",
+      "access-api-key-desc": "Aperta, a meno che la chiave API non sia obbligatoria per questo tipo di route.",
+      "destructive": "Distruttiva",
+      "destructive-title": "Inviare questa richiesta?",
+      "destructive-confirm": "{method} {path} elimina o sovrascrive dati su questa istanza e non si può annullare.",
+      "disabled": "Disattivata",
+      "undocumented": "Nessuno schema",
+      "undocumented-desc": "Questa estensione non descrive ancora questa route, compila la richiesta a mano.",
+      "extra-query": "Query string aggiuntiva",
+      "extra-query-desc": "Aggiunta così com'è, per i parametri che il modulo non elenca.",
+      "body": "Corpo",
+      "copy-curl": "Copia come curl",
+      "curl-copied": "Comando curl copiato, con segnaposto al posto dei segreti",
+      "curl-copy-failed": "Impossibile copiare il comando curl",
+      "send": "Invia",
+      "stop": "Ferma",
+      "no-matches": "Niente corrisponde a questo filtro.",
+      "no-content-type": "nessun content type",
+      "truncated": "Troncata, la risposta è più lunga di così.",
+      "stream-closed": "Stream chiuso.",
+      "stream-stopped": "Stream fermato.",
+      "request-cancelled": "Richiesta annullata.",
+      "request-failed": "La richiesta non ha ricevuto risposta.",
+      "redirect-opaque": "Il server ha risposto con un redirect. I browser nascondono dove porta.",
+      "empty-response": "Nessun contenuto.",
+      "binary-response": "{size} byte di dati binari.",
+      "download": "Scarica",
+      "load-disabled": "Il playground API è spento. Accendilo in Server, sotto Chiave API.",
+      "load-failed": "Impossibile caricare il catalogo API.",
+      "eggs-unlocked": "Easter egg sbloccati"
+    },
+    "groups": {
+      "search": {
+        "title": "Ricerca",
+        "desc": "Ricerche, nuovi tentativi, streaming, suggerimenti, schede e pannelli slot."
+      },
+      "commands": {
+        "title": "Comandi",
+        "desc": "Comandi bang, tipo !help, !ip e !uuid."
+      },
+      "extensions": {
+        "title": "Estensioni",
+        "desc": "Estensioni installate, le loro impostazioni, temi, scorciatoie e livelli di compatibilità."
+      },
+      "store": {
+        "title": "Negozio",
+        "desc": "Repo, installazioni, aggiornamenti e disinstallazioni."
+      },
+      "indexer": {
+        "title": "Indicizzatore",
+        "desc": "Statistiche, consultazione, esportazione, importazione e svuotamento dell'indice locale."
+      },
+      "settings": {
+        "title": "Impostazioni",
+        "desc": "Impostazioni del server, autenticazione, backup, proxy, scorciatoie e riavvii."
+      },
+      "media": {
+        "title": "Media",
+        "desc": "Proxy firmati per immagini e favicon, e i dedoodle."
+      },
+      "misc": {
+        "title": "Altro",
+        "desc": "Tutto quello che non sta da nessun'altra parte."
+      },
+      "easter-eggs": {
+        "title": "Easter egg",
+        "desc": "Li hai trovati. Complimenti."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Un fatto a caso su Chuck Norris. Probabilmente vero."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Elimina una scorciatoia personalizzata scritta da te"
+      },
+      "delete-store-repos": {
+        "summary": "Rimuovi un repo della community dal negozio"
+      },
+      "delete-store-untracked": {
+        "summary": "Elimina la cartella di un'estensione che il negozio non gestisce"
+      },
+      "get-command": {
+        "summary": "Esegui un comando bang"
+      },
+      "get-commands": {
+        "summary": "Elenca tutti i comandi bang e i loro alias"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Elenca i motori installabili da un livello di compatibilità"
+      },
+      "get-docs": {
+        "summary": "Descrivi ogni route API utilizzabile da chi chiama"
+      },
+      "get-engines": {
+        "summary": "Elenca i motori con i loro valori predefiniti, anche per i bang"
+      },
+      "get-extensions": {
+        "summary": "Elenca le estensioni installate, raggruppate per tipo"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Leggi il README di un'estensione"
+      },
+      "get-indexer-export": {
+        "summary": "Scarica un tipo dell'indicizzatore come file di database"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Scarica un blocco di un'esportazione dell'indicizzatore in corso"
+      },
+      "get-indexer-rows": {
+        "summary": "Sfoglia le righe indicizzate"
+      },
+      "get-indexer-sample": {
+        "summary": "Prendi qualche riga di esempio da un tipo dell'indicizzatore"
+      },
+      "get-indexer-stats": {
+        "summary": "Totali dell'indicizzatore e dimensione del database"
+      },
+      "get-indexer-types": {
+        "summary": "Elenca i tipi di risultati indicizzati"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Servi l'immagine di un dedoodle dalla cache"
+      },
+      "get-lucky": {
+        "summary": "Vai dritto al primo risultato"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Foglio di stile combinato di tutti i plugin attivi"
+      },
+      "get-privacy-policy": {
+        "summary": "L'informativa sulla privacy dell'istanza in markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Servi una favicon firmata tramite il proxy"
+      },
+      "get-proxy-image": {
+        "summary": "Servi un'immagine firmata tramite il proxy"
+      },
+      "get-rate-limit-test": {
+        "summary": "Controlla a che punto sei con il limite di frequenza (solo con log di debug)"
+      },
+      "get-search": {
+        "summary": "Cerca con tutti i motori attivi e ottieni i risultati uniti"
+      },
+      "get-search-bar-actions": {
+        "summary": "Pulsanti che le estensioni aggiungono alla barra di ricerca"
+      },
+      "get-search-retry": {
+        "summary": "Riprova un singolo motore per una query"
+      },
+      "get-search-stream": {
+        "summary": "Cerca con i risultati in streaming man mano che ogni motore risponde"
+      },
+      "get-search-tabs": {
+        "summary": "Elenca le schede mostrate nella pagina dei risultati"
+      },
+      "get-server-settings": {
+        "summary": "Se mostrare il tour di configurazione"
+      },
+      "get-settings-api-key": {
+        "summary": "Leggi la chiave API e cosa sblocca"
+      },
+      "get-settings-api-playground": {
+        "summary": "Il catalogo da cui nasce questo playground"
+      },
+      "get-settings-appearance": {
+        "summary": "Il tema predefinito dell'istanza"
+      },
+      "get-settings-auth": {
+        "summary": "Se le impostazioni richiedono una password e se hai effettuato l'accesso"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Punto di ritorno per un login tramite middleware"
+      },
+      "get-settings-default-engines": {
+        "summary": "Leggi quali motori sono attivi di default nell'istanza"
+      },
+      "get-settings-export": {
+        "summary": "Scarica un backup di tutte le impostazioni"
+      },
+      "get-settings-general": {
+        "summary": "Leggi tutte le impostazioni del server"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IP bannati dall'honeypot"
+      },
+      "get-settings-languages": {
+        "summary": "Lingue disponibili nei filtri di ricerca"
+      },
+      "get-settings-logos": {
+        "summary": "Stato del dedoodle di oggi"
+      },
+      "get-settings-restart-state": {
+        "summary": "Se c'è un riavvio in sospeso e perché"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Combinazioni di tasti e scorciatoie personalizzate"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Codice di partenza per una nuova scorciatoia personalizzata"
+      },
+      "get-settings-streaming": {
+        "summary": "Impostazioni di streaming e scorrimento infinito"
+      },
+      "get-settings-tab-order": {
+        "summary": "Ordine delle schede dei risultati"
+      },
+      "get-settings-update-check": {
+        "summary": "Ultima versione di degoog su GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Stato della connessione a Valkey"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Servi il modulo di una scorciatoia al browser"
+      },
+      "get-store-installed": {
+        "summary": "Estensioni installate tramite il negozio"
+      },
+      "get-store-items": {
+        "summary": "Tutti gli elementi di tutti i repo del negozio"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Elementi di un singolo repo del negozio"
+      },
+      "get-store-repos": {
+        "summary": "Elenca i repo del negozio"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Aggiorna tutti i repo con avanzamento in streaming"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Servi un'immagine da un repo del negozio"
+      },
+      "get-store-repos-status": {
+        "summary": "Quali repo hanno aggiornamenti in attesa"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Servi lo screenshot di un elemento del negozio"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Aggiorna tutte le estensioni con avanzamento in streaming"
+      },
+      "get-suggest": {
+        "summary": "Suggerimenti di autocomplete da tutti i provider"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Autocomplete nel formato OpenSearch usato dai browser"
+      },
+      "get-tab-search": {
+        "summary": "Cerca in una singola scheda di un plugin"
+      },
+      "get-themes": {
+        "summary": "Elenca i temi e quello attivo"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Easter egg che salvano qualcosa nel browser"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Quali easter egg fa scattare una query"
+      },
+      "get-version": {
+        "summary": "La versione di Degoog che gira su questa istanza"
+      },
+      "get-whodis": {
+        "summary": "Chi è?"
+      },
+      "patch-server-settings": {
+        "summary": "Attiva o disattiva il tour di configurazione"
+      },
+      "post-cache-clear": {
+        "summary": "Svuota una delle cache"
+      },
+      "post-command": {
+        "summary": "Esegui un comando bang, da un corpo JSON"
+      },
+      "post-compat-layer-add": {
+        "summary": "Aggiungi un motore a un livello di compatibilità dal codice sorgente"
+      },
+      "post-compat-layer-install": {
+        "summary": "Installa un motore da un livello di compatibilità"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Disinstalla un motore di un livello di compatibilità"
+      },
+      "post-compat-layer-update": {
+        "summary": "Aggiorna un motore di un livello di compatibilità"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Carica le opzioni di un'impostazione dinamica di un'estensione"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Salva le impostazioni di un'estensione"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Carica un file per un'impostazione di un'estensione"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Prova un trasporto su example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "Scarica di nuovo la favicon di un dominio"
+      },
+      "post-indexer-clear": {
+        "summary": "Cancella l'intero indice"
+      },
+      "post-indexer-export-end": {
+        "summary": "Chiudi una sessione di esportazione dell'indicizzatore"
+      },
+      "post-indexer-export-start": {
+        "summary": "Avvia un'esportazione a blocchi dell'indicizzatore"
+      },
+      "post-indexer-import": {
+        "summary": "Importa un file di database dell'indicizzatore in un colpo solo"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Invia un blocco di un'importazione a blocchi"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Completa un'importazione a blocchi e uniscila all'indice"
+      },
+      "post-indexer-import-start": {
+        "summary": "Avvia un'importazione a blocchi dell'indicizzatore"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Elimina righe indicizzate specifiche"
+      },
+      "post-lucky": {
+        "summary": "Vai dritto al primo risultato, da un modulo"
+      },
+      "post-search": {
+        "summary": "Cerca con tutti i motori attivi, da un corpo JSON o da un modulo"
+      },
+      "post-search-retry": {
+        "summary": "Riprova un singolo motore, da un corpo JSON"
+      },
+      "post-search-stream": {
+        "summary": "Ricerca in streaming, da un corpo JSON"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Genera una nuova chiave API"
+      },
+      "post-settings-auth": {
+        "summary": "Accedi alle impostazioni con una password"
+      },
+      "post-settings-default-engines": {
+        "summary": "Salva quali motori sono attivi di default nell'istanza"
+      },
+      "post-settings-domain-action": {
+        "summary": "Blocca, reindirizza o dai un punteggio a un dominio"
+      },
+      "post-settings-field": {
+        "summary": "Salva una singola impostazione del server"
+      },
+      "post-settings-general": {
+        "summary": "Salva più impostazioni del server in una volta"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Banna un IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Rimuovi il ban di un IP"
+      },
+      "post-settings-import": {
+        "summary": "Ripristina le impostazioni da un backup"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Scarica di nuovo il dedoodle di oggi"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Contatta i proxy e mostra i loro IP di uscita"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Prova la configurazione dei proxy prima di salvarla"
+      },
+      "post-settings-restart": {
+        "summary": "Riavvia il server"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Salva le combinazioni di tasti delle scorciatoie"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Salva il codice di una scorciatoia personalizzata"
+      },
+      "post-settings-sync": {
+        "summary": "Pubblica le impostazioni predefinite dell'istanza per i visitatori"
+      },
+      "post-settings-tab-order": {
+        "summary": "Salva l'ordine delle schede dei risultati"
+      },
+      "post-slots": {
+        "summary": "Pannelli che i plugin mostrano intorno ai risultati"
+      },
+      "post-slots-glance": {
+        "summary": "Il pannello di riepilogo rapido sopra i risultati"
+      },
+      "post-store-install": {
+        "summary": "Installa un'estensione dal negozio"
+      },
+      "post-store-repos": {
+        "summary": "Aggiungi un repo della community al negozio"
+      },
+      "post-store-repos-beta": {
+        "summary": "Segui o lascia il branch beta di un repo"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Aggiorna un repo o tutti quanti"
+      },
+      "post-store-uninstall": {
+        "summary": "Disinstalla un'estensione del negozio"
+      },
+      "post-store-update": {
+        "summary": "Aggiorna un'estensione del negozio"
+      },
+      "post-store-update-all": {
+        "summary": "Aggiorna tutte le estensioni del negozio"
+      },
+      "post-suggest": {
+        "summary": "Suggerimenti di autocomplete, da un corpo JSON"
+      },
+      "post-tab-search": {
+        "summary": "Cerca in una singola scheda di un plugin, da un corpo JSON"
+      },
+      "post-theme-active": {
+        "summary": "Cambia il tema attivo"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Quali easter egg fa scattare una query, da un corpo JSON"
+      }
+    },
+    "fields": {
+      "bangs": "ID dei motori utilizzabili come bang, separati da virgole",
+      "cache-scope": "Quale cache svuotare",
+      "chunk-end": "Offset in byte a cui fermarsi, escluso",
+      "chunk-start": "Offset in byte da cui partire",
+      "command": "Il comando completo, bang incluso",
+      "compat-code": "Codice del motore dalla lista del livello di compatibilità",
+      "compat-layer": "Livello di compatibilità",
+      "compat-source": "Codice sorgente o URL del motore",
+      "confirm": "Deve essere true, è una sicura",
+      "date-from": "Inizio di un intervallo di date personalizzato",
+      "date-to": "Fine di un intervallo di date personalizzato",
+      "default-engines": "Mappa da ID del motore a stato attivo, oppure la stessa mappa divisa per tipo di ricerca",
+      "domain": "Un hostname",
+      "domain-action": "Cosa fare con il dominio",
+      "domain-score": "Punteggio da dare al dominio, per score",
+      "domain-target": "Dove mandare il dominio, per replace",
+      "engine-name": "Nome o ID del motore",
+      "engine-toggle": "Qualsiasi ID di motore impostato su false spegne quel motore per questa richiesta",
+      "engines": "ID dei motori da usare, ometti per i predefiniti dell'istanza",
+      "extension-id": "ID canonico dell'estensione, cartella più tipo",
+      "extension-settings": "Chiavi e valori delle impostazioni, come definiti dallo schema dell'estensione",
+      "extension-type": "Restituisci solo questo tipo di estensione",
+      "folder-name": "Nome della cartella nella directory data",
+      "fresh": "Imposta 1 per saltare la risposta in cache",
+      "image": "Immagine con cui cercare, come data URL",
+      "image-query": "Descrizione testuale dell'immagine, salta la descrizione automatica",
+      "img-color": "Filtro per colore dell'immagine",
+      "img-layout": "Filtro per formato dell'immagine",
+      "img-size": "Filtro per dimensione dell'immagine",
+      "img-type": "Filtro per tipo di immagine",
+      "index-chunk": "Byte grezzi di questo blocco",
+      "index-file": "File di database esportato da un indicizzatore",
+      "index-filter": "Testo da cercare in query, URL e titoli",
+      "index-row-id": "ID della riga",
+      "index-rows": "Righe da eliminare",
+      "index-session": "ID di sessione restituito dalla chiamata di avvio",
+      "index-type": "Tipo di risultato indicizzato",
+      "ip": "Indirizzo IPv4 o IPv6",
+      "item-folder": "Nome della cartella dell'elemento",
+      "item-path": "Percorso dell'elemento nel repo",
+      "lang": "Codice lingua",
+      "limit": "Quante righe restituire",
+      "logo-date": "Giorno del dedoodle",
+      "logo-id": "ID del dedoodle",
+      "page": "Pagina dei risultati",
+      "password": "Una delle password delle impostazioni",
+      "proxy-enabled": "Se il proxy è attivo, true o false",
+      "proxy-signature": "Firma rilasciata dal server per questo URL",
+      "proxy-url": "URL da recuperare tramite il proxy",
+      "proxy-url-lines": "URL proxy, uno per riga",
+      "proxy-urls": "URL dei proxy da contattare",
+      "q": "Query di ricerca",
+      "region": "Codice regione",
+      "repo-asset-path": "Percorso del file nel repo",
+      "repo-beta": "Segui il branch beta",
+      "repo-slug": "Slug del repo, come appare nella lista dei repo",
+      "repo-url": "URL git del repo",
+      "safe-mode": "Livello di safe search",
+      "screenshot-file": "Nome del file dello screenshot",
+      "sealed-results": "Risultati di una risposta di ricerca, con i sigilli intatti",
+      "search-type": "Tipo di ricerca, che è anche la scheda",
+      "searx-format": "Rispondi nel formato JSON di SearXNG, quando l'API SearX è attiva",
+      "setting-key": "Chiave dell'impostazione dallo schema dell'estensione",
+      "setting-name": "Chiave dell'impostazione del server",
+      "setting-value": "Valore come stringa",
+      "settings-backup": "Un file di backup così come esportato",
+      "settings-map": "Chiavi e valori delle impostazioni del server",
+      "shortcut-bindings": "Mappa da ID della scorciatoia a combinazione di tasti",
+      "shortcut-id": "ID della scorciatoia personalizzata",
+      "shortcut-module": "File del modulo della scorciatoia, ID più .js",
+      "shortcut-name": "Nome della scorciatoia",
+      "shortcut-source": "Codice sorgente del modulo JavaScript",
+      "slots-accept": "Chiedi JSON oppure uno stream di pannelli",
+      "store-type": "Tipo di estensione",
+      "synced-defaults": "Chiavi delle preferenze dei visitatori e relativi predefiniti dell'istanza",
+      "tab-id": "ID della scheda dalla lista delle schede di ricerca",
+      "tab-order": "ID delle schede in ordine di visualizzazione",
+      "theme-id": "ID del tema, null per il tema integrato",
+      "time": "Intervallo di tempo",
+      "transport-name": "ID del trasporto",
+      "transport-settings": "Impostazioni del trasporto non salvate con cui fare la prova",
+      "upload-file": "Il file",
+      "version": "La versione di Degoog che gira su questa istanza",
+      "wizard": "Mostra il tour di configurazione"
+    }
   }
 }
