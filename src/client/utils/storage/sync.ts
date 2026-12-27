@@ -1,4 +1,4 @@
-import { idbDel, idbGet, idbSet } from "./db";
+import { idbDel, idbGet, idbGetOrThrow, idbSet } from "./db";
 import { syncJpegXlCookie } from "../app/jpeg-xl";
 import { saveSyncedDefaults } from "../settings/settings-api";
 import { getStoredToken } from "../settings/settings-token";
@@ -10,6 +10,12 @@ declare global {
   }
 }
 
+const _isMissing = (key: string): Promise<boolean> =>
+  idbGetOrThrow<unknown>(key).then(
+    (value) => value === null,
+    () => false,
+  );
+
 const _fillMissing = async (): Promise<void> => {
   const defaults = window.__DEGOOG_SYNCED_DEFAULTS__;
   if (!defaults) return;
@@ -18,7 +24,7 @@ const _fillMissing = async (): Promise<void> => {
       const value = defaults[key];
       if (value === undefined || value === null) continue;
       if (!isValidSyncValue(key, value)) continue;
-      if ((await idbGet<unknown>(key)) !== null) continue;
+      if (!(await _isMissing(key))) continue;
       await idbSet(key, value);
     }
   } catch (err) {

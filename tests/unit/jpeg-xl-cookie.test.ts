@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import { JPEG_XL_IMAGES } from "../../src/client/constants";
 import { syncJpegXlCookie } from "../../src/client/utils/app/jpeg-xl";
+import { applyDefaults } from "../../src/client/utils/storage/sync";
 import { JPEG_XL_OFF_COOKIE } from "../../src/shared/jpeg-xl";
 
 const OPTED_OUT = `${JPEG_XL_OFF_COOKIE}=1`;
 const realDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+const realWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
 const realIndexedDb = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
 
 let page: { cookie: string };
@@ -30,7 +33,7 @@ const _request = (settle: "onsuccess" | "onerror", result?: unknown): object => 
   return request;
 };
 
-const _storageHolding = (value: unknown): object => {
+const _storage = (read: () => object, written: unknown[] = []): object => {
   const db: Record<string, unknown> = {
     objectStoreNames: { contains: () => true },
     close: () => {},
@@ -38,7 +41,11 @@ const _storageHolding = (value: unknown): object => {
       objectStore: () => ({
         get: () => {
           (db.onclose as () => void)();
-          return _request("onsuccess", value);
+          return read();
+        },
+        put: (value: unknown) => {
+          written.push(value);
+          return _request("onsuccess");
         },
       }),
     }),
@@ -54,6 +61,7 @@ describe("jpeg xl opt-out cookie", () => {
 
   afterEach(() => {
     _restore("document", realDocument);
+    _restore("window", realWindow);
     _restore("indexedDB", realIndexedDb);
   });
 
@@ -65,8 +73,24 @@ describe("jpeg xl opt-out cookie", () => {
     expect(page.cookie).toBe(OPTED_OUT);
   });
 
+  test("instance defaults never replace a choice that cannot be read", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    const written: unknown[] = [];
+    _define("window", {
+      __DEGOOG_SYNCED_DEFAULTS__: { [JPEG_XL_IMAGES]: true },
+    });
+    _define(
+      "indexedDB",
+      _storage(() => _request("onerror"), written),
+    );
+    await applyDefaults();
+    warn.mockRestore();
+    expect(written).toEqual([]);
+    expect(page.cookie).toBe(OPTED_OUT);
+  });
+
   test("a preference that was reset removes the opt-out", async () => {
-    _define("indexedDB", _storageHolding(undefined));
+    _define("indexedDB", _storage(() => _request("onsuccess")));
     await syncJpegXlCookie();
     expect(page.cookie).toContain("max-age=0");
   });
