@@ -10,6 +10,7 @@ export const DISPLAY_ENGINE_PERFORMANCE = "display_engine_performance";
 export const DISPLAY_SEARCH_SUGGESTIONS = "display_search_suggestions";
 export const POST_METHOD_ENABLED = "post_method_enabled";
 export const INLINE_GIF_PLAYBACK = "inline_gif_playback";
+export const JPEG_XL_IMAGES = "jpeg_xl_images";
 export const STICKY_SIDEBAR = "sticky_sidebar";
 export const CENTERED_MODE = "centered_mode";
 export const HIDE_URL_PARAMS = "hide_url_params";
@@ -26,6 +27,7 @@ const GENERAL_SYNC_KEYS = [
   DISPLAY_SEARCH_SUGGESTIONS,
   POST_METHOD_ENABLED,
   INLINE_GIF_PLAYBACK,
+  JPEG_XL_IMAGES,
   STICKY_SIDEBAR,
   CENTERED_MODE,
   HIDE_URL_PARAMS,

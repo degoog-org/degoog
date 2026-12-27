@@ -29,6 +29,7 @@ const TOGGLE_KEYS = [
   "proxy-enabled",
   "proxy-store-enabled",
   "image-proxy-allow-local",
+  "image-proxy-jpeg-xl",
   "block-client-leaks",
   "languages-enabled",
   "rate-limit-enabled",

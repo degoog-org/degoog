@@ -2,6 +2,7 @@ import {
   DISPLAY_ENGINE_PERFORMANCE,
   DISPLAY_SEARCH_SUGGESTIONS,
   INLINE_GIF_PLAYBACK,
+  JPEG_XL_IMAGES,
   OPEN_IN_NEW_TAB_KEY,
   POST_METHOD_ENABLED,
   STICKY_SIDEBAR,
@@ -35,6 +36,7 @@ export const RESULT_CHECKS: PrefCheck[] = [
   { id: "display-engine-performance", labelKey: `${KEY}.engine-performance` },
   { id: "settings-show-result-dates", labelKey: `${KEY}.show-result-dates`, descKey: `${KEY}.show-result-dates-desc` },
   { id: "settings-inline-gif-playback", labelKey: `${KEY}.inline-gif-playback` },
+  { id: "settings-jpeg-xl-images", labelKey: `${KEY}.jpeg-xl-images`, descKey: `${KEY}.jpeg-xl-images-desc` },
   { id: "settings-hide-url-params", labelKey: `${KEY}.hide-url-params` },
 ];
 
@@ -53,6 +55,7 @@ export const PREF_TOGGLES: {
   { id: "display-engine-performance", key: DISPLAY_ENGINE_PERFORMANCE, defaultVal: true },
   { id: "display-related-queries", key: DISPLAY_SEARCH_SUGGESTIONS, defaultVal: true },
   { id: "settings-inline-gif-playback", key: INLINE_GIF_PLAYBACK, defaultVal: false, invert: true },
+  { id: "settings-jpeg-xl-images", key: JPEG_XL_IMAGES, defaultVal: true },
   { id: "settings-post-method-enabled", key: POST_METHOD_ENABLED, defaultVal: false },
   { id: "settings-sticky-sidebar", key: STICKY_SIDEBAR, defaultVal: false },
   { id: "settings-centered-mode", key: CENTERED_MODE, defaultVal: false },
