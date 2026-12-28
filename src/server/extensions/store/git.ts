@@ -423,8 +423,11 @@ export const hasNewCommit = async (repoPath: string, branch: string): Promise<bo
     return false;
   }
   const remote = run.stdout.split("\t")[0].trim();
-  const head = await headSha(repoPath);
-  return !!remote && !!head && remote !== head;
+  if (!remote) return false;
+  const hasRemote = await runGit(["-C", repoPath, "merge-base", "--is-ancestor", remote, "HEAD"], {
+    timeoutMs: LOCAL_TIMEOUT_MS,
+  });
+  return hasRemote.exit !== 0 && (await headBranch(repoPath)) === branch;
 };
 
 export const cloneRepo = async (url: string, dest: string): Promise<void> => {
