@@ -273,8 +273,12 @@ const _repoStatus = async (repo: RepoInfo): Promise<RepoStatus> => {
   }
 };
 
-export const getReposStatus = async (): Promise<RepoStatus[]> =>
-  Promise.all((await readReposData()).repos.map(_repoStatus));
+export const getReposStatus = async (): Promise<RepoStatus[]> => {
+  const { repos } = await runStoreExclusive(readReposData);
+  const statuses: RepoStatus[] = [];
+  for (const repo of repos) statuses.push(await _repoStatus(repo));
+  return statuses;
+};
 
 async function _migrateOfficialRepo(): Promise<void> {
   const data = await readReposData();

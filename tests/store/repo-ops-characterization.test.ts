@@ -258,14 +258,22 @@ describe("repo status", () => {
   });
 
   test("a repo that never answers does not hold up other store work", async () => {
-    const silent = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });
+    const asked = Promise.withResolvers<void>();
+    const silent = Bun.listen({
+      hostname: "127.0.0.1",
+      port: 0,
+      socket: { open: () => asked.resolve(), data() {} },
+    });
     git(clone, "remote", "set-url", "origin", `http://127.0.0.1:${silent.port}/ext.git`);
     const status = getReposStatus().then(() => "status");
-    const other = runStoreExclusive(async () => "other work");
-
-    expect(await Promise.race([status, other])).toBe("other work");
-    silent.stop(true);
-    await status;
+    try {
+      await asked.promise;
+      const other = runStoreExclusive(async () => "other work");
+      expect(await Promise.race([status, other])).toBe("other work");
+    } finally {
+      silent.stop(true);
+      await status;
+    }
   });
 });
 
