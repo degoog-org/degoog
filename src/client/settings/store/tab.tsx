@@ -2,7 +2,8 @@ import { jsonHeaders } from "../../utils/net/request";
 import { getBase } from "../../utils/net/base-url";
 import { render as renderNodes } from "../../../shared/ui/tribute/dom";
 import { fetchRestartState } from "../shared/restart-state";
-import { fetchBehind, fetchItems, fetchRepos } from "./api";
+import { fetchItems, fetchRepos } from "./api";
+import { loadBehind } from "./behind";
 import { createStoreState } from "./state";
 import { hasUpdate } from "./model";
 import { StoreRoot } from "./render/store-root";
@@ -161,10 +162,7 @@ export async function initStoreTab(
     }).catch((err) => console.debug("[store] background refresh failed", err));
     await ctx.reload();
     paint();
-    const behind = await fetchBehind(getToken);
-    if (!behind) return;
-    state.behind = behind;
-    paint();
+    await loadBehind(ctx);
   };
 
   try {

@@ -44,6 +44,8 @@ export interface StoreState {
   globalBeta: boolean;
   items: StoreItem[];
   behind: Record<string, number>;
+  behindRun: number;
+  behindSettled: Set<string>;
   restartReasons: string[];
   view: StoreView;
   q: string;
