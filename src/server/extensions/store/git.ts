@@ -412,17 +412,19 @@ export const marieKondo = async (repoPath: string, tracked: string): Promise<voi
   }
 };
 
-export const behindCount = async (repoPath: string, remoteRef: string): Promise<number> => {
-  const run = await runGit(["-C", repoPath, "rev-list", "--count", `HEAD..${remoteRef}`], {
-    timeoutMs: LOCAL_TIMEOUT_MS,
+export const hasNewCommit = async (repoPath: string, branch: string): Promise<boolean> => {
+  const run = await runGit(["-C", repoPath, "ls-remote", "origin", `refs/heads/${branch}`], {
+    timeoutMs: FETCH_TIMEOUT_MS,
+    env: await _originProxyEnv(repoPath),
   });
   if (run.exit !== 0) {
     const reason = run.timedOut ? "timed out" : sanitizeGitError(run.stderr);
-    logger.warn("store:repo", `behind count failed for ${remoteRef}: ${reason}`);
-    return 0;
+    logger.warn("store:repo", `new commit check failed for ${branch}: ${reason}`);
+    return false;
   }
-  const n = parseInt(run.stdout.trim(), 10);
-  return Number.isNaN(n) ? 0 : Math.max(0, n);
+  const remote = run.stdout.split("\t")[0].trim();
+  const head = await headSha(repoPath);
+  return !!remote && !!head && remote !== head;
 };
 
 export const cloneRepo = async (url: string, dest: string): Promise<void> => {

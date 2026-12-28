@@ -10,6 +10,7 @@ import {
   refreshRepo,
   removeRepo,
 } from "../../src/server/extensions/store/repo-ops";
+import { runStoreExclusive } from "../../src/server/extensions/store/store-lock";
 import { ExtensionStoreType } from "../../src/server/types/extension";
 
 const REPO_URL = "https://example.com/acme/ext.git";
@@ -254,6 +255,17 @@ describe("repo status", () => {
   test("a repo whose fetch fails reports zero behind", async () => {
     git(clone, "remote", "set-url", "origin", join(root, "does-not-exist.git"));
     expect(await getReposStatus()).toEqual([{ url: REPO_URL, behind: 0 }]);
+  });
+
+  test("a repo that never answers does not hold up other store work", async () => {
+    const silent = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });
+    git(clone, "remote", "set-url", "origin", `http://127.0.0.1:${silent.port}/ext.git`);
+    const status = getReposStatus().then(() => "status");
+    const other = runStoreExclusive(async () => "other work");
+
+    expect(await Promise.race([status, other])).toBe("other work");
+    silent.stop(true);
+    await status;
   });
 });
 
