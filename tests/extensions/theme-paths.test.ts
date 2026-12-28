@@ -14,6 +14,13 @@ describe("rewriteThemePaths", () => {
     expect(rewrite(`url(__THEME_PATH__/a.svg)`)).toBe(`url(${BASE}/a.svg)`);
   });
 
+  test("a sub-path instance gets its prefix on every theme file, once", () => {
+    const css = `a{b:url("fonts/a.woff2")}c{d:url(__THEME_PATH__/a.svg)}e{f:url(/themes/other/a.png)}`;
+    expect(rewriteThemePaths(css, ID, "/degoog")).toBe(
+      `a{b:url("/degoog${BASE}/fonts/a.woff2")}c{d:url(/degoog${BASE}/a.svg)}e{f:url(/degoog${BASE}/a.png)}`,
+    );
+  });
+
   test("absolute references are left alone", () => {
     const css = `a{b:url("https://example.com/a.png")}c{d:url(/public/a.png)}`;
     expect(rewrite(css)).toBe(css);

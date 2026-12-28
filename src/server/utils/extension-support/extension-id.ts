@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { logger } from "../logger";
+import { getBasePath } from "../net/base-url";
 
 export type ExtensionKind =
   | "slot"
@@ -79,13 +80,18 @@ const _DATA_URL =
 const _RELATIVE_URL = /url\(\s*(['"]?)(?!https?:|\/|data:|#)([^'"\s)]+)\1\s*\)/;
 const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g");
 
-export const rewriteThemePaths = (content: string, id: string): string =>
-  content
-    .replace(/__THEME_PATH__/g, `/themes/${id}`)
-    .replace(/(["'(`\s])\/themes\/[\w-]+\//g, `$1/themes/${id}/`)
+export const rewriteThemePaths = (content: string, id: string, basePath = ""): string => {
+  const root = `${basePath}/themes/${id}`;
+  return content
+    .replace(/__THEME_PATH__/g, () => root)
+    .replace(/(["'(`\s])\/themes\/[\w-]+\//g, (_match, before: string) => `${before}${root}/`)
     .replace(_THEME_URLS, (match, quote: string, path?: string) =>
-      path ? `url(${quote}/themes/${id}/${path}${quote})` : match,
+      path ? `url(${quote}${root}/${path}${quote})` : match,
     );
+};
+
+export const rewriteThemeCss = (css: string, id: string): string =>
+  rewriteThemePaths(css, id, getBasePath());
 
 export const rewritePluginPaths = (code: string, id: string): string =>
   code
