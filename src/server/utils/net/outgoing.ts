@@ -137,7 +137,7 @@ const _asList = (value: unknown): string[] =>
       ? [value]
       : [];
 
-function _buildProxyFetch(
+export function buildProxyFetch(
   proxyUrl?: string,
   timeoutMs?: number,
   reuseKey?: string,
@@ -267,7 +267,7 @@ async function buildTransportContext(
       egressKey,
       engineId: opts?.engineId,
       sessionKey: opts?.sessionKey,
-      fetch: _buildProxyFetch(proxy?.url, transport.timeoutMs, proxy ? egressKey : undefined),
+      fetch: buildProxyFetch(proxy?.url, transport.timeoutMs, proxy ? egressKey : undefined),
       ...(impersonate ? { impersonate } : {}),
       useCache,
     },
