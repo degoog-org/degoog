@@ -54,6 +54,7 @@ const ERROR_TEXT: Record<string, string> = {
   [THREAT_LEVEL.TIMEOUT]: "Timeout",
   [THREAT_LEVEL.NETWORK]: "Connection error",
   [THREAT_LEVEL.INTERSTITIAL]: "Access denied",
+  [THREAT_LEVEL.NO_VALID_PROXY]: "Connection error",
 };
 
 const UNKNOWN_ERROR_TEXT = "Unexpected crash";

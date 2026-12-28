@@ -4,6 +4,7 @@ import {
   applyProxyResults,
   currentProxyRows,
   markProxiesPending,
+  onProxiesChanged,
   PROXY_PING_BATCH,
 } from "./proxies/proxy-state";
 import { getBase } from "../../utils/net/base-url";
@@ -63,6 +64,10 @@ export function initProxyTest(getToken: () => string | null): void {
 
   const labelTest = t("settings-page.server.proxy-test");
   const labelTesting = t("settings-page.server.proxy-testing");
+
+  onProxiesChanged(() => {
+    resultEl.hidden = true;
+  });
 
   btn.addEventListener("click", async () => {
     btn.disabled = true;

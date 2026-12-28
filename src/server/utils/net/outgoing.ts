@@ -13,7 +13,11 @@
 
 import { fetch as bunFetch } from "bun";
 import { resolveTransport } from "../../extensions/transports/registry";
-import { PROXY_ENV_PLACEHOLDER_RE, readsAsProxy } from "../../../shared/settings/proxy-line";
+import {
+  PROXY_ENV_PLACEHOLDER_RE,
+  readsAsProxy,
+  withProxyScheme,
+} from "../../../shared/settings/proxy-line";
 import type {
   ProxyAwareFetch,
   Transport,
@@ -124,7 +128,7 @@ function parseProxyUrlsList(rawList: string[]): string[] {
     if (typeof raw !== "string") continue;
     for (const line of raw.split("\n")) {
       const trimmed = proxyEnv(line).trim();
-      if (trimmed) out.push(trimmed);
+      if (trimmed) out.push(withProxyScheme(trimmed));
     }
   }
   return out;
@@ -224,7 +228,7 @@ export async function pickBatter(
 ): Promise<Batter | undefined> {
   const { urls, direct } = await _lineup(opts);
   if (direct) return undefined;
-  if (!urls.some(readsAsProxy)) throw new SentinelBreach(THREAT_LEVEL.NETWORK, NO_VALID_PROXY);
+  if (!urls.some(readsAsProxy)) throw new SentinelBreach(THREAT_LEVEL.NO_VALID_PROXY, NO_VALID_PROXY);
   const isFresh = (url: string): boolean => !struckOut.includes(rosterIdFor(url));
   const preferred = preferredId
     ? urls.find((url) => rosterIdFor(url) === preferredId && isFresh(url))
@@ -256,7 +260,7 @@ async function buildTransportContext(
     ? (request) =>
         impersonateFetch({
           ...request,
-          proxyUrl: request.proxyUrl ?? proxy?.url,
+          proxyUrl: request.proxyUrl || proxy?.url,
           egressKey: request.egressKey ?? egressKey,
         })
     : undefined;

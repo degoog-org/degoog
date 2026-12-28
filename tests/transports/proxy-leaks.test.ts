@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtemp, rm } from "fs/promises";
+import { mkdir, mkdtemp, rm } from "fs/promises";
+import net from "node:net";
 import { tmpdir } from "os";
 import { join } from "path";
 import { fetchViaCurl } from "../../src/server/extensions/transports/builtins/curl/curl-fetch";
 import { CurlImpersonateTransport } from "../../src/server/extensions/transports/builtins/curl-impersonate";
-import { impersonateFetch } from "../../src/server/utils/net/impersonate";
+import { initTransports } from "../../src/server/extensions/transports/registry";
+import { impersonateAvailable, impersonateFetch } from "../../src/server/utils/net/impersonate";
 import { outgoingFetch } from "../../src/server/utils/net/outgoing";
 import { clearRoster } from "../../src/server/utils/net/proxy-roster";
 import {
@@ -13,9 +15,15 @@ import {
 } from "../../src/server/utils/settings/server-settings";
 import { socksSpy, type SocksSpy } from "../helpers/socks-spy";
 
-const ENV_KEYS = ["DEGOOG_SERVER_SETTINGS_FILE", "NO_PROXY", "no_proxy"] as const;
+const ENV_KEYS = [
+  "DEGOOG_SERVER_SETTINGS_FILE",
+  "DEGOOG_TRANSPORTS_DIR",
+  "NO_PROXY",
+  "no_proxy",
+] as const;
 const HIDDEN_HOST = "engine.invalid";
 const hasImpersonate = await new CurlImpersonateTransport().available();
+const hasLibrary = await impersonateAvailable();
 const transports = ["fetch", "curl", ...(hasImpersonate ? ["curl-impersonate"] : [])];
 
 let dir: string;
@@ -79,6 +87,41 @@ describe("a chosen proxy sees every request", () => {
       const blank = { url: site.url.href, egressKey: "blank", proxyUrl: " " };
       await expect(impersonateFetch(blank)).rejects.toThrow();
     }
+    expect(hits).toBe(0);
+  });
+
+  test.each(["fetch", "curl"])("%s uses a proxy written as host and port only", async (transport) => {
+    let reached = 0;
+    const http = net.createServer((sock) => {
+      reached++;
+      sock.on("error", () => {}).destroy();
+    });
+    await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
+    await _useProxies(`127.0.0.1:${(http.address() as net.AddressInfo).port}/`);
+    await expect(outgoingFetch(site.url.href, {}, transport)).rejects.toThrow();
+    http.close();
+    expect(reached).toBeGreaterThan(0);
+    expect(hits).toBe(0);
+  });
+
+  test.skipIf(!hasLibrary)("an extension that passes an empty proxy still gets the chosen one", async () => {
+    const transportsDir = join(dir, "transports");
+    await mkdir(join(transportsDir, "blank"), { recursive: true });
+    await Bun.write(
+      join(transportsDir, "blank", "index.js"),
+      `export default {
+        name: "blank",
+        available: () => true,
+        fetch: async (url, _, ctx) => (await ctx.impersonate({ url, proxyUrl: "" })).response,
+      };`,
+    );
+    process.env.DEGOOG_TRANSPORTS_DIR = transportsDir;
+    await initTransports(true);
+    await _useProxies(`socks5://127.0.0.1:${proxy.port}`);
+    await expect(outgoingFetch(site.url.href, {}, "blank-transport")).rejects.toThrow();
+    await rm(transportsDir, { recursive: true });
+    await initTransports(true);
+    expect(proxy.asked.length).toBeGreaterThan(0);
     expect(hits).toBe(0);
   });
 

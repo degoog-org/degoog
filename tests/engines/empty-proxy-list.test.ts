@@ -107,7 +107,7 @@ describe("proxies on without a valid proxy", () => {
       ["follows", "overrides"].map((name) => searchSingleEngine(_engineId(name), "empty list")),
     );
     expect(follows.results).toEqual([]);
-    expect(follows.timing).toMatchObject({ status: THREAT_LEVEL.NETWORK, errorReason: NO_VALID_PROXY });
+    expect(follows.timing).toMatchObject({ status: THREAT_LEVEL.NO_VALID_PROXY, errorReason: NO_VALID_PROXY });
     expect(overrides.results).toHaveLength(1);
     expect(hits).toBe(1);
   });
