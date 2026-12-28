@@ -72,6 +72,10 @@ const _openConnectTunnel = (
       clearTimeout(timer);
       reject(err);
     });
+    sock.once("close", () => {
+      clearTimeout(timer);
+      reject(new Error("the proxy hung up without an answer"));
+    });
   });
 
 export async function fetchViaHttpProxy(

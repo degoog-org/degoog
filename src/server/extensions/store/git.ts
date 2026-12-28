@@ -3,9 +3,9 @@ import { rm, realpath, stat, writeFile } from "fs/promises";
 import { join, relative, isAbsolute } from "path";
 import { logger } from "../../utils/logger";
 import { maskProxy, pickBatter } from "../../utils/net/outgoing";
-import { getInstanceSettings } from "../../utils/settings/server-settings";
-import { asBoolean } from "../../utils/settings/plugin-settings";
+import { withRemoteDns } from "../../utils/net/proxy-url";
 import { getStoreDir } from "./persistence";
+import { storeProxied } from "./store-proxy";
 
 const CLONE_TIMEOUT_MS = 60_000;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -19,7 +19,6 @@ const FALLBACK_DEFAULT_BRANCHES = ["main", "master"];
 const SAFE_BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
 const STALE_LOCK_FILES = ["shallow.lock", "index.lock"];
 const PRUNE_MARKER = "degoog-prune-pending";
-const SOCKS_LOCAL_DNS = /^socks(4|5)?:\/\//i;
 const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+@/gi;
 const SSH_REMOTE = /^(ssh|git\+ssh|ssh\+git):\/\/|^[^\s/:@]+@[^\s/:]+:/i;
 const SSH_BEHIND_STORE_PROXY =
@@ -97,12 +96,6 @@ const runGit = async (
   }
 };
 
-const _remoteDns = (proxyUrl: string): string => {
-  const match = proxyUrl.match(SOCKS_LOCAL_DNS);
-  if (!match) return proxyUrl;
-  return `${match[1] === "4" ? "socks4a" : "socks5h"}://${proxyUrl.slice(match[0].length)}`;
-};
-
 const _httpHost = (url: string): string | null => {
   try {
     const parsed = new URL(url);
@@ -124,20 +117,15 @@ const _withGitConfig = (entries: Record<string, string>): GitEnv => {
   return env;
 };
 
-const _storeProxied = async (): Promise<boolean> => {
-  const settings = await getInstanceSettings();
-  return asBoolean(settings.proxyEnabled) && asBoolean(settings.proxyStoreEnabled);
-};
-
 const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
-  if (!(await _storeProxied())) return undefined;
+  if (!(await storeProxied())) return undefined;
   if (SSH_REMOTE.test(url)) throw new Error(SSH_BEHIND_STORE_PROXY);
   const host = _httpHost(url);
   if (!host) return undefined;
   const proxy = await pickBatter(undefined, host);
   if (!proxy) return undefined;
   logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);
-  const proxyUrl = _remoteDns(proxy.url);
+  const proxyUrl = withRemoteDns(proxy.url);
   const env = _withGitConfig({
     "http.proxy": proxyUrl,
     [`http.${url}.proxy`]: proxyUrl,
@@ -149,7 +137,7 @@ const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
 };
 
 const _originProxyEnv = async (repoPath: string): Promise<GitEnv | undefined> => {
-  if (!(await _storeProxied())) return undefined;
+  if (!(await storeProxied())) return undefined;
   const origin = await runGit(["-C", repoPath, "remote", "get-url", "origin"], {
     timeoutMs: LOCAL_TIMEOUT_MS,
   });

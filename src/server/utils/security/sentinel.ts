@@ -12,6 +12,7 @@ export const THREAT_LEVEL = {
   TIMEOUT: "timeout",
   NETWORK: "network",
   INTERSTITIAL: "interstitial",
+  NO_VALID_PROXY: "no_valid_proxy",
 } as const;
 
 export type ThreatLevel = (typeof THREAT_LEVEL)[keyof typeof THREAT_LEVEL];

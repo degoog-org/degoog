@@ -113,6 +113,7 @@
         "timeout": "Timed out",
         "network": "Network error",
         "interstitial": "Blocked by an interstitial page",
+        "no_valid_proxy": "Proxies are on, but the list has no valid proxy",
         "unknown": "No usable response from this engine"
       }
     },

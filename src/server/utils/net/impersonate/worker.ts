@@ -1,11 +1,13 @@
 import { cc, CString, toArrayBuffer, type Pointer } from "bun:ffi";
 import { dirname, join } from "node:path";
+import { NO_BYPASS } from "../curl-proxy";
 import type { WorkerFetch, WorkerInit, WorkerReply } from "./protocol";
 
 declare const self: Worker;
 
 const OPT_URL = 10002;
 const OPT_PROXY = 10004;
+const OPT_NOPROXY = 10177;
 const OPT_CUSTOMREQUEST = 10036;
 const OPT_FOLLOWLOCATION = 52;
 const OPT_MAXREDIRS = 68;
@@ -179,7 +181,10 @@ const _pump = async (): Promise<void> => {
 const _configure = (easy: Handle, transfer: Handle, req: WorkerFetch): void => {
   const l = lib!;
   l.ci_set_str(easy, OPT_URL, _cstr(req.url));
-  if (req.proxyUrl) l.ci_set_str(easy, OPT_PROXY, _cstr(req.proxyUrl));
+  if (req.proxyUrl) {
+    l.ci_set_str(easy, OPT_PROXY, _cstr(req.proxyUrl));
+    l.ci_set_str(easy, OPT_NOPROXY, _cstr(NO_BYPASS));
+  }
   if (req.acceptEncoding) l.ci_set_str(easy, OPT_ACCEPT_ENCODING, _cstr(req.acceptEncoding));
   l.ci_set_long(easy, OPT_FOLLOWLOCATION, req.followRedirects ? 1 : 0);
   l.ci_set_long(easy, OPT_MAXREDIRS, MAX_REDIRECTS);

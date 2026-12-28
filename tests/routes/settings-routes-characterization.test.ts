@@ -627,6 +627,18 @@ describe("POST /api/settings/proxy-test", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).directIp).toBeNull();
   });
+
+  test("proxies on with an empty list asks nobody for an ip", async () => {
+    let asked = 0;
+    globalThis.fetch = (async () => {
+      asked++;
+      return new Response("{}");
+    }) as unknown as typeof fetch;
+
+    const res = await post("/api/settings/proxy-test", { proxyEnabled: "true", proxyUrls: " \n" });
+    expect(await res.json()).toEqual({ enabled: false, directIp: null, proxies: [] });
+    expect(asked).toBe(0);
+  });
 });
 
 afterEach(() => {
