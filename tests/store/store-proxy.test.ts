@@ -179,7 +179,7 @@ describe("store git and the instance proxy", () => {
   });
 
   describe.skipIf(!_gitQuotesRejectedProxy)("when git quotes a rejected proxy URL", () => {
-    test.each(["s3cret", "it's-s3cret", 'say-"s3cret"', "p@ss-s3cret", "pa/ss-s3cret"])("the password %s stays out of the error", async (password) => {
+    test.each(["s3cret", "it's-s3cret", 'say-"s3cret"', "p@ss-s3cret"])("the password %s stays out of the error", async (password) => {
       await _useProxy(`http://alice:${password}@127.0.0.1:9/path`);
       const err = String(await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
       expect(err).toContain("Invalid proxy URL 'http://***@127.0.0.1:9/path'");
@@ -219,6 +219,13 @@ describe("store git and the instance proxy", () => {
     await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: proxy.url });
     const err = String(await cloneRepo(SSH_UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
     expect(err).not.toContain("https URL instead");
+  });
+
+  test.each(["", "http://alice:pa/ss-s3cret@127.0.0.1:9/path"])("the list %j has no valid proxy, so the clone is refused", async (urls) => {
+    await _useProxy(urls);
+    const err = String(await cloneRepo(UNRESOLVABLE, join(dir, "store", "clone")).catch((e: Error) => e));
+    expect(err).toContain("no valid proxy");
+    expect(err).not.toContain("s3cret");
   });
 
   test("a disabled proxy is left alone", async () => {

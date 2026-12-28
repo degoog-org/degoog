@@ -247,6 +247,7 @@
       "proxy-store-desc": "Install and update store extensions through these proxies too. When this is off, the store connects directly.",
       "proxy-urls-label": "Proxy URLs",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Proxies are on, but the list has no valid proxy. Engines won't work until you add one.",
       "proxy-remove-aria": "Remove proxy",
       "proxy-add-row": "+ Add proxy",
       "proxy-bulk-add": "Add in bulk",

@@ -13,6 +13,7 @@
 
 import { fetch as bunFetch } from "bun";
 import { resolveTransport } from "../../extensions/transports/registry";
+import { PROXY_ENV_PLACEHOLDER_RE, readsAsProxy } from "../../../shared/settings/proxy-line";
 import type {
   ProxyAwareFetch,
   Transport,
@@ -31,6 +32,10 @@ import { rosterIdFor } from "./proxy-roster";
 import { MASKED_PROXY, parseProxy, refuseSpilledLogin } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
 import { benchedUntil, getsBenched, jerseyFor } from "./proxy-bench";
+import { SentinelBreach, THREAT_LEVEL } from "../security/sentinel";
+
+const NO_VALID_PROXY = "Proxies are on, but the list has no valid proxy";
+
 export function parseOutgoingTransport(raw: string | undefined): string {
   return raw?.trim() || "fetch";
 }
@@ -82,8 +87,6 @@ export const isUrlAllowedForOutgoing = (
 
 let proxyIndex = 0;
 
-const PROXY_ENV_PLACEHOLDER_RE = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
-
 function envNameOk(name: string): boolean {
   const allowlist = process.env.DEGOOG_PROXY_ENV_ALLOWLIST ?? "";
   return allowlist
@@ -120,7 +123,7 @@ function parseProxyUrlsList(rawList: string[]): string[] {
   for (const raw of rawList) {
     if (typeof raw !== "string") continue;
     for (const line of raw.split("\n")) {
-      const trimmed = proxyEnv(line.trim());
+      const trimmed = proxyEnv(line).trim();
       if (trimmed) out.push(trimmed);
     }
   }
@@ -177,16 +180,22 @@ export interface Batter {
 export const savedProxyUrls = (value: unknown): string[] =>
   parseProxyUrlsList(_asList(value));
 
-const _proxyUrls = async (opts?: OutgoingProxyOptions): Promise<string[]> => {
+interface Lineup {
+  urls: string[];
+  direct: boolean;
+}
+
+const _lineup = async (opts?: OutgoingProxyOptions): Promise<Lineup> => {
   if (opts?.proxyOverrideEnabled === true) {
-    return savedProxyUrls(opts.proxyOverrideUrls);
+    const urls = opts.proxyOverrideUrls;
+    return { urls: savedProxyUrls(urls), direct: !_asList(urls).join("").trim() };
   }
   const settings = await getInstanceSettings();
-  if (!asBoolean(settings.proxyEnabled)) return [];
-  return savedProxyUrls(settings.proxyUrls);
+  if (!asBoolean(settings.proxyEnabled)) return { urls: [], direct: true };
+  return { urls: savedProxyUrls(settings.proxyUrls), direct: false };
 };
 
-export const lineupUrls = (): Promise<string[]> => _proxyUrls();
+export const lineupUrls = async (): Promise<string[]> => (await _lineup()).urls;
 
 const _firstOffTheBench = (untils: number[]): number =>
   untils.indexOf(Math.min(...untils));
@@ -199,7 +208,7 @@ export const hasPinchHitter = async (
   struckOut: readonly string[],
   trigger: string,
 ): Promise<boolean> => {
-  const ids = (await _proxyUrls(opts)).map(rosterIdFor);
+  const ids = (await _lineup(opts)).urls.map(rosterIdFor);
   const eligible = (await getsBenched(trigger))
     ? ids.filter((id) => !struckOut.includes(id))
     : ids;
@@ -213,8 +222,9 @@ export async function pickBatter(
   preferredId?: string,
   struckOut: readonly string[] = [],
 ): Promise<Batter | undefined> {
-  const urls = await _proxyUrls(opts);
-  if (urls.length === 0) return undefined;
+  const { urls, direct } = await _lineup(opts);
+  if (direct) return undefined;
+  if (!urls.some(readsAsProxy)) throw new SentinelBreach(THREAT_LEVEL.NETWORK, NO_VALID_PROXY);
   const isFresh = (url: string): boolean => !struckOut.includes(rosterIdFor(url));
   const preferred = preferredId
     ? urls.find((url) => rosterIdFor(url) === preferredId && isFresh(url))

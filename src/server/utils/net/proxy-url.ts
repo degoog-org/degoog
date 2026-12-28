@@ -8,6 +8,7 @@ const HOST_END_RE = /[/\\?#]/;
 const URL_LOGIN_RE = /\/\/[^/\s?#]*@/g;
 const BEARER_RE = /\b(Bearer\s+)[^\s"',]+/gi;
 const SOURCE_FRAME_RE = /^ *(?:\d+ \| .*|\^)\n/gm;
+const SOCKS_LOCAL_DNS_RE = /^socks(4|5)?:\/\//i;
 const UNREADABLE_ERROR = "the engine threw something that can't be shown";
 
 const _notValid = (): ProxyConnectError => new ProxyConnectError("Proxy URL is not valid");
@@ -25,9 +26,17 @@ export const parseProxy = (proxyUrl: string): URL => {
   return parsed;
 };
 
+export const withRemoteDns = (proxyUrl: string): string => {
+  const match = proxyUrl.match(SOCKS_LOCAL_DNS_RE);
+  if (!match) return proxyUrl;
+  return `${match[1] === "4" ? "socks4a" : "socks5h"}://${proxyUrl.slice(match[0].length)}`;
+};
+
 export const hideProxy = (text: string, proxyUrl: string | undefined): string => {
   const proxy = proxyUrl?.trim();
-  return proxy ? text.replaceAll(proxy, MASKED_PROXY) : text;
+  return proxy
+    ? text.replaceAll(withRemoteDns(proxy), MASKED_PROXY).replaceAll(proxy, MASKED_PROXY)
+    : text;
 };
 
 const _decoded = (part: string): string => {
