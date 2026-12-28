@@ -3,6 +3,7 @@ import { join } from "path";
 import type { RepoInfo, RepoPackageJson } from "../../types/store";
 import type { StoreStreamPhase } from "../../../shared/streams/store-stream";
 import { logger } from "../../utils/logger";
+import { createConcurrencyGate } from "../../utils/net/concurrency-gate";
 import { runStoreExclusive } from "./store-lock";
 import {
   getStoreDir,
@@ -28,6 +29,7 @@ import { OFFICIAL_REPO_URL } from "../../../shared/official-repo";
 
 const OLD_OFFICIAL_REPO_URL =
   "https://github.com/fccview/fccview-degoog-extensions.git";
+const MAX_PARALLEL_REPOS = 6;
 
 const readRepoPackage = async (repoPath: string): Promise<RepoPackageJson> =>
   JSON.parse(await readFile(join(repoPath, "package.json"), "utf-8")) as RepoPackageJson;
@@ -164,18 +166,30 @@ async function _refreshRepo(repo: RepoInfo): Promise<void> {
   }
 }
 
-export function refreshRepo(url?: string): Promise<void> {
+// Callers hold the store lock and visit each repo once, so no two git processes share a clone.
+const _mapRepos = <T>(
+  repos: RepoInfo[],
+  run: (repo: RepoInfo, idx: number) => Promise<T>,
+): Promise<T[]> => {
+  const gate = createConcurrencyGate(MAX_PARALLEL_REPOS, Infinity);
+  return Promise.all(
+    repos.map(async (repo, idx) => {
+      const release = await gate.acquire();
+      try {
+        return await run(repo, idx);
+      } finally {
+        release?.();
+      }
+    }),
+  );
+};
+
+export function refreshRepo(url: string): Promise<void> {
   return runStoreExclusive(async () => {
     const data = await readReposData();
-    let toRefresh: RepoInfo[];
-    if (url) {
-      const repo = getRepoByUrl(data, url);
-      if (!repo) throw new Error("Repository not found.");
-      toRefresh = [repo];
-    } else {
-      toRefresh = data.repos;
-    }
-    for (const repo of toRefresh) await _refreshRepo(repo);
+    const repo = getRepoByUrl(data, url);
+    if (!repo) throw new Error("Repository not found.");
+    await _refreshRepo(repo);
     await writeReposData(data);
   });
 }
@@ -238,20 +252,18 @@ export function refreshAllRepos(
 ): Promise<{ url: string; error: string | null }[]> {
   return runStoreExclusive(async () => {
     const data = await readReposData();
-    const results: { url: string; error: string | null }[] = [];
     const total = data.repos.length;
-    for (let idx = 0; idx < total; idx++) {
-      const repo = data.repos[idx];
+    const results = await _mapRepos(data.repos, async (repo, idx) => {
       const base = { url: repo.url, name: repo.name, i: idx + 1, total };
       onProgress?.({ ...base, phase: "start" });
       await _refreshRepo(repo);
-      results.push({ url: repo.url, error: repo.error });
       onProgress?.({
         ...base,
         phase: repo.error ? "failed" : "ok",
         ...(repo.error ? { error: repo.error } : {}),
       });
-    }
+      return { url: repo.url, error: repo.error };
+    });
     await writeReposData(data);
     return results;
   });
@@ -266,24 +278,19 @@ export function getReposStatus(): Promise<RepoStatus[]> {
   return runStoreExclusive(async () => {
     const data = await readReposData();
     const storeDir = getStoreDir();
-    const results: RepoStatus[] = [];
-    for (const repo of data.repos) {
+    return _mapRepos(data.repos, async (repo) => {
       const repoPath = join(storeDir, repo.localPath);
       try {
         const branch = await resolveTrackedBranch(repoPath);
         const fetched = await fetchRef(repoPath, branch);
-        if (!fetched.ok) {
-          results.push({ url: repo.url, behind: 0 });
-          continue;
-        }
+        if (!fetched.ok) return { url: repo.url, behind: 0 };
         const behind = await behindCount(repoPath, `origin/${branch}`);
-        results.push({ url: repo.url, behind });
+        return { url: repo.url, behind };
       } catch (err) {
         logger.warn("store:repo", `status check failed for ${repo.url}`, err);
-        results.push({ url: repo.url, behind: 0 });
+        return { url: repo.url, behind: 0 };
       }
-    }
-    return results;
+    });
   });
 }
 

@@ -235,9 +235,45 @@ describe("refreshing a repo", () => {
     const phases: string[] = [];
     const results = await refreshAllRepos((p) => phases.push(`${p.i}/${p.total} ${p.phase}`));
 
-    expect(phases).toEqual(["1/2 start", "1/2 ok", "2/2 start", "2/2 failed"]);
+    expect(phases.filter((p) => p.startsWith("1/2"))).toEqual(["1/2 start", "1/2 ok"]);
+    expect(phases.filter((p) => p.startsWith("2/2"))).toEqual(["2/2 start", "2/2 failed"]);
     expect(results[0]).toEqual({ url: REPO_URL, error: null });
     expect(results[1].error).toBeString();
+  });
+
+  test("refresh all overlaps repos but never exceeds the parallel cap", async () => {
+    const total = 8;
+    const repos = Array.from({ length: total }, (_, i) => {
+      const localPath = `acme-${i}`;
+      git(root, "clone", "-q", "--depth", "1", `file://${origin}`, join(clone, "..", localPath));
+      return repoEntry({ url: `https://example.com/acme/${i}.git`, localPath });
+    });
+    writeRepos({ repos });
+    pushNewVersion("Acme v2");
+    let active = 0;
+    let peak = 0;
+    const results = await refreshAllRepos((p) => {
+      active += p.phase === "start" ? 1 : -1;
+      peak = Math.max(peak, active);
+    });
+
+    expect(peak).toBe(6);
+    expect(results).toEqual(repos.map((r) => ({ url: r.url, error: null })));
+    expect(readRepos().repos.every((r) => r.name === "Acme v2")).toBe(true);
+  });
+
+  test("refreshing one repo leaves the others untouched", async () => {
+    const otherClone = join(clone, "..", "acme-other");
+    git(root, "clone", "-q", "--depth", "1", `file://${origin}`, otherClone);
+    const other = repoEntry({ url: "https://example.com/acme/other.git", localPath: "acme-other" });
+    writeRepos({ repos: [repoEntry(), other] });
+    const otherHead = git(otherClone, "rev-parse", "HEAD");
+    pushNewVersion("Acme v2");
+    await refreshRepo(REPO_URL);
+
+    expect(readRepos().repos[0].name).toBe("Acme v2");
+    expect(readRepos().repos[1]).toEqual(other);
+    expect(git(otherClone, "rev-parse", "origin/main")).toBe(otherHead);
   });
 });
 

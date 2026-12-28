@@ -52,8 +52,6 @@ export async function initStoreTab(
   const isVisible = (): boolean =>
     !!container.closest(".settings-tab-panel")?.classList.contains("active");
 
-  let statusRun = 0;
-
   const ctx: StoreContext = {
     state,
     getToken,
@@ -71,14 +69,6 @@ export async function initStoreTab(
       if (items) state.items = items;
       if (!state.updatingAll && !state.items.some(hasUpdate)) state.updatesOpen = false;
       if (restart) state.restartReasons = restart.pending ? restart.reasons : [];
-    },
-    reloadStatus: () => {
-      const run = ++statusRun;
-      void fetchBehind(getToken).then((behind) => {
-        if (!behind || run !== statusRun) return;
-        state.behind = behind;
-        paint();
-      });
     },
     focus: (selector) => {
       const el = container.querySelector<HTMLElement>(selector);
@@ -171,7 +161,10 @@ export async function initStoreTab(
     }).catch((err) => console.debug("[store] background refresh failed", err));
     await ctx.reload();
     paint();
-    ctx.reloadStatus();
+    const behind = await fetchBehind(getToken);
+    if (!behind) return;
+    state.behind = behind;
+    paint();
   };
 
   try {
