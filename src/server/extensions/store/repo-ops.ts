@@ -166,7 +166,6 @@ async function _refreshRepo(repo: RepoInfo): Promise<void> {
   }
 }
 
-// Callers hold the store lock and visit each repo once, so no two git processes share a clone.
 const _mapRepos = <T>(
   repos: RepoInfo[],
   run: (repo: RepoInfo, idx: number) => Promise<T>,

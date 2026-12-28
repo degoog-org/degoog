@@ -40,6 +40,7 @@ export const refreshRepo = async (
   if (!res.ok || !after || after.error) {
     state.repoNotes.set(key, { ok: false, text: st("still-failing") });
     if (!quiet) flashError(st("did-not-refresh-flash", { name: repo.name }));
+    if (!after?.error) void loadBehind(ctx);
   } else {
     settleBehind(state, key);
     const fresh = _updateCount(ctx, after) - before;

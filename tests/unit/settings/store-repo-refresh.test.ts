@@ -101,12 +101,14 @@ describe("refreshing one repo from the store tab", () => {
     expect(state.behind).toEqual({ [repoKey(OTHER_URL)]: 1 });
   });
 
-  test("a failed refresh keeps the behind count", async () => {
+  test("a failed refresh refetches the behind counts", async () => {
     ok = false;
     const { ctx, state, repoKey, refreshRepo } = await setup();
     await refreshRepo(ctx, REPO_URL);
+    await Bun.sleep(0);
 
-    expect(state.behind[repoKey(REPO_URL)]).toBe(1);
+    expect(state.behind[repoKey(REPO_URL)]).toBe(0);
+    expect(state.repoNotes.get(repoKey(REPO_URL))?.ok).toBe(false);
   });
 });
 
