@@ -19,7 +19,7 @@
     "cheerio": "1.2.0",
     "postgres": "3.4.9",
     "dompurify": "3.5.0",
-    "hono": "4.13.16",
+    "hono": "4.13.26",
     "immutable": "5.1.9",
     "ioredis": "6.0.0",
     "marked": "18.0.9",
@@ -41,6 +41,8 @@
     "flatted": "3.4.2",
     "picomatch": "4.0.4",
     "undici": "7.30.1",
-    "ip-address": "10.7.4"
+    "ip-address": "10.7.4",
+    "css-what": "8.1.0",
+    "parse5": "8.1.1"
   }
 }

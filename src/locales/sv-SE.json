@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "Konfigurera",
+      "default-theme": "Standard",
+      "set-default-theme": "Ange som standard",
       "built-in-theme-name": "Inbyggd",
       "built-in-theme-desc": "Utseendet som Degoog skeppas med.",
       "builtin-badge": "Inbyggd",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "Lista teman och det aktiva temat"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Visa förhandsbilden för ett installerat tema"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Påskägg som sparar sitt tillstånd i webbläsaren"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "Flik-ID från listan över sökflikar",
       "tab-order": "Flik-ID:n i visningsordning",
       "theme-id": "Tema-ID, null för det inbyggda temat",
+      "installed-theme-id": "ID för ett installerat tema, så som det står i temalistan",
       "time": "Tidsintervall",
       "transport-name": "Transport-ID",
       "transport-settings": "Osparade transportinställningar att testa med",

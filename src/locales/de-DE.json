@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "Konfigurieren",
+      "default-theme": "Standard",
+      "set-default-theme": "Als Standard festlegen",
       "built-in-theme-name": "Eingebaut",
       "built-in-theme-desc": "Das Standard-Design von degoog.",
       "builtin-badge": "Integriert",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "Alle Themes und das aktive Theme auflisten"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Das Vorschaubild eines installierten Themes ausliefern"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Easter Eggs, die sich im Browser etwas merken"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "Tab-ID aus der Liste der Such-Tabs",
       "tab-order": "Tab-IDs in Anzeigereihenfolge",
       "theme-id": "Theme-ID, null für das eingebaute Theme",
+      "installed-theme-id": "ID eines installierten Themes, wie in der Theme-Liste angegeben",
       "time": "Zeitraum",
       "transport-name": "Transport-ID",
       "transport-settings": "Noch nicht gespeicherte Transport-Einstellungen für den Test",

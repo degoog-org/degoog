@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "配置",
+      "default-theme": "默认",
+      "set-default-theme": "设为默认",
       "built-in-theme-name": "内置",
       "built-in-theme-desc": "Degoog 自带的外观。",
       "builtin-badge": "内置",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "列出主题及当前激活的主题"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "返回已安装主题的预览图"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "在浏览器中保存状态的彩蛋"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "搜索结果标签页列表中的标签页 ID",
       "tab-order": "按显示顺序排列的标签页 ID",
       "theme-id": "主题 ID，内置主题为 null",
+      "installed-theme-id": "已安装主题的 ID，与主题列表中的一致",
       "time": "时间范围",
       "transport-name": "传输 ID",
       "transport-settings": "用于测试的未保存传输设置",

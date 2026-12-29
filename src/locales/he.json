@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "הגדר",
+      "default-theme": "ברירת מחדל",
+      "set-default-theme": "הגדרה כברירת מחדל",
       "built-in-theme-name": "מובנה",
       "built-in-theme-desc": "המראה ש-Degoog מגיע איתו.",
       "builtin-badge": "מובנה",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "רשימת ערכות הנושא והערכה הפעילה"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "הצגת תמונת התצוגה המקדימה של ערכת נושא מותקנת"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "ביצי פסחא ששומרות מצב בדפדפן"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "מזהה לשונית מרשימת לשוניות החיפוש",
       "tab-order": "מזהי לשוניות לפי סדר התצוגה",
       "theme-id": "מזהה ערכת נושא, null לערכה המובנית",
+      "installed-theme-id": "מזהה של ערכת נושא מותקנת, כפי שמופיע ברשימת ערכות הנושא",
       "time": "טווח זמן",
       "transport-name": "מזהה דרך העברה",
       "transport-settings": "הגדרות דרך העברה שטרם נשמרו, לשימוש בבדיקה",

@@ -1,10 +1,6 @@
 import { access, readFile, readdir } from "fs/promises";
 import { join } from "path";
-import {
-  getThemeGeneration,
-  type LoadedTheme,
-  type ThemeManifest,
-} from "../extensions/themes/registry";
+import type { LoadedTheme, ThemeManifest } from "../extensions/themes/registry";
 import { rewriteThemePaths } from "../utils/extension-support/extension-id";
 import { logger } from "../utils/logger";
 import { DEFAULT_THEME_DIR } from "../render/theme-assets";
@@ -35,10 +31,10 @@ const KNOWN_FILES = new Set(
 );
 
 const auditedThemes = new Set<string>();
-const resolved = new Map<string, string | null>();
+const DEFAULT_TEMPLATES = {};
+const resolved = new WeakMap<object, Map<string, string | null>>();
 
 let defaultManifest: ThemeManifest | null = null;
-let cachedGeneration = -1;
 
 const _exists = async (path: string): Promise<boolean> => {
   try {
@@ -169,12 +165,12 @@ const _resolve = async (
   return inherited;
 };
 
-function _syncCache(): void {
-  const generation = getThemeGeneration();
-  if (cachedGeneration === generation) return;
-  cachedGeneration = generation;
-  resolved.clear();
-}
+const _resolvedFor = (theme: LoadedTheme | null): Map<string, string | null> => {
+  const owner = theme ?? DEFAULT_TEMPLATES;
+  const known = resolved.get(owner) ?? new Map<string, string | null>();
+  resolved.set(owner, known);
+  return known;
+};
 
 export const loadNojsTemplate = async (
   name: string,
@@ -182,14 +178,12 @@ export const loadNojsTemplate = async (
 ): Promise<string | null> => {
   if (!SAFE_NAME_RE.test(name)) return null;
 
-  _syncCache();
-
-  const key = `${name}:${theme?.id ?? ""}`;
-  const hit = resolved.get(key);
+  const cached = _resolvedFor(theme);
+  const hit = cached.get(name);
   if (hit !== undefined) return hit;
 
   const html = await _resolve(name, theme);
   const template = html === null ? null : await sanitizeTemplate(html);
-  resolved.set(key, template);
+  cached.set(name, template);
   return template;
 };

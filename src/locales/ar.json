@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "إعداد",
+      "default-theme": "الافتراضي",
+      "set-default-theme": "تعيين كافتراضي",
       "built-in-theme-name": "مدمجة",
       "built-in-theme-desc": "المظهر الذي يأتي مع Degoog.",
       "builtin-badge": "مدمج",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "سرد السمات والسمة النشطة"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "عرض صورة المعاينة لسمة مثبّتة"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "مفاجآت مخفية تحفظ حالتها في المتصفح"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "معرّف التبويب من قائمة تبويبات البحث",
       "tab-order": "معرّفات التبويبات بترتيب العرض",
       "theme-id": "معرّف السمة، null للسمة المدمجة",
+      "installed-theme-id": "معرّف سمة مثبّتة، كما يظهر في قائمة السمات",
       "time": "النطاق الزمني",
       "transport-name": "معرّف وسيلة النقل",
       "transport-settings": "إعدادات وسيلة نقل غير محفوظة للاختبار بها",

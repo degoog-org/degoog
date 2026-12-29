@@ -480,6 +480,8 @@
     },
     "extensions": {
       "configure": "Configurer",
+      "default-theme": "Par défaut",
+      "set-default-theme": "Définir par défaut",
       "built-in-theme-name": "Intégré",
       "built-in-theme-desc": "L'apparence livrée avec Degoog.",
       "builtin-badge": "Intégré",
@@ -1365,6 +1367,9 @@
       "get-themes": {
         "summary": "Lister les thèmes et celui qui est actif"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Fournir l'image d'aperçu d'un thème installé"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Easter eggs qui gardent leur état dans le navigateur"
       },
@@ -1619,6 +1624,7 @@
       "tab-id": "ID de l'onglet dans la liste des onglets de recherche",
       "tab-order": "IDs des onglets dans l'ordre d'affichage",
       "theme-id": "ID du thème, null pour le thème intégré",
+      "installed-theme-id": "ID d'un thème installé, tel qu'indiqué dans la liste des thèmes",
       "time": "Période",
       "transport-name": "ID du transport",
       "transport-settings": "Réglages de transport non enregistrés à utiliser pour le test",
