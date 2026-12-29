@@ -25,7 +25,7 @@ import { pruneOrphans, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
 import { applySqliteJournal } from "./journal";
-import { ReadPool } from "./read-pool";
+import { ReadPool } from "../../reads/read-pool";
 import type { ReadRequest } from "./reader";
 import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 import { FreshWords, markForBuild, prepareWords, wordsNeedWork } from "./word-upkeep";
@@ -194,7 +194,8 @@ export class SqliteAdapter implements IndexerAdapter {
     if (this._clearing.has(safeSlug(type))) return [];
     try {
       this._db(type);
-      return await this._reads.read(indexerDbForType(safeSlug(type)), request);
+      const target = { kind: "sqlite" as const, file: indexerDbForType(safeSlug(type)) };
+      return await this._reads.read({ target, request });
     } catch (err) {
       logger.warn("indexer", `${request.op} search failed for type=${type}`, err);
       return request.op === "words" ? null : [];
@@ -347,7 +348,7 @@ export class SqliteAdapter implements IndexerAdapter {
     const key = safeSlug(type);
     this._clearing.add(key);
     try {
-      await this._reads.forget(indexerDbForType(key));
+      await this._reads.forget({ kind: "sqlite", file: indexerDbForType(key) });
       this._removeType(key);
     } finally {
       this._clearing.delete(key);

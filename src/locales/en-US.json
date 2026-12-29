@@ -627,6 +627,8 @@
       "fuzzy-enabled-desc": "Near misses of past searches can still bring back pages.",
       "query-limit": "Results shown per search",
       "query-limit-desc": "How many results the index can add to one search.",
+      "search-workers": "Max parallel workers",
+      "search-workers-desc": "How many index searches run at the same time. Never uses more than your CPU cores minus one.",
       "ranking-window": "Ranking memory",
       "ranking-window-desc": "Recent sightings that count toward ranking. Lower adapts faster, higher stays steadier.",
       "favicon-store-heading": "Saved favicons",

@@ -622,6 +622,8 @@
       "fuzzy-enabled-desc": "Des requêtes proches peuvent faire réapparaître des URL déjà vues.",
       "query-limit": "Max. résultats par recherche Degoog",
       "query-limit-desc": "Nombre de hits renvoyés par le moteur Degoog pour une recherche.",
+      "search-workers": "Max. de workers en parallèle",
+      "search-workers-desc": "Nombre de recherches dans l'index exécutées en même temps. Ne dépasse jamais le nombre de cœurs du processeur moins un.",
       "ranking-window": "Mémoire de classement (hits récents)",
       "ranking-window-desc": "Combien de vues récentes comptent dans le classement d'un résultat. Une valeur basse permet au classement de s'adapter plus vite aux nouveaux résultats ; une valeur haute le garde plus stable.",
       "favicon-store-heading": "Favicons enregistrés",

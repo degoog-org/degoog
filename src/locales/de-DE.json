@@ -622,6 +622,8 @@
       "fuzzy-enabled-desc": "Wenn aktiviert, können ähnliche Varianten früherer Suchen Seiten wieder einblenden, die du schon gesehen hast.",
       "query-limit": "Aus deinem Index angezeigte Ergebnisse pro Suche",
       "query-limit-desc": "Wie viele Ergebnisse dein Index zu einer einzelnen Suche beisteuern kann.",
+      "search-workers": "Max. parallele Worker",
+      "search-workers-desc": "Wie viele Indexsuchen gleichzeitig laufen. Nutzt nie mehr als deine CPU-Kerne minus einen.",
       "ranking-window": "Ranking-Gedächtnis (letzte Treffer)",
       "ranking-window-desc": "Wie viele der letzten Sichtungen in das Ranking eines Ergebnisses einfließen. Niedrigere Werte lassen das Ranking schneller auf frische Ergebnisse reagieren; höhere Werte halten es stabiler.",
       "favicon-store-heading": "Gespeicherte Favicons",

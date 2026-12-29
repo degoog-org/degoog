@@ -23,8 +23,7 @@ import {
 import { dropSchema } from "./word-lock";
 import { ensureWordTables } from "./word-schema";
 import { wordsNeedWork } from "./word-upkeep";
-import { PgWordStore } from "./word-store";
-import { matchWords } from "../../words/search";
+import { ReadPool } from "../../reads/read-pool";
 import type { WordJobTarget } from "../../words/job-worker";
 import { importPgRows } from "./import-rows";
 import {
@@ -32,7 +31,6 @@ import {
   countType,
   exportCursor,
   listHits,
-  selectByIds,
   selectExact,
   selectFuzzy,
   selectSample,
@@ -48,7 +46,7 @@ export class PgAdapter implements IndexerAdapter {
   private readonly _foldColumn = new Set<string>();
   private readonly _foldReady = new Set<string>();
 
-  private readonly _wordStores = new Map<string, PgWordStore>();
+  private readonly _reads = new ReadPool();
   private readonly _sizeChecked = new Map<string, number>();
 
   constructor(private readonly _connection: PgConnectionInput) {
@@ -133,6 +131,7 @@ export class PgAdapter implements IndexerAdapter {
   }
 
   async close(): Promise<void> {
+    this._reads.stop();
     try {
       await this._lease.release();
     } catch (err) {
@@ -191,13 +190,8 @@ export class PgAdapter implements IndexerAdapter {
     }
   }
 
-  private _words(schema: string): PgWordStore {
-    let store = this._wordStores.get(schema);
-    if (!store) {
-      store = new PgWordStore(this._sql, schema);
-      this._wordStores.set(schema, store);
-    }
-    return store;
+  private _readTarget(schema: string) {
+    return { kind: "postgres" as const, connection: this._connection, schema };
   }
 
   async queryWords(
@@ -209,8 +203,10 @@ export class PgAdapter implements IndexerAdapter {
     const schema = safeSlug(type);
     if (!this._types.has(schema)) return [];
     try {
-      const ids = await matchWords(this._words(schema), queryNorm, { depth, minHeld });
-      return ids && (await selectByIds(this._sql, schema, ids));
+      return await this._reads.read({
+        target: this._readTarget(schema),
+        request: { op: "words", query: queryNorm, depth, minHeld },
+      });
     } catch (err) {
       logger.warn("indexer", `queryWords failed for type=${type}`, err);
       return null;
@@ -346,11 +342,11 @@ export class PgAdapter implements IndexerAdapter {
 
   async clearType(type: string): Promise<void> {
     const schema = safeSlug(type);
+    await this._reads.forget(this._readTarget(schema));
     await dropSchema(this._sql, schema);
     this._types.delete(schema);
     this._foldColumn.delete(schema);
     this._foldReady.delete(schema);
-    this._wordStores.delete(schema);
   }
 
   async pruneType(type: string, cfg: IndexerConfig): Promise<void> {

@@ -622,6 +622,8 @@
       "fuzzy-enabled-desc": "與歷史搜尋相近的查詢也能召回頁面。",
       "query-limit": "每次搜尋顯示的結果數",
       "query-limit-desc": "索引最多能為一次搜尋追加多少條結果。",
+      "search-workers": "最大平行工作執行緒數",
+      "search-workers-desc": "同時執行的索引搜尋數量。不會超過 CPU 核心數減一。",
       "ranking-window": "排名記憶",
       "ranking-window-desc": "參與排名的最近出現次數。數值越低適應越快，越高越穩定。",
       "favicon-store-heading": "已儲存的 favicon",

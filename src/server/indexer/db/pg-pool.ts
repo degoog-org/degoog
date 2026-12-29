@@ -21,16 +21,16 @@ const _pools = new Map<string, PoolEntry>();
 const _poolKey = (connection: PgConnectionInput): string =>
   typeof connection === "string" ? connection : JSON.stringify(connection);
 
-const _createPool = (connection: PgConnectionInput): PgSql =>
+const _createPool = (connection: PgConnectionInput, max: number): PgSql =>
   typeof connection === "string"
-    ? postgres(connection, POOL_OPTIONS)
-    : postgres({ ...connection, ...POOL_OPTIONS });
+    ? postgres(connection, { ...POOL_OPTIONS, max })
+    : postgres({ ...connection, ...POOL_OPTIONS, max });
 
-export const leasePgPool = (connection: PgConnectionInput): PgPoolLease => {
+export const leasePgPool = (connection: PgConnectionInput, max = POOL_OPTIONS.max): PgPoolLease => {
   const key = _poolKey(connection);
   let entry = _pools.get(key);
   if (!entry) {
-    entry = { sql: _createPool(connection), leases: 0 };
+    entry = { sql: _createPool(connection, max), leases: 0 };
     _pools.set(key, entry);
   }
   entry.leases++;

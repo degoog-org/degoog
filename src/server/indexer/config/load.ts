@@ -29,6 +29,7 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
   const maxHits = numberSetting("degoogIndexerMaxHits", s.degoogIndexerMaxHits, { min: 0, max: 100_000_000 });
   const maxAgeDays = numberSetting("degoogIndexerMaxAgeDays", s.degoogIndexerMaxAgeDays, { min: 0, max: 3650 });
   const queryLimit = numberSetting("degoogIndexerQueryLimit", s.degoogIndexerQueryLimit, { min: 1, max: 500 });
+  const searchWorkers = numberSetting("degoogIndexerSearchWorkers", s.degoogIndexerSearchWorkers, { min: 1, max: 64 });
   const rankingWindow = numberSetting("degoogIndexerRankingWindow", s.degoogIndexerRankingWindow, { min: 2, max: 10_000 });
   const limitsOn = maxUrls > 0 || maxHits > 0;
   const pruneSetting = asString(s.degoogIndexerPruneEnabled);
@@ -46,6 +47,7 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
     fuzzyEnabled: fuzzyRaw !== "false",
     fuzzyMinTermRatio,
     queryLimit,
+    searchWorkers,
     rankingWindow,
     domainAllowlist: parseDomains(lists.degoogIndexerDomainAllowlist),
     domainBlocklist: parseDomains(lists.degoogIndexerDomainBlocklist),

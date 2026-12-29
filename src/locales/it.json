@@ -626,6 +626,8 @@
       "fuzzy-enabled-desc": "Query vicine a ricerche passate possono comunque riportare pagine che hai già visto.",
       "query-limit": "Max risultati per ricerca Degoog",
       "query-limit-desc": "Quanti risultati indicizzati il motore Degoog restituisce per una singola ricerca.",
+      "search-workers": "Max worker in parallelo",
+      "search-workers-desc": "Quante ricerche nell'indice vengono eseguite insieme. Non supera mai i core della CPU meno uno.",
       "ranking-window": "Memoria di ranking (visite recenti)",
       "ranking-window-desc": "Quante visite recenti contano per la classifica. Più basso si adatta prima. Più alto resta più stabile.",
       "favicon-store-heading": "Favicon salvate",

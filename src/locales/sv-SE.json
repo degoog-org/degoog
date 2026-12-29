@@ -622,6 +622,8 @@
       "fuzzy-enabled-desc": "Nästan-träffar på tidigare sökningar kan fortfarande plocka fram sidor.",
       "query-limit": "Resultat visade per sökning",
       "query-limit-desc": "Hur många resultat indexet kan lägga till i en sökning.",
+      "search-workers": "Max antal parallella arbetare",
+      "search-workers-desc": "Hur många indexsökningar som körs samtidigt. Använder aldrig fler än antalet processorkärnor minus en.",
       "ranking-window": "Rankningsminne",
       "ranking-window-desc": "Senaste träffarna som räknas för rankningen. Lägre anpassar sig snabbare, högre står stadigare.",
       "favicon-store-heading": "Sparade favikoner",

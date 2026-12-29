@@ -4,6 +4,7 @@ import type { IndexerConfig } from "../../src/server/indexer/types/config";
 import type { SearchResult } from "../../src/shared/search-types";
 
 const baseCfg: IndexerConfig = {
+  searchWorkers: 4,
   rankingWindow: 0,
   maxPerSearch: 30,
   maxUrls: 0,

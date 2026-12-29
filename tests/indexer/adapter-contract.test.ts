@@ -81,6 +81,7 @@ const config = (over: Partial<IndexerConfig> = {}): IndexerConfig => ({
   pruneEnabled: true,
   fuzzyEnabled: true,
   fuzzyMinTermRatio: 0,
+  searchWorkers: 4,
   queryLimit: 30,
   rankingWindow: WINDOW,
   domainAllowlist: new Set(),
