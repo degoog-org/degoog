@@ -191,6 +191,7 @@ describe("GET /api/search/stream request handling", () => {
 
     expect(res.headers.get("content-type")).toBe("text/event-stream");
     expect(res.headers.get("cache-control")).toBe("no-cache");
+    expect(res.headers.get("x-accel-buffering")).toBe("no");
     await res.text();
   });
 });
