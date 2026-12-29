@@ -303,7 +303,7 @@ describe("removing a repo", () => {
         },
       ],
     });
-    await expect(removeRepo(REPO_URL)).rejects.toThrow("Uninstall these items first: plugin a");
+    await expect(removeRepo(REPO_URL)).rejects.toThrow("Delete these items first: plugin a");
   });
 
   test("an unknown url is refused", async () => {

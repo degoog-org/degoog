@@ -24,6 +24,10 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     border-radius: var(--store-control-radius, 0.5rem);
   }
 
+  .filter-search-clear {
+    border-radius: var(--store-control-radius, 0.375rem);
+  }
+
   .filter-tabs {
     position: relative;
     display: grid;
@@ -205,6 +209,13 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     font-weight: 500;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .store-card-source .store-ver {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 
   .store-card-repo {

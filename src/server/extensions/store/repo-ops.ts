@@ -131,7 +131,7 @@ async function _removeRepo(url: string): Promise<void> {
     const list = installedFromRepo
       .map((i) => `${i.type} ${i.installedAs}`)
       .join(", ");
-    throw new Error(`Uninstall these items first: ${list}`);
+    throw new Error(`Delete these items first: ${list}`);
   }
   const dest = join(getStoreDir(), repo.localPath);
   await rm(dest, { recursive: true, force: true }).catch(() => {});
