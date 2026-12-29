@@ -88,7 +88,10 @@ export class PageShelf {
       UPDATE query_hits AS k SET
         pos_sum = k.pos_sum + o.pos_sum, hit_count = k.hit_count + o.hit_count,
         best_position = MIN(k.best_position, o.best_position),
-        first_seen = MIN(k.first_seen, o.first_seen), last_seen = MAX(k.last_seen, o.last_seen)
+        first_seen = MIN(k.first_seen, o.first_seen), last_seen = MAX(k.last_seen, o.last_seen),
+        sources_json = COALESCE(k.sources_json, o.sources_json),
+        filters_json = COALESCE(k.filters_json, o.filters_json),
+        meta_json = COALESCE(k.meta_json, o.meta_json)
       FROM query_hits AS o
       WHERE k.url_id = ? AND o.url_id = ? AND o.query_norm = k.query_norm AND o.engine_type = k.engine_type
     `).run(...both);

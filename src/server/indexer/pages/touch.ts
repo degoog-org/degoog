@@ -23,9 +23,7 @@ export const mergeTwin = <Page extends SavedPage & { first_seen: number; last_se
   image_url: packed.image_url ?? plain.image_url,
   is_gif: packed.is_gif ?? plain.is_gif,
   duration: packed.duration ?? plain.duration,
-  extras_json: HAS_DATE.test(plain.extras_json ?? "") && !HAS_DATE.test(packed.extras_json ?? "")
-    ? plain.extras_json
-    : (packed.extras_json ?? plain.extras_json),
+  extras_json: _joinExtras(packed.extras_json, plain.extras_json),
   first_seen: Math.min(packed.first_seen, plain.first_seen),
   last_seen: Math.max(packed.last_seen, plain.last_seen),
 });

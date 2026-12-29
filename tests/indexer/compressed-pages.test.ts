@@ -18,6 +18,7 @@ import { SqliteWarehouse } from "../../src/server/indexer/adapters/sqlite/word-w
 import { getAdapter } from "../../src/server/indexer/db/factory";
 import { importFromFile } from "../../src/server/indexer/import/importer";
 import { runPageJob, type PageMover } from "../../src/server/indexer/pages/job";
+import { mergeTwin, newPage } from "../../src/server/indexer/pages/touch";
 import { makeDictionary, packPage, unpackPage, type SavedPage } from "../../src/server/indexer/pages/pack";
 import type { IndexRow } from "../../src/server/indexer/recorders/default";
 import type { ExportRow, IndexerAdapter } from "../../src/server/indexer/types/adapter";
@@ -51,6 +52,12 @@ const page = (n: number, over: Partial<IndexRow> = {}): IndexRow => ({
   filters_json: null,
   meta_json: null,
   ...over,
+});
+
+test("a page saved twice keeps its author when the other copy brings a date", () => {
+  const packed = newPage(1, page(1, { extras_json: '{"author":"alice"}' }), 1, 2);
+  const plain = newPage(2, page(1, { extras_json: '{"publishedAt":"2026-01-02"}' }), 1, 2);
+  expect(JSON.parse(mergeTwin(packed, plain).extras_json!)).toEqual({ author: "alice", publishedAt: "2026-01-02" });
 });
 
 const config = (over: Partial<IndexerConfig>): IndexerConfig =>
@@ -363,6 +370,29 @@ for (const setup of SETUPS) {
         expect((await adapter.getTypeCounts(TYPE)).hits).toBe(PAGES + 2);
       });
     }
+
+    const savedDetails = async (n: number): Promise<Record<string, string | null>> => {
+      const { url_norm, query_norm } = page(n);
+      if (setup.name === "sqlite") {
+        const db = new Database(indexerDbForType(TYPE));
+        const row = db.query("SELECT sources_json, filters_json, meta_json FROM query_hits WHERE query_norm = ? AND url_id = (SELECT id FROM urls WHERE url_norm = ?)").get(query_norm, url_norm);
+        db.close();
+        return row as Record<string, string | null>;
+      }
+      const sql = postgres(PG_URL!, { max: 1 });
+      const [row] = await sql`SELECT sources_json, filters_json, meta_json FROM ${sql(TYPE)}.query_hits WHERE query_norm = ${query_norm} AND url_id = (SELECT id FROM ${sql(TYPE)}.urls WHERE url_norm = ${url_norm})`;
+      await sql.end();
+      return { ...row };
+    };
+
+    test("joining a page an older version saved twice keeps which engines and filters found it", async () => {
+      const details = { sources_json: '["One"]', filters_json: '{"lang":"it"}', meta_json: '{"seen":"yes"}' };
+      await save([page(5, details)]);
+      await move(true);
+      await olderVersionSaves(5, "short");
+      await move(false);
+      expect(await savedDetails(5)).toEqual(details);
+    });
 
     const damage = async (n: number): Promise<void> => {
       const [{ id }] = (await adapter.listHitsForType(TYPE, page(n).url, 1, 0)) as { id: number }[];

@@ -99,7 +99,7 @@ const flushType = (type: string, rows: IndexRow[]): Promise<void> =>
     }
   });
 
-export const flushQueue = async (): Promise<void> => {
+const _flushPending = async (): Promise<void> => {
   if (_pending.size === 0) return;
   const snapshot = new Map(_pending);
   _pending.clear();
@@ -109,6 +109,10 @@ export const flushQueue = async (): Promise<void> => {
       rows.length > 0 ? flushType(type, rows) : Promise.resolve(),
     ),
   );
+};
+
+export const flushQueue = async (): Promise<void> => {
+  await _flushPending();
   if (Date.now() - _upkeepCheckedAt >= UPKEEP_CHECK_MS) startUpkeep();
 };
 
