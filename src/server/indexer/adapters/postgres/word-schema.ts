@@ -15,7 +15,8 @@ const _createWordTables = async (tx: TransactionSql, schema: string): Promise<vo
     CREATE TABLE IF NOT EXISTS ${tx(schema)}.word_state (
       id INT PRIMARY KEY CHECK (id = 1),
       ready BOOLEAN NOT NULL,
-      needs_build BOOLEAN NOT NULL DEFAULT false,
+      build_asked BIGINT NOT NULL DEFAULT 0,
+      born UUID NOT NULL DEFAULT gen_random_uuid(),
       generation BIGINT NOT NULL DEFAULT 1,
       typical_length FLOAT8 NOT NULL
     )
@@ -54,9 +55,9 @@ export const ensureWordTables = async (sql: PgSql, schema: string): Promise<void
     `;
     await tx`
       UPDATE ${tx(schema)}.word_state
-      SET needs_build = true,
+      SET build_asked = build_asked + 1,
         ready = EXISTS (SELECT 1 FROM ${tx(schema)}.word_segments WHERE retired_at IS NULL)
-      WHERE id = 1 AND ready AND NOT needs_build
+      WHERE id = 1 AND ready AND build_asked = 0
         AND COALESCE((SELECT max(id) FROM ${tx(schema)}.urls), 0) > GREATEST(
           COALESCE((SELECT max(max_page) FROM ${tx(schema)}.word_segments), 0),
           COALESCE((SELECT max(page) FROM ${tx(schema)}.word_fresh WHERE word = ''), 0)

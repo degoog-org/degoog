@@ -1,14 +1,16 @@
-import { FRESH_PAGES_LIMIT, holdsTooMany } from "../../words/job";
+import { FRESH_PAGES_LIMIT, isOutOfStep } from "../../words/job";
+import { RETIRED_GRACE_MS } from "../../words/types";
+import type { TransactionSql } from "postgres";
 import type { PgSql } from "./statements";
 
 const SIZE_CHECK_MS = 60 * 60_000;
 
-export const markForBuild = async (sql: PgSql, schema: string): Promise<void> => {
+export const markForBuild = async (sql: PgSql | TransactionSql, schema: string): Promise<void> => {
   await sql`
     UPDATE ${sql(schema)}.word_state
-    SET needs_build = true,
+    SET build_asked = build_asked + 1,
       ready = ready AND EXISTS (SELECT 1 FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL)
-    WHERE id = 1 AND NOT needs_build
+    WHERE id = 1
   `;
 };
 
@@ -17,21 +19,26 @@ export const wordsNeedWork = async (
   schema: string,
   sizeChecked: Map<string, number>,
 ): Promise<boolean> => {
-  const [state] = await sql<{ ready: boolean; needs_build: boolean; pages: string }[]>`
-    SELECT ready, needs_build,
-      (SELECT count(*) FROM ${sql(schema)}.word_fresh WHERE word = '') AS pages
+  const [state] = await sql<{ due: boolean }[]>`
+    SELECT NOT ready OR build_asked > 0
+      OR (SELECT count(*) FROM ${sql(schema)}.word_fresh WHERE word = '') >= ${FRESH_PAGES_LIMIT}
+      OR EXISTS (
+        SELECT 1 FROM ${sql(schema)}.word_segments WHERE retired_at < ${Date.now() - RETIRED_GRACE_MS}
+      ) AS due
     FROM ${sql(schema)}.word_state WHERE id = 1
   `;
   if (!state) return false;
-  if (!state.ready || state.needs_build || Number(state.pages) >= FRESH_PAGES_LIMIT) return true;
+  if (state.due) return true;
   if (Date.now() - (sizeChecked.get(schema) ?? 0) < SIZE_CHECK_MS) return false;
   sizeChecked.set(schema, Date.now());
-  const rows = await sql<{ pages: string }[]>`
-    SELECT pages FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL
+  const [counts] = await sql<{ listed: string; fresh: string; saved: string }[]>`
+    SELECT
+      (SELECT COALESCE(sum(pages), 0) FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL) AS listed,
+      (SELECT count(*) FROM ${sql(schema)}.word_fresh WHERE word = '') AS fresh,
+      (SELECT count(*) FROM ${sql(schema)}.urls) AS saved
   `;
-  if (rows.length === 0) return false;
-  const [{ saved }] = await sql<{ saved: string }[]>`SELECT count(*) AS saved FROM ${sql(schema)}.urls`;
-  if (!holdsTooMany({ segments: rows.map((r) => ({ pages: Number(r.pages) })) }, Number(saved))) return false;
+  const step = { listed: Number(counts.listed), fresh: Number(counts.fresh), saved: Number(counts.saved) };
+  if (!isOutOfStep(step)) return false;
   await markForBuild(sql, schema);
   return true;
 };

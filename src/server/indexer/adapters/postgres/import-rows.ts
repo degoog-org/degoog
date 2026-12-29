@@ -1,5 +1,6 @@
 import { foldSource, type PgSql } from "./statements";
 import type { ExportRow } from "../../types/adapter";
+import { markForBuild } from "./word-upkeep";
 import { rankFields } from "../../shared/rank-fields";
 
 const IMPORT_BATCH_SIZE = 500;
@@ -16,6 +17,7 @@ export const importPgRows = async (
 
   for (let i = 0; i < rows.length; i += IMPORT_BATCH_SIZE) {
     const batch = rows.slice(i, i + IMPORT_BATCH_SIZE);
+    const before = urlsInserted;
     await sql.begin(async (tx) => {
       for (const row of batch) {
         const urlRows = await tx<{ id: number }[]>`
@@ -55,6 +57,7 @@ export const importPgRows = async (
         `;
         if (hitRows.length > 0) hitsInserted++;
       }
+      if (urlsInserted > before) await markForBuild(tx, schema);
     });
   }
 

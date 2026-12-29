@@ -1,17 +1,17 @@
 import { Database } from "bun:sqlite";
 import { eachEntry, readBlock, type PackedWord } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
-import type {
-  FinishedSegment,
-  MergeSource,
-  SegmentSink,
-  WordState,
-  WordWarehouse,
+import {
+  RETIRED_GRACE_MS,
+  type MergeSource,
+  type SegmentSink,
+  type Publication,
+  type WordState,
+  type WordWarehouse,
 } from "../../words/types";
 import { SEGMENT_TABLES_DDL } from "./word-schema";
 import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 
-const RETIRED_GRACE_MS = 60_000;
 const ROWS_PER_COMMIT = 500;
 const FRESH_ROWS_PER_READ = 5_000;
 const FRESH_ROWS_PER_DELETE = 5_000;
@@ -154,6 +154,7 @@ export class SqliteWarehouse implements WordWarehouse {
   constructor(private readonly _indexFile: string) {
     this._db = new Database(_indexFile, { create: false, readwrite: true });
     this._db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+    this._db.exec("PRAGMA wal_autocheckpoint = 0");
   }
 
   async acquire(): Promise<boolean> {
@@ -168,8 +169,8 @@ export class SqliteWarehouse implements WordWarehouse {
 
   async state(): Promise<WordState> {
     const row = this._db
-      .query("SELECT ready, needs_build, typical_length FROM word_state WHERE id = 1")
-      .get() as { ready: number; needs_build: number; typical_length: number };
+      .query("SELECT ready, build_asked, typical_length FROM word_state WHERE id = 1")
+      .get() as { ready: number; build_asked: number; typical_length: number };
     const fresh = this._db
       .query("SELECT COUNT(*) AS pages, MAX(page) AS last FROM word_fresh WHERE word = ''")
       .get() as { pages: number; last: number | null };
@@ -178,7 +179,7 @@ export class SqliteWarehouse implements WordWarehouse {
       .all() as { id: number; pages: number; max_page: number }[];
     return {
       ready: row.ready === 1,
-      needsBuild: row.needs_build === 1,
+      buildAsked: row.build_asked,
       typicalLength: row.typical_length,
       freshPages: fresh.pages,
       maxPage: Math.max(fresh.last ?? 0, ...segments.map((s) => s.max_page)),
@@ -198,14 +199,12 @@ export class SqliteWarehouse implements WordWarehouse {
     }
   }
 
-  async nextGeneration(startsBuild: boolean): Promise<number> {
+  async nextGeneration(): Promise<number> {
     const row = this._db
       .query(
-        `UPDATE word_state SET generation = generation + 1,
-           needs_build = CASE WHEN ? THEN 0 ELSE needs_build END
-         WHERE id = 1 RETURNING generation`,
+        "UPDATE word_state SET generation = generation + 1 WHERE id = 1 RETURNING generation",
       )
-      .get(startsBuild ? 1 : 0) as { generation: number };
+      .get() as { generation: number };
     return row.generation - 1;
   }
 
@@ -252,7 +251,7 @@ export class SqliteWarehouse implements WordWarehouse {
     return [new SegmentFileSource(segmentFile(this._indexFile, id))];
   }
 
-  async publish(segment: FinishedSegment | null, retired: number[], generation: number): Promise<void> {
+  async publish({ segment, retired, generation, buildAnswered }: Publication): Promise<void> {
     this._db.transaction(() => {
       const retire = this._db.query("UPDATE word_segments SET retired_at = ? WHERE id = ?");
       for (const id of retired) retire.run(Date.now(), id);
@@ -262,8 +261,12 @@ export class SqliteWarehouse implements WordWarehouse {
           .run(segment.id, segment.pages, segment.maxPage, JSON.stringify(segment.common));
       }
       this._db
-        .query("UPDATE word_state SET ready = 1, typical_length = COALESCE(?, typical_length) WHERE id = 1")
-        .run(segment?.typicalLength ?? null);
+        .query(
+          `UPDATE word_state SET ready = 1, typical_length = COALESCE(?, typical_length),
+             build_asked = CASE WHEN build_asked = ? THEN 0 ELSE build_asked END
+           WHERE id = 1`,
+        )
+        .run(segment?.typicalLength ?? null, buildAnswered ?? -1);
     }).immediate();
     const drop = this._db.query(
       `DELETE FROM word_fresh WHERE (word, score, page, generation) IN (

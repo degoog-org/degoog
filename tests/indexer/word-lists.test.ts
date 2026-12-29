@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
 import { useIndexerDir } from "../helpers/indexer-env";
 
@@ -159,9 +159,9 @@ for (const setup of SETUPS) {
       await adapter.importRows(TYPE, [asImport(page(50, "imported"))]);
       const warehouse = setup.warehouse();
       const publish = warehouse.publish.bind(warehouse);
-      warehouse.publish = async (...args) => {
+      warehouse.publish = async (publication) => {
         await save([page(60, "Latecomer narwhal")]);
-        await publish(...args);
+        await publish(publication);
       };
       await runWordJob(warehouse, TMP, 0);
       await warehouse.close();
@@ -178,6 +178,10 @@ for (const setup of SETUPS) {
       await expect(runWordJob(broken, TMP, 0)).rejects.toThrow("power cut");
       await broken.close();
       await expectShelf();
+      await save([page(71, "saved after the crash")]);
+      expect(await adapter.wordJob(TYPE)).not.toBeNull();
+      expect(await job()).toBe("build");
+      expect(await find("after crash")).toContain("site70.test");
       expect(existsSync(TMP) ? readdirSync(TMP) : []).toEqual([]);
     });
 
@@ -206,6 +210,72 @@ for (const setup of SETUPS) {
       expect(readdirSync(TMP)).toEqual([]);
       await expectShelf();
       expect(await find("filler2999")).toEqual(["site22999.test"]);
+    }, 60_000);
+
+    test("an import during a build asks for another build", async () => {
+      await adapter.importRows(TYPE, SHELF.map(asImport));
+      const warehouse = setup.warehouse();
+      const publish = warehouse.publish.bind(warehouse);
+      warehouse.publish = async (publication) => {
+        await adapter.importRows(TYPE, [asImport(page(80, "Imported ocelot"))]);
+        await publish(publication);
+      };
+      await runWordJob(warehouse, TMP, 0);
+      await warehouse.close();
+      expect(await adapter.wordJob(TYPE)).not.toBeNull();
+      expect(await job()).toBe("build");
+      expect(await find("ocelot")).toEqual(["site80.test"]);
+      expect(await adapter.wordJob(TYPE)).toBeNull();
+    });
+
+    test("clearing the index while its lists are being merged neither hangs nor brings old pages back", async () => {
+      await save(SHELF);
+      await build();
+      await save(Array.from({ length: FRESH_PAGES_LIMIT }, (_, i) => page(i + 30_000, `Topic ${i}`, padding(i))));
+      const target = await adapter.wordJob(TYPE);
+      const merging = runInWorker(target!, TMP, 3).catch((err: Error) => err);
+      await Bun.sleep(600);
+      const started = Date.now();
+      await adapter.clearType(TYPE);
+      expect(Date.now() - started).toBeLessThan(10_000);
+      await adapter.open(TYPE);
+      await save([page(1, "Starting over")]);
+      await merging;
+      expect(await find("topic")).toEqual([]);
+      expect(await find("starting over")).toEqual(["site1.test"]);
+    }, 60_000);
+
+    test("searches during a clear don't get stuck on the old index", async () => {
+      await save([page(1, "old walrus")]);
+      const four = (): Promise<string[][]> => Promise.all([1, 2, 3, 4].map(() => find("walrus")));
+      await four();
+      const clearing = adapter.clearType(TYPE);
+      const during = four();
+      await clearing;
+      await during;
+      await adapter.open(TYPE);
+      await save([page(2, "new walrus")]);
+      expect(await four()).toEqual(Array(4).fill(["site2.test"]));
+    });
+
+    test("saves keep working while the lists are being merged", async () => {
+      await save(SHELF);
+      await build();
+      await save(Array.from({ length: FRESH_PAGES_LIMIT }, (_, i) => page(i + 40_000, `Topic ${i}`, padding(i))));
+      const target = await adapter.wordJob(TYPE);
+      let merging = true;
+      const merge = runInWorker(target!, TMP, 1).finally(() => {
+        merging = false;
+      });
+      let saved = 0;
+      while (merging) {
+        await save([page(60_000 + saved, `Meanwhile gnu${saved}`)]);
+        saved++;
+        await Bun.sleep(5);
+      }
+      expect((await merge)?.task).toBe("compact");
+      expect(saved).toBeGreaterThan(5);
+      expect(await find(`gnu${saved - 1}`)).toEqual([`site${60_000 + saved - 1}.test`]);
     }, 60_000);
 
     test("clearing the index forgets the lists", async () => {
@@ -253,6 +323,41 @@ for (const setup of SETUPS) {
   });
 }
 
+describe("sqlite word list files", () => {
+  test("an index copied without its lists still finds pages and builds them again", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.open(TYPE);
+    await adapter.importRows(TYPE, [asImport(page(1, "Lonely capybara"))]);
+    const target = await adapter.wordJob(TYPE);
+    await runInWorker(target!, TMP, 0);
+    await adapter.close();
+    for (const f of readdirSync(join(indexerDbForType(TYPE), ".."))) {
+      if (f.startsWith("words-")) rmSync(join(indexerDbForType(TYPE), "..", f));
+    }
+    const again = new SqliteAdapter();
+    await again.open(TYPE);
+    expect(await again.queryWords(TYPE, "capybara", 10, 0.5)).toBeNull();
+    expect(await again.queryFuzzy(TYPE, "capybara", 10)).toHaveLength(1);
+    expect(await again.wordJob(TYPE)).not.toBeNull();
+    await again.clearType(TYPE);
+    await again.close();
+  });
+
+  test("a merge leaves the main file alone while it is being downloaded", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.open(TYPE);
+    await adapter.writeBatch(TYPE, Array.from({ length: FRESH_PAGES_LIMIT }, (_, i) => page(i, `Topic ${i}`, padding(i))), Date.now(), 10);
+    const hold = adapter.holdExport(TYPE);
+    const before = Bun.hash(readFileSync(indexerDbForType(TYPE)));
+    const report = await runInWorker((await adapter.wordJob(TYPE))!, TMP, 0);
+    expect(report?.task).toBe("compact");
+    expect(Bun.hash(readFileSync(indexerDbForType(TYPE)))).toBe(before);
+    adapter.freeExport(hold);
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  }, 30_000);
+});
+
 describe.skipIf(!PG_URL)("two degoogs on one postgres", () => {
   test("only one of them builds at a time", async () => {
     const one = new PgWarehouse(PG_URL!, TYPE);
@@ -272,7 +377,7 @@ describe.skipIf(!PG_URL)("two degoogs on one postgres", () => {
 
 describe("merging lists", () => {
   test("small lists are merged first and a big one is left alone until it is worth it", () => {
-    const state = { ready: true, needsBuild: false, typicalLength: 1, maxPage: 0, freshPages: 5_000 };
+    const state = { ready: true, buildAsked: 0, typicalLength: 1, maxPage: 0, freshPages: 5_000 };
     const segments = [
       { id: 1, pages: 1_000_000 },
       { id: 2, pages: 5_000 },

@@ -44,6 +44,7 @@ export class SqliteAdapter implements IndexerAdapter {
   private readonly _countSearchQs = new Map<string, Statement>();
   private readonly _sampleQs = new Map<string, Statement>();
   private readonly _reads = new ReadPool();
+  private readonly _clearing = new Set<string>();
   private readonly _sizeChecked = new Map<string, number>();
   private readonly _holds = new ExportHolds(this._dbs);
 
@@ -68,7 +69,7 @@ export class SqliteAdapter implements IndexerAdapter {
       db.transaction(() => {
         for (const sql of SQLITE_SCHEMA_DDL) db.exec(sql);
         migrateHits(db);
-        prepareWords(db);
+        prepareWords(db, indexerDbForType(key));
       })();
     } catch (err) {
       logger.error("indexer", `schema init failed for type=${key}`, err);
@@ -164,14 +165,19 @@ export class SqliteAdapter implements IndexerAdapter {
         });
       }
     });
-    tx(rows);
+    tx.immediate(rows);
   }
 
   async importRows(type: string, rows: ExportRow[]): Promise<{ urls: number; hits: number }> {
     const db = this._db(type);
-    const added = createRowImporter(db)(rows, type);
-    if (added.urls > 0) markForBuild(db);
-    return added;
+    const bringIn = createRowImporter(db);
+    return db
+      .transaction(() => {
+        const added = bringIn(rows, type);
+        if (added.urls > 0) markForBuild(db);
+        return added;
+      })
+      .immediate();
   }
 
   async queryExact(type: string, queryNorm: string, limit: number, offset = 0): Promise<UrlRow[]> {
@@ -185,12 +191,13 @@ export class SqliteAdapter implements IndexerAdapter {
   }
 
   private async _read(type: string, request: ReadRequest): Promise<UrlRow[] | null> {
+    if (this._clearing.has(safeSlug(type))) return [];
     try {
       this._db(type);
       return await this._reads.read(indexerDbForType(safeSlug(type)), request);
     } catch (err) {
       logger.warn("indexer", `${request.op} search failed for type=${type}`, err);
-      return [];
+      return request.op === "words" ? null : [];
     }
   }
 
@@ -338,8 +345,17 @@ export class SqliteAdapter implements IndexerAdapter {
 
   async clearType(type: string): Promise<void> {
     const key = safeSlug(type);
+    this._clearing.add(key);
+    try {
+      await this._reads.forget(indexerDbForType(key));
+      this._removeType(key);
+    } finally {
+      this._clearing.delete(key);
+    }
+  }
+
+  private _removeType(key: string): void {
     this._holds.dropType(key);
-    await this._reads.forget(indexerDbForType(key));
     const db = this._db(key);
     db.exec("DELETE FROM word_fresh");
     db.exec("DELETE FROM query_hits");

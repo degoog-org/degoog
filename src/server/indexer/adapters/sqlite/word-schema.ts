@@ -2,7 +2,7 @@ export const WORD_TABLES_DDL = [
   `CREATE TABLE IF NOT EXISTS word_state (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     ready INTEGER NOT NULL,
-    needs_build INTEGER NOT NULL DEFAULT 0,
+    build_asked INTEGER NOT NULL DEFAULT 0,
     generation INTEGER NOT NULL DEFAULT 1,
     typical_length REAL NOT NULL
   )`,

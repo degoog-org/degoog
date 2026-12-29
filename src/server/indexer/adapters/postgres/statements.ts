@@ -108,10 +108,11 @@ export const writePgRows = async (
         OR (urls.extras_json IS NULL AND EXCLUDED.extras_json IS NOT NULL)
       RETURNING id, title, snippet, url
     `;
-    const before = known.get(row.url_norm);
+    const earlier = known.get(row.url_norm);
     const urlRow = saved
       ? { ...saved, id: Number(saved.id) }
-      : (before ?? (await _findUrl(tx, schema, row.url_norm)));
+      : (earlier ?? (await _findUrl(tx, schema, row.url_norm)));
+    const before = earlier?.id === urlRow.id ? earlier : undefined;
     if (!before || before.title !== urlRow.title || before.snippet !== urlRow.snippet) {
       entries.push(...entriesOf(urlRow, state.typical_length, before));
     }

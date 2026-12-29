@@ -2,17 +2,18 @@ import postgres from "postgres";
 import type { PgConnectionInput } from "../../db/pg-pool";
 import { eachEntry, readBlock, type PackedWord } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
-import type {
-  FinishedSegment,
-  MergeSource,
-  SegmentSink,
-  WordState,
-  WordWarehouse,
+import {
+  RETIRED_GRACE_MS,
+  type MergeSource,
+  type SegmentSink,
+  type Publication,
+  type WordState,
+  type WordWarehouse,
 } from "../../words/types";
 import type { PgSql } from "./statements";
+import { lockName, workerName } from "./word-lock";
 import { blockTable, ownTable } from "./word-schema";
 
-const RETIRED_GRACE_MS = 60_000;
 const BLOCK_BYTES = 1_900;
 const ROWS_PER_READ = 5_000;
 const BLOCKS_PER_READ = 500;
@@ -175,35 +176,41 @@ const _hex = (bytes: Uint8Array): string => `\\\\x${Buffer.from(bytes).toString(
 export class PgWarehouse implements WordWarehouse {
   readonly blockBytes = BLOCK_BYTES;
   private readonly _sql: PgSql;
+  private _born = "";
   private _lock: postgres.ReservedSql | null = null;
 
   constructor(
     connection: PgConnectionInput,
     private readonly _schema: string,
   ) {
-    const options = { max: CONNECTIONS, connect_timeout: 10, prepare: false };
+    const options = {
+      max: CONNECTIONS,
+      connect_timeout: 10,
+      prepare: false,
+      connection: { application_name: workerName(_schema) },
+    };
     this._sql =
       typeof connection === "string" ? postgres(connection, options) : postgres({ ...connection, ...options });
   }
 
   async acquire(): Promise<boolean> {
     const lock = await this._sql.reserve();
+    await lock`BEGIN`;
     const [row] = await lock<{ got: boolean }[]>`
-      SELECT pg_try_advisory_lock(hashtextextended(${`degoog-words:${this._schema}`}, 0)) AS got
+      SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got
     `;
-    if (!row.got) {
-      lock.release();
-      return false;
-    }
     this._lock = lock;
-    return true;
+    if (row.got) return true;
+    await this.release();
+    return false;
   }
 
   async release(): Promise<void> {
-    if (!this._lock) return;
-    await this._lock`SELECT pg_advisory_unlock(hashtextextended(${`degoog-words:${this._schema}`}, 0))`;
-    this._lock.release();
+    const lock = this._lock;
+    if (!lock) return;
     this._lock = null;
+    await lock`COMMIT`;
+    lock.release();
   }
 
   async close(): Promise<void> {
@@ -213,21 +220,22 @@ export class PgWarehouse implements WordWarehouse {
   async state(): Promise<WordState> {
     const sql = this._sql;
     const [row] = await sql<
-      { ready: boolean; needs_build: boolean; typical_length: number; fresh: string; last: string | null }[]
+      { born: string; ready: boolean; build_asked: string; typical_length: number; fresh: string; last: string | null }[]
     >`
-      SELECT s.ready, s.needs_build, s.typical_length, f.fresh, f.last
+      SELECT s.born, s.ready, s.build_asked, s.typical_length, f.fresh, f.last
       FROM ${sql(this._schema)}.word_state s
       CROSS JOIN (
         SELECT count(*) AS fresh, max(page) AS last FROM ${sql(this._schema)}.word_fresh WHERE word = ''
       ) f
       WHERE s.id = 1
     `;
+    this._born = row.born;
     const segments = await sql<{ id: string; pages: string; max_page: string }[]>`
       SELECT id, pages, max_page FROM ${sql(this._schema)}.word_segments WHERE retired_at IS NULL
     `;
     return {
       ready: row.ready,
-      needsBuild: row.needs_build,
+      buildAsked: Number(row.build_asked),
       typicalLength: row.typical_length,
       freshPages: Number(row.fresh),
       maxPage: Math.max(Number(row.last ?? 0), ...segments.map((s) => Number(s.max_page))),
@@ -257,11 +265,11 @@ export class PgWarehouse implements WordWarehouse {
     for (const row of rows) await this._dropTables(Number(row.id));
   }
 
-  async nextGeneration(startsBuild: boolean): Promise<number> {
+  async nextGeneration(): Promise<number> {
     const sql = this._sql;
     const [row] = await sql<{ generation: string }[]>`
       UPDATE ${sql(this._schema)}.word_state
-      SET generation = generation + 1, needs_build = needs_build AND NOT ${startsBuild}::boolean
+      SET generation = generation + 1
       WHERE id = 1 RETURNING generation
     `;
     return Number(row.generation) - 1;
@@ -333,7 +341,7 @@ export class PgWarehouse implements WordWarehouse {
     return [new PgBlockSource(this._sql, this._schema, id), new PgOwnSource(this._sql, this._schema, id)];
   }
 
-  async publish(segment: FinishedSegment | null, retired: number[], generation: number): Promise<void> {
+  async publish({ segment, retired, generation, buildAnswered }: Publication): Promise<void> {
     const sql = this._sql;
     await sql.begin(async (tx) => {
       if (retired.length) {
@@ -347,11 +355,14 @@ export class PgWarehouse implements WordWarehouse {
           VALUES (${segment.id}, ${segment.pages}, ${segment.maxPage}, ${JSON.stringify(segment.common)})
         `;
       }
-      await tx`
+      const same = await tx`
         UPDATE ${tx(this._schema)}.word_state
-        SET ready = true, typical_length = COALESCE(${segment?.typicalLength ?? null}::float8, typical_length)
-        WHERE id = 1
+        SET ready = true,
+          typical_length = COALESCE(${segment?.typicalLength ?? null}::float8, typical_length),
+          build_asked = CASE WHEN build_asked = ${buildAnswered ?? -1} THEN 0 ELSE build_asked END
+        WHERE id = 1 AND born = ${this._born}
       `;
+      if (same.count === 0) throw new Error("the index was cleared while its word lists were being built");
     });
     for (;;) {
       const gone = await sql`

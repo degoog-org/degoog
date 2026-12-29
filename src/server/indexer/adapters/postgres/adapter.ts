@@ -20,8 +20,9 @@ import {
   ensureHitsColumns,
   ensureHitsIndex,
 } from "./maintenance";
+import { dropSchema } from "./word-lock";
 import { ensureWordTables } from "./word-schema";
-import { markForBuild, wordsNeedWork } from "./word-upkeep";
+import { wordsNeedWork } from "./word-upkeep";
 import { PgWordStore } from "./word-store";
 import { matchWords } from "../../words/search";
 import type { WordJobTarget } from "../../words/job-worker";
@@ -154,9 +155,7 @@ export class PgAdapter implements IndexerAdapter {
   ): Promise<{ urls: number; hits: number }> {
     const schema = safeSlug(type);
     await this.open(type);
-    const added = await importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema));
-    if (added.urls > 0) await markForBuild(this._sql, schema);
-    return added;
+    return importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema));
   }
 
   async queryExact(
@@ -214,7 +213,7 @@ export class PgAdapter implements IndexerAdapter {
       return ids && (await selectByIds(this._sql, schema, ids));
     } catch (err) {
       logger.warn("indexer", `queryWords failed for type=${type}`, err);
-      return [];
+      return null;
     }
   }
 
@@ -347,7 +346,7 @@ export class PgAdapter implements IndexerAdapter {
 
   async clearType(type: string): Promise<void> {
     const schema = safeSlug(type);
-    await this._sql`DROP SCHEMA IF EXISTS ${this._sql(schema)} CASCADE`;
+    await dropSchema(this._sql, schema);
     this._types.delete(schema);
     this._foldColumn.delete(schema);
     this._foldReady.delete(schema);

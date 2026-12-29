@@ -1,24 +1,37 @@
 import type { Database, Statement } from "bun:sqlite";
 import { entriesOf, TYPICAL_LENGTH, type PageText } from "../../words/page-words";
-import { FRESH_PAGES_LIMIT, holdsTooMany } from "../../words/job";
+import { FRESH_PAGES_LIMIT, isOutOfStep } from "../../words/job";
+import { existsSync } from "fs";
+import { logger } from "../../../utils/logger";
+import { segmentFile } from "./word-files";
 import { WORD_TABLES_DDL } from "./word-schema";
+import { RETIRED_GRACE_MS } from "../../words/types";
 
 const SIZE_CHECK_MS = 60 * 60_000;
 
 export function markForBuild(db: Database): void {
   db.exec(
-    `UPDATE word_state SET needs_build = 1,
+    `UPDATE word_state SET build_asked = build_asked + 1,
        ready = ready AND EXISTS (SELECT 1 FROM word_segments WHERE retired_at IS NULL)
      WHERE id = 1`,
   );
 }
 
-export function prepareWords(db: Database): void {
+function _dropLostLists(db: Database, file: string): void {
+  const live = db.query("SELECT id FROM word_segments WHERE retired_at IS NULL").all() as { id: number }[];
+  if (live.every(({ id }) => existsSync(segmentFile(file, id)))) return;
+  logger.warn("indexer", `word lists for ${file} are missing, building them again`);
+  db.exec("DELETE FROM word_segments");
+  markForBuild(db);
+}
+
+export function prepareWords(db: Database, file: string): void {
   for (const ddl of WORD_TABLES_DDL) db.exec(ddl);
   db.query(
     `INSERT OR IGNORE INTO word_state (id, ready, typical_length)
      SELECT 1, NOT EXISTS (SELECT 1 FROM urls), ?`,
   ).run(TYPICAL_LENGTH);
+  _dropLostLists(db, file);
   const { unlisted } = db
     .query(
       `SELECT COALESCE((SELECT MAX(id) FROM urls), 0) > MAX(
@@ -35,22 +48,28 @@ export const wordsNeedWork = (
   type: string,
   sizeChecked: Map<string, number>,
 ): boolean => {
-  const state = db.query("SELECT ready, needs_build FROM word_state WHERE id = 1").get() as {
+  const state = db.query("SELECT ready, build_asked FROM word_state WHERE id = 1").get() as {
     ready: number;
-    needs_build: number;
+    build_asked: number;
   };
-  if (!state.ready || state.needs_build) return true;
-  const { pages } = db.query("SELECT COUNT(*) AS pages FROM word_fresh WHERE word = ''").get() as {
-    pages: number;
-  };
-  if (pages >= FRESH_PAGES_LIMIT) return true;
+  if (!state.ready || state.build_asked) return true;
+  const { due } = db
+    .query(
+      `SELECT (SELECT COUNT(*) FROM word_fresh WHERE word = '') >= ?1
+         OR EXISTS (SELECT 1 FROM word_segments WHERE retired_at < ?2) AS due`,
+    )
+    .get(FRESH_PAGES_LIMIT, Date.now() - RETIRED_GRACE_MS) as { due: number };
+  if (due) return true;
   if (Date.now() - (sizeChecked.get(type) ?? 0) < SIZE_CHECK_MS) return false;
   sizeChecked.set(type, Date.now());
-  const segments = db
-    .query("SELECT pages FROM word_segments WHERE retired_at IS NULL")
-    .all() as { pages: number }[];
-  const { saved } = db.query("SELECT COUNT(*) AS saved FROM urls").get() as { saved: number };
-  if (!holdsTooMany({ segments }, saved)) return false;
+  const counts = db
+    .query(
+      `SELECT (SELECT COALESCE(SUM(pages), 0) FROM word_segments WHERE retired_at IS NULL) AS listed,
+         (SELECT COUNT(*) FROM word_fresh WHERE word = '') AS fresh,
+         (SELECT COUNT(*) FROM urls) AS saved`,
+    )
+    .get() as { listed: number; fresh: number; saved: number };
+  if (!isOutOfStep(counts)) return false;
   markForBuild(db);
   return true;
 };

@@ -1,5 +1,7 @@
 import type { PageText } from "./page-words";
 
+export const RETIRED_GRACE_MS = 60_000;
+
 export interface SegmentInfo {
   id: number;
   pages: number;
@@ -67,9 +69,16 @@ export interface FinishedSegment extends MergedSegment {
   typicalLength?: number;
 }
 
+export interface Publication {
+  segment: FinishedSegment | null;
+  retired: number[];
+  generation: number;
+  buildAnswered?: number;
+}
+
 export interface WordState {
   ready: boolean;
-  needsBuild: boolean;
+  buildAsked: number;
   typicalLength: number;
   freshPages: number;
   maxPage: number;
@@ -82,12 +91,12 @@ export interface WordWarehouse {
   release(): Promise<void>;
   state(): Promise<WordState>;
   sweep(): Promise<void>;
-  nextGeneration(startsBuild: boolean): Promise<number>;
+  nextGeneration(): Promise<number>;
   pagesAfter(id: number, limit: number): Promise<PageText[]>;
   sink(id: number): Promise<SegmentSink>;
   freshSource(generation: number): Promise<MergeSource>;
   segmentSources(id: number): Promise<MergeSource[]>;
-  publish(segment: FinishedSegment | null, retired: number[], generation: number): Promise<void>;
+  publish(publication: Publication): Promise<void>;
   discard(id: number): Promise<void>;
   close(): Promise<void>;
 }

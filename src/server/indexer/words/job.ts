@@ -20,12 +20,12 @@ export interface JobReport {
 }
 
 export const nextTask = (state: WordState): WordTask | null => {
-  if (!state.ready || state.needsBuild) return "build";
+  if (!state.ready || state.buildAsked > 0) return "build";
   return state.freshPages >= FRESH_PAGES_LIMIT ? "compact" : null;
 };
 
-export const holdsTooMany = (state: { segments: { pages: number }[] }, pages: number): boolean =>
-  state.segments.reduce((sum, s) => sum + s.pages, 0) > pages * STALE_SHARE + FRESH_PAGES_LIMIT;
+export const isOutOfStep = ({ listed, fresh, saved }: Record<"listed" | "fresh" | "saved", number>): boolean =>
+  listed > saved * STALE_SHARE + FRESH_PAGES_LIMIT || listed + fresh < saved;
 
 export const segmentsToMerge = (state: WordState): number[] => {
   const chosen: number[] = [];
@@ -68,7 +68,7 @@ const _build = async (
   breathe: () => Promise<void> | null,
 ): Promise<number> => {
   const id = Date.now();
-  const generation = await warehouse.nextGeneration(true);
+  const generation = await warehouse.nextGeneration();
   const runs = new RunWriter(join(dir, `${RUNS_PREFIX}${id}`));
   let sources: MergeSource[] = [];
   try {
@@ -84,7 +84,7 @@ const _build = async (
     }
     const retired = state.segments.map((s) => s.id);
     if (maxPage === 0) {
-      await warehouse.publish(null, retired, generation);
+      await warehouse.publish({ segment: null, retired, generation, buildAnswered: state.buildAsked });
       return 0;
     }
     sources = runs.sources();
@@ -92,11 +92,12 @@ const _build = async (
     const { blockBytes } = warehouse;
     const merged = await mergeSources(sources, sink, { id, blockBytes, mayRepeat: false, breathe });
     await sink.close();
-    await warehouse.publish(
-      { ...merged, maxPage, typicalLength: runs.typicalLength },
+    await warehouse.publish({
+      segment: { ...merged, maxPage, typicalLength: runs.typicalLength },
       retired,
       generation,
-    );
+      buildAnswered: state.buildAsked,
+    });
     return merged.pages;
   } catch (err) {
     await warehouse.discard(id).catch(() => {});
@@ -109,11 +110,11 @@ const _build = async (
 
 const _compact = async (
   warehouse: WordWarehouse,
-  state: WordState,
   breathe: () => Promise<void> | null,
 ): Promise<number> => {
   const id = Date.now();
-  const generation = await warehouse.nextGeneration(false);
+  const generation = await warehouse.nextGeneration();
+  const state = await warehouse.state();
   const swallowed = segmentsToMerge(state);
   const sources: MergeSource[] = [];
   try {
@@ -123,7 +124,11 @@ const _compact = async (
     const { blockBytes } = warehouse;
     const merged = await mergeSources(sources, sink, { id, blockBytes, mayRepeat: true, breathe });
     await sink.close();
-    await warehouse.publish({ ...merged, maxPage: state.maxPage }, swallowed, generation);
+    await warehouse.publish({
+      segment: { ...merged, maxPage: state.maxPage },
+      retired: swallowed,
+      generation,
+    });
     return merged.pages;
   } catch (err) {
     await warehouse.discard(id).catch(() => {});
@@ -150,7 +155,7 @@ export const runWordJob = async (
     const pages =
       task === "build"
         ? await _build(warehouse, state, dir, breathe)
-        : await _compact(warehouse, state, breathe);
+        : await _compact(warehouse, breathe);
     return { task, pages, seconds: (performance.now() - started) / 1000 };
   } finally {
     await warehouse.release();
