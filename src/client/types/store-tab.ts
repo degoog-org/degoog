@@ -16,11 +16,10 @@ export type StoreStatus =
 export type StoreBusy =
   | "installing"
   | "updating"
-  | "uninstalling"
   | "deleting"
   | "waiting";
 
-export type StoreVerb = "install" | "update" | "uninstall" | "delete";
+export type StoreVerb = "install" | "update" | "delete";
 
 export interface StoreFailure {
   verb: StoreVerb;
@@ -59,6 +58,7 @@ export interface StoreState {
   updatingAll: boolean;
   busy: Map<string, StoreBusy>;
   failed: Map<string, StoreFailure>;
+  justInstalled: Map<string, number>;
   repoBusy: Set<string>;
   repoNotes: Map<string, RepoNote>;
   refreshingAll: boolean;
@@ -80,8 +80,7 @@ export interface StoreActions {
   updateAll: () => void;
   update: (item: StoreItem) => void;
   install: (item: StoreItem) => void;
-  uninstall: (item: StoreItem) => void;
-  deleteOrphan: (item: StoreItem) => void;
+  delete: (item: StoreItem) => void;
   restart: () => void;
   refreshRepo: (url: string) => void;
   refreshBehind: () => void;

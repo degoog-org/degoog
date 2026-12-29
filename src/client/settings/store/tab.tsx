@@ -15,9 +15,8 @@ import { UPDATES_MENU_CLASS } from "./render/attention/updates-menu";
 import { maybeShowRestartNotice } from "./overlays/restart-notice";
 import { createViewActions } from "./actions/view-actions";
 import {
-  deleteOrphan,
+  deleteItem,
   installItem,
-  uninstallItem,
   updateAllItems,
   updateItem,
 } from "./actions/item-actions";
@@ -100,8 +99,7 @@ export async function initStoreTab(
     ...createViewActions(ctx),
     install: (item) => void installItem(ctx, item),
     update: (item) => void updateItem(ctx, item),
-    uninstall: (item) => void uninstallItem(ctx, item),
-    deleteOrphan: (item) => void deleteOrphan(ctx, item),
+    delete: (item) => void deleteItem(ctx, item),
     updateAll: () => void updateAllItems(ctx),
     restart: () => void restartServer(ctx),
     refreshRepo: (url) => void refreshRepo(ctx, url),

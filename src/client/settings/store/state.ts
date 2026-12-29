@@ -27,6 +27,7 @@ export const createStoreState = (): StoreState => ({
   updatingAll: false,
   busy: new Map(),
   failed: new Map(),
+  justInstalled: new Map(),
   repoBusy: new Set(),
   repoNotes: new Map(),
   refreshingAll: false,

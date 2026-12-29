@@ -4,6 +4,7 @@ import { linkHref } from "../../../../../shared/utils/url";
 import { CardActions } from "./card-actions";
 import { CardDesc } from "./card-desc";
 import { CardNotes } from "./card-notes";
+import { CardSource } from "./card-source";
 import { CardState } from "./card-state";
 import { CardThumb } from "./card-thumb";
 import { itemSubLabel } from "../labels";
@@ -31,13 +32,9 @@ const _author = (item: StoreItem): JSX.Element | null => {
 };
 
 const _meta = (item: StoreItem): Child[] => {
-  if (item.untracked) return [st("not-in-repo")];
-  if (item.orphaned) return [item.repoName];
-  const parts: Child[] = [
-    item.type === "theme" ? "" : itemSubLabel(item),
-    _author(item),
-  ].filter(Boolean);
-  return parts.flatMap((part, i) => (i === 0 ? [part] : [" · ", part]));
+  if (item.orphaned || item.untracked) return [];
+  const parts: Child[] = [itemSubLabel(item), _author(item)].filter(Boolean);
+  return parts.flatMap((part, i) => (i === 0 ? [part] : [" ", part]));
 };
 
 export const ItemCard = ({
@@ -48,20 +45,24 @@ export const ItemCard = ({
   item: StoreItem;
   state: StoreState;
   actions: StoreActions;
-}): JSX.Element => (
-  <article class="store-card">
-    <CardThumb item={item} actions={actions} />
-    <div class="store-card-text">
-      <h4 class="store-card-name">{item.name}</h4>
-      <p class="store-card-meta">{_meta(item)}</p>
-      <CardDesc item={item} state={state} actions={actions} />
-      <CardNotes item={item} state={state} />
-    </div>
-    <div class="store-card-foot">
-      <CardState item={item} state={state} />
-      <span class="store-actions">
-        <CardActions item={item} state={state} actions={actions} />
-      </span>
-    </div>
-  </article>
-);
+}): JSX.Element => {
+  const meta = _meta(item);
+  return (
+    <article class="store-card">
+      <CardThumb item={item} actions={actions} />
+      <div class="store-card-text">
+        <h4 class="store-card-name">{item.name}</h4>
+        {meta.length ? <p class="store-card-meta">{meta}</p> : null}
+        <CardDesc item={item} state={state} actions={actions} />
+        <CardNotes item={item} state={state} />
+      </div>
+      <div class="store-card-foot">
+        <CardSource item={item} />
+        <span class="store-actions">
+          <CardState item={item} state={state} />
+          <CardActions item={item} state={state} actions={actions} />
+        </span>
+      </div>
+    </article>
+  );
+};
