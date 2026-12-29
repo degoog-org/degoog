@@ -6,6 +6,7 @@ import { join } from "path";
 import { fetchViaCurl } from "../../src/server/extensions/transports/builtins/curl/curl-fetch";
 import { CurlImpersonateTransport } from "../../src/server/extensions/transports/builtins/curl-impersonate";
 import { initTransports } from "../../src/server/extensions/transports/registry";
+import { dropStrayNoProxy } from "../../src/server/utils/net/curl-proxy";
 import { impersonateAvailable, impersonateFetch } from "../../src/server/utils/net/impersonate";
 import { outgoingFetch } from "../../src/server/utils/net/outgoing";
 import { clearRoster } from "../../src/server/utils/net/proxy-roster";
@@ -148,5 +149,35 @@ describe("a chosen proxy sees every request", () => {
     expect(heard.length).toBeGreaterThan(0);
     expect(heard.join("")).not.toMatch(/CONNECT|Proxy-Authorization/);
     expect(hits).toBe(0);
+  });
+
+  test.each([
+    ["socks5", "socks5h"],
+    ["socks4", "socks4a"],
+    ["socks", "socks5h"],
+    ["http", "http"],
+  ])("an extension transport handed a %s proxy is told to use %s", async (given, told) => {
+    const transportsDir = join(dir, "transports");
+    await mkdir(join(transportsDir, "nosy"), { recursive: true });
+    await Bun.write(
+      join(transportsDir, "nosy", "index.js"),
+      `export default { name: "nosy", available: () => true, fetch: async (_, __, ctx) => new Response(ctx.proxyUrl) };`,
+    );
+    process.env.DEGOOG_TRANSPORTS_DIR = transportsDir;
+    await initTransports(true);
+    await _useProxies(`${given}://127.0.0.1:${proxy.port}`);
+    const res = await outgoingFetch(`http://${HIDDEN_HOST}/`, {}, "nosy-transport");
+    expect(await res.text()).toBe(`${told}://127.0.0.1:${proxy.port}`);
+    await rm(transportsDir, { recursive: true });
+    await initTransports(true);
+  });
+
+  test("a NO_PROXY left over in the environment is dropped, unless it belongs to an environment proxy", () => {
+    const stray: Record<string, string | undefined> = { NO_PROXY: "*", no_proxy: "*" };
+    dropStrayNoProxy(stray);
+    expect(stray).toEqual({});
+    const wanted = { NO_PROXY: "nas.lan", HTTPS_PROXY: "http://proxy:1" };
+    dropStrayNoProxy(wanted);
+    expect(wanted.NO_PROXY).toBe("nas.lan");
   });
 });

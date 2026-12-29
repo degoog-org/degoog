@@ -4,12 +4,11 @@ import type { PgSql } from "./statements";
 const DEADLOCK = "40P01";
 const LOCK_TRIES = 100;
 const LOCK_WAIT_MS = 100;
-const MOST_NAME_BYTES = 63;
 
 export const lockName = (schema: string): string => `degoog-words:${schema}`;
 
 export const workerName = (schema: string): string =>
-  Buffer.from(lockName(schema)).subarray(0, MOST_NAME_BYTES).toString();
+  `degoog-words:${new Bun.CryptoHasher("md5").update(schema).digest("hex")}`;
 
 const _drop = (sql: PgSql, schema: string): Promise<boolean> =>
   sql.begin(async (tx) => {

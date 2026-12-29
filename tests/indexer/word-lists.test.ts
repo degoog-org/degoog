@@ -288,6 +288,37 @@ for (const setup of SETUPS) {
       expect(await find("starting over")).toEqual(["site1.test"]);
     });
 
+    test("hebrew words joined by a maqaf are found one by one", async () => {
+      await save([page(1, "\u05D1\u05D9\u05EA\u05BE\u05E1\u05E4\u05E8")]);
+      expect(await find("\u05E1\u05E4\u05E8")).toEqual(["site1.test"]);
+    });
+
+    test("words nobody has saved don't crowd out the one that matches", async () => {
+      await save(SHELF);
+      expect(await find("bicycle qa qb qc qd qe qf qg qh qi", 0)).toEqual(["site3.test"]);
+    });
+
+    test("a very long word ending in half a character survives a build", async () => {
+      const long = `${"a".repeat(63)}\u{10400}`;
+      await save([page(1, long)]);
+      await build();
+      expect(await find(long)).toEqual(["site1.test"]);
+    });
+
+    test("a failure after the lists went live doesn't throw them away", async () => {
+      await save(SHELF);
+      await adapter.importRows(TYPE, [asImport(page(90, "imported"))]);
+      const warehouse = setup.warehouse();
+      const publish = warehouse.publish.bind(warehouse);
+      warehouse.publish = async (publication) => {
+        await publish(publication);
+        throw new Error("cleanup failed");
+      };
+      await expect(runWordJob(warehouse, TMP, 0)).rejects.toThrow("cleanup failed");
+      await warehouse.close();
+      await expectShelf();
+    });
+
     test("deleted pages disappear from results", async () => {
       await save(SHELF);
       await build();

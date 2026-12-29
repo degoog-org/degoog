@@ -18,9 +18,13 @@ const _failedAt = new Map<string, number>();
 
 const _dismiss = (worker: Worker): Promise<void> =>
   new Promise((resolve) => {
-    worker.addEventListener("close", () => resolve(), { once: true });
+    const deadline = setTimeout(resolve, GONE_WITHIN_MS);
+    const gone = (): void => {
+      clearTimeout(deadline);
+      resolve();
+    };
+    worker.addEventListener("close", gone, { once: true });
     worker.terminate();
-    setTimeout(resolve, GONE_WITHIN_MS).unref();
   });
 
 export const runInWorker = (

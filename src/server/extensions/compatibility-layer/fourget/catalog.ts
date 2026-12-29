@@ -1,7 +1,7 @@
 import type { FourGetCatalogEntry } from "./catalog-types";
 
 export const FOURGET_SOURCE_BASE_URL =
-  "https://git.lolcat.ca/lolcat/4get/raw/branch/master";
+  "https://git.4rpa.net/lolcat/4get/raw/branch/master";
 
 export const FOURGET_SHARED_FILES: readonly string[] = Object.freeze([
   "backend",

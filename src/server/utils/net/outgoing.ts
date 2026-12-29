@@ -33,7 +33,7 @@ import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
 import { OutgoingError } from "./outgoing-error";
 import { rosterIdFor } from "./proxy-roster";
-import { MASKED_PROXY, parseProxy, refuseSpilledLogin } from "./proxy-url";
+import { MASKED_PROXY, parseProxy, refuseSpilledLogin, withRemoteDns } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
 import { benchedUntil, getsBenched, jerseyFor } from "./proxy-bench";
 import { SentinelBreach, THREAT_LEVEL } from "../security/sentinel";
@@ -270,7 +270,7 @@ async function buildTransportContext(
   return {
     transport,
     context: {
-      proxyUrl: proxy?.url,
+      proxyUrl: proxy && withRemoteDns(proxy.url),
       egressKey,
       engineId: opts?.engineId,
       sessionKey: opts?.sessionKey,

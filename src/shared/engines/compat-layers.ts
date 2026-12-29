@@ -12,7 +12,7 @@ export const COMPAT_LAYER_LABELS: Readonly<Record<CompatLayerId, string>> =
 export const COMPAT_LAYER_REPOS: Readonly<Record<CompatLayerId, string>> =
   Object.freeze({
     [CompatLayerId.Searx]: "https://github.com/searxng/searxng",
-    [CompatLayerId.FourGet]: "https://git.lolcat.ca/lolcat/4get",
+    [CompatLayerId.FourGet]: "https://git.4rpa.net/lolcat/4get",
   });
 export interface CompatRuntimeNeed {
   module: string;

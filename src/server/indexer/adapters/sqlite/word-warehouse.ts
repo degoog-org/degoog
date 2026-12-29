@@ -277,6 +277,7 @@ export class SqliteWarehouse implements WordWarehouse {
   }
 
   async discard(id: number): Promise<void> {
+    if (this._db.query("SELECT 1 FROM word_segments WHERE id = ?").get(id)) return;
     removeSegmentFile(this._indexFile, id);
   }
 }

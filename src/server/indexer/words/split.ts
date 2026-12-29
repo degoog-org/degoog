@@ -5,7 +5,8 @@ const UNSPACED =
 const RUNS = new RegExp(`[${UNSPACED}]+|[^${UNSPACED}]+`, "gu");
 const HAS_UNSPACED = new RegExp(`[${UNSPACED}]`, "u");
 const ALPHABETIC = /^[\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]/u;
-const VOWEL_POINTS = /[\u0591-\u05C7\u064B-\u065F\u0670]/g;
+const VOWEL_POINTS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u065F\u0670]/g;
+const HALF_CHARACTER = /[\uD800-\uDBFF]$/;
 const LONGEST_WORD = 64;
 
 export const RUN_END = "\u0001";
@@ -32,7 +33,7 @@ export const splitWords = (text: string, asQuery = false): string[] => {
   for (const token of _fold(text).split(" ")) {
     for (const run of token.match(RUNS) ?? []) {
       if (isUnspaced(run)) _pushRun(out, run, asQuery);
-      else out.push(run.length > LONGEST_WORD ? run.slice(0, LONGEST_WORD) : run);
+      else out.push(run.length > LONGEST_WORD ? run.slice(0, LONGEST_WORD).replace(HALF_CHARACTER, "") : run);
     }
   }
   return out;

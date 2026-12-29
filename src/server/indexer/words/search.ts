@@ -9,6 +9,7 @@ const MOST_WORDS_USED = 8;
 const CANDIDATES = 200;
 const DEEPEST_CANDIDATE = 1_000;
 const RANKED = 100;
+const MOST_TRIES = 3;
 const LONGER_FORMS = 3;
 const MIN_PREFIX = 3;
 const MIN_STEM = 4;
@@ -200,13 +201,12 @@ const _titleRarity = (
   };
 };
 
-export const matchWords = async (
+const _matchIn = async (
+  view: WordView,
   store: WordStore,
   query: string,
   { depth, minHeld }: MatchOptions,
-): Promise<number[] | null> => {
-  const view = await store.view();
-  if (!view) return null;
+): Promise<number[]> => {
   const typed = [...new Set(splitWords(query, true))].slice(0, MOST_WORDS_TYPED);
   if (typed.length === 0) return [];
 
@@ -253,15 +253,18 @@ export const matchWords = async (
     const rarity = own > 0 ? ownRarity : Math.max(0, ...forms.map((f) => f.rarity));
     return { word, forms, docs: own, rarity: rarity || rarityOf(0, pages) };
   });
-  const terms = [...every].sort((a, b) => b.rarity - a.rarity).slice(0, MOST_WORDS_USED);
+  const rarest = [...every].sort((a, b) => b.rarity - a.rarity);
+  const terms = [
+    ...rarest.filter((t) => t.forms.length > 0).slice(0, MOST_WORDS_USED),
+    ...rarest.filter((t) => t.forms.length === 0).slice(0, MOST_WORDS_USED),
+  ];
 
   const best = [..._collect(terms, found, fresh)]
     .sort((a, b) => b[1] - a[1] || b[0] - a[0])
-    .slice(0, Math.min(DEEPEST_CANDIDATE, Math.max(CANDIDATES, depth)))
+    .slice(0, DEEPEST_CANDIDATE)
     .map(([page]) => page);
   if (best.length === 0) return [];
 
-  const texts = await store.pages(best);
   const ctx: RankContext = {
     terms,
     typed: new Set(typed),
@@ -270,12 +273,34 @@ export const matchWords = async (
     rarityOfTitleWord: _titleRarity(view, docs, pages),
   };
   const place = new Map(best.map((page, i) => [page, i]));
-  const ranked = texts
-    .map((page) => _rankPage(page, ctx))
-    .filter((r) => r.held >= minHeld)
-    .sort((a, b) => place.get(a.id)! - place.get(b.id)!);
+  const rank = async (candidates: number[]): Promise<Ranked[]> =>
+    (await store.pages(candidates))
+      .map((page) => _rankPage(page, ctx))
+      .filter((r) => r.held >= minHeld)
+      .sort((a, b) => place.get(a.id)! - place.get(b.id)!);
+  const enough = Math.max(CANDIDATES, depth);
+  const firstPick = await rank(best.slice(0, enough));
+  const ranked =
+    firstPick.length === 0 && best.length > enough ? await rank(best.slice(enough)) : firstPick;
   const head = ranked
     .slice(0, RANKED)
     .sort((a, b) => b.tier - a.tier || b.score - a.score || place.get(a.id)! - place.get(b.id)!);
   return [...head, ...ranked.slice(RANKED)].slice(0, depth).map((r) => r.id);
+};
+
+const _segmentsOf = (view: WordView): string => view.segments.map((s) => s.id).sort().join();
+
+export const matchWords = async (
+  store: WordStore,
+  query: string,
+  options: MatchOptions,
+): Promise<number[] | null> => {
+  let view = await store.view();
+  for (let tries = 1; view; tries++) {
+    const pages = await _matchIn(view, store, query, options);
+    const now = await store.view();
+    if (!now || tries === MOST_TRIES || _segmentsOf(now) === _segmentsOf(view)) return pages;
+    view = now;
+  }
+  return null;
 };

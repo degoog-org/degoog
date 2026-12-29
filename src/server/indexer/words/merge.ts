@@ -49,18 +49,23 @@ class SourceHeap {
 class BestEntries {
   readonly keys = new Float64Array(STORED_PER_WORD * 3);
   count = 0;
+  repeats = 0;
+
+  constructor(private readonly _mayRepeat: boolean) {}
 
   add = (page: number, score: number): void => {
-    if (this.count === this.keys.length) this.settle();
+    if (this.count === this.keys.length) this.repeats += this.settle(this._mayRepeat);
     this.keys[this.count++] = sortKey(page, score);
   };
 
-  settle(): void {
+  settle(mayRepeat: boolean): number {
     this.keys.subarray(0, this.count).sort();
+    const repeats = mayRepeat ? this._dropRepeats() : 0;
     this.count = Math.min(this.count, STORED_PER_WORD);
+    return repeats;
   }
 
-  dropRepeats(): number {
+  private _dropRepeats(): number {
     const seen = new Set<number>();
     let kept = 0;
     for (let i = 0; i < this.count; i++) {
@@ -90,7 +95,7 @@ export const mergeSources = async (
   const heap = new SourceHeap();
   for (const source of sources) if (await source.advance()) heap.push(source);
 
-  const best = new BestEntries();
+  const best = new BestEntries(mayRepeat);
   const list = new ByteWriter(1 << 16);
   const blocks = new BlockWriter(blockBytes, (first, data) => sink.block(first, data));
   const common: [string, number][] = [];
@@ -100,6 +105,7 @@ export const mergeSources = async (
     const word = heap.top.word;
     let docs = 0;
     best.count = 0;
+    best.repeats = 0;
     while (heap.top && Buffer.compare(heap.top.word, word) === 0) {
       const source = heap.pop();
       docs += source.docs;
@@ -107,8 +113,7 @@ export const mergeSources = async (
       const more = source.advance();
       if (typeof more === "boolean" ? more : await more) heap.push(source);
     }
-    best.settle();
-    if (mayRepeat) docs -= best.dropRepeats();
+    docs -= best.repeats + best.settle(mayRepeat);
     const text = DECODER.decode(word);
     if (text === EVERY_PAGE) pages = docs;
     else if (docs >= COMMON_SHARE * pages) common.push([text, docs]);

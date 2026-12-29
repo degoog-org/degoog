@@ -21,6 +21,8 @@ const LISTS_PER_READ = 50;
 const FRESH_ROWS_PER_DELETE = 5_000;
 const COPY_CHUNK = 256_000;
 const CONNECTIONS = 4;
+const COPY_CHECK_MS = 5_000;
+const COPY_LOST_CHECKS = 2;
 const LOCK_TIMEOUT = "5s";
 
 abstract class BatchedSource<Row> implements MergeSource {
@@ -283,6 +285,23 @@ export class PgWarehouse implements WordWarehouse {
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
   }
 
+  private async _landed(table: string, copied: Promise<unknown>): Promise<void> {
+    let quiet = 0;
+    for (;;) {
+      const done = await Promise.race([copied.then(() => true), Bun.sleep(COPY_CHECK_MS).then(() => false)]);
+      if (done) return;
+      const [{ busy }] = await this._sql<{ busy: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity
+          WHERE application_name = ${workerName(this._schema)} AND state = 'active'
+            AND pid <> pg_backend_pid() AND strpos(query, ${table}) > 0
+        ) AS busy
+      `;
+      quiet = busy ? 0 : quiet + 1;
+      if (quiet >= COPY_LOST_CHECKS) throw new Error(`postgres dropped the copy into ${table}`);
+    }
+  }
+
   private async _copyInto(table: string) {
     const sql = this._sql;
     const stream = await sql`COPY ${sql(this._schema)}.${sql(table)} FROM STDIN`.writable();
@@ -304,7 +323,7 @@ export class PgWarehouse implements WordWarehouse {
         await send();
         const finished = new Promise((r) => stream.once("finish", r));
         stream.end();
-        await Promise.race([finished, failed]);
+        await this._landed(table, Promise.race([finished, failed]));
       },
     };
   }
@@ -376,6 +395,10 @@ export class PgWarehouse implements WordWarehouse {
   }
 
   async discard(id: number): Promise<void> {
+    const published = await this._sql`
+      SELECT 1 FROM ${this._sql(this._schema)}.word_segments WHERE id = ${id}
+    `;
+    if (published.length > 0) return;
     await this._dropTables(id);
   }
 }
