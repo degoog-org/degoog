@@ -169,6 +169,22 @@ export function removeSettings(id: string): Promise<void> {
   });
 }
 
+export function moveSettings(from: string, to: string, drop: string[] = []): Promise<void> {
+  return writeLock(async () => {
+    const store = await load();
+    const moved = store[from];
+    if (!moved) return;
+    const kept = Object.fromEntries(
+      Object.entries(moved).filter(([key]) => !drop.includes(key)),
+    );
+    store[to] = { ...kept, ...(store[to] ?? {}) };
+    delete store[from];
+    await persist(store);
+    cache = store;
+    await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, to);
+  });
+}
+
 export function removeSettingKeys(id: string, keys: string[]): Promise<void> {
   return writeLock(async () => {
     const store = await load();

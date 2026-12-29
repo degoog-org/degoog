@@ -1,4 +1,5 @@
 import type { PluginManifest } from "../types/extension";
+import type { SettingField } from "../../shared/settings/setting-field";
 
 export const isPluginManifest = (val: unknown): val is PluginManifest =>
   typeof val === "object" &&
@@ -6,3 +7,11 @@ export const isPluginManifest = (val: unknown): val is PluginManifest =>
   typeof (val as PluginManifest).id === "string" &&
   (val as PluginManifest).id.length > 0 &&
   typeof (val as PluginManifest).name === "string";
+
+export const hookSchema = (hook: {
+  settingsSchema?: SettingField[];
+  pluginManifest?: PluginManifest;
+}): SettingField[] => [
+  ...(hook.pluginManifest?.settingsSchema ?? []),
+  ...(hook.settingsSchema ?? []),
+];

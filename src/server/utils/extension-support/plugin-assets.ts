@@ -92,7 +92,8 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
 import { pluginsDir, resolveContained } from "../paths";
-import type { PluginContext } from "../../types/extension";
+import { hookSchema } from "../../extensions/plugin-manifest";
+import type { PluginContext, PluginManifest } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
@@ -110,6 +111,7 @@ type PluginLike = {
   init?: (ctx: PluginContext) => void | Promise<void>;
   configure?: (settings: Record<string, SettingValue>) => void;
   settingsSchema?: SettingField[];
+  pluginManifest?: PluginManifest;
 };
 
 const _initedPlugins = new WeakSet<object>();
@@ -183,8 +185,9 @@ export async function initPlugin(
     await Promise.resolve(plugin.init(ctx));
     _initedPlugins.add(plugin as object);
   }
-  if (plugin.configure && plugin.settingsSchema?.length) {
+  const schema = hookSchema(plugin);
+  if (plugin.configure && schema.length > 0) {
     const stored = await getSettings(settingsId);
-    plugin.configure(mergeDefaults(stored, plugin.settingsSchema));
+    plugin.configure(mergeDefaults(stored, schema));
   }
 }

@@ -22,9 +22,10 @@ import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugi
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { createRegistry } from "../registry-factory";
 import { metaTranslator, translateSchema } from "../extension-meta";
-import { getInterceptors } from "../interceptors/registry";
+import { getCommandInstanceById, getCommandSchema } from "../commands/registry";
 import { isPluginManifest } from "../plugin-manifest";
-import { getInstalledSearchTypes, manifestEngineSchema } from "../engines/catalog";
+import { sharedSchema } from "../manifest-schema";
+import { getInstalledSearchTypes } from "../engines/catalog";
 import { baseSlotTypes } from "../../utils/extension-support/slot-types";
 import {
   isExtensionRestartFlagVisible,
@@ -146,24 +147,11 @@ export const getSlotExtensionMeta = async (
     const baseSchema = translateSchema(slot.id, slot.settingsSchema ?? [], slot.t, locale);
     const hasPositionChoice = (slot.slotPositions?.length ?? 0) > 0;
 
-    const linkedInterceptorSchema = manifest
-      ? getInterceptors()
-          .filter((i) => i.pluginManifest?.id === manifest.id)
-          .flatMap((i) => i.settingsSchema ?? [])
-      : [];
-
-    const manifestSchema = manifest?.settingsSchema ?? [];
-    const manifestKeys = new Set(manifestSchema.map((f) => f.key));
-    const linkedEngineSchema = manifest
-      ? manifestEngineSchema(manifest.id).filter((f) => !manifestKeys.has(f.key))
-      : [];
-
-    const fullSchema: SettingField[] = [
-      ...manifestSchema,
-      ...linkedEngineSchema,
+    const command = getCommandInstanceById(slot.id);
+    const fullSchema: SettingField[] = sharedSchema(manifest, [
       ...baseSchema,
-      ...linkedInterceptorSchema,
-    ];
+      ...getCommandSchema(slot.id, coreT, locale),
+    ]);
 
     if (hasPositionChoice) {
       fullSchema.push({
@@ -232,8 +220,10 @@ export const getSlotExtensionMeta = async (
       settingsSchema: fullSchema,
       settings,
       source: getSlotSource(slot.id),
-      isClientExposed: slot.isClientExposed,
-      needsAppRestart: isExtensionRestartFlagVisible(slot.needsAppRestart),
+      isClientExposed: command?.isClientExposed || slot.isClientExposed,
+      needsAppRestart: isExtensionRestartFlagVisible(
+        command?.needsAppRestart || slot.needsAppRestart,
+      ),
       extensionDocsAvailable: docsExist,
     });
   }

@@ -5,16 +5,20 @@ import {
   initPlugin,
   loadPluginAssets,
   lockinNameSpace,
+  lockinSettingsId,
 } from "../../utils/extension-support/plugin-assets";
 import {
   asString,
   getSettings,
   isDisabled,
+  moveSettings,
 } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
+import { isPluginManifest } from "../plugin-manifest";
+import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
 import type { EngineConfig } from "../../types/search";
 import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
@@ -26,8 +30,10 @@ import {
 
 interface CommandEntry {
   id: string;
+  folder: string;
   trigger: string;
   displayName: string;
+  hasSlot: boolean;
   instance: BangCommand;
 }
 
@@ -57,6 +63,17 @@ function isBangCommand(val: unknown): val is BangCommand {
 const commandSourceMap = new Map<string, "builtin" | "plugin">();
 const seenTriggers = new Set<string>();
 
+const _ownId = (entry: CommandEntry): string => makeExtID(entry.folder, "command");
+
+async function _joinManifest(entry: CommandEntry): Promise<void> {
+  lockinSettingsId(entry.folder, entry.id);
+  try {
+    await moveSettings(_ownId(entry), entry.id, entry.hasSlot ? ["disabled"] : []);
+  } catch (err) {
+    logger.warn("commands", `could not move the settings of ${_ownId(entry)} to ${entry.id}`, err);
+  }
+}
+
 const registry = createRegistry<CommandEntry>({
   dirs: () => [{ dir: commandBuiltinsDir, source: "builtin" }, { dir: pluginsDir() }],
   match: (mod) => {
@@ -66,10 +83,15 @@ const registry = createRegistry<CommandEntry>({
         ? new (Export as new () => BangCommand)()
         : (Export as BangCommand);
     if (!isBangCommand(instance)) return null;
+    if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
     return {
       id: "",
+      folder: "",
       trigger: instance.trigger,
       displayName: instance.name,
+      hasSlot: Boolean(
+        mod.slot ?? mod.slotPlugin ?? (mod.default as Record<string, unknown>)?.slot,
+      ),
       instance,
     };
   },
@@ -77,7 +99,9 @@ const registry = createRegistry<CommandEntry>({
   onLoad: async (entry, { entryPath, folderName, source }) => {
     if (seenTriggers.has(entry.trigger)) return false;
     seenTriggers.add(entry.trigger);
-    entry.id = makeExtID(folderName, "command");
+    entry.folder = folderName;
+    entry.id = entry.instance.pluginManifest?.id ?? _ownId(entry);
+    if (entry.instance.pluginManifest) await _joinManifest(entry);
     commandSourceMap.set(entry.id, source);
     entry.instance.t = await bootCircuitFromPath(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);
@@ -129,6 +153,12 @@ export async function reloadCommands(bust = false): Promise<void> {
 function getCommandSource(id: string): "builtin" | "plugin" {
   return commandSourceMap.get(id) ?? "plugin";
 }
+
+export const getCommandFolder = (id: string): string | undefined =>
+  registry.items().find((c) => c.id === id)?.folder;
+
+export const getCommandSettingsId = (folder: string): string =>
+  registry.items().find((c) => c.folder === folder)?.id ?? makeExtID(folder, "command");
 
 export function getCommandInstanceById(id: string): BangCommand | undefined {
   return registry.items().find((c) => c.id === id)?.instance;
@@ -209,7 +239,7 @@ const _metaTranslator = (
   const namespace =
     getCommandSource(entry.id) === "builtin"
       ? folderFromExtID(entry.id, "command")
-      : entry.id;
+      : _ownId(entry);
   return metaTranslator(namespace, entry.instance.t, locale);
 };
 
@@ -321,13 +351,11 @@ function schemaWithNaturalLanguage(
   return [...schema, field];
 }
 
-export async function getPluginExtensionMeta(
+const _commandSchema = (
+  entry: CommandEntry,
   coreT?: Translate,
   locale?: string,
-): Promise<ExtensionMeta[]> {
-  const results: ExtensionMeta[] = [];
-  const middlewareSettings = await getSettings("middleware");
-
+): SettingField[] => {
   const naturalLangField: SettingField = coreT
     ? {
         ...NATURAL_LANGUAGE_FIELD,
@@ -339,6 +367,29 @@ export async function getPluginExtensionMeta(
           NATURAL_LANGUAGE_FIELD.description,
       }
     : NATURAL_LANGUAGE_FIELD;
+  const schema = schemaWithNaturalLanguage(
+    entry.instance.settingsSchema ?? [],
+    entry.instance.naturalLanguagePhrases,
+    naturalLangField,
+  );
+  return translateSchema(_ownId(entry), schema, entry.instance.t, locale);
+};
+
+export const getCommandSchema = (
+  id: string,
+  coreT?: Translate,
+  locale?: string,
+): SettingField[] => {
+  const entry = registry.items().find((c) => c.id === id);
+  return entry ? _commandSchema(entry, coreT, locale) : [];
+};
+
+export async function getPluginExtensionMeta(
+  coreT?: Translate,
+  locale?: string,
+): Promise<ExtensionMeta[]> {
+  const results: ExtensionMeta[] = [];
+  const middlewareSettings = await getSettings("middleware");
 
   for (const entry of registry.items()) {
     if (entry.instance.hideWhenUnconfigured === true) {
@@ -347,31 +398,25 @@ export async function getPluginExtensionMeta(
         : true;
       if (!configured) continue;
     }
-    const baseSchema = entry.instance.settingsSchema ?? [];
-    const schema = schemaWithNaturalLanguage(
-      baseSchema,
-      entry.instance.naturalLanguagePhrases,
-      naturalLangField,
-    );
+    const manifest = entry.instance.pluginManifest;
+    const schema = sharedSchema(manifest, _commandSchema(entry, coreT, locale));
     let rawSettings = await getSettings(entry.id);
     if (
       getCommandSource(entry.id) === "plugin" &&
-      baseSchema.some((f) => f.key === "useAsSettingsGate")
+      schema.some((f) => f.key === "useAsSettingsGate")
     ) {
-      const slug = folderFromExtID(entry.id, "command");
-      const middlewareId = makeExtID(slug, "middleware");
+      const middlewareId = makeExtID(entry.folder, "middleware");
       if (asString(middlewareSettings.settingsGate).trim() === `plugin:${middlewareId}`) {
         rawSettings = { ...rawSettings, useAsSettingsGate: "true" };
       }
     }
-    const t = entry.instance.t;
     const say = _metaTranslator(entry, locale);
     const meta = await buildExtensionMeta({
       id: entry.id,
-      displayName: say("name", entry.displayName),
-      description: say("description", entry.instance.description),
+      displayName: manifest?.name ?? say("name", entry.displayName),
+      description: manifest?.description ?? say("description", entry.instance.description),
       type: "command",
-      schema: translateSchema(entry.id, schema, t, locale),
+      schema,
       rawSettings,
       extra: {
         pluginType: "command",

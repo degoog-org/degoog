@@ -12,7 +12,7 @@ import {
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { pluginsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
-import { makeExtID } from "../../utils/extension-support/extension-id";
+import { getCommandSettingsId } from "../commands/registry";
 import { buildExtensionMeta } from "../extension-meta";
 
 interface PluginActions {
@@ -62,7 +62,7 @@ export async function initSearchBarActions(): Promise<void> {
 export async function getSearchBarActions(): Promise<SearchBarAction[]> {
   const out: SearchBarAction[] = [];
   for (const { pluginId, actions } of registry.items()) {
-    const pluginSettingsId = makeExtID(pluginId, "command");
+    const pluginSettingsId = getCommandSettingsId(pluginId);
     if (await isDisabled(pluginSettingsId)) continue;
     const settings = await getSettings(pluginSettingsId);
     for (const action of actions) {
@@ -91,7 +91,7 @@ export async function getSearchBarActionExtensionMeta(): Promise<
         }
       ).settingsSchema ?? [];
     if (schema.length === 0) continue;
-    const id = makeExtID(pluginId, "command");
+    const id = getCommandSettingsId(pluginId);
     const name =
       (action as SearchBarAction & { name?: string }).name ?? pluginId;
     const description =

@@ -8,7 +8,7 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { getEnabledPluginCss } from "../../utils/extension-support/plugin-assets";
+import { getEnabledPluginCss, getPluginSettingsIds } from "../../utils/extension-support/plugin-assets";
 import {
   cssVersion,
   versionedCacheControl,
@@ -19,7 +19,8 @@ import { readFile } from "fs/promises";
 import { extensionReadmeExists } from "../../utils/extension-support/extension-docs";
 import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
-import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
+import { makeExtID } from "../../utils/extension-support/extension-id";
+import { getCommandFolder } from "../../extensions/commands/registry";
 import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
@@ -220,6 +221,7 @@ router.get(
                 makeExtID(i.installedAs, "slot"),
                 makeExtID(i.installedAs, "middleware"),
                 makeExtID(i.installedAs, "tab"),
+                ...getPluginSettingsIds(i.installedAs),
               ]
             : i.type === ExtensionStoreType.Theme
               ? [makeExtID(i.installedAs, "theme")]
@@ -333,12 +335,12 @@ router.post(
       }
     }
 
+    const commandFolder = getCommandFolder(id);
     if (
-      id.endsWith("-command") &&
+      commandFolder &&
       ext.settingsSchema.some((f) => f.key === "useAsSettingsGate")
     ) {
-      const slug = folderFromExtID(id, "command");
-      const middlewareId = makeExtID(slug, "middleware");
+      const middlewareId = makeExtID(commandFolder, "middleware");
       const gateValue = `plugin:${middlewareId}`;
       const mid = await getSettings("middleware");
       const useGate = mid.settingsGate;

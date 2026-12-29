@@ -93,9 +93,10 @@ export const getExtensionMetaGroups = async (locale?: string) => {
     getShortcutExtensionMeta(),
     getFaviconProviderMetas(),
   ]);
+  const slotIds = new Set(slots.map((slot) => slot.id));
   return {
     engines,
-    plugins,
+    plugins: plugins.filter((plugin) => !slotIds.has(plugin.id)),
     slots,
     interceptors,
     searchBar,
@@ -145,9 +146,9 @@ export const resolveExtension = (id: string): ResolvedExtension => ({
 const liveTargets = (resolved: ResolvedExtension): LiveTarget[] => {
   const entries: Array<LiveTarget | null> = [
     resolved.engine,
-    resolved.command,
     resolved.slot,
     resolved.interceptor,
+    resolved.command,
     resolved.tab,
     resolved.transport,
     resolved.autocomplete,
