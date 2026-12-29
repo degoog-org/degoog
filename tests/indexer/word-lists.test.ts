@@ -269,13 +269,13 @@ for (const setup of SETUPS) {
       expect((await find("walrus")).sort()).toEqual(["site1.test", "site499.test"]);
     });
 
-    test("more outdated pages than can be checked means the lists have no answer", async () => {
+    test("more outdated pages than are read first still leaves the good one findable", async () => {
       const crowd = (title: string): IndexRow[] =>
         Array.from({ length: 1_100 }, (_, i) => page(i + 100, title));
       await save(crowd("walrus"));
       await save([page(1, "Everything there is to know about the walrus", padding(1))]);
       await save(crowd("something else entirely"));
-      expect(await adapter.queryWords(TYPE, "walrus", 10, 0.5)).toBeNull();
+      expect(await find("walrus")).toEqual(["site1.test"]);
       expect(await adapter.queryFuzzy(TYPE, "walrus", 10)).toHaveLength(1);
     }, 30_000);
 

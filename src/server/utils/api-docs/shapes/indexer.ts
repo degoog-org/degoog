@@ -67,6 +67,8 @@ export const INDEX_STATS_RESPONSE = shape({
   totalResults: integer(),
   totalUrls: integer(),
   totalQueries: integer(),
+  packedUrls: integer(),
+  isCompressed: flag(),
   byType: record(integer()),
   dbSizeBytes: integer(),
   backend: text(),

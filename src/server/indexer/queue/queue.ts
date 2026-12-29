@@ -3,7 +3,7 @@ import { getAdapter, bootAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
 import { safeSlug } from "../shared/safe-type";
 import { getIndexerConfig } from "../config/load";
-import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
+import { mutexFor } from "./locks";
 import { stopWordUpkeep, wordPass } from "../words/upkeep";
 import { logger } from "../../utils/logger";
 import { clearTypeCache } from "../../extensions/engines/search-types";
@@ -13,21 +13,11 @@ const PRUNE_INTERVAL_MS = 5 * 60_000;
 const WORD_INTERVAL_MS = 60_000;
 
 const _pending = new Map<string, IndexRow[]>();
-const _mutexes = new Map<string, RunExclusive>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
 let _wordTimer: ReturnType<typeof setInterval> | null = null;
 let _starting: Promise<void> | null = null;
-
-export const mutexFor = (type: string): RunExclusive => {
-  let m = _mutexes.get(type);
-  if (!m) {
-    m = createMutex();
-    _mutexes.set(type, m);
-  }
-  return m;
-};
 
 export const MAX_PENDING_PER_TYPE = 10_000;
 

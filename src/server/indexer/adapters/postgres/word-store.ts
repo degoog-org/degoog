@@ -9,6 +9,8 @@ import type {
   WordView,
 } from "../../words/types";
 import type { PgSql } from "./statements";
+import type { MaybePacked } from "../../pages/shelf";
+import { pgShelf } from "./page-schema";
 import { blockTable, ownTable } from "./word-schema";
 
 const LONGER_PER_SEGMENT = 3;
@@ -28,6 +30,7 @@ export class PgWordStore implements WordStore {
   constructor(
     private readonly _sql: PgSql,
     private readonly _schema: string,
+    private readonly _shelf = pgShelf(_sql, _schema),
   ) {}
 
   async view(): Promise<WordView | null> {
@@ -176,9 +179,12 @@ export class PgWordStore implements WordStore {
   }
 
   async pages(ids: number[]): Promise<PageText[]> {
-    const rows = await this._sql<PageText[]>`
-      SELECT id, title, snippet, url FROM ${this._sql(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])
-    `;
+    const sql = this._sql;
+    const rows = await this._shelf.open(await sql<(PageText & MaybePacked)[]>`
+      SELECT id, title, snippet, url, NULL::bytea AS packed FROM ${sql(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])
+      UNION ALL
+      SELECT id, '', '', '', data FROM ${sql(this._schema)}.pages WHERE id = ANY(${ids}::bigint[])
+    `);
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
   }
 }

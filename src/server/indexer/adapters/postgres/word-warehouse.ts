@@ -1,5 +1,7 @@
 import postgres from "postgres";
 import type { PgConnectionInput } from "../../db/pg-pool";
+import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
+import { pgShelf } from "./page-schema";
 import { eachEntry, readBlock, type PackedWord } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
 import {
@@ -177,13 +179,14 @@ const _hex = (bytes: Uint8Array): string => `\\\\x${Buffer.from(bytes).toString(
 
 export class PgWarehouse implements WordWarehouse {
   readonly blockBytes = BLOCK_BYTES;
-  private readonly _sql: PgSql;
+  protected readonly _sql: PgSql;
+  private readonly _shelf: DictionaryShelf;
   private _born = "";
   private _lock: postgres.ReservedSql | null = null;
 
   constructor(
     connection: PgConnectionInput,
-    private readonly _schema: string,
+    protected readonly _schema: string,
   ) {
     const options = {
       max: CONNECTIONS,
@@ -193,6 +196,7 @@ export class PgWarehouse implements WordWarehouse {
     };
     this._sql =
       typeof connection === "string" ? postgres(connection, options) : postgres({ ...connection, ...options });
+    this._shelf = pgShelf(this._sql, _schema);
   }
 
   async acquire(): Promise<boolean> {
@@ -279,9 +283,13 @@ export class PgWarehouse implements WordWarehouse {
 
   async pagesAfter(id: number, limit: number): Promise<PageText[]> {
     const sql = this._sql;
-    const rows = await sql<PageText[]>`
-      SELECT id, title, snippet, url FROM ${sql(this._schema)}.urls WHERE id > ${id} ORDER BY id LIMIT ${limit}
-    `;
+    const rows = await this._shelf.open(await sql<(PageText & MaybePacked)[]>`
+      (SELECT id, title, snippet, url, NULL::bytea AS packed FROM ${sql(this._schema)}.urls
+        WHERE id > ${id} ORDER BY id LIMIT ${limit})
+      UNION ALL
+      (SELECT id, '', '', '', data FROM ${sql(this._schema)}.pages WHERE id > ${id} ORDER BY id LIMIT ${limit})
+      ORDER BY id LIMIT ${limit}
+    `);
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
   }
 

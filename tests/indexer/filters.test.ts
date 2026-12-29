@@ -5,6 +5,7 @@ import type { SearchResult } from "../../src/shared/search-types";
 
 const baseCfg: IndexerConfig = {
   searchWorkers: 4,
+  isCompressed: true,
   rankingWindow: 0,
   maxPerSearch: 30,
   maxUrls: 0,

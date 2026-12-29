@@ -1,4 +1,4 @@
-import { PgReader, type WordsRequest } from "../adapters/postgres/reader";
+import { PgReader, type PgRequest } from "../adapters/postgres/reader";
 import { SqliteReader, type ReadRequest } from "../adapters/sqlite/reader";
 import type { PgConnectionInput } from "../db/pg-pool";
 import type { UrlRow } from "../types/adapter";
@@ -11,13 +11,15 @@ export type ReadTarget =
 
 export type ReadJob =
   | { target: Extract<ReadTarget, { kind: "sqlite" }>; request: ReadRequest }
-  | { target: Extract<ReadTarget, { kind: "postgres" }>; request: WordsRequest };
+  | { target: Extract<ReadTarget, { kind: "postgres" }>; request: PgRequest };
 
 export type ReadMessage =
   | { id: number; kind: "read"; job: ReadJob }
   | { id: number; kind: "close"; target: ReadTarget };
 
-export type ReadReply = { id: number; rows: UrlRow[] | null } | { id: number; error: string };
+export type ReadResult = UrlRow[] | number[] | null;
+
+export type ReadReply = { id: number; rows: ReadResult } | { id: number; error: string };
 
 const _files = new Map<string, SqliteReader>();
 const _schemas = new Map<string, PgReader>();
@@ -30,12 +32,12 @@ const _reader = <R>(readers: Map<string, R>, name: string, open: () => R): R => 
   return reader;
 };
 
-const _read = ({ target, request }: ReadJob): Promise<UrlRow[] | null> => {
+const _read = ({ target, request }: ReadJob): Promise<ReadResult> => {
   if (target.kind === "sqlite") {
     return _reader(_files, target.file, () => new SqliteReader(target.file)).read(request as ReadRequest);
   }
   const { connection, schema } = target;
-  return _reader(_schemas, schema, () => new PgReader(connection, schema)).read(request as WordsRequest);
+  return _reader(_schemas, schema, () => new PgReader(connection, schema)).read(request as PgRequest);
 };
 
 const _close = async (target: ReadTarget): Promise<void> => {

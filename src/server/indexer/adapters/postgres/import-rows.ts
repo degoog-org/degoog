@@ -1,4 +1,6 @@
-import { foldSource, type PgSql } from "./statements";
+import type { PgSql } from "./statements";
+import { foldSource, packedIds } from "./page-thaw";
+import { holdPagesStill } from "./page-schema";
 import type { ExportRow } from "../../types/adapter";
 import { markForBuild } from "./word-upkeep";
 import { rankFields } from "../../shared/rank-fields";
@@ -19,8 +21,11 @@ export const importPgRows = async (
     const batch = rows.slice(i, i + IMPORT_BATCH_SIZE);
     const before = urlsInserted;
     await sql.begin(async (tx) => {
+      await holdPagesStill(tx, schema);
+      const packed = await packedIds(tx, schema, batch.map((r) => r.url_norm));
       for (const row of batch) {
-        const urlRows = await tx<{ id: number }[]>`
+        const packedId = packed.get(row.url_norm);
+        const urlRows = packedId ? [] : await tx<{ id: number }[]>`
           INSERT INTO ${tx(schema)}.urls (
             url_norm, url, source_engine, title, snippet,
             thumbnail, image_url, is_gif, duration, extras_json,
@@ -35,8 +40,9 @@ export const importPgRows = async (
         `;
         if (urlRows.length > 0) urlsInserted++;
 
-        const [existingUrl] =
-          urlRows.length > 0
+        const [existingUrl] = packedId
+          ? [{ id: packedId }]
+          : urlRows.length > 0
             ? urlRows
             : await tx<
                 { id: number }[]

@@ -3,6 +3,8 @@ export interface IndexerStats {
   totalHits?: number;
   totalUrls?: number;
   totalQueries: number;
+  packedUrls?: number;
+  isCompressed?: boolean;
   byType: Record<string, number>;
   dbSizeBytes: number;
   backend?: "sqlite" | "postgres";
@@ -35,6 +37,8 @@ export interface ServerIndexerStats {
   totalHits: number;
   totalUrls: number;
   totalQueries: number;
+  packedUrls: number;
+  isCompressed: boolean;
   byType: Record<string, number>;
   dbSizeBytes: number;
   backend: "sqlite" | "postgres";

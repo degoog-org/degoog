@@ -1,5 +1,6 @@
 import type { TransactionSql } from "postgres";
 import type { PgSql } from "./statements";
+import { ensurePageTables } from "./page-schema";
 import { TYPICAL_LENGTH } from "../../words/page-words";
 
 export const blockTable = (id: number): string => `words_${id}_block`;
@@ -45,19 +46,20 @@ const _createWordTables = async (tx: TransactionSql, schema: string): Promise<vo
 };
 
 export const ensureWordTables = async (sql: PgSql, schema: string): Promise<void> => {
+  await ensurePageTables(sql, schema);
   await sql.begin(async (tx) => {
     await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`degoog-word-tables:${schema}`}, 0))`;
     await _createWordTables(tx, schema);
     await tx`
       INSERT INTO ${tx(schema)}.word_state (id, ready, typical_length)
-      SELECT 1, NOT EXISTS (SELECT 1 FROM ${tx(schema)}.urls), ${TYPICAL_LENGTH}
+      SELECT 1, NOT EXISTS (SELECT 1 FROM ${tx(schema)}.urls) AND NOT EXISTS (SELECT 1 FROM ${tx(schema)}.pages), ${TYPICAL_LENGTH}
       ON CONFLICT (id) DO NOTHING
     `;
     await tx`
       UPDATE ${tx(schema)}.word_state
-      SET build_asked = build_asked + 1, ready = false
+      SET build_asked = build_asked + 1, ready = EXISTS (SELECT 1 FROM ${tx(schema)}.pages)
       WHERE id = 1 AND ready AND build_asked = 0
-        AND COALESCE((SELECT max(id) FROM ${tx(schema)}.urls), 0) > GREATEST(
+        AND GREATEST((SELECT max(id) FROM ${tx(schema)}.urls), (SELECT max(id) FROM ${tx(schema)}.pages), 0) > GREATEST(
           COALESCE((SELECT max(max_page) FROM ${tx(schema)}.word_segments), 0),
           COALESCE((SELECT max(page) FROM ${tx(schema)}.word_fresh WHERE word = ''), 0)
         )

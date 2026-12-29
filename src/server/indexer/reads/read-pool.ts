@@ -2,10 +2,10 @@ import { availableParallelism } from "os";
 import type { UrlRow } from "../types/adapter";
 import { getIndexerConfig } from "../config/load";
 import { logger } from "../../utils/logger";
-import type { ReadJob, ReadMessage, ReadReply, ReadTarget } from "./read-worker";
+import type { ReadJob, ReadMessage, ReadReply, ReadResult, ReadTarget } from "./read-worker";
 
 interface Waiting {
-  resolve: (rows: UrlRow[] | null) => void;
+  resolve: (rows: ReadResult) => void;
   reject: (err: Error) => void;
 }
 
@@ -54,7 +54,7 @@ export class ReadPool {
     hand.waiting.clear();
   }
 
-  private _send(hand: Hand, message: Unsent): Promise<UrlRow[] | null> {
+  private _send(hand: Hand, message: Unsent): Promise<ReadResult> {
     const id = this._nextId++;
     return new Promise((resolve, reject) => {
       hand.waiting.set(id, { resolve, reject });
@@ -78,7 +78,11 @@ export class ReadPool {
     }
   }
 
-  read(job: ReadJob): Promise<UrlRow[] | null> {
+  get lanes(): number {
+    return Math.max(1, this._size - 1);
+  }
+
+  read<Result extends ReadResult = UrlRow[] | null>(job: ReadJob): Promise<Result> {
     void this._followSetting();
     const idle = this._hands.find((h) => h.waiting.size === 0);
     const hand =
@@ -86,7 +90,7 @@ export class ReadPool {
       (this._hands.length < this._size
         ? this._hire()
         : this._hands.reduce((a, b) => (b.waiting.size < a.waiting.size ? b : a)));
-    return this._send(hand, { kind: "read", job });
+    return this._send(hand, { kind: "read", job }) as Promise<Result>;
   }
 
   async forget(target: ReadTarget): Promise<void> {

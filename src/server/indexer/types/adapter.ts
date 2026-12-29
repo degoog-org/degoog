@@ -43,6 +43,7 @@ export interface TypeCounts {
   hits: number;
   urls: number;
   queries: number;
+  packed: number;
 }
 
 export interface IndexerAdapter {
@@ -62,6 +63,8 @@ export interface IndexerAdapter {
   queryFuzzy(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
   queryWords(type: string, queryNorm: string, depth: number, minHeld: number): Promise<UrlRow[] | null>;
   wordJob(type: string): Promise<WordJobTarget | null>;
+  isPlainFile(type: string): boolean;
+  pageJob(type: string, isPacking: boolean): Promise<WordJobTarget | null>;
   querySubstring(
     type: string,
     queryNorm: string,

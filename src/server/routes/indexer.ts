@@ -71,7 +71,7 @@ const _cooldownLeft = (key: string, now: number): number | null => {
 const _exportSource = async (
   type: string,
 ): Promise<{ path: string; temporary: boolean; hold: string }> => {
-  if (isPostgresMode() || !isSqliteWalEnabled()) {
+  if (isPostgresMode() || !isSqliteWalEnabled() || !getAdapter().isPlainFile(type)) {
     return { path: await buildSqliteExportFile(type), temporary: true, hold: "" };
   }
   const hold = getAdapter().holdExport(type);

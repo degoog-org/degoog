@@ -17,12 +17,18 @@ import { leasePgPool, type PgConnectionInput, type PgPoolLease, type PgSql } fro
 import {
   ensureFoldColumn,
   ensureFoldIndex,
+  isMovingPages,
   ensureHitsColumns,
   ensureHitsIndex,
 } from "./maintenance";
 import { dropSchema } from "./word-lock";
 import { ensureWordTables } from "./word-schema";
 import { wordsNeedWork } from "./word-upkeep";
+import { PACK_FROM } from "../../pages/job";
+import { PageScans } from "../../pages/scan";
+import type { DictionaryShelf } from "../../pages/shelf";
+import { holdPagesStill, pgShelf } from "./page-schema";
+import { dropUnusedPages } from "./drop-pages";
 import { ReadPool } from "../../reads/read-pool";
 import type { WordJobTarget } from "../../words/job-worker";
 import { importPgRows } from "./import-rows";
@@ -47,6 +53,8 @@ export class PgAdapter implements IndexerAdapter {
   private readonly _foldReady = new Set<string>();
 
   private readonly _reads = new ReadPool();
+  private readonly _shelves = new Map<string, DictionaryShelf>();
+  private readonly _scans = new PageScans();
   private readonly _sizeChecked = new Map<string, number>();
 
   constructor(private readonly _connection: PgConnectionInput) {
@@ -113,6 +121,7 @@ export class PgAdapter implements IndexerAdapter {
       );
       return;
     }
+    if (await isMovingPages(this._sql, schema)) return;
     void ensureFoldIndex(this._sql, schema)
       .then((ready) => {
         if (ready && this._foldColumn.has(schema)) this._foldReady.add(schema);
@@ -165,7 +174,7 @@ export class PgAdapter implements IndexerAdapter {
   ): Promise<UrlRow[]> {
     const schema = safeSlug(type);
     try {
-      return await selectExact(this._sql, schema, type, queryNorm, limit, offset);
+      return await selectExact(this._sql, this._shelf(schema), schema, type, queryNorm, limit, offset);
     } catch (err) {
       logger.warn("indexer", `queryExact failed for type=${type}`, err);
       return [];
@@ -188,6 +197,29 @@ export class PgAdapter implements IndexerAdapter {
       logger.warn("indexer", `queryFuzzy failed for type=${type}`, err);
       return [];
     }
+  }
+
+  private _shelf(schema: string): DictionaryShelf {
+    let shelf = this._shelves.get(schema);
+    if (!shelf) {
+      shelf = pgShelf(this._sql, schema);
+      this._shelves.set(schema, shelf);
+    }
+    return shelf;
+  }
+
+  private async _holding(schema: string, q: string | undefined): Promise<number[]> {
+    const needle = q?.trim().toLowerCase();
+    if (!needle) return [];
+    const [{ last }] = await this._sql<{ last: string | null }[]>`
+      SELECT max(id) AS last FROM ${this._sql(schema)}.pages
+    `;
+    return this._scans.find(`${schema} ${needle}`, Number(last ?? 0), this._reads.lanes, (after, upTo) =>
+      this._reads.read<number[]>({
+        target: this._readTarget(schema),
+        request: { op: "scan", needle, after, upTo },
+      }),
+    );
   }
 
   private _readTarget(schema: string) {
@@ -220,6 +252,23 @@ export class PgAdapter implements IndexerAdapter {
       : null;
   }
 
+  isPlainFile(): boolean {
+    return false;
+  }
+
+  async pageJob(type: string, isPacking: boolean): Promise<WordJobTarget | null> {
+    const schema = safeSlug(type);
+    const sql = this._sql;
+    const [due] = await sql<{ due: boolean }[]>`
+      SELECT ${isPacking
+        ? sql`ready AND (SELECT count(*) FROM (SELECT 1 FROM ${sql(schema)}.urls LIMIT ${PACK_FROM}) u) >= ${PACK_FROM}`
+        : sql`EXISTS (SELECT 1 FROM ${sql(schema)}.pages)`} AS due
+      FROM ${sql(schema)}.word_state WHERE id = 1
+    `;
+    const isDue = due?.due || (await isMovingPages(sql, schema));
+    return isDue ? { kind: "postgres", connection: this._connection, schema } : null;
+  }
+
   async querySubstring(
     type: string,
     queryNorm: string,
@@ -243,7 +292,7 @@ export class PgAdapter implements IndexerAdapter {
       return await countType(this._sql, schema);
     } catch (err) {
       logger.warn("indexer", `getTypeCounts failed for type=${type}`, err);
-      return { hits: 0, urls: 0, queries: 0 };
+      return { hits: 0, urls: 0, queries: 0, packed: 0 };
     }
   }
 
@@ -266,7 +315,9 @@ export class PgAdapter implements IndexerAdapter {
   ): Promise<IndexerHitRow[]> {
     const schema = safeSlug(type);
     try {
-      return await listHits(this._sql, schema, q, limit, offset);
+      return await listHits(
+        this._sql, this._shelf(schema), schema, q, await this._holding(schema, q), limit, offset,
+      );
     } catch (err) {
       logger.warn("indexer", `listHitsForType failed for type=${type}`, err);
       return [];
@@ -276,7 +327,7 @@ export class PgAdapter implements IndexerAdapter {
   async countHitsForType(type: string, q: string | undefined): Promise<number> {
     const schema = safeSlug(type);
     try {
-      return await countHits(this._sql, schema, q);
+      return await countHits(this._sql, schema, q, await this._holding(schema, q));
     } catch (err) {
       logger.warn("indexer", `countHitsForType failed for type=${type}`, err);
       return 0;
@@ -286,7 +337,7 @@ export class PgAdapter implements IndexerAdapter {
   async sampleRows(type: string, limit: number): Promise<ExportRow[]> {
     const schema = safeSlug(type);
     try {
-      return await selectSample(this._sql, schema, limit);
+      return await selectSample(this._sql, this._shelf(schema), schema, limit);
     } catch (err) {
       logger.warn("indexer", `sampleRows failed for type=${type}`, err);
       return [];
@@ -305,7 +356,8 @@ export class PgAdapter implements IndexerAdapter {
     const schema = safeSlug(type);
     try {
       const cursor = exportCursor(this._sql, schema, size);
-      for await (const rows of cursor) yield rows as ExportRow[];
+      const shelf = this._shelf(schema);
+      for await (const rows of cursor) yield await shelf.open<ExportRow>([...rows]);
     } catch (err) {
       logger.error("indexer", `exportBatches failed for type=${type}`, err);
       throw err;
@@ -318,6 +370,7 @@ export class PgAdapter implements IndexerAdapter {
     const schema = safeSlug(type);
 
     await this._sql.begin(async (tx) => {
+      await holdPagesStill(tx, schema);
       const deleted = await tx<{ url_id: number }[]>`
         DELETE FROM ${tx(schema)}.query_hits
         WHERE id = ANY(${ids})
@@ -328,15 +381,7 @@ export class PgAdapter implements IndexerAdapter {
 
       if (urlIds.length === 0) return;
 
-      await tx`
-        DELETE FROM ${tx(schema)}.urls u
-        WHERE u.id = ANY(${urlIds})
-          AND NOT EXISTS (
-            SELECT 1
-            FROM ${tx(schema)}.query_hits h
-            WHERE h.url_id = u.id
-          )
-      `;
+      await dropUnusedPages(tx, schema, urlIds);
     });
   }
 
@@ -344,6 +389,8 @@ export class PgAdapter implements IndexerAdapter {
     const schema = safeSlug(type);
     await this._reads.forget(this._readTarget(schema));
     await dropSchema(this._sql, schema);
+    this._shelves.delete(schema);
+    this._scans.forget();
     this._types.delete(schema);
     this._foldColumn.delete(schema);
     this._foldReady.delete(schema);

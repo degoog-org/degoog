@@ -48,6 +48,7 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
     fuzzyMinTermRatio,
     queryLimit,
     searchWorkers,
+    isCompressed: asString(s.degoogIndexerCompressed) !== "false",
     rankingWindow,
     domainAllowlist: parseDomains(lists.degoogIndexerDomainAllowlist),
     domainBlocklist: parseDomains(lists.degoogIndexerDomainBlocklist),

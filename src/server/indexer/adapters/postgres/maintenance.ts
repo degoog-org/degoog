@@ -87,8 +87,15 @@ export const ensureFoldColumn = async (sql: PgSql, schema: string): Promise<bool
   return hasColumn();
 };
 
+export const foldIndexName = (schema: string): string => indexNameFor(schema, "_urls_fold");
+
+export const isMovingPages = async (sql: PgSql, schema: string): Promise<boolean> => {
+  const rows = await sql`SELECT 1 FROM pg_indexes WHERE schemaname = ${schema} AND indexdef LIKE '%(search_vec)%'`;
+  return rows.length === 0;
+};
+
 export const ensureFoldIndex = async (sql: PgSql, schema: string): Promise<boolean> => {
-  const indexName = indexNameFor(schema, "_urls_fold");
+  const indexName = foldIndexName(schema);
   return ensureConcurrentIndex(sql, schema, indexName, () => sql`
     CREATE INDEX CONCURRENTLY IF NOT EXISTS
     ${sql(indexName)}

@@ -1,10 +1,13 @@
 import { join } from "path";
 import { getAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
+import { mutexFor } from "../queue/locks";
+import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
 import { indexerTmpDir } from "../../utils/paths";
 import { logger } from "../../utils/logger";
-import type { WordJobMessage, WordJobReply, WordJobTarget } from "./job-worker";
-import type { JobReport } from "./job";
+import { getIndexerConfig } from "../config/load";
+import { wipeStatsCache } from "../store/stats";
+import type { UpkeepReport, UpkeepTask, WordJobMessage, WordJobReply, WordJobTarget } from "./job-worker";
 
 const REST_SHARE = 1;
 const GONE_WITHIN_MS = 5_000;
@@ -31,18 +34,31 @@ export const runInWorker = (
   target: WordJobTarget,
   dir: string,
   restShare = REST_SHARE,
-): Promise<JobReport | null> =>
-  new Promise<JobReport | null>((resolve, reject) => {
+  task: UpkeepTask = "words",
+  hold: RunExclusive = createMutex(),
+): Promise<UpkeepReport | null> =>
+  new Promise<UpkeepReport | null>((resolve, reject) => {
     const worker = new Worker(new URL("./job-worker.ts", import.meta.url).href);
     (worker as Worker & { unref(): void }).unref();
     _worker = worker;
     _abandon = reject;
+    let letGo = (): void => {};
+    const done = new Promise<void>((free) => (letGo = free));
+    worker.addEventListener("close", letGo, { once: true });
     worker.onmessage = (event: MessageEvent<WordJobReply>) => {
+      if ("holdWrites" in event.data) {
+        void hold(async () => {
+          worker.postMessage("held");
+          await done;
+        });
+        return;
+      }
+      letGo();
       if ("error" in event.data) reject(new Error(event.data.error));
       else resolve(event.data.report);
     };
     worker.onerror = (event) => reject(new Error(event.message));
-    worker.postMessage({ target, dir, restShare } satisfies WordJobMessage);
+    worker.postMessage({ target, dir, restShare, task } satisfies WordJobMessage);
   }).finally(async () => {
     const worker = _worker;
     _worker = null;
@@ -50,23 +66,35 @@ export const runInWorker = (
     if (worker) await _dismiss(worker);
   });
 
-const _keepUp = async (type: string): Promise<void> => {
-  if (Date.now() - (_failedAt.get(type) ?? 0) < RETRY_AFTER_MS) return;
+const _attempt = async (
+  type: string,
+  task: UpkeepTask,
+  due: () => Promise<WordJobTarget | null>,
+): Promise<void> => {
+  const name = `${type} ${task}`;
+  if (_stopping || Date.now() - (_failedAt.get(name) ?? 0) < RETRY_AFTER_MS) return;
   try {
-    const target = await getAdapter().wordJob(type);
+    const target = await due();
     if (!target || _stopping) return;
-    const report = await runInWorker(target, join(indexerTmpDir(), type));
-    _failedAt.delete(type);
+    const report = await runInWorker(target, join(indexerTmpDir(), type), REST_SHARE, task, mutexFor(type));
+    _failedAt.delete(name);
     if (!report) return;
+    wipeStatsCache();
     logger.info(
       "indexer",
-      `word lists for type=${type}: ${report.task} of ${report.pages} pages took ${report.seconds.toFixed(1)}s`,
+      `upkeep for type=${type}: ${report.task} of ${report.pages} pages took ${report.seconds.toFixed(1)}s`,
     );
   } catch (err) {
     if (_stopping) return;
-    _failedAt.set(type, Date.now());
-    logger.warn("indexer", `word lists for type=${type} not updated, trying again later`, err);
+    _failedAt.set(name, Date.now());
+    logger.warn("indexer", `upkeep for type=${type} failed at ${task}, trying again later`, err);
   }
+};
+
+const _keepUp = async (type: string): Promise<void> => {
+  await _attempt(type, "words", () => getAdapter().wordJob(type));
+  const { isCompressed } = await getIndexerConfig();
+  await _attempt(type, isCompressed ? "compress" : "uncompress", () => getAdapter().pageJob(type, isCompressed));
 };
 
 export const wordPass = (): Promise<void> => {

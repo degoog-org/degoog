@@ -1,0 +1,80 @@
+import { deflateRawSync, inflateRawSync } from "zlib";
+import type { UrlRow } from "../types/adapter";
+
+export interface SavedPage extends UrlRow {
+  url_norm: string;
+}
+
+export interface Dictionary {
+  id: number;
+  bytes: Uint8Array;
+}
+
+const NO_DICTIONARY = 0;
+const LEVEL = 6;
+const MOST_DICTIONARY_BYTES = 32_768;
+const DECODER = new TextDecoder();
+
+type Fields = [
+  string,
+  string | null,
+  string,
+  string,
+  string | null,
+  string | null,
+  number | null,
+  string | null,
+  string,
+  string | null,
+];
+
+const _write = (page: SavedPage): Buffer => {
+  const fields: Fields = [
+    page.url,
+    page.url_norm === page.url ? null : page.url_norm,
+    page.title,
+    page.snippet,
+    page.thumbnail,
+    page.image_url,
+    page.is_gif,
+    page.duration,
+    page.source_engine,
+    page.extras_json,
+  ];
+  return Buffer.from(JSON.stringify(fields));
+};
+
+export const urlKey = (urlNorm: string): string =>
+  new Bun.CryptoHasher("md5").update(urlNorm).digest("hex");
+
+export const makeDictionary = (sample: SavedPage[]): Uint8Array => {
+  const parts: Buffer[] = [];
+  let size = 0;
+  for (const page of sample) {
+    const part = _write(page);
+    if (size + part.length > MOST_DICTIONARY_BYTES) break;
+    parts.push(part);
+    size += part.length;
+  }
+  return Buffer.concat(parts);
+};
+
+export const packPage = (page: SavedPage, dictionary: Dictionary | null): Buffer =>
+  Buffer.concat([
+    Buffer.from([dictionary?.id ?? NO_DICTIONARY]),
+    deflateRawSync(_write(page), { level: LEVEL, dictionary: dictionary?.bytes }),
+  ]);
+
+export const dictionaryOf = (data: Uint8Array): number => data[0];
+
+export const unpackPage = (data: Uint8Array, dictionary: Uint8Array | undefined): SavedPage => {
+  if (data[0] !== NO_DICTIONARY && !dictionary) throw new Error(`page dictionary ${data[0]} is missing`);
+  const text = DECODER.decode(
+    inflateRawSync(data.subarray(1), { dictionary }),
+  );
+  const [url, norm, title, snippet, thumbnail, image_url, is_gif, duration, source_engine, extras_json] =
+    JSON.parse(text) as Fields;
+  return {
+    url, url_norm: norm ?? url, title, snippet, thumbnail, image_url, is_gif, duration, source_engine, extras_json,
+  };
+};

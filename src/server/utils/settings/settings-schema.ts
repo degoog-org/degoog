@@ -85,6 +85,7 @@ export const SETTINGS_SCHEMA = {
   degoogIndexerFuzzyMinTermRatio:  { kind: "number",  default: "0.5" },
   degoogIndexerQueryLimit:         { kind: "number",  default: "100" },
   degoogIndexerSearchWorkers:      { kind: "number",  default: "4" },
+  degoogIndexerCompressed:         { kind: "boolean", default: true },
   degoogIndexerRankingWindow:      { kind: "number",  default: "20" },
   degoogIndexerDomainAllowlist: { kind: "lines",   default: "" },
   degoogIndexerDomainBlocklist: { kind: "lines",   default: "" },

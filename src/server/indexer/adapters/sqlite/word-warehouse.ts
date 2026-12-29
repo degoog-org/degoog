@@ -10,6 +10,8 @@ import {
   type WordState,
   type WordWarehouse,
 } from "../../words/types";
+import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
+import { sqliteShelf } from "./page-store";
 import { SEGMENT_TABLES_DDL } from "./word-schema";
 import { lockFile, removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 
@@ -150,14 +152,16 @@ class SegmentFileSource implements MergeSource {
 
 export class SqliteWarehouse implements WordWarehouse {
   readonly blockBytes = BLOCK_BYTES;
-  private readonly _db: Database;
+  protected readonly _db: Database;
+  private readonly _shelf: DictionaryShelf;
   private readonly _inode: number | undefined;
   private _lock: Database | null = null;
 
-  constructor(private readonly _indexFile: string) {
+  constructor(protected readonly _indexFile: string) {
     this._db = new Database(_indexFile, { create: false, readwrite: true });
     this._db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     this._db.exec("PRAGMA wal_autocheckpoint = 0");
+    this._shelf = sqliteShelf(this._db);
     this._inode = this._inodeNow();
   }
 
@@ -234,9 +238,16 @@ export class SqliteWarehouse implements WordWarehouse {
   }
 
   async pagesAfter(id: number, limit: number): Promise<PageText[]> {
-    return this._db
-      .query("SELECT id, title, snippet, url FROM urls WHERE id > ? ORDER BY id LIMIT ?")
-      .all(id, limit) as PageText[];
+    return this._shelf.openNow(
+      this._db
+        .query(
+          `SELECT * FROM (SELECT id, title, snippet, url, NULL AS packed FROM urls WHERE id > ?1 ORDER BY id LIMIT ?2)
+           UNION ALL
+           SELECT * FROM (SELECT id, '', '', '', data FROM pages WHERE id > ?1 ORDER BY id LIMIT ?2)
+           ORDER BY id LIMIT ?2`,
+        )
+        .all(id, limit) as (PageText & MaybePacked)[],
+    );
   }
 
   async sink(id: number): Promise<SegmentSink> {

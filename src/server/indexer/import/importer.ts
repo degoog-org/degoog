@@ -13,7 +13,7 @@ import { join } from "path";
 import { randomBytes } from "crypto";
 import type { ExportRow } from "../types/adapter";
 import { getAdapter } from "../db/factory";
-import { mutexFor } from "../queue/queue";
+import { mutexFor } from "../queue/locks";
 import { safeSlug } from "../shared/safe-type";
 import { parseSqlDump } from "./sql-parser";
 import { logger } from "../../utils/logger";

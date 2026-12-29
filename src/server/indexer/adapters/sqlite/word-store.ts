@@ -9,6 +9,8 @@ import type {
   WordStore,
   WordView,
 } from "../../words/types";
+import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
+import { sqliteShelf } from "./page-store";
 import { segmentFile } from "./word-files";
 
 export const AFTER_EVERYTHING = String.fromCodePoint(0x10ffff);
@@ -38,12 +40,15 @@ interface SegmentRow {
 
 export class SqliteWordStore implements WordStore {
   private readonly _files = new Map<number, Database>();
+  private readonly _shelf: DictionaryShelf;
   private readonly _common = new Map<number, ReadonlyMap<string, number>>();
 
   constructor(
     private readonly _db: Database,
     private readonly _indexFile: string,
-  ) {}
+  ) {
+    this._shelf = sqliteShelf(_db);
+  }
 
   close(): void {
     for (const db of this._files.values()) db.close();
@@ -144,8 +149,14 @@ export class SqliteWordStore implements WordStore {
   }
 
   async pages(ids: number[]): Promise<PageText[]> {
-    return this._db
-      .query("SELECT id, title, snippet, url FROM urls WHERE id IN (SELECT value FROM json_each(?))")
-      .all(JSON.stringify(ids)) as PageText[];
+    return this._shelf.openNow(
+      this._db
+        .query(
+          `SELECT id, title, snippet, url, NULL AS packed FROM urls WHERE id IN (SELECT value FROM json_each(?1))
+           UNION ALL
+           SELECT id, '', '', '', data FROM pages WHERE id IN (SELECT value FROM json_each(?1))`,
+        )
+        .all(JSON.stringify(ids)) as (PageText & MaybePacked)[],
+    );
   }
 }

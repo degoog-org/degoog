@@ -54,7 +54,7 @@ const _matchRows = async (
     ? fresh(listed)
     : keep(await adapter.queryFuzzy(engineType, queryNorm, depth));
   const needles = _needlesOf(terms);
-  if (matched.length >= wanted || needles.length === 0) return matched;
+  if (listed || matched.length >= wanted || needles.length === 0) return matched;
   return [
     ...matched,
     ...keep(await adapter.querySubstring(engineType, queryNorm, needles, depth)),

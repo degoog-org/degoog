@@ -12,7 +12,7 @@ export const markForBuild = async (
 ): Promise<void> => {
   await sql`
     UPDATE ${sql(schema)}.word_state
-    SET build_asked = build_asked + 1, ready = ready AND ${everyPageListed}
+    SET build_asked = build_asked + 1, ready = ready AND (${everyPageListed} OR EXISTS (SELECT 1 FROM ${sql(schema)}.pages))
     WHERE id = 1
   `;
 };
@@ -38,7 +38,7 @@ export const wordsNeedWork = async (
     SELECT
       (SELECT COALESCE(sum(pages), 0) FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL) AS listed,
       (SELECT count(*) FROM ${sql(schema)}.word_fresh WHERE word = '') AS fresh,
-      (SELECT count(*) FROM ${sql(schema)}.urls) AS saved
+      (SELECT count(*) FROM ${sql(schema)}.urls) + (SELECT count(*) FROM ${sql(schema)}.pages) AS saved
   `;
   const step = { listed: Number(counts.listed), fresh: Number(counts.fresh), saved: Number(counts.saved) };
   if (!isOutOfStep(step)) return false;

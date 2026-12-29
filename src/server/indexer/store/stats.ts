@@ -1,5 +1,6 @@
 import type { ServerIndexerStats } from "../../../shared/indexer";
 import { getAdapter, isPostgresMode } from "../db/factory";
+import { getIndexerConfig } from "../config/load";
 import { discoverTypes } from "../db/lifecycle";
 
 const STATS_TTL_MS = 10_000;
@@ -19,6 +20,7 @@ export const getStats = async (): Promise<ServerIndexerStats> => {
   let totalHits = 0;
   let totalUrls = 0;
   let totalQueries = 0;
+  let packedUrls = 0;
   const byType: Record<string, number> = {};
 
   await Promise.all(
@@ -28,6 +30,7 @@ export const getStats = async (): Promise<ServerIndexerStats> => {
         totalHits += counts.hits;
         totalUrls += counts.urls;
         totalQueries += counts.queries;
+        packedUrls += counts.packed;
         byType[type] = counts.hits;
       } catch (err) {
         const { logger } = await import("../../utils/logger");
@@ -42,6 +45,8 @@ export const getStats = async (): Promise<ServerIndexerStats> => {
     totalHits,
     totalUrls,
     totalQueries,
+    packedUrls,
+    isCompressed: (await getIndexerConfig()).isCompressed,
     byType,
     dbSizeBytes,
     backend: isPostgresMode() ? "postgres" : "sqlite",
