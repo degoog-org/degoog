@@ -413,6 +413,7 @@ export const marieKondo = async (repoPath: string, tracked: string): Promise<voi
 };
 
 export const hasNewCommit = async (repoPath: string, branch: string): Promise<boolean> => {
+  const head = await headSha(repoPath);
   const run = await runGit(["-C", repoPath, "ls-remote", "origin", `refs/heads/${branch}`], {
     timeoutMs: FETCH_TIMEOUT_MS,
     env: await _originProxyEnv(repoPath),
@@ -423,12 +424,12 @@ export const hasNewCommit = async (repoPath: string, branch: string): Promise<bo
     return false;
   }
   const remote = run.stdout.split("\t")[0].trim();
-  const head = await headSha(repoPath);
   if (!remote || !head || remote === head) return false;
   const hasRemote = await runGit(["-C", repoPath, "merge-base", "--is-ancestor", remote, "HEAD"], {
     timeoutMs: LOCAL_TIMEOUT_MS,
   });
-  return hasRemote.exit !== 0 && (await headBranch(repoPath)) === branch;
+  if (hasRemote.exit === 0 || (await headSha(repoPath)) !== head) return false;
+  return (await headBranch(repoPath)) === branch;
 };
 
 export const cloneRepo = async (url: string, dest: string): Promise<void> => {

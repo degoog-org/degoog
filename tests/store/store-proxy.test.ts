@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm } from "fs/promises";
 import net from "node:net";
 import { tmpdir } from "os";
 import { join } from "path";
-import { cloneRepo, fetchRef } from "../../src/server/extensions/store/git";
+import { cloneRepo, fetchRef, hasNewCommit } from "../../src/server/extensions/store/git";
 import { clearRoster } from "../../src/server/utils/net/proxy-roster";
 import {
   clearServerSettingsCache,
@@ -139,6 +139,13 @@ describe("store git and the instance proxy", () => {
     await _useProxy(proxy.url);
     await expect(cloneRepo(UNRESOLVABLE, join(dir, "store", "clone"))).rejects.toThrow();
     expect(proxy.seen.tunnel).toBe("store.invalid:443");
+  });
+
+  test("a check for new commits asks through the proxy too", async () => {
+    const proxy = await _connectProxy();
+    await _useProxy(proxy.url);
+    expect(await hasNewCommit(_originRepo(), "main")).toBe(false);
+    expect(proxy.seen.tunnel).toBe(TUNNEL);
   });
 
   test("a refresh fetches through the proxy too", async () => {
