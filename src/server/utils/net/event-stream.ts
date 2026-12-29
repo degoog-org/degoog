@@ -61,6 +61,7 @@ export const eventStream = (
       "Content-Type": EVENT_STREAM_MIME,
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
     },
   });
 };

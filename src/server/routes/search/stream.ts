@@ -420,6 +420,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
       "Content-Type": EVENT_STREAM_MIME,
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
     },
   });
 }
