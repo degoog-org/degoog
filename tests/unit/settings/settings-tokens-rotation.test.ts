@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 
@@ -21,11 +21,26 @@ const boot = async (passwords: string | undefined): Promise<TokensModule> => {
   const mod = (await import(
     `../../../src/server/utils/settings/settings-tokens.ts?boot=${++boots}`
   )) as TokensModule;
-  await Bun.sleep(20);
   return mod;
 };
 
-const flush = (): Promise<void> => Bun.sleep(300);
+const WRITTEN_WITHIN_MS = 10_000;
+
+const written = async (expected: (raw: string) => boolean): Promise<string> => {
+  const deadline = Date.now() + WRITTEN_WITHIN_MS;
+  while (Date.now() < deadline) {
+    const raw = existsSync(tokensFile) ? readFileSync(tokensFile, "utf-8") : "";
+    if (raw && expected(raw)) return raw;
+    await Bun.sleep(10);
+  }
+  throw new Error("the tokens file was not written in time");
+};
+
+const restored = async (mod: TokensModule, token: string): Promise<number | undefined> => {
+  const deadline = Date.now() + WRITTEN_WITHIN_MS;
+  while (mod.tokenStore.get(token) === undefined && Date.now() < deadline) await Bun.sleep(10);
+  return mod.tokenStore.get(token);
+};
 
 const later = (): number => Date.now() + 60_000;
 
@@ -43,28 +58,27 @@ describe("persisted settings sessions and password rotation", () => {
   test("sessions survive a restart when the passwords are unchanged", async () => {
     const first = await boot("alpha,beta");
     first.tokenStore.set("keep-me", later());
-    await flush();
+    await written((raw) => raw.includes("keep-me"));
 
     const second = await boot("beta, alpha");
-    expect(second.tokenStore.get("keep-me")).toBeDefined();
+    expect(await restored(second, "keep-me")).toBeDefined();
   });
 
   test("changing DEGOOG_SETTINGS_PASSWORDS signs every session out on the next boot", async () => {
     const first = await boot("alpha");
     first.tokenStore.set("old-session", later());
-    await flush();
+    const before = JSON.parse(await written((raw) => raw.includes("old-session"))).__passwords;
 
     const second = await boot("rotated");
+    const raw = await written((text) => JSON.parse(text).__passwords !== before);
+    expect(raw).not.toContain("old-session");
     expect(second.tokenStore.get("old-session")).toBeUndefined();
-    await flush();
-    expect(readFileSync(tokensFile, "utf-8")).not.toContain("old-session");
   });
 
   test("the fingerprint on disk is salted and never the password itself", async () => {
     const first = await boot("hunter2");
     first.tokenStore.set("s", later());
-    await flush();
-    const raw = readFileSync(tokensFile, "utf-8");
+    const raw = await written((text) => text.includes("__passwords"));
     expect(raw).not.toContain("hunter2");
     expect(JSON.parse(raw).__passwords).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/);
   });
@@ -72,17 +86,17 @@ describe("persisted settings sessions and password rotation", () => {
   test("a tokens file from before fingerprints keeps its sessions", async () => {
     writeFileSync(tokensFile, JSON.stringify({ "legacy-session": later() }));
     const mod = await boot("alpha");
-    expect(mod.tokenStore.get("legacy-session")).toBeDefined();
-    await flush();
-    expect(JSON.parse(readFileSync(tokensFile, "utf-8")).__passwords).toBeString();
+    expect(await restored(mod, "legacy-session")).toBeDefined();
+    const raw = await written((text) => text.includes("__passwords"));
+    expect(JSON.parse(raw).__passwords).toBeString();
   });
 
   test("the generated one-off password mode keeps sessions across restarts as before", async () => {
     const first = await boot(undefined);
     first.tokenStore.set("dev-session", later());
-    await flush();
+    await written((raw) => raw.includes("dev-session"));
 
     const second = await boot(undefined);
-    expect(second.tokenStore.get("dev-session")).toBeDefined();
+    expect(await restored(second, "dev-session")).toBeDefined();
   });
 });
