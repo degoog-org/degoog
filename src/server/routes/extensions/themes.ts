@@ -13,6 +13,7 @@ import { settingsAuth } from "../_guards";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { flag, list, shape, text } from "../../utils/api-docs/schema";
 import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
+import { sendPicture } from "../../utils/net/send-picture";
 
 const router = new Hono();
 
@@ -52,13 +53,7 @@ router.get(
   apiDoc({ access: "public", params: THUMBNAIL_PARAMS, response: "image" }),
   async (c) => {
     const theme = getThemeById(c.req.param("id"));
-    const path = theme && (await getThemeThumbnail(theme.id));
-    if (!path) return c.json({ error: "Not found" }, 404);
-    const file = Bun.file(path);
-    return c.body(await file.arrayBuffer(), 200, {
-      "Content-Type": file.type,
-      "Cache-Control": STATIC_ASSET_CACHE,
-    });
+    return sendPicture(c, theme && (await getThemeThumbnail(theme.id)), STATIC_ASSET_CACHE);
   },
 );
 

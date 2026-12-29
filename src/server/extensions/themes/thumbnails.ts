@@ -1,18 +1,15 @@
 import { join } from "path";
 import type { InstalledItem, ReposData } from "../../types/store";
 import { ExtensionStoreType } from "../../types/extension";
-import { resolveRealChild } from "../../utils/paths";
-import { isScreenshotFile, listScreenshots } from "../store/item-files";
+import { resolveScreenshotPath } from "../store/asset-paths";
+import { listScreenshots } from "../store/item-files";
 import { getRepoByUrl, getStoreDir, readReposData } from "../store/persistence";
 
 const _firstScreenshot = async (data: ReposData, item: InstalledItem): Promise<string | null> => {
   const repo = getRepoByUrl(data, item.repoUrl);
   if (!repo) return null;
-  const repoDir = join(getStoreDir(), repo.localPath);
-  const [first] = await listScreenshots(join(repoDir, item.itemPath));
-  if (!first) return null;
-  const path = resolveRealChild(repoDir, item.itemPath, "screenshots", first);
-  return path && isScreenshotFile(path) ? path : null;
+  const [first] = await listScreenshots(join(getStoreDir(), repo.localPath, item.itemPath));
+  return first ? resolveScreenshotPath(repo.localPath, item.itemPath, first) : null;
 };
 
 const _installedThemes = (data: ReposData): InstalledItem[] =>
