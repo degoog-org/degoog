@@ -7,38 +7,45 @@ import type { IndexerAdapter, UrlRow, TypeCounts, ExportRow } from "../../types/
 import { safeSlug } from "../../shared/safe-type";
 import { indexerDir, indexerDbForType } from "../../../utils/paths";
 import { logger } from "../../../utils/logger";
+import type { PageText } from "../../words/page-words";
 import { SQLITE_SCHEMA_DDL } from "./schema";
 import {
   UPSERT_URL,
   UPSERT_HIT,
   EXACT_SQL,
-  FUZZY_SQL,
   LIST_SEARCH_SQL,
   LIST_ALL_SQL,
   COUNT_SEARCH_SQL,
   COUNT_ALL_SQL,
-  substringSql,
 } from "./statements";
 import { EXPORT_SELECT_SQL } from "../../shared/export-select";
 import { createRowImporter, urlParams } from "./import-rows";
-import { buildFtsQuery } from "./fts";
-import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike } from "../../shared/terms";
+import { escapeLike } from "../../shared/terms";
 import { pruneOrphans, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
 import { applySqliteJournal } from "./journal";
+import { ReadPool } from "./read-pool";
+import type { ReadRequest } from "./reader";
+import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
+import { FreshWords, markForBuild, prepareWords, wordsNeedWork } from "./word-upkeep";
+import type { WordJobTarget } from "../../words/job-worker";
+
+const BUSY_TIMEOUT_MS = 5_000;
 
 export class SqliteAdapter implements IndexerAdapter {
   private readonly _dbs = new Map<string, Database>();
   private readonly _upsertUrlStmts = new Map<string, Statement>();
   private readonly _upsertHitStmts = new Map<string, Statement>();
   private readonly _exactQs = new Map<string, Statement>();
-  private readonly _fuzzyQs = new Map<string, Statement>();
   private readonly _listAllQs = new Map<string, Statement>();
   private readonly _listSearchQs = new Map<string, Statement>();
   private readonly _countAllQs = new Map<string, Statement>();
   private readonly _countSearchQs = new Map<string, Statement>();
   private readonly _sampleQs = new Map<string, Statement>();
+  private readonly _reads = new ReadPool();
+  private readonly _clearing = new Set<string>();
+  private readonly _sizeChecked = new Map<string, number>();
   private readonly _holds = new ExportHolds(this._dbs);
 
   async boot(): Promise<void> { }
@@ -56,11 +63,13 @@ export class SqliteAdapter implements IndexerAdapter {
     const db = new Database(indexerDbForType(key), { create: true });
     applySqliteJournal(db);
     db.exec("PRAGMA foreign_keys = ON");
+    db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     if (this._holds.isHeld(key)) setAutoCheck(db, 0);
     try {
       db.transaction(() => {
         for (const sql of SQLITE_SCHEMA_DDL) db.exec(sql);
         migrateHits(db);
+        prepareWords(db, indexerDbForType(key));
       })();
     } catch (err) {
       logger.error("indexer", `schema init failed for type=${key}`, err);
@@ -98,6 +107,7 @@ export class SqliteAdapter implements IndexerAdapter {
   }
 
   async close(): Promise<void> {
+    this._reads.stop();
     for (const [type, db] of this._dbs) {
       try {
         db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -109,7 +119,7 @@ export class SqliteAdapter implements IndexerAdapter {
     this._dbs.clear();
     for (const cache of [
       this._upsertUrlStmts, this._upsertHitStmts, this._exactQs,
-      this._fuzzyQs, this._listAllQs, this._listSearchQs,
+      this._listAllQs, this._listSearchQs,
       this._countAllQs, this._countSearchQs, this._sampleQs,
     ]) cache.clear();
   }
@@ -136,8 +146,11 @@ export class SqliteAdapter implements IndexerAdapter {
     const upsertUrl = this._stmt(this._upsertUrlStmts, type, UPSERT_URL);
     const upsertHit = this._stmt(this._upsertHitStmts, type, UPSERT_HIT);
     const tx = db.transaction((batch: IndexRow[]) => {
+      const words = new FreshWords(db);
       for (const row of batch) {
-        const urlIdRow = upsertUrl!.get(urlParams(row, now, now)) as { id: number };
+        const before = words.known(row.url_norm);
+        const urlIdRow = upsertUrl!.get(urlParams(row, now, now)) as PageText;
+        words.save(urlIdRow, before);
         upsertHit!.run({
           $query_norm: row.query_norm,
           $engine_type: row.engine_type,
@@ -152,11 +165,19 @@ export class SqliteAdapter implements IndexerAdapter {
         });
       }
     });
-    tx(rows);
+    tx.immediate(rows);
   }
 
   async importRows(type: string, rows: ExportRow[]): Promise<{ urls: number; hits: number }> {
-    return createRowImporter(this._db(type))(rows, type);
+    const db = this._db(type);
+    const bringIn = createRowImporter(db);
+    return db
+      .transaction(() => {
+        const added = bringIn(rows, type);
+        if (added.urls > 0) markForBuild(db);
+        return added;
+      })
+      .immediate();
   }
 
   async queryExact(type: string, queryNorm: string, limit: number, offset = 0): Promise<UrlRow[]> {
@@ -169,23 +190,28 @@ export class SqliteAdapter implements IndexerAdapter {
     }
   }
 
-  async queryFuzzy(type: string, queryNorm: string, limit: number, offset = 0): Promise<UrlRow[]> {
-    const ftsQuery = buildFtsQuery(queryNorm);
-    if (!ftsQuery) return [];
+  private async _read(type: string, request: ReadRequest): Promise<UrlRow[] | null> {
+    if (this._clearing.has(safeSlug(type))) return [];
     try {
-      const stmt = this._stmt(this._fuzzyQs, type, FUZZY_SQL);
-      return stmt.all(
-        ftsQuery,
-        type,
-        queryNorm,
-        FUZZY_CANDIDATE_CAP,
-        limit,
-        offset,
-      ) as UrlRow[];
+      this._db(type);
+      return await this._reads.read(indexerDbForType(safeSlug(type)), request);
     } catch (err) {
-      logger.warn("indexer", `queryFuzzy failed for type=${type}`, err);
-      return [];
+      logger.warn("indexer", `${request.op} search failed for type=${type}`, err);
+      return request.op === "words" ? null : [];
     }
+  }
+
+  async queryWords(
+    type: string,
+    queryNorm: string,
+    depth: number,
+    minHeld: number,
+  ): Promise<UrlRow[] | null> {
+    return this._read(type, { op: "words", query: queryNorm, depth, minHeld });
+  }
+
+  async queryFuzzy(type: string, queryNorm: string, limit: number, offset = 0): Promise<UrlRow[]> {
+    return (await this._read(type, { op: "fuzzy", type, query: queryNorm, limit, offset })) ?? [];
   }
 
   async querySubstring(
@@ -196,21 +222,16 @@ export class SqliteAdapter implements IndexerAdapter {
     offset = 0,
   ): Promise<UrlRow[]> {
     if (needles.length === 0) return [];
-    try {
-      return this._db(type)
-        .query(substringSql(needles.length))
-        .all(
-          SUBSTRING_SCAN_WINDOW,
-          ...needles.flatMap((n) => [n, n]),
-          type,
-          queryNorm,
-          limit,
-          offset,
-        ) as UrlRow[];
-    } catch (err) {
-      logger.warn("indexer", `querySubstring failed for type=${type}`, err);
-      return [];
-    }
+    return (
+      (await this._read(type, { op: "substring", type, query: queryNorm, needles, limit, offset })) ?? []
+    );
+  }
+
+  async wordJob(type: string): Promise<WordJobTarget | null> {
+    const key = safeSlug(type);
+    return wordsNeedWork(this._db(key), key, this._sizeChecked)
+      ? { kind: "sqlite", file: indexerDbForType(key) }
+      : null;
   }
 
   async getTypeCounts(type: string): Promise<TypeCounts> {
@@ -232,7 +253,9 @@ export class SqliteAdapter implements IndexerAdapter {
     let total = 0;
     for (const type of types) {
       try {
-        total += statSync(indexerDbForType(safeSlug(type))).size;
+        const file = indexerDbForType(safeSlug(type));
+        total += statSync(file).size;
+        for (const id of segmentIdsOnDisk(file)) total += statSync(segmentFile(file, id)).size;
       } catch {
         // file may not be flushed to disk yet. Not leaving a log or it'll spam.
       }
@@ -322,8 +345,19 @@ export class SqliteAdapter implements IndexerAdapter {
 
   async clearType(type: string): Promise<void> {
     const key = safeSlug(type);
+    this._clearing.add(key);
+    try {
+      await this._reads.forget(indexerDbForType(key));
+      this._removeType(key);
+    } finally {
+      this._clearing.delete(key);
+    }
+  }
+
+  private _removeType(key: string): void {
     this._holds.dropType(key);
     const db = this._db(key);
+    db.exec("DELETE FROM word_fresh");
     db.exec("DELETE FROM query_hits");
     db.exec("DELETE FROM urls");
     db.exec("INSERT INTO urls_fts(urls_fts) VALUES('rebuild')");
@@ -333,13 +367,13 @@ export class SqliteAdapter implements IndexerAdapter {
     this._upsertUrlStmts.delete(key);
     this._upsertHitStmts.delete(key);
     this._exactQs.delete(key);
-    this._fuzzyQs.delete(key);
     this._listAllQs.delete(key);
     this._listSearchQs.delete(key);
     this._countAllQs.delete(key);
     this._countSearchQs.delete(key);
     this._sampleQs.delete(key);
     const dbFile = indexerDbForType(key);
+    for (const id of segmentIdsOnDisk(dbFile)) removeSegmentFile(dbFile, id);
     for (const file of [dbFile, `${dbFile}-wal`, `${dbFile}-shm`]) {
       try {
         unlinkSync(file);

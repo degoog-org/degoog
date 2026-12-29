@@ -3,7 +3,7 @@ import { hasFaviconProviders, runFaviconChain } from "./registry";
 import { FAVICON_SIZE } from "./size";
 import { useCache } from "../../utils/cache/cache";
 import { logger } from "../../utils/logger";
-import { outgoingFetch } from "../../utils/net/outgoing";
+import { goesThroughProxy, outgoingFetch } from "../../utils/net/outgoing";
 import { readBodyCapped } from "../../utils/net/read-body";
 import { getRandomUserAgent } from "../../utils/net/user-agents";
 import { localImageAccess } from "../../utils/security/local-image-access";
@@ -62,7 +62,7 @@ const _fetchIcon = async (url: string): Promise<FaviconBytes | null> => {
           Accept: "image/webp,image/png,image/x-icon,image/*;q=0.8",
         },
       },
-      await localImageAccess(),
+      { access: await localImageAccess(), viaProxy: await goesThroughProxy() },
     );
     if (!res || !res.ok) return null;
     const declared = Number(res.headers.get("content-length") || 0);

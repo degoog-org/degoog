@@ -24,7 +24,7 @@ const realFetch = globalThis.fetch;
 const downloads = [
   { what: "a SearXNG engine", host: GITHUB, run: () => installSearx("mojeek") },
   { what: "the SearXNG traits", host: GITHUB, run: () => pullSearxTraits(["mojeek"]) },
-  { what: "a 4get scraper", host: "git.lolcat.ca", run: () => installFourGet("mojeek") },
+  { what: "a 4get scraper", host: "git.4rpa.net", run: () => installFourGet("mojeek") },
 ];
 
 let dir: string;

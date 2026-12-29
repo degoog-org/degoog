@@ -179,6 +179,29 @@ function adapterContract(c: AdapterCase): void {
         ]);
       });
 
+      test("a publish date learned later is added, the first one stays, broken extras are left alone", async () => {
+        const url = "https://example.com/dated";
+        const extras = async (extras_json: string | null): Promise<string | null> => {
+          await write(TYPE, [row(TYPE, { url, extras_json })]);
+          return (await adapter.queryExact(TYPE, "rust", 1))[0].extras_json;
+        };
+        await extras('{"k":"v"}');
+        const dated = await extras('{"k":"w","publishedAt":"2026-01-02"}');
+        expect(JSON.parse(dated!)).toEqual({ k: "v", publishedAt: "2026-01-02" });
+        expect(await extras('{"publishedAt":"2026-03-04"}')).toBe(dated);
+        expect(await extras(null)).toBe(dated);
+
+        await adapter.importRows(TYPE, [exportRow({ query_norm: "broken", extras_json: "not json" })]);
+        await write(TYPE, [
+          row(TYPE, {
+            query_norm: "broken",
+            url: "https://import.example/1",
+            extras_json: '{"publishedAt":"2026-01-02"}',
+          }),
+        ]);
+        expect((await adapter.queryExact(TYPE, "broken", 1))[0].extras_json).toBe("not json");
+      });
+
       test("orders by average position and honours limit/offset", async () => {
         await write(TYPE, [
           row(TYPE, { url: "https://example.com/third", position: 2 }),
@@ -247,6 +270,21 @@ function adapterContract(c: AdapterCase): void {
         expect(Number(hit!.first_seen)).toBe(1000);
         expect(Number(hit!.last_seen)).toBe(3000);
         expect((JSON.parse(hit!.sources_json!) as string[]).sort()).toEqual(["A", "B", "C"]);
+      });
+
+      test("a page seen again still picks up a better title and a missing thumbnail", async () => {
+        const at = 5 * DAY_MS;
+        await adapter.writeBatch(TYPE, [row(TYPE)], at, WINDOW);
+        await adapter.writeBatch(TYPE, [row(TYPE)], at + 1, WINDOW);
+        await adapter.writeBatch(
+          TYPE,
+          [row(TYPE, { title: "A longer title", thumbnail: "t.png" })],
+          at + 2,
+          WINDOW,
+        );
+        const [only] = await adapter.queryExact(TYPE, "rust", 10);
+        expect(only.title).toBe("A longer title");
+        expect(only.thumbnail).toBe("t.png");
       });
 
       test("newer filters win, existing meta sticks", async () => {

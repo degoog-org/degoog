@@ -33,7 +33,7 @@ import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
 import { OutgoingError } from "./outgoing-error";
 import { rosterIdFor } from "./proxy-roster";
-import { MASKED_PROXY, parseProxy, refuseSpilledLogin } from "./proxy-url";
+import { MASKED_PROXY, parseProxy, refuseSpilledLogin, withRemoteDns } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
 import { benchedUntil, getsBenched, jerseyFor } from "./proxy-bench";
 import { SentinelBreach, THREAT_LEVEL } from "../security/sentinel";
@@ -199,6 +199,9 @@ const _lineup = async (opts?: OutgoingProxyOptions): Promise<Lineup> => {
   return { urls: savedProxyUrls(settings.proxyUrls), direct: false };
 };
 
+export const goesThroughProxy = async (opts?: OutgoingProxyOptions): Promise<boolean> =>
+  !(await _lineup(opts)).direct;
+
 export const lineupUrls = async (): Promise<string[]> => (await _lineup()).urls;
 
 const _firstOffTheBench = (untils: number[]): number =>
@@ -267,7 +270,7 @@ async function buildTransportContext(
   return {
     transport,
     context: {
-      proxyUrl: proxy?.url,
+      proxyUrl: proxy && withRemoteDns(proxy.url),
       egressKey,
       engineId: opts?.engineId,
       sessionKey: opts?.sessionKey,

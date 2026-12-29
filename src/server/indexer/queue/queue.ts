@@ -4,17 +4,20 @@ import { discoverTypes } from "../db/lifecycle";
 import { safeSlug } from "../shared/safe-type";
 import { getIndexerConfig } from "../config/load";
 import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
+import { stopWordUpkeep, wordPass } from "../words/upkeep";
 import { logger } from "../../utils/logger";
 import { clearTypeCache } from "../../extensions/engines/search-types";
 
 const FLUSH_INTERVAL_MS = 3_000;
 const PRUNE_INTERVAL_MS = 5 * 60_000;
+const WORD_INTERVAL_MS = 60_000;
 
 const _pending = new Map<string, IndexRow[]>();
 const _mutexes = new Map<string, RunExclusive>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
+let _wordTimer: ReturnType<typeof setInterval> | null = null;
 let _starting: Promise<void> | null = null;
 
 export const mutexFor = (type: string): RunExclusive => {
@@ -123,6 +126,7 @@ const _boot = async (): Promise<void> => {
     await bootAdapter();
     _flushTimer = setInterval(() => void flushQueue(), FLUSH_INTERVAL_MS);
     _pruneTimer = setInterval(() => void prunePass(), PRUNE_INTERVAL_MS);
+    _wordTimer = setInterval(() => void wordPass(), WORD_INTERVAL_MS);
   } finally {
     _starting = null;
   }
@@ -144,5 +148,10 @@ export const stopQueue = async (): Promise<void> => {
     clearInterval(_pruneTimer);
     _pruneTimer = null;
   }
+  if (_wordTimer) {
+    clearInterval(_wordTimer);
+    _wordTimer = null;
+  }
+  await stopWordUpkeep();
   await flushQueue();
 };
