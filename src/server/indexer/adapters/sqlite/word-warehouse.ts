@@ -247,6 +247,7 @@ export class SqliteWarehouse implements WordWarehouse {
            ORDER BY id LIMIT ?2`,
         )
         .all(id, limit) as (PageText & MaybePacked)[],
+      true,
     );
   }
 

@@ -18,6 +18,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
   private _dictionary: Dictionary | null = null;
   private _isBig = false;
   private _mustShrink = false;
+  private _unread = 0;
 
   private _sample(): SavedPage[] {
     const { first, last } = this._db.query("SELECT MIN(id) AS first, MAX(id) AS last FROM urls").get() as {
@@ -62,7 +63,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     const shelf = new PageShelf(this._db);
     const read = this._db.query("SELECT * FROM urls WHERE id > ? ORDER BY id LIMIT ?");
     let rows = read.all(after, limit) as OpenPage[];
-    const joined = rows.filter((row) => shelf.joinTwinOf(row.url_norm));
+    const joined = rows.filter((row) => shelf.joinTwinOf(row));
     if (joined.length > 0) rows = read.all(after, limit) as OpenPage[];
     const put = this._db.query(
       "INSERT INTO pages (id, url_key, first_seen, last_seen, data) VALUES (?, ?, ?, ?, ?)",
@@ -83,7 +84,9 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
       .all(after, limit) as PackedRow[];
     const shelf = new PageShelf(this._db);
     const drop = this._db.query("DELETE FROM pages WHERE id = ?");
-    for (const page of sqliteShelf(this._db).openWholeNow(rows)) {
+    const opened = sqliteShelf(this._db).openWholeNow(rows);
+    this._unread += rows.length - opened.length;
+    for (const page of opened) {
       if (shelf.joinTwin(page)) continue;
       shelf.putPlain(page);
       drop.run(page.id);
@@ -113,7 +116,9 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     this._db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   }
 
-  async tidy(): Promise<void> {}
+  async tidy(): Promise<void> {
+    if (this._unread > 0) throw new Error(`${this._unread} pages could not be read, they stay compressed`);
+  }
 
   async finish(isPacking: boolean): Promise<void> {
     if (!this._isBig) {

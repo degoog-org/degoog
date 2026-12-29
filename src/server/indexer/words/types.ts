@@ -1,4 +1,5 @@
 import type { PageText } from "./page-words";
+import type { Piece } from "./pieces";
 
 export const RETIRED_GRACE_MS = 60_000;
 
@@ -36,12 +37,19 @@ export interface FreshList {
   scores: number[];
 }
 
+export interface PickSpot {
+  segments: number[];
+  lane: number;
+  lanes: number;
+}
+
 export interface WordStore {
   view(): Promise<WordView | null>;
   lookup(view: WordView, words: string[], prefixes: string[]): Promise<WordLookup>;
   lists(view: WordView, words: string[]): Promise<FoundList[]>;
   fresh(words: string[], limit: number): Promise<FreshList[]>;
   pages(ids: number[]): Promise<PageText[]>;
+  holders(piece: Piece, spot: PickSpot, visit: (page: number) => void): Promise<boolean>;
 }
 
 export interface MergeSource {

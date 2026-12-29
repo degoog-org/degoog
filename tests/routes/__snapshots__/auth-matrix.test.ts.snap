@@ -57,6 +57,7 @@ exports[`what an unauthenticated caller gets from every route indexer unauthenti
 [
   "GET /api/indexer/export -> 401",
   "GET /api/indexer/export/chunk -> 401",
+  "GET /api/indexer/export/status -> 401",
   "GET /api/indexer/rows -> 401",
   "GET /api/indexer/sample -> 401",
   "GET /api/indexer/stats -> 401",

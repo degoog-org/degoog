@@ -1,3 +1,4 @@
+import { CompressionMarks } from "./compression-marks";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import type {
   IndexerAdapter,
@@ -24,7 +25,7 @@ import {
 import { dropSchema } from "./word-lock";
 import { ensureWordTables } from "./word-schema";
 import { wordsNeedWork } from "./word-upkeep";
-import { PageScans } from "../../pages/scan";
+import { fewQueries, PageScans, type Holding } from "../../pages/scan";
 import type { DictionaryShelf } from "../../pages/shelf";
 import { holdPagesStill, pgShelf } from "./page-schema";
 import { dropUnusedPages } from "./drop-pages";
@@ -35,7 +36,10 @@ import {
   countHits,
   countType,
   exportCursor,
+  lastPageId,
   listHits,
+  liveSegments,
+  matchingQueries,
   selectExact,
   selectFuzzy,
   selectSample,
@@ -55,11 +59,13 @@ export class PgAdapter implements IndexerAdapter {
   private readonly _shelves = new Map<string, DictionaryShelf>();
   private readonly _scans = new PageScans();
   private readonly _sizeChecked = new Map<string, number>();
+  private readonly _marks: CompressionMarks;
 
   constructor(private readonly _connection: PgConnectionInput) {
     const connection = _connection;
     this._lease = leasePgPool(connection);
     this._sql = this._lease.sql;
+    this._marks = new CompressionMarks(this._sql);
   }
 
   async boot(): Promise<void> {
@@ -208,19 +214,18 @@ export class PgAdapter implements IndexerAdapter {
     return shelf;
   }
 
-  private async _holding(schema: string, needle: string): Promise<number[]> {
-    if (!needle) return [];
-    const [{ last }] = await this._sql<{ last: string | null }[]>`
-      SELECT GREATEST(
-        (SELECT max(id) FROM ${this._sql(schema)}.pages), (SELECT max(id) FROM ${this._sql(schema)}.urls)
-      ) AS last
-    `;
-    return this._scans.find(`${schema} ${needle}`, Number(last ?? 0), this._reads.lanes, (after, upTo) =>
-      this._reads.read<number[]>({
-        target: this._readTarget(schema),
-        request: { op: "scan", needle, after, upTo },
-      }),
-    );
+  private async _holding(schema: string, needle: string): Promise<Holding> {
+    if (!needle) return { pages: [], queries: null };
+    const sql = this._sql;
+    const target = this._readTarget(schema);
+    return this._scans.find(`${schema} ${needle}`, needle, {
+      lanes: this._reads.lanes,
+      lastId: () => lastPageId(sql, schema),
+      segments: () => liveSegments(sql, schema),
+      queries: async () => fewQueries(await matchingQueries(sql, schema, needle)),
+      pick: (request) => this._reads.read<Uint8Array | null>({ target, request }),
+      look: (request) => this._reads.read<number[]>({ target, request }),
+    });
   }
 
   private _readTarget(schema: string) {
@@ -251,6 +256,14 @@ export class PgAdapter implements IndexerAdapter {
     return (await wordsNeedWork(this._sql, schema, this._sizeChecked))
       ? { kind: "postgres", connection: this._connection, schema }
       : null;
+  }
+
+  agreeOnCompression(isWanted: boolean): Promise<boolean> {
+    return this._marks.agree(isWanted);
+  }
+
+  leaveCompression(): Promise<void> {
+    return this._marks.unmark();
   }
 
   isPlainFile(): boolean {
@@ -324,8 +337,8 @@ export class PgAdapter implements IndexerAdapter {
     const schema = safeSlug(type);
     try {
       const needle = q?.trim().toLowerCase() ?? "";
-      const ids = await this._holding(schema, needle);
-      return await listHits(this._sql, this._shelf(schema), schema, needle, ids, limit, offset);
+      const found = await this._holding(schema, needle);
+      return await listHits(this._sql, this._shelf(schema), schema, needle, found, limit, offset);
     } catch (err) {
       logger.warn("indexer", `listHitsForType failed for type=${type}`, err);
       return [];

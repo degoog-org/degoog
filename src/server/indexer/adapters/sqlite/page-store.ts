@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { IndexRow } from "../../recorders/default";
 import { growDictionary, newDictionaryId, packPage, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
 import { DictionaryShelf } from "../../pages/shelf";
-import { changesPage, mergeTwin, newPage, refreshPage, type OpenPage } from "../../pages/touch";
+import { blankPage, changesPage, mergeTwin, newPage, refreshPage, type OpenPage } from "../../pages/touch";
 
 export const PAGE_TABLES_DDL = [
   "CREATE TABLE IF NOT EXISTS page_dictionaries (id INTEGER PRIMARY KEY, bytes BLOB NOT NULL)",
@@ -65,11 +65,12 @@ export class PageShelf {
     return row?.id ?? null;
   }
 
-  private _find(urlNorm: string): OpenPage | null {
-    const row = this._db
+  private _find(row: SavedPage): OpenPage | null {
+    const saved = this._db
       .query("SELECT id, first_seen, last_seen, data AS packed FROM pages WHERE url_key = ?")
-      .get(keyBytes(urlNorm)) as PackedRow | null;
-    return row && this._shelf.openWholeNow([row])[0];
+      .get(keyBytes(row.url_norm)) as PackedRow | null;
+    if (!saved) return null;
+    return this._shelf.openWholeNow([saved])[0] ?? blankPage(saved.id, row, saved.first_seen, saved.last_seen);
   }
 
   putPlain(page: OpenPage): void {
@@ -111,8 +112,8 @@ export class PageShelf {
     return true;
   }
 
-  joinTwinOf(urlNorm: string): boolean {
-    const page = this._find(urlNorm);
+  joinTwinOf(row: SavedPage): boolean {
+    const page = this._find(row);
     return page !== null && this.joinTwin(page);
   }
 
@@ -158,7 +159,7 @@ export class PageShelf {
   }
 
   settle(row: IndexRow, now: number): { page: OpenPage; before: OpenPage | null } | null {
-    const before = this._find(row.url_norm);
+    const before = this._find(row);
     if (before ? this.joinTwin(before) : this._isPlain(row.url_norm)) return null;
     if (before && !changesPage(before, row, now)) return { page: before, before };
     const page = before ? refreshPage(before, row, now) : newPage(this._nextId(), row, now, now);
@@ -167,7 +168,7 @@ export class PageShelf {
   }
 
   unchanged(row: IndexRow, now: number): OpenPage | null {
-    const page = this._find(row.url_norm);
+    const page = this._find(row);
     if (page && this.joinTwin(page)) return null;
     if (!page || !changesPage(page, row, now)) return page;
     this._db.query("DELETE FROM pages WHERE id = ?").run(page.id);

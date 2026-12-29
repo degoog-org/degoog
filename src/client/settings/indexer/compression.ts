@@ -6,6 +6,8 @@ import { tr } from "./i18n";
 
 const WORTH_SHOWING = 1_000;
 
+const _isOnHere = ({ isCompressed, isKeptByOthers }: IndexerStats): boolean => !!isCompressed && !isKeptByOthers;
+
 const _progress = ({ totalUrls = 0, packedUrls = 0, isCompressed }: IndexerStats): string | null => {
   const left = isCompressed ? totalUrls - packedUrls : packedUrls;
   if (left < WORTH_SHOWING) return null;
@@ -18,8 +20,8 @@ export const renderCompression = (stats: IndexerStats): void => {
   const status = document.getElementById("indexer-compress-status");
   if (!button || !status) return;
   button.hidden = false;
-  button.textContent = tr(stats.isCompressed ? "uncompress-btn" : "compress-btn");
-  const progress = _progress(stats);
+  button.textContent = tr(_isOnHere(stats) ? "uncompress-btn" : "compress-btn");
+  const progress = _progress(stats) ?? (stats.isKeptByOthers ? tr("compress-kept-by-others") : null);
   status.hidden = progress === null;
   status.textContent = progress ?? "";
 };
@@ -33,7 +35,7 @@ export const wireCompression = (
     const stats = lastStats();
     if (!stats) return;
     button.disabled = true;
-    const isSaved = await saveField("degoogIndexerCompressed", String(!stats.isCompressed), getStoredToken);
+    const isSaved = await saveField("degoogIndexerCompressed", String(!_isOnHere(stats)), getStoredToken);
     if (isSaved) await refreshStats();
     else flashError(window.scopedT("core")("settings-page.server.save-failed-network"));
     button.disabled = false;

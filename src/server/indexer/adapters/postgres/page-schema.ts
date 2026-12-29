@@ -35,5 +35,5 @@ export const pgShelf = (sql: Runner, schema: string): DictionaryShelf =>
   ]);
 
 export const holdPagesStill = async (tx: TransactionSql, schema: string): Promise<void> => {
-  await tx`SELECT 1 FROM ${tx(schema)}.word_state WHERE id = 1 FOR SHARE`;
+  await tx`SELECT 1 FROM ${tx(schema)}.word_state WHERE id = 1 FOR UPDATE`;
 };

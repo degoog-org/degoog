@@ -124,6 +124,14 @@ describe("indexer store", () => {
     expect(out[0].url).toContain("good.com");
   });
 
+  test("the compress switch shows in the stats right away, even when the counts are cached", async () => {
+    await getStats();
+    await setInstanceSettings({ degoogIndexerCompressed: "false" });
+    expect((await getStats()).isCompressed).toBe(false);
+    await setInstanceSettings({ degoogIndexerCompressed: "true" });
+    expect((await getStats()).isCompressed).toBe(true);
+  });
+
   test("prune removes orphan urls when hit cap exceeded", async () => {
     await baseSettings({ degoogIndexerMaxHits: "1" });
     await recordResults("kittens", TYPE, [mk(1), mk(2)]);

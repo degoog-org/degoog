@@ -89,7 +89,7 @@ export const packPage = (page: SavedPage, dictionary: Dictionary | null): Buffer
   ]);
 
 export const dictionaryOf = (data: Uint8Array): number =>
-  new DataView(data.buffer, data.byteOffset, ID_BYTES).getUint32(0);
+  data.length < ID_BYTES ? NO_DICTIONARY : new DataView(data.buffer, data.byteOffset, ID_BYTES).getUint32(0);
 
 export const unpackPage = (data: Uint8Array, dictionary: Uint8Array | undefined): SavedPage => {
   const id = dictionaryOf(data);

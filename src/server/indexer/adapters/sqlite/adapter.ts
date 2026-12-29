@@ -15,7 +15,7 @@ import {
   EXACT_SQL,
   EXPORT_PAGES_SQL,
 } from "./statements";
-import { PageScans, type ScanRequest } from "../../pages/scan";
+import { fewQueries, PageScans, type CheckRequest, type Holding, type PickRequest, type ScanRequest } from "../../pages/scan";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { canPack, holdsPages, isHalfMoved, PageShelf, sqliteShelf } from "./page-store";
 import { createRowImporter, urlParams } from "./import-rows";
@@ -23,7 +23,7 @@ import { createRowImporter, urlParams } from "./import-rows";
 import { dropHits, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
-import { applySqliteJournal } from "./journal";
+import { applySqliteJournal, isSqliteWalEnabled } from "./journal";
 import type { ReadResult } from "../../reads/read-worker";
 import { ReadPool } from "../../reads/read-pool";
 import type { ReadRequest } from "./reader";
@@ -31,7 +31,7 @@ import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 import { FreshWords, markForBuild, prepareWords, wordsNeedWork } from "./word-upkeep";
 import type { WordJobTarget } from "../../words/job-worker";
 
-type SearchRequest = Exclude<ReadRequest, ScanRequest>;
+type SearchRequest = Exclude<ReadRequest, ScanRequest | CheckRequest | PickRequest>;
 
 const BUSY_TIMEOUT_MS = 5_000;
 
@@ -207,20 +207,38 @@ export class SqliteAdapter implements IndexerAdapter {
     return shelf;
   }
 
-  private _ask<Result extends ReadResult>(type: string, request: ReadRequest): Promise<Result> {
+  private async _ask<Result extends ReadResult>(type: string, request: ReadRequest): Promise<Result> {
     const key = safeSlug(type);
+    if (this._clearing.has(key)) throw new Error("the index is being cleared");
     this._db(key);
     return this._reads.read<Result>({ target: { kind: "sqlite", file: indexerDbForType(key) }, request });
   }
 
-  private async _holding(type: string, needle: string): Promise<number[]> {
-    if (!needle) return [];
+  private _lastPageId(type: string): number {
     const { last } = this._db(type)
       .query("SELECT MAX(COALESCE((SELECT MAX(id) FROM pages), 0), COALESCE((SELECT MAX(id) FROM urls), 0)) AS last")
       .get() as { last: number };
-    return this._scans.find(`${safeSlug(type)} ${needle}`, last, this._reads.lanes, (after, upTo) =>
-      this._ask<number[]>(type, { op: "scan", needle, after, upTo }),
-    );
+    return last;
+  }
+
+  private _liveSegments(type: string): number[] | null {
+    const db = this._db(type);
+    const state = db.query("SELECT ready FROM word_state WHERE id = 1").get() as { ready: number } | null;
+    if (!state?.ready) return null;
+    const rows = db.query("SELECT id FROM word_segments WHERE retired_at IS NULL ORDER BY id").values() as [number][];
+    return rows.map(([id]) => id);
+  }
+
+  private async _holding(type: string, needle: string): Promise<Holding> {
+    if (!needle) return { pages: [], queries: null };
+    return this._scans.find(`${safeSlug(type)} ${needle}`, needle, {
+      lanes: this._reads.lanes,
+      lastId: async () => this._lastPageId(type),
+      segments: async () => this._liveSegments(type),
+      queries: async () => fewQueries(await this._ask<string[]>(type, { op: "queries", needle })),
+      pick: (request) => this._ask<Uint8Array | null>(type, request),
+      look: (request) => this._ask<number[]>(type, request),
+    });
   }
 
   private async _read(type: string, request: SearchRequest): Promise<UrlRow[] | null> {
@@ -286,6 +304,12 @@ export class SqliteAdapter implements IndexerAdapter {
     return { kind: "sqlite", file: indexerDbForType(key) };
   }
 
+  async agreeOnCompression(isWanted: boolean): Promise<boolean> {
+    return isWanted;
+  }
+
+  async leaveCompression(): Promise<void> {}
+
   isPlainFile(type: string): boolean {
     const { plain } = this._db(type)
       .query("SELECT NOT EXISTS (SELECT 1 FROM pages) AND NOT EXISTS (SELECT 1 FROM page_move) AS plain")
@@ -325,8 +349,8 @@ export class SqliteAdapter implements IndexerAdapter {
   ): Promise<IndexerHitRow[]> {
     try {
       const needle = q?.trim().toLowerCase() ?? "";
-      const ids = await this._holding(type, needle);
-      return await this._ask<IndexerHitRow[]>(type, { op: "hits", needle, ids, limit, offset });
+      const found = await this._holding(type, needle);
+      return await this._ask<IndexerHitRow[]>(type, { op: "hits", needle, found, limit, offset });
     } catch (err) {
       logger.warn("indexer", `listHitsForType failed for type=${type}`, err);
       return [];
@@ -336,8 +360,8 @@ export class SqliteAdapter implements IndexerAdapter {
   async countHitsForType(type: string, q: string | undefined): Promise<number> {
     try {
       const needle = q?.trim().toLowerCase() ?? "";
-      const ids = await this._holding(type, needle);
-      const [count] = await this._ask<number[]>(type, { op: "hitCount", needle, ids });
+      const found = await this._holding(type, needle);
+      const [count] = await this._ask<number[]>(type, { op: "hitCount", needle, found });
       return count;
     } catch (err) {
       logger.warn("indexer", `countHitsForType failed for type=${type}`, err);
@@ -357,13 +381,18 @@ export class SqliteAdapter implements IndexerAdapter {
 
   async *exportBatches(type: string, size: number): AsyncIterable<ExportRow[]> {
     let stmt: Statement;
+    let own: Database | null = null;
+    const shared = this._db(type);
     try {
-      stmt = this._db(type).prepare(EXPORT_PAGES_SQL);
+      if (isSqliteWalEnabled()) own = new Database(indexerDbForType(safeSlug(type)), { create: false, readwrite: true });
+      own?.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}; PRAGMA query_only = 1`);
+      stmt = (own ?? shared).prepare(EXPORT_PAGES_SQL);
     } catch (err) {
+      own?.close();
       logger.error("indexer", `exportBatches failed for type=${type}`, err);
       throw err;
     }
-    const shelf = this._shelf(type);
+    const shelf = sqliteShelf(own ?? shared);
     let batch: (ExportRow & MaybePacked)[] = [];
     try {
       for (const row of stmt.iterate() as Iterable<ExportRow & MaybePacked>) {
@@ -375,6 +404,7 @@ export class SqliteAdapter implements IndexerAdapter {
       if (batch.length > 0) yield shelf.openNow<ExportRow>(batch);
     } finally {
       stmt.finalize();
+      own?.close();
     }
   }
 

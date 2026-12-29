@@ -150,6 +150,13 @@ export const readBlock = (data: Uint8Array): PackedWord[] => {
   return out;
 };
 
+export const eachPageIn = (
+  data: Uint8Array,
+  fits: (word: string) => boolean,
+  visit: (page: number) => void,
+): boolean =>
+  readBlock(data).every(({ word, docs, list }) => !fits(word) || eachEntry(list, Infinity, visit) >= docs);
+
 export class BlockWriter {
   private readonly _out: ByteWriter;
   private _first: Uint8Array | null = null;

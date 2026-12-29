@@ -16,7 +16,7 @@ import { sqliteShelf } from "../adapters/sqlite/page-store";
 import { EXPORT_PAGES_SQL } from "../adapters/sqlite/statements";
 import type { MaybePacked } from "../pages/shelf";
 import { getAdapter } from "../db/factory";
-import { getIndexerConfig } from "../config/load";
+import { getCompression } from "../config/compression";
 import { mutexFor } from "../queue/locks";
 import { startUpkeep } from "../queue/queue";
 import { parseSqlDump } from "./sql-parser";
@@ -74,7 +74,7 @@ const makeBatchWriter = (type: string): BatchWriter => {
 
   const flush = async (): Promise<void> => {
     if (pending.length === 0) return;
-    const { isCompressed } = await getIndexerConfig();
+    const { isCompressed } = await getCompression();
     const result = await mutexFor(type)(() =>
       adapter.importRows(type, pending, isCompressed),
     );
@@ -126,7 +126,7 @@ const importSqlite = async (path: string, type: string): Promise<ImportResult> =
     const shelf = sqliteShelf(sourceDb);
     const rows = sourceDb.prepare(holdsPackedPages(sourceDb) ? EXPORT_PAGES_SQL : buildSelectSql(sourceDb));
     for (const row of rows.iterate() as Iterable<ExportRow & MaybePacked>) {
-      await batch.add(shelf.openNow<ExportRow>([row])[0]);
+      for (const opened of shelf.openNow<ExportRow>([row])) await batch.add(opened);
       read++;
     }
   } catch (err) {

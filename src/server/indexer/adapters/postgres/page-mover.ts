@@ -19,6 +19,7 @@ export class PgPageMover extends PgWarehouse implements PageMover {
   private _dictionary: Dictionary | null = null;
   private _withFold = false;
   private _isBig = false;
+  private readonly _unread = new Set<number>();
 
   async acquire(): Promise<boolean> {
     return !(await isBuildingIndex(this._sql, this._schema)) && super.acquire();
@@ -72,6 +73,7 @@ export class PgPageMover extends PgWarehouse implements PageMover {
   async tidy(): Promise<void> {
     await ensureSearchIndex(this._sql, this._schema);
     if (this._withFold) await ensureFoldIndex(this._sql, this._schema);
+    if (this._unread.size > 0) throw new Error(`${this._unread.size} pages could not be read, they stay compressed`);
   }
 
   private async _dropPageLink(tx: TransactionSql): Promise<void> {
@@ -100,13 +102,13 @@ export class PgPageMover extends PgWarehouse implements PageMover {
     if (isPacking) await this._loadDictionary();
   }
 
-  private async _joinTwins(tx: TransactionSql, urlNorms: string[]): Promise<boolean> {
+  private async _joinTwins(tx: TransactionSql, rows: OpenPage[]): Promise<boolean> {
     const twins = await tx<PackedRow[]>`
-      SELECT id, first_seen, last_seen, data AS packed FROM ${tx(this._schema)}.pages
-      WHERE url_key = ANY(${urlNorms.map(urlKey)}::uuid[])
+      SELECT id, first_seen, last_seen, data AS packed, replace(url_key::text, '-', '') AS key
+      FROM ${tx(this._schema)}.pages WHERE url_key = ANY(${rows.map((r) => urlKey(r.url_norm))}::uuid[])
     `;
     if (twins.length === 0) return false;
-    await mergeTwins(tx, this._schema, await openPages(tx, this._schema, [...twins]), this._withFold);
+    await mergeTwins(tx, this._schema, await openPages(tx, this._schema, [...twins], rows), this._withFold);
     return true;
   }
 
@@ -118,7 +120,7 @@ export class PgPageMover extends PgWarehouse implements PageMover {
     `;
     let rows = await read();
     if (rows.length === 0) return [];
-    if (await this._joinTwins(tx, rows.map((r) => r.url_norm))) rows = await read();
+    if (await this._joinTwins(tx, rows)) rows = await read();
     const ids = rows.map((r) => Number(r.id));
     await insertPacked(tx, this._schema, rows, this._dictionary);
     await tx`DELETE FROM ${tx(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])`;
@@ -131,10 +133,14 @@ export class PgPageMover extends PgWarehouse implements PageMover {
       WHERE id > ${after} ORDER BY id LIMIT ${limit}
     `;
     if (rows.length === 0) return [];
-    const alone = await mergeTwins(tx, this._schema, await openPages(tx, this._schema, [...rows]), this._withFold);
+    const opened = await openPages(tx, this._schema, [...rows]);
+    const readable = opened.map((p) => p.id);
+    const alone = await mergeTwins(tx, this._schema, opened, this._withFold);
     await insertPlain(tx, this._schema, alone, this._withFold);
+    await tx`DELETE FROM ${tx(this._schema)}.pages WHERE id = ANY(${readable}::bigint[])`;
     const ids = rows.map((r) => Number(r.id));
-    await tx`DELETE FROM ${tx(this._schema)}.pages WHERE id = ANY(${ids}::bigint[])`;
+    const known = new Set(readable);
+    for (const id of ids) if (!known.has(id)) this._unread.add(id);
     return ids;
   }
 
@@ -151,8 +157,9 @@ export class PgPageMover extends PgWarehouse implements PageMover {
       const table = tx`${tx(this._schema)}.${tx(isPacking ? "urls" : "pages")}`;
       await tx`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`;
       const left = isPacking ? await this._pack(tx, 0, LAST_ROWS) : await this._unpack(tx, 0, LAST_ROWS);
-      if (left.length === LAST_ROWS) throw new Error("pages came in faster than they could be moved");
-      await tx`TRUNCATE ${table}`;
+      if (left.filter((id) => !this._unread.has(id)).length === LAST_ROWS) throw new Error("pages came in faster than they could be moved");
+      const [kept] = await tx`SELECT 1 FROM ${table} LIMIT 1`;
+      if (!kept) await tx`TRUNCATE ${table}`;
     });
   }
 

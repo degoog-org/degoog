@@ -64,6 +64,8 @@ export interface IndexerAdapter {
   queryWords(type: string, queryNorm: string, depth: number, minHeld: number): Promise<UrlRow[] | null>;
   wordJob(type: string): Promise<WordJobTarget | null>;
   isPlainFile(type: string): boolean;
+  agreeOnCompression(isWanted: boolean): Promise<boolean>;
+  leaveCompression(): Promise<void>;
   pageJob(type: string, isPacking: boolean): Promise<WordJobTarget | null>;
   querySubstring(
     type: string,

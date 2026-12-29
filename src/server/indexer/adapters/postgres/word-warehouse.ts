@@ -306,7 +306,7 @@ export class PgWarehouse implements WordWarehouse {
       UNION ALL
       (SELECT id, '', '', '', data FROM ${sql(this._schema)}.pages WHERE id > ${id} ORDER BY id LIMIT ${limit})
       ORDER BY id LIMIT ${limit}
-    `);
+    `, true);
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
   }
 

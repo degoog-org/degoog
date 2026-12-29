@@ -5,7 +5,7 @@ import { mutexFor } from "../queue/locks";
 import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
 import { indexerTmpDir } from "../../utils/paths";
 import { logger } from "../../utils/logger";
-import { getIndexerConfig } from "../config/load";
+import { getCompression } from "../config/compression";
 import { wipeStatsCache } from "../store/stats";
 import type { UpkeepReport, UpkeepTask, WordJobMessage, WordJobReply, WordJobTarget } from "./job-worker";
 
@@ -117,12 +117,12 @@ const _keepUp = async (type: string): Promise<void> => {
   await _attempt(type, "words", () => getAdapter().wordJob(type));
   let isCut = true;
   while (isCut && !_stopping) {
-    const { isCompressed } = await getIndexerConfig();
+    const { isCompressed } = await getCompression();
     isCut = await _attempt(
       type,
       isCompressed ? "compress" : "uncompress",
       () => getAdapter().pageJob(type, isCompressed),
-      async () => (await getIndexerConfig()).isCompressed !== isCompressed,
+      async () => (await getCompression()).isCompressed !== isCompressed,
     );
   }
 };

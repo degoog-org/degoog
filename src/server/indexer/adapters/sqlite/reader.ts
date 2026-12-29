@@ -6,14 +6,22 @@ import { matchWords } from "../../words/search";
 import { buildFtsQuery } from "./fts";
 import {
   COUNT_ALL_SQL,
-  COUNT_SEARCH_SQL,
+  countSearchSql,
   FUZZY_SQL,
   LIST_ALL_SQL,
-  LIST_SEARCH_SQL,
+  listSearchSql,
   substringSql,
   TYPE_COUNTS_SQL,
 } from "./statements";
-import { holdsText, type ScanRequest } from "../../pages/scan";
+import {
+  holdsText,
+  MOST_QUERIES,
+  type CheckRequest,
+  type Holding,
+  type PickRequest,
+  type ScanRequest,
+} from "../../pages/scan";
+import { PageSet } from "../../pages/page-set";
 import { findEmbedded, type PackedPages } from "../../pages/embedded";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { sqliteShelf } from "./page-store";
@@ -21,8 +29,11 @@ import { SqliteWordStore } from "./word-store";
 
 export type ReadRequest =
   | ScanRequest
-  | { op: "hits"; needle: string; ids: number[]; limit: number; offset: number }
-  | { op: "hitCount"; needle: string; ids: number[] }
+  | CheckRequest
+  | PickRequest
+  | { op: "queries"; needle: string }
+  | { op: "hits"; needle: string; found: Holding; limit: number; offset: number }
+  | { op: "hitCount"; needle: string; found: Holding }
   | { op: "typeCounts" }
   | { op: "words"; query: string; depth: number; minHeld: number }
   | { op: "fuzzy"; type: string; query: string; limit: number; offset: number }
@@ -37,6 +48,12 @@ const ROWS_SQL = `
 
 const PLAIN_SCAN_SQL = `
   SELECT id FROM urls WHERE id > ?1 AND id <= ?2 AND (url LIKE ?3 ESCAPE '\\' OR title LIKE ?3 ESCAPE '\\')`;
+
+const PLAIN_CHECK_SQL = `
+  SELECT id FROM urls
+  WHERE id IN (SELECT value FROM json_each(?1)) AND (url LIKE ?2 ESCAPE '\\' OR title LIKE ?2 ESCAPE '\\')`;
+
+const QUERIES_SQL = "SELECT query_norm FROM query_hits WHERE query_norm LIKE ?1 ESCAPE '\\' LIMIT ?2";
 
 const ROWS_PER_LOOK = 2_000;
 
@@ -86,6 +103,30 @@ export class SqliteReader {
     return found;
   }
 
+  private async _check({ needle, ids }: CheckRequest): Promise<number[]> {
+    const wanted = JSON.stringify(ids);
+    const plain = this._db.query(PLAIN_CHECK_SQL).values(wanted, `%${escapeLike(needle)}%`) as [number][];
+    const found = plain.map(([id]) => id);
+    const rows = this._db
+      .query("SELECT id, data AS packed FROM pages WHERE id IN (SELECT value FROM json_each(?))")
+      .all(wanted) as { id: number; packed: Uint8Array }[];
+    await this._shelf.scan(rows, ({ id }, page) => {
+      if (holdsText(page, needle)) found.push(id);
+    });
+    return found;
+  }
+
+  private async _pick({ piece, lastId, ...spot }: PickRequest): Promise<Uint8Array | null> {
+    const picked = PageSet.upTo(lastId);
+    const isWhole = await this._words.holders(piece, spot, (page) => picked.add(page));
+    return isWhole ? picked.bits : null;
+  }
+
+  private _queries(needle: string): string[] {
+    const rows = this._db.query(QUERIES_SQL).values(`%${escapeLike(needle)}%`, MOST_QUERIES + 1) as [string][];
+    return rows.map(([query]) => query);
+  }
+
   private _packedPages(): PackedPages {
     return {
       newest: async (before, limit) =>
@@ -107,21 +148,23 @@ export class SqliteReader {
     };
   }
 
-  private _hits(needle: string, ids: number[], limit: number, offset: number): IndexerHitRow[] {
+  private _hits(needle: string, found: Holding, limit: number, offset: number): IndexerHitRow[] {
     const page = { $limit: limit, $offset: offset };
     const rows = needle
-      ? this._db.query(LIST_SEARCH_SQL).all({ ...page, ...this._matching(needle, ids) })
+      ? this._db.query(listSearchSql(found.queries !== null)).all({ ...page, ...this._matching(needle, found) })
       : this._db.query(LIST_ALL_SQL).all(page);
-    return this._shelf.openNow(rows as (IndexerHitRow & MaybePacked)[]);
+    return this._shelf.openNow(rows as (IndexerHitRow & MaybePacked)[], true);
   }
 
-  private _matching(needle: string, ids: number[]): Record<string, string> {
-    return { $term: `%${escapeLike(needle)}%`, $ids: JSON.stringify(ids) };
+  private _matching(needle: string, { pages, queries }: Holding): Record<string, string> {
+    return { $asked: queries ? JSON.stringify(queries) : `%${escapeLike(needle)}%`, $ids: JSON.stringify(pages) };
   }
 
-  private _hitCount(needle: string, ids: number[]): number[] {
+  private _hitCount(needle: string, found: Holding): number[] {
     const { c } = (
-      needle ? this._db.query(COUNT_SEARCH_SQL).get(this._matching(needle, ids)) : this._db.query(COUNT_ALL_SQL).get()
+      needle
+        ? this._db.query(countSearchSql(found.queries !== null)).get(this._matching(needle, found))
+        : this._db.query(COUNT_ALL_SQL).get()
     ) as { c: number };
     return [c];
   }
@@ -131,11 +174,14 @@ export class SqliteReader {
     return [row.hits, row.plain + row.packed, row.queries, row.packed];
   }
 
-  async read(request: ReadRequest): Promise<UrlRow[] | IndexerHitRow[] | number[] | null> {
+  async read(request: ReadRequest): Promise<UrlRow[] | IndexerHitRow[] | number[] | string[] | Uint8Array | null> {
     if (request.op === "scan") return this._scan(request);
+    if (request.op === "check") return this._check(request);
+    if (request.op === "pick") return this._pick(request);
+    if (request.op === "queries") return this._queries(request.needle);
     if (request.op === "typeCounts") return this._typeCounts();
-    if (request.op === "hits") return this._hits(request.needle, request.ids, request.limit, request.offset);
-    if (request.op === "hitCount") return this._hitCount(request.needle, request.ids);
+    if (request.op === "hits") return this._hits(request.needle, request.found, request.limit, request.offset);
+    if (request.op === "hitCount") return this._hitCount(request.needle, request.found);
     if (request.op === "words") return this._byWords(request.query, request.depth, request.minHeld);
     const { type, query, limit, offset } = request;
     if (request.op === "fuzzy") {

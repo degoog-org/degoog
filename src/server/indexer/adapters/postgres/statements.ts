@@ -1,3 +1,4 @@
+import { MOST_QUERIES, type Holding } from "../../pages/scan";
 import type postgres from "postgres";
 import type { TransactionSql } from "postgres";
 import type { IndexerHitRow } from "../../../../shared/indexer";
@@ -328,11 +329,39 @@ export const sumSchemaSize = async (sql: PgSql, schemas: string[]): Promise<numb
   return Number(row.total);
 };
 
-const _matchingHits = (sql: PgSql, schema: string, q: string, pageIds: number[]) => sql`
+export const lastPageId = async (sql: PgSql, schema: string): Promise<number> => {
+  const [{ last }] = await sql<{ last: string | null }[]>`
+    SELECT GREATEST(
+      (SELECT max(id) FROM ${sql(schema)}.pages), (SELECT max(id) FROM ${sql(schema)}.urls)
+    ) AS last
+  `;
+  return Number(last ?? 0);
+};
+
+export const liveSegments = async (sql: PgSql, schema: string): Promise<number[] | null> => {
+  const rows = await sql<{ id: string | null }[]>`
+    SELECT w.id FROM ${sql(schema)}.word_state s
+    LEFT JOIN ${sql(schema)}.word_segments w ON w.retired_at IS NULL
+    WHERE s.id = 1 AND s.ready ORDER BY w.id
+  `;
+  return rows.length ? rows.flatMap(({ id }) => (id === null ? [] : [Number(id)])) : null;
+};
+
+const _holdsQuery = (sql: PgSql, q: string) =>
+  sql`lower(query_norm) LIKE ${`%${escapeLike(q)}%`} ESCAPE '\\'`;
+
+export const matchingQueries = async (sql: PgSql, schema: string, q: string): Promise<string[]> => {
+  const rows = await sql<{ query_norm: string }[]>`
+    SELECT query_norm FROM ${sql(schema)}.query_hits WHERE ${_holdsQuery(sql, q)} LIMIT ${MOST_QUERIES + 1}
+  `;
+  return rows.map((row) => row.query_norm);
+};
+
+const _matchingHits = (sql: PgSql, schema: string, q: string, { pages, queries }: Holding) => sql`
   SELECT id FROM ${sql(schema)}.query_hits
-  WHERE lower(query_norm) LIKE ${`%${escapeLike(q.toLowerCase())}%`} ESCAPE '\\'
+  WHERE ${queries ? sql`query_norm = ANY(${queries}::text[])` : _holdsQuery(sql, q)}
   UNION
-  SELECT id FROM ${sql(schema)}.query_hits WHERE url_id = ANY(${pageIds}::bigint[])
+  SELECT id FROM ${sql(schema)}.query_hits WHERE url_id = ANY(${pages}::bigint[])
 `;
 
 export const listHits = async (
@@ -340,7 +369,7 @@ export const listHits = async (
   shelf: DictionaryShelf,
   schema: string,
   q: string,
-  pageIds: number[],
+  found: Holding,
   limit: number,
   offset: number,
 ): Promise<IndexerHitRow[]> => {
@@ -348,7 +377,7 @@ export const listHits = async (
     WITH chosen AS (
       SELECT h.id, h.query_norm, h.engine_type, h.url_id, h.last_seen, (h.pos_sum::float / h.hit_count) AS score
       FROM ${sql(schema)}.query_hits h
-      ${q ? sql`WHERE h.id IN (${_matchingHits(sql, schema, q, pageIds)})` : sql``}
+      ${q ? sql`WHERE h.id IN (${_matchingHits(sql, schema, q, found)})` : sql``}
       ORDER BY h.query_norm ASC, score ASC
       LIMIT ${limit} OFFSET ${offset}
     )
@@ -357,14 +386,14 @@ export const listHits = async (
     FROM chosen h
     ${_bothPlaces(sql, schema, sql`h.url_id`)}
     ORDER BY h.query_norm ASC, h.score ASC
-  `);
+  `, true);
   return rows.map((row) => ({ ...row, id: Number(row.id), last_seen: Number(row.last_seen) }));
 };
 
-export const countHits = async (sql: PgSql, schema: string, q: string, pageIds: number[]): Promise<number> => {
+export const countHits = async (sql: PgSql, schema: string, q: string, found: Holding): Promise<number> => {
   const [row] = await sql<{ c: number }[]>`
     SELECT COUNT(*) AS c
-    FROM ${q ? sql`(${_matchingHits(sql, schema, q, pageIds)}) AS found` : sql`${sql(schema)}.query_hits`}
+    FROM ${q ? sql`(${_matchingHits(sql, schema, q, found)}) AS found` : sql`${sql(schema)}.query_hits`}
   `;
   return Number(row.c);
 };

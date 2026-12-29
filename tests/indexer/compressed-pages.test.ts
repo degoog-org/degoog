@@ -9,8 +9,10 @@ const DIR = useIndexerDir("degoog-compressed-pages-");
 
 import { PgAdapter } from "../../src/server/indexer/adapters/postgres/adapter";
 import { PgPageMover } from "../../src/server/indexer/adapters/postgres/page-mover";
+import { writePgRows } from "../../src/server/indexer/adapters/postgres/statements";
 import { PgWarehouse } from "../../src/server/indexer/adapters/postgres/word-warehouse";
 import { SqliteAdapter } from "../../src/server/indexer/adapters/sqlite/adapter";
+import { isSqliteWalEnabled } from "../../src/server/indexer/adapters/sqlite/journal";
 import { SqlitePageMover } from "../../src/server/indexer/adapters/sqlite/page-mover";
 import { SqliteWarehouse } from "../../src/server/indexer/adapters/sqlite/word-warehouse";
 import { getAdapter } from "../../src/server/indexer/db/factory";
@@ -233,6 +235,28 @@ for (const setup of SETUPS) {
       expect(await adapter.queryExact(TYPE, "seed 27", 100)).toHaveLength(22);
     });
 
+    test("admin search through the word lists finds what reading every page would", async () => {
+      const long = `${"x".repeat(70)}needle`;
+      const odd = [
+        page(20_001, { title: "Arch Linux wiki", url: "https://www.archlinux.org/Title/Install?q=a+b" }),
+        page(20_002, { title: "中国の東京タワー ภาษาไทย", url: "https://example.org/%E6%9D%B1" }),
+        page(20_003, { title: "Große Straße CAFÉ C++", url: `https://example.org/${long}` }),
+      ];
+      await save(odd);
+      await move(true);
+      await listWords();
+      const fresh = page(20_004, { title: "archlinuxarm just now", url: "http://fresh.example/x" });
+      await adapter.writeBatch(TYPE, [fresh], Date.now(), 10, true);
+      const pages = [...Array.from({ length: PAGES }, (_, i) => page(i)), ...odd, fresh];
+      for (const needle of [
+        "linux", "rch lin", "archlinu", "www.arch", "s://www.a", "install?q", "?q=a", "a+b", "東京", "京", "の東", "ภาษา", "ไ",
+        "straße", "café", "c++", "needle", long.slice(0, 66), "number77", "umber77 a", "site5.", "https://", "%e6", "&", "nowhere",
+      ]) {
+        const wanted = pages.filter(({ url, title }) => `${url}\n${title}`.toLowerCase().includes(needle)).length;
+        expect([needle, await adapter.countHitsForType(TYPE, needle)]).toEqual([needle, wanted]);
+      }
+    });
+
     test("a page seen again keeps its number, and a longer text wins", async () => {
       await move(true);
       await save([page(5, { query_norm: "again" })]);
@@ -340,6 +364,55 @@ for (const setup of SETUPS) {
       });
     }
 
+    const damage = async (n: number): Promise<void> => {
+      const [{ id }] = (await adapter.listHitsForType(TYPE, page(n).url, 1, 0)) as { id: number }[];
+      if (setup.name === "sqlite") {
+        const db = new Database(indexerDbForType(TYPE));
+        db.query("UPDATE pages SET data = x'00' WHERE id = (SELECT url_id FROM query_hits WHERE id = ?)").run(id);
+        db.close();
+        return;
+      }
+      const sql = postgres(PG_URL!, { max: 1 });
+      await sql`UPDATE ${sql(TYPE)}.pages SET data = decode('00', 'hex') WHERE id = (SELECT url_id FROM ${sql(TYPE)}.query_hits WHERE id = ${id})`;
+      await sql.end();
+    };
+
+    test("one unreadable page is left out, and everything around it still works", async () => {
+      await listWords();
+      await move(true);
+      await damage(1_107);
+      expect(await adapter.queryExact(TYPE, "seed 7", 100)).toHaveLength(23);
+      expect(await words("number1157")).toEqual([page(1_157).url]);
+      expect(await adapter.querySubstring(TYPE, "x", ["東京"], 2_000)).toHaveLength(PAGES - 1);
+      expect(await adapter.listHitsForType(TYPE, undefined, 2_000, 0)).toHaveLength(PAGES);
+      expect(await adapter.countHitsForType(TYPE, "umber1157")).toBe(1);
+      expect(await dump()).toHaveLength(PAGES - 1);
+      await adapter.importRows(TYPE, [{ ...page(70_000), first_seen: 1, last_seen: 1, source_instance: null }], true);
+      await listWords();
+      expect(await words("number1157")).toEqual([page(1_157).url]);
+      expect(await words("number70000")).toEqual([page(70_000).url]);
+    });
+
+    for (const isPacking of [true, false]) {
+      test(`an unreadable page comes back when it is saved again ${isPacking ? "compressed" : "uncompressed"}`, async () => {
+        await listWords();
+        await move(true);
+        await damage(7);
+        await adapter.writeBatch(TYPE, [page(7, { title: `${page(7).title} zebracorn` }), page(90_005)], Date.now(), 10, isPacking);
+        expect(await adapter.getTypeCounts(TYPE)).toMatchObject({ hits: PAGES + 1, urls: PAGES + 1 });
+        expect(await adapter.queryExact(TYPE, "seed 7", 100)).toHaveLength(24);
+        expect(await words("zebracorn")).toEqual([page(7).url]);
+      });
+    }
+
+    test("undoing it moves everything but the unreadable page, which stays where it is", async () => {
+      await move(true);
+      await damage(7);
+      await expect(move(false)).rejects.toThrow("1 pages could not be read");
+      expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: PAGES, urls: PAGES, queries: 50, packed: 1 });
+      expect(await dump()).toHaveLength(PAGES - 1);
+    });
+
     test("thousands of compressed pages can change in one save", async () => {
       const many = Array.from({ length: 6_000 }, (_, i) => page(i));
       await save(many);
@@ -396,6 +469,125 @@ for (const setup of SETUPS) {
     });
   });
 }
+
+describe("a sqlite index in use", () => {
+  const open = async (): Promise<SqliteAdapter> => {
+    const adapter = new SqliteAdapter();
+    await adapter.writeBatch(TYPE, Array.from({ length: PAGES }, (_, i) => page(i)), Date.now(), 10, true);
+    return adapter;
+  };
+
+  test("counting while it is cleared never breaks later searches", async () => {
+    const adapter = await open();
+    const all = <T>(ask: () => Promise<T>): Promise<T[]> => Promise.all(Array.from({ length: 8 }, ask));
+    await all(() => adapter.queryWords(TYPE, "number7", 10, 0.6));
+    const cleared = adapter.clearType(TYPE);
+    await all(() => adapter.getTypeCounts(TYPE));
+    await cleared;
+    await adapter.writeBatch(TYPE, [page(7)], Date.now(), 10, true);
+    expect((await all(() => adapter.queryWords(TYPE, "number7", 10, 0.6))).map((rows) => rows?.length)).toEqual(Array(8).fill(1));
+    expect((await all(() => adapter.getTypeCounts(TYPE))).map((c) => c.urls)).toEqual(Array(8).fill(1));
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  });
+
+  test.skipIf(!isSqliteWalEnabled())("an export doesn't stop saves or clearing", async () => {
+    const adapter = await open();
+    const batches = adapter.exportBatches(TYPE, 100)[Symbol.asyncIterator]();
+    await batches.next();
+    const mover = new Database(indexerDbForType(TYPE));
+    mover.exec("UPDATE word_state SET generation = generation + 1");
+    mover.close();
+    await adapter.writeBatch(TYPE, [page(5_000)], Date.now(), 10, true);
+    expect((await adapter.getTypeCounts(TYPE)).urls).toBe(PAGES + 1);
+    await adapter.clearType(TYPE);
+    await batches.return?.();
+    await adapter.open(TYPE);
+    expect((await adapter.getTypeCounts(TYPE)).urls).toBe(0);
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  });
+});
+
+describe.skipIf(!PG_URL)("a shared postgres", () => {
+  beforeEach(async () => {
+    const sql = postgres(PG_URL!, { max: 1, onnotice: () => {} });
+    await sql`DROP SCHEMA IF EXISTS ${sql(TYPE)} CASCADE`;
+    await sql.end();
+  });
+
+  test("stays compressed until every degoog on it has compression off", async () => {
+    const [on, off] = [new PgAdapter(PG_URL!), new PgAdapter(PG_URL!)];
+    expect(await off.agreeOnCompression(false)).toBe(false);
+    expect(await on.agreeOnCompression(true)).toBe(true);
+    expect(await off.agreeOnCompression(false)).toBe(true);
+    expect(await on.agreeOnCompression(false)).toBe(false);
+    await on.agreeOnCompression(true);
+    await on.leaveCompression();
+    expect(await off.agreeOnCompression(false)).toBe(false);
+    await on.agreeOnCompression(true);
+    const sql = postgres(PG_URL!, { max: 1 });
+    await sql`UPDATE degoog_compression.marks SET seen_at = now() - interval '6 minutes'`;
+    expect(await off.agreeOnCompression(false)).toBe(false);
+    await sql.end();
+    await Promise.all([on.close(), off.close()]);
+  });
+
+  test("lets two degoogs import at the same time", async () => {
+    const both = [new PgAdapter(PG_URL!), new PgAdapter(PG_URL!)];
+    for (const adapter of both) {
+      await adapter.boot();
+      await adapter.open(TYPE);
+    }
+    const rows = (from: number): ExportRow[] =>
+      Array.from({ length: 300 }, (_, i) => ({ ...page(from + i), first_seen: 1, last_seen: 1, source_instance: null }));
+    for (let round = 0; round < 5; round++) {
+      await Promise.all(both.map((adapter, i) => adapter.importRows(TYPE, rows((round * 2 + i) * 1_000))));
+    }
+    expect((await both[0].getTypeCounts(TYPE)).urls).toBe(3_000);
+    await both[0].clearType(TYPE);
+    await Promise.all(both.map((adapter) => adapter.close()));
+  }, 30_000);
+
+  for (const { name, isPacking, other } of [
+    { name: "deleting a page", isPacking: true, other: async (adapter: PgAdapter) => {
+      const rows = await adapter.listHitsForType(TYPE, page(5).url, 5, 0);
+      await adapter.deleteHitsForType(TYPE, rows.map((r) => r.id));
+    } },
+    { name: "changing the same page", isPacking: false, other: (adapter: PgAdapter) =>
+      adapter.writeBatch(TYPE, [page(5, { query_norm: "mine", title: `${page(5).title} even longer` })], Date.now(), 10) },
+  ]) {
+    test(`keeps what one degoog saves while another is ${name}`, async () => {
+      const adapter = new PgAdapter(PG_URL!);
+      const sql = postgres(PG_URL!, { max: 1 });
+      await adapter.boot();
+      await adapter.writeBatch(TYPE, [page(5), page(6)], Date.now(), 10, true);
+      let theirs = Promise.resolve();
+      await sql.begin(async (tx) => {
+        await writePgRows(tx, TYPE, [page(5, { query_norm: "saved meanwhile", title: `${page(5).title} longer` })], Date.now(), 10, true, isPacking);
+        theirs = other(adapter);
+        theirs.catch(() => {});
+        await Bun.sleep(300);
+      });
+      await theirs;
+      expect((await adapter.queryExact(TYPE, "saved meanwhile", 10)).map((r) => r.url)).toEqual([page(5).url]);
+      await adapter.clearType(TYPE);
+      await Promise.all([adapter.close(), sql.end()]);
+    }, 20_000);
+  }
+
+  test("can undo a page whose title postgres could never hold", async () => {
+    const adapter = new PgAdapter(PG_URL!);
+    await adapter.boot();
+    await adapter.writeBatch(TYPE, [page(1, { title: "nul \0 inside" })], Date.now(), 10, true);
+    const mover = new PgPageMover(PG_URL!, TYPE);
+    while (!(await runPageJob(mover, false, 0, (run) => run()))) await Bun.sleep(50);
+    await mover.close();
+    expect((await adapter.queryExact(TYPE, "seed 1", 10)).map((r) => r.title)).toEqual(["nul  inside"]);
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  }, 20_000);
+});
 
 describe.skipIf(!PG_URL)("a postgres mover that lost its lock", () => {
   test("stops before touching anything and still lets go", async () => {

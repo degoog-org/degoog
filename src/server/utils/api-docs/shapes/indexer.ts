@@ -63,12 +63,17 @@ export const INDEX_ROWS_RESPONSE = shape({
 
 export const INDEX_SESSION_RESPONSE = shape({ sessionId: text(), size: integer() });
 
+export const INDEX_STATUS_QUERY = shape({ session: SESSION }, ["session"]);
+
+export const INDEX_STATUS_RESPONSE = shape({ isReady: flag(), size: integer() });
+
 export const INDEX_STATS_RESPONSE = shape({
   totalResults: integer(),
   totalUrls: integer(),
   totalQueries: integer(),
   packedUrls: integer(),
   isCompressed: flag(),
+  isKeptByOthers: flag(),
   byType: record(integer()),
   dbSizeBytes: integer(),
   backend: text(),

@@ -1,6 +1,6 @@
 import type { ServerIndexerStats } from "../../../shared/indexer";
 import { getAdapter, isPostgresMode } from "../db/factory";
-import { getIndexerConfig } from "../config/load";
+import { getCompression } from "../config/compression";
 import { discoverTypes } from "../db/lifecycle";
 
 const STATS_TTL_MS = 10_000;
@@ -13,7 +13,7 @@ export const wipeStatsCache = (): void => {
 
 export const getStats = async (): Promise<ServerIndexerStats> => {
   if (_statsCache && Date.now() - _statsCache.at < STATS_TTL_MS) {
-    return _statsCache.data;
+    return { ..._statsCache.data, ...(await getCompression()) };
   }
   const adapter = getAdapter();
   const types = discoverTypes();
@@ -46,7 +46,7 @@ export const getStats = async (): Promise<ServerIndexerStats> => {
     totalUrls,
     totalQueries,
     packedUrls,
-    isCompressed: (await getIndexerConfig()).isCompressed,
+    ...(await getCompression()),
     byType,
     dbSizeBytes,
     backend: isPostgresMode() ? "postgres" : "sqlite",

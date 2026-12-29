@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import type { IndexRow } from "../../recorders/default";
-import { urlKey } from "../../pages/pack";
-import { changesPage, mergeTwin, type OpenPage } from "../../pages/touch";
+import { urlKey, type SavedPage } from "../../pages/pack";
+import { blankPage, changesPage, mergeTwin, newPage, type OpenPage } from "../../pages/touch";
 import { pgShelf } from "./page-schema";
 import { stripAccents } from "../../shared/terms";
 
@@ -10,19 +10,28 @@ export interface PackedRow {
   first_seen: string;
   last_seen: string;
   packed: Uint8Array;
+  key?: string;
 }
 
 export const foldSource = (row: { title: string; snippet: string; url: string }): string =>
   stripAccents(`${row.title ?? ""} ${row.snippet ?? ""} ${row.url ?? ""}`);
 
-export const openPages = async (tx: TransactionSql, schema: string, rows: PackedRow[]): Promise<OpenPage[]> => {
+export const openPages = async (
+  tx: TransactionSql,
+  schema: string,
+  rows: PackedRow[],
+  seen: SavedPage[] = [],
+): Promise<OpenPage[]> => {
   const opened = await pgShelf(tx, schema).openWhole<Omit<PackedRow, "packed">>(rows);
-  return opened.map((r) => ({
-    ...r,
-    id: Number(r.id),
-    first_seen: Number(r.first_seen),
-    last_seen: Number(r.last_seen),
-  }));
+  const pages = opened.map((r) => newPage(Number(r.id), r, Number(r.first_seen), Number(r.last_seen)));
+  if (pages.length === rows.length || seen.length === 0) return pages;
+  const read = new Set(pages.map((p) => p.id));
+  const byKey = new Map(seen.map((row) => [urlKey(row.url_norm), row]));
+  for (const { id, key, first_seen, last_seen } of rows) {
+    const row = byKey.get(key ?? "");
+    if (row && !read.has(Number(id))) pages.push(blankPage(Number(id), row, Number(first_seen), Number(last_seen)));
+  }
+  return pages;
 };
 
 export const insertPlain = async (
@@ -32,7 +41,8 @@ export const insertPlain = async (
   withFold: boolean,
 ): Promise<void> => {
   if (pages.length === 0) return;
-  const text = (pick: (page: OpenPage) => string | null) => tx`${pages.map(pick)}::text[]`;
+  const text = (pick: (page: OpenPage) => string | null) =>
+    tx`${pages.map((page) => pick(page)?.replaceAll("\0", "") ?? null)}::text[]`;
   const whole = (pick: (page: OpenPage) => number | null) => tx`${pages.map(pick)}::bigint[]`;
   await tx`
     INSERT INTO ${tx(schema)}.urls (
@@ -127,10 +137,11 @@ export const packedPages = async (
 ): Promise<Map<string, OpenPage>> => {
   const keys = [...new Set(rows.map((r) => urlKey(r.url_norm)))];
   const packed = await tx<PackedRow[]>`
-    SELECT id, first_seen, last_seen, data AS packed FROM ${tx(schema)}.pages WHERE url_key = ANY(${keys}::uuid[])
+    SELECT id, first_seen, last_seen, data AS packed, replace(url_key::text, '-', '') AS key
+    FROM ${tx(schema)}.pages WHERE url_key = ANY(${keys}::uuid[])
   `;
   if (packed.length === 0) return new Map();
-  const alone = await mergeTwins(tx, schema, await openPages(tx, schema, packed), withFold);
+  const alone = await mergeTwins(tx, schema, await openPages(tx, schema, packed, rows), withFold);
   return new Map(alone.map((p) => [p.url_norm, p]));
 };
 
@@ -151,8 +162,11 @@ export const thawChanged = async (
   }
   const thawed = [...changed.values()];
   if (thawed.length > 0) {
-    await tx`DELETE FROM ${tx(schema)}.pages WHERE id = ANY(${thawed.map((p) => p.id)}::bigint[])`;
-    await insertPlain(tx, schema, thawed, withFold);
+    const taken = await tx<{ id: string }[]>`
+      DELETE FROM ${tx(schema)}.pages WHERE id = ANY(${thawed.map((p) => p.id)}::bigint[]) RETURNING id
+    `;
+    const mine = new Set(taken.map((r) => Number(r.id)));
+    await insertPlain(tx, schema, thawed.filter((p) => mine.has(p.id)), withFold);
   }
   return unchanged;
 };

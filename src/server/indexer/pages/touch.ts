@@ -60,6 +60,13 @@ export const newPage = (id: number, row: SavedPage, firstSeen: number, lastSeen:
   };
 };
 
+const BLANK = {
+  title: "", snippet: "", thumbnail: null, image_url: null, is_gif: null, duration: null, extras_json: null,
+};
+
+export const blankPage = (id: number, row: SavedPage, firstSeen: number, lastSeen: number): OpenPage =>
+  newPage(id, { ...row, ...BLANK }, firstSeen, lastSeen);
+
 export const refreshPage = (saved: OpenPage, row: SavedPage, now: number): OpenPage => ({
   ...saved,
   title: row.title.length > saved.title.length ? row.title : saved.title,

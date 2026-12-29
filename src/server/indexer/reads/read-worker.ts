@@ -18,7 +18,7 @@ export type ReadMessage =
   | { id: number; kind: "read"; job: ReadJob }
   | { id: number; kind: "close"; target: ReadTarget };
 
-export type ReadResult = UrlRow[] | IndexerHitRow[] | number[] | null;
+export type ReadResult = UrlRow[] | IndexerHitRow[] | number[] | string[] | Uint8Array | null;
 
 export type ReadReply = { id: number; rows: ReadResult } | { id: number; error: string };
 

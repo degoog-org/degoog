@@ -2,6 +2,7 @@ import type { IndexRow } from "../recorders/default";
 import { getAdapter, bootAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
 import { safeSlug } from "../shared/safe-type";
+import { getCompression } from "../config/compression";
 import { getIndexerConfig } from "../config/load";
 import { mutexFor } from "./locks";
 import { stopWordUpkeep, wordPass } from "../words/upkeep";
@@ -11,12 +12,14 @@ import { clearTypeCache } from "../../extensions/engines/search-types";
 const FLUSH_INTERVAL_MS = 3_000;
 const PRUNE_INTERVAL_MS = 5 * 60_000;
 const UPKEEP_CHECK_MS = 60_000;
+const COMPRESSION_MARK_MS = 60_000;
 const ROWS_PER_WRITE = 100;
 
 const _pending = new Map<string, IndexRow[]>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
+let _markTimer: ReturnType<typeof setInterval> | null = null;
 let _upkeepCheckedAt = 0;
 let _starting: Promise<void> | null = null;
 
@@ -75,7 +78,8 @@ const flushType = (type: string, rows: IndexRow[]): Promise<void> =>
   mutexFor(type)(async () => {
     let written = 0;
     try {
-      const { rankingWindow, isCompressed } = await getIndexerConfig();
+      const { rankingWindow } = await getIndexerConfig();
+      const { isCompressed } = await getCompression();
       const isNewType = !discoverTypes().includes(safeSlug(type));
       const now = Date.now();
       while (written < rows.length) {
@@ -131,6 +135,8 @@ const _boot = async (): Promise<void> => {
     await bootAdapter();
     _flushTimer = setInterval(() => void flushQueue(), FLUSH_INTERVAL_MS);
     _pruneTimer = setInterval(() => void prunePass(), PRUNE_INTERVAL_MS);
+    _markTimer = setInterval(() => void getCompression(), COMPRESSION_MARK_MS);
+    await getCompression();
     startUpkeep();
   } finally {
     _starting = null;
@@ -155,4 +161,10 @@ export const stopQueue = async (): Promise<void> => {
   }
   await stopWordUpkeep();
   await flushQueue();
+  if (!_markTimer) return;
+  clearInterval(_markTimer);
+  _markTimer = null;
+  await getAdapter()
+    .leaveCompression()
+    .catch((err) => logger.warn("indexer", "could not tell the other degoogs that this one stopped", err));
 };

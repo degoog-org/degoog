@@ -4,7 +4,8 @@ import type { DictionaryShelf } from "../../pages/shelf";
 import { pgShelf } from "./page-schema";
 import { matchWords } from "../../words/search";
 import { findEmbedded, type EmbeddedRequest, type PackedPages } from "../../pages/embedded";
-import { holdsText, type ScanRequest } from "../../pages/scan";
+import { holdsText, type CheckRequest, type PickRequest, type ScanRequest } from "../../pages/scan";
+import { PageSet } from "../../pages/page-set";
 import { escapeLike } from "../../shared/terms";
 import { selectByIds } from "./statements";
 import { PgWordStore } from "./word-store";
@@ -18,7 +19,7 @@ export interface WordsRequest {
   minHeld: number;
 }
 
-export type PgRequest = WordsRequest | ScanRequest | EmbeddedRequest;
+export type PgRequest = WordsRequest | ScanRequest | CheckRequest | PickRequest | EmbeddedRequest;
 
 const ROWS_PER_LOOK = 5_000;
 
@@ -45,27 +46,37 @@ export class PgReader {
     return ids && selectByIds(this._lease.sql, this._shelf, this._schema, ids);
   }
 
-  private async _scan({ needle, after, upTo }: ScanRequest): Promise<number[]> {
+  private async _holding(needle: string, among: ReturnType<PgPoolLease["sql"]>): Promise<number[]> {
     const sql = this._lease.sql;
     const term = `%${escapeLike(needle)}%`;
+    const plain = await sql<{ id: string }[]>`
+      SELECT id FROM ${sql(this._schema)}.urls
+      WHERE ${among} AND (lower(url) LIKE ${term} ESCAPE '\\' OR lower(title) LIKE ${term} ESCAPE '\\')
+    `;
+    const found = plain.map(({ id }) => Number(id));
+    const rows = await sql<{ id: string; packed: Uint8Array }[]>`
+      SELECT id, data AS packed FROM ${sql(this._schema)}.pages WHERE ${among}
+    `;
+    await this._shelf.scan([...rows], ({ id }, page) => {
+      if (holdsText(page, needle)) found.push(Number(id));
+    });
+    return found;
+  }
+
+  private async _scan({ needle, after, upTo }: ScanRequest): Promise<number[]> {
+    const sql = this._lease.sql;
     const found: number[] = [];
     for (let from = after; from < upTo; from += ROWS_PER_LOOK) {
       const last = Math.min(upTo, from + ROWS_PER_LOOK);
-      const plain = await sql<{ id: string }[]>`
-        SELECT id FROM ${sql(this._schema)}.urls
-        WHERE id > ${from} AND id <= ${last}
-          AND (lower(url) LIKE ${term} ESCAPE '\\' OR lower(title) LIKE ${term} ESCAPE '\\')
-      `;
-      for (const { id } of plain) found.push(Number(id));
-      const rows = await sql<{ id: string; packed: Uint8Array }[]>`
-        SELECT id, data AS packed FROM ${sql(this._schema)}.pages
-        WHERE id > ${from} AND id <= ${last}
-      `;
-      await this._shelf.scan([...rows], ({ id }, page) => {
-        if (holdsText(page, needle)) found.push(Number(id));
-      });
+      found.push(...(await this._holding(needle, sql`id > ${from} AND id <= ${last}`)));
     }
     return found;
+  }
+
+  private async _pick({ piece, lastId, ...spot }: PickRequest): Promise<Uint8Array | null> {
+    const picked = PageSet.upTo(lastId);
+    const isWhole = await this._words.holders(piece, spot, (page) => picked.add(page));
+    return isWhole ? picked.bits : null;
   }
 
   private _packedPages(): PackedPages {
@@ -89,8 +100,10 @@ export class PgReader {
     };
   }
 
-  async read(request: PgRequest): Promise<UrlRow[] | number[] | null> {
+  async read(request: PgRequest): Promise<UrlRow[] | number[] | Uint8Array | null> {
     if (request.op === "embedded") return findEmbedded(this._packedPages(), this._shelf, request);
+    if (request.op === "pick") return this._pick(request);
+    if (request.op === "check") return this._holding(request.needle, this._lease.sql`id = ANY(${request.ids}::bigint[])`);
     return request.op === "scan" ? this._scan(request) : this._byWords(request);
   }
 }
