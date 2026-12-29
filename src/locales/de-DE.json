@@ -699,6 +699,7 @@
       "restarted-flash": "Server neu gestartet. Alles ist geladen.",
       "repo-failed": "{name} wurde nicht aktualisiert",
       "repo-failed-desc": "Zeigt den letzten erfolgreichen Abruf ({ago}).",
+      "repos-failed-desc": "{names}. Zeigt den jeweils letzten erfolgreichen Abruf.",
       "manage": "Verwalten",
       "retry": "Wiederholen",
       "retrying": "Wiederhole…",

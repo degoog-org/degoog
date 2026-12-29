@@ -699,6 +699,7 @@
       "restarted-flash": "השרת הופעל מחדש. הכל נטען.",
       "repo-failed": "{name} לא התרענן",
       "repo-failed-desc": "מוצגת ההבאה התקינה האחרונה שלו מלפני {ago}.",
+      "repos-failed-desc": "{names}. מוצגת ההבאה התקינה האחרונה שלהם.",
       "manage": "נהל",
       "retry": "נסה שוב",
       "retrying": "מנסה שוב…",

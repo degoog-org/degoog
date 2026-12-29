@@ -699,6 +699,7 @@
       "restarted-flash": "Servern omstartad. Allt är laddat.",
       "repo-failed": "{name} kunde inte uppdateras",
       "repo-failed-desc": "Visar dess senaste lyckade hämtning från {ago}.",
+      "repos-failed-desc": "{names}. Visar deras senaste lyckade hämtning.",
       "manage": "Hantera",
       "retry": "Försök igen",
       "retrying": "Försöker igen…",

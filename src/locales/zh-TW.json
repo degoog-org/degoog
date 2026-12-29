@@ -699,6 +699,7 @@
       "restarted-flash": "伺服器已重啟，所有內容均已載入。",
       "repo-failed": "{name} 未重新整理",
       "repo-failed-desc": "顯示的是 {ago} 最後一次成功抓取的內容。",
+      "repos-failed-desc": "{names}。顯示的是它們上次成功抓取的內容。",
       "manage": "管理",
       "retry": "重試",
       "retrying": "正在重試…",

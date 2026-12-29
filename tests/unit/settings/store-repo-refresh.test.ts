@@ -137,6 +137,17 @@ describe("opening the store tab", () => {
   });
 });
 
+describe("retrying from the bundled error", () => {
+  test("refreshes every failed repo and leaves the healthy ones alone", async () => {
+    const { ctx, state, retryFailedRepos } = await setup();
+    const third = { ...state.repos[0], url: "https://example.com/acme/third.git" };
+    state.repos = [...state.repos.map((repo) => ({ ...repo, error: "nope" })), third];
+    await retryFailedRepos(ctx);
+
+    expect(calls.map((call) => call.body)).toEqual([{ url: REPO_URL }, { url: OTHER_URL }]);
+  });
+});
+
 describe("behind counts and status responses", () => {
   test("a late status response cannot restore a count the refresh cleared", async () => {
     const { ctx, state, repoKey, refreshRepo, loadBehind } = await setup();

@@ -26,6 +26,7 @@ import {
   refreshOnOpen,
   refreshRepo,
   removeRepo,
+  retryFailedRepos,
   setRepoBeta,
 } from "./actions/repo-actions";
 import { restartServer } from "./actions/restart";
@@ -93,6 +94,7 @@ export async function initStoreTab(
     updateAll: () => void updateAllItems(ctx),
     restart: () => void restartServer(ctx),
     refreshRepo: (url) => void refreshRepo(ctx, url),
+    retryFailed: () => void retryFailedRepos(ctx),
     refreshBehind: () => refreshBehind(ctx),
     refreshAll: () => void refreshAllRepos(ctx),
     setRepoBeta: (url, beta) => void setRepoBeta(ctx, url, beta),

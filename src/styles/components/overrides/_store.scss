@@ -377,6 +377,36 @@
   color: var(--danger);
 }
 
+.store-repo-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.store-repo-stack .store-avatar.store-repo-img {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-light);
+}
+
+.store-repo-stack .store-avatar + .store-avatar {
+  margin-inline-start: -0.5rem;
+}
+
+.store-repo-stack .store-avatar img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.store-repo-stack .store-avatar .store-repo-img-initial,
+.store-repo-stack .store-repo-img-icon {
+  font-size: 0.6875rem;
+}
+
 .store-urow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

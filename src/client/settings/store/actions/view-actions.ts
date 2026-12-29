@@ -23,6 +23,7 @@ type ViewActions = Omit<
   | "updateAll"
   | "restart"
   | "refreshRepo"
+  | "retryFailed"
   | "refreshBehind"
   | "refreshAll"
   | "setRepoBeta"

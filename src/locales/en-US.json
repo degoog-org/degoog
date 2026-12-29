@@ -704,6 +704,7 @@
       "restarted-flash": "Server restarted. Everything is loaded.",
       "repo-failed": "{name} did not refresh",
       "repo-failed-desc": "Showing its last good fetch from {ago}.",
+      "repos-failed-desc": "{names}. Showing their last good fetch.",
       "manage": "Manage",
       "retry": "Retry",
       "retrying": "Retrying…",
