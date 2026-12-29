@@ -7,6 +7,8 @@ const _findTemplate = (templateId: string): HTMLTemplateElement | null => {
   return all.length > 0 ? all[all.length - 1] : null;
 };
 
+export const hasTemplate = (templateId: string): boolean => _findTemplate(templateId) !== null;
+
 export const renderTemplate = (
   templateId: string,
   ctx: Record<string, unknown>,

@@ -205,6 +205,10 @@
       transform: none;
       width: 33%;
     }
+
+    &:where(:not(.open)) {
+      height: 0;
+    }
   }
 }
 

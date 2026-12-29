@@ -8,7 +8,9 @@ import {
   type Translate,
 } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
+import { parseThemeRegions, type ThemeRegions } from "../../../shared/theme-regions";
 import { logger } from "../../utils/logger";
+import { buildThemeCssVars, type CssVarsFromSettings } from "./css-vars";
 import {
   asString,
   getSettings,
@@ -26,6 +28,9 @@ export interface ThemeManifest {
   js?: string;
   settingsSchema?: SettingField[];
   dataAttrsFromSettings?: Record<string, string>;
+  cssVarsFromSettings?: CssVarsFromSettings;
+  regions?: unknown;
+  layerCoreCss?: boolean;
   html?: {
     layout?: string;
     index?: string;
@@ -250,6 +255,22 @@ export async function getActiveThemeDataAttrs(): Promise<string> {
   }
   return parts.length > 0 ? " " + parts.join(" ") : "";
 }
+
+export const getActiveThemeCssVars = async (): Promise<string> => {
+  const theme = await getActiveTheme();
+  if (!theme?.manifest.cssVarsFromSettings) return "";
+  return buildThemeCssVars(
+    theme.manifest.cssVarsFromSettings,
+    theme.manifest.settingsSchema ?? [],
+    await getSettings(getThemeSettingsId(theme.id)),
+  );
+};
+
+export const getActiveThemeRegions = async (): Promise<ThemeRegions | null> =>
+  parseThemeRegions((await getActiveTheme())?.manifest.regions);
+
+export const isCoreCssLayered = async (): Promise<boolean> =>
+  (await getActiveTheme())?.manifest.layerCoreCss === true;
 
 export async function getThemeTemplatesHtml(): Promise<string> {
   const theme = await getActiveTheme();

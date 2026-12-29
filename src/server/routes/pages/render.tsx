@@ -9,6 +9,7 @@ import { getAllSlotTranslators } from "../../extensions/slots/registry";
 import {
   getActiveTheme,
   getActiveThemeDataAttrs,
+  getActiveThemeRegions,
   getThemeHtml,
   getThemeTemplatesHtml,
 } from "../../extensions/themes/registry";
@@ -53,6 +54,7 @@ import {
   customCssTag,
   getCoreTranslator,
   getDefaultThemeTranslator,
+  layerCoreCss,
   textDirection,
   themeCssLink,
 } from "../../render/theme-assets";
@@ -61,6 +63,8 @@ import {
   subFirst,
 } from "../../render/substitute";
 import { windowGlobalScript } from "../../render/window-global-script";
+import { markHomeCards } from "../../render/home-cards";
+import { THEME_REGIONS_GLOBAL } from "../../../shared/theme-regions";
 import { ApiKeyLocked } from "./api-key-locked";
 import { ApiKeySection } from "./api-key-section";
 
@@ -179,7 +183,13 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
+  result = await layerCoreCss(result);
   result = await fillVersions(result);
+
+  const regions = await getActiveThemeRegions();
+  if (regions) {
+    result = beforeHeadEnd(result, windowGlobalScript(THEME_REGIONS_GLOBAL, regions));
+  }
 
   const pageSettings = await getInstanceSettings();
   const anyApiKeyEnabled =
@@ -193,6 +203,7 @@ export async function applyPagePlaceholders(
   result = beforeHeadEnd(result, translationsScript);
   const leakScript = leakBufferScript(asBoolean(pageSettings.blockClientLeaks));
   result = result.replace(/<head[^>]*>/i, (open) => `${open}\n  ${leakScript}`);
+  result = await markHomeCards(result);
 
   result = syncVortexSignal(result, t, resolvedLocale);
 

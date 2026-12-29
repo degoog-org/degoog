@@ -1,3 +1,4 @@
+import { syncResultsClearButton } from "../results-clear-button";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { announceSettled } from "../../../modules/renderer/media/result-ranking";
 import { LoadingDots } from "../../../../shared/ui/components/feedback/loading-dots";
@@ -308,6 +309,7 @@ async function _performBangCommand(
     resultsInput.value = query;
     resultsInput.defaultValue = query;
   }
+  syncResultsClearButton(query);
   const resultsMeta = document.getElementById("results-meta");
   if (resultsMeta) resultsMeta.textContent = t("search-templates.status.running-command");
   const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);

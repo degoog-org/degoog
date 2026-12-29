@@ -12,6 +12,7 @@ import {
   customCssTag,
   getCoreTranslator,
   getDefaultThemeTranslator,
+  layerCoreCss,
   textDirection,
   themeCssLink,
 } from "../render/theme-assets";
@@ -95,6 +96,7 @@ const applyNojsPlaceholders = async (
   result = sub(result, "__CUSTOM_CSS__", await customCssTag());
   result = sub(result, "__PLUGIN_ASSETS__", "");
   result = sub(result, "__THEME_TEMPLATES__", "");
+  result = await layerCoreCss(result);
   result = await fillVersions(result);
 
   result = syncVortexSignal(result, t, locale);

@@ -182,6 +182,30 @@ body.has-results #app {
   }
 }
 
+:where([data-press]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.degoog-fade-edges {
+  --fade-toward: to right;
+  mask-image: linear-gradient(
+    var(--fade-toward),
+    transparent,
+    black var(--fade-start, 0px),
+    black calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+
+  &:dir(rtl) {
+    --fade-toward: to left;
+  }
+
+  &[data-fade-axis="y"] {
+    --fade-toward: to bottom;
+  }
+}
+
 #home-footer {
   flex-shrink: 0;
   text-align: center;

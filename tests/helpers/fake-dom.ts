@@ -184,7 +184,8 @@ export const innerHtmlOf = (el: FakeElement): string =>
 export const installFakeDom = (): (() => void) => {
   const saved = (globalThis as { document?: unknown }).document;
   (globalThis as { document?: unknown }).document = {
-    createElement: (tag: string): FakeElement => new FakeElement(tag),
+    querySelectorAll: () => [],
+      createElement: (tag: string): FakeElement => new FakeElement(tag),
     createElementNS: (ns: string, tag: string): FakeElement => new FakeElement(tag, ns),
     createTextNode: (value: string): FakeText => new FakeText(value),
   };

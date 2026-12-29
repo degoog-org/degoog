@@ -7,6 +7,10 @@ const SASS_OPTIONS: sass.Options<"sync"> = { silenceDeprecations: ["import"] };
 
 const result = sass.compile("src/styles/style.scss", SASS_OPTIONS);
 await Bun.write("src/public/themes/degoog-theme/style.css", result.css);
+await Bun.write(
+  "src/public/themes/degoog-theme/style.layered.css",
+  `@layer degoog {\n${result.css.replace(/^\uFEFF|@charset "[^"]*";\s*/g, "")}\n}\n`,
+);
 
 const nojsResult = sass.compile("src/styles/nojs.scss", SASS_OPTIONS);
 await Bun.write("src/public/nojs.css", nojsResult.css);

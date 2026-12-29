@@ -1,3 +1,4 @@
+import type { UiKit } from "../../../ui-kit";
 import { settleSearch, state } from "../../../state";
 import type { ScoredResult } from "../../../../shared/search-types";
 import { remapCurrentMediaIdx } from "../../media/media";
@@ -30,7 +31,7 @@ export type SearchApi = (query: string, type?: string) => void;
 
 declare global {
   interface Window {
-    degoog?: { results?: ResultsApi; search?: SearchApi; pickImage?: () => void };
+    degoog?: { results?: ResultsApi; search?: SearchApi; pickImage?: () => void; ui?: UiKit };
   }
 }
 

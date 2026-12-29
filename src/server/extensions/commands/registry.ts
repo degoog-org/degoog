@@ -1,5 +1,5 @@
 import { commandBuiltinsDir } from "./builtins-dir";
-import type { BangCommand, ExtensionMeta, Translate } from "../../types/extension";
+import type { BangCommand, ExtensionMeta, HomeCards, Translate } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   initPlugin,
@@ -152,6 +152,15 @@ export const getImageQueryCommands = async (): Promise<BangCommand[]> => {
   }
   return out;
 };
+
+export const getCommandHomeCards = (): { id: string; homeCards?: HomeCards }[] =>
+  registry.items().map(({ id, instance }) => ({
+    id,
+    homeCards:
+      typeof instance.homeCards === "function"
+        ? instance.homeCards.bind(instance)
+        : instance.homeCards,
+  }));
 
 export function getAllCommandTranslators(): {
   namespace: string;

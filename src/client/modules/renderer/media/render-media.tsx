@@ -9,6 +9,7 @@ import {
 } from "../../media/media";
 import { registerAppendMediaCards } from "../../media/media-scroll";
 import { renderTemplate } from "../../../utils/dom/template";
+import { makePressable } from "../../../utils/dom/press-keys";
 import type { ScoredResult } from "../../../../shared/search-types";
 import {
   applyResultRanking,
@@ -204,8 +205,6 @@ const _relayoutRankedGrid = (grid: HTMLElement): void => {
 
 registerRankingRelayout(_relayoutRankedGrid);
 
-export const PANEL_LAYOUT_BREAKPOINT = 768;
-
 registerImageGridPanelSync(syncImageGridColumns);
 
 const _imageCardUrl = (r: ScoredResult): string => {
@@ -236,6 +235,7 @@ const _mediaCard = (
   const card = document.createElement("div");
   card.className = cardClass;
   card.dataset.idx = String(idx);
+  makePressable(card, "button", r.title);
   const html = renderTemplate(templateId, _buildMediaContext(r)) ?? "";
   card.innerHTML = html;
   card.addEventListener("click", () => {
@@ -249,6 +249,7 @@ const _mediaCard = (
 };
 
 const _refreshImageCard = (card: HTMLElement, r: ScoredResult): void => {
+  if (r.title) card.setAttribute("aria-label", r.title);
   const { templateId } = MEDIA_CARDS.image;
   const html = renderTemplate(templateId, _buildMediaContext(r)) ?? "";
   if (_cardHtml.get(card) === html) return;

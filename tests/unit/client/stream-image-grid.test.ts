@@ -119,6 +119,14 @@ class GridNode {
 
   addEventListener(): void {}
 
+  hasAttribute(name: string): boolean {
+    return this.attrs.has(name);
+  }
+
+  setAttribute(name: string, value: string): void {
+    this.attrs.set(name, value);
+  }
+
   scrollIntoView(): void {}
 
   matches(selector: string): boolean {

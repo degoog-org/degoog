@@ -1,4 +1,8 @@
-import { getActiveTheme } from "../extensions/themes/registry";
+import {
+  getActiveTheme,
+  getActiveThemeCssVars,
+  isCoreCssLayered,
+} from "../extensions/themes/registry";
 import { bootCircuitFromPath } from "../utils/extension-support/translation-circuit";
 import { getInstanceSettings } from "../utils/settings/server-settings";
 import { asString } from "../utils/settings/plugin-settings";
@@ -6,6 +10,8 @@ import { getBasePath, getBaseUrl } from "../utils/net/base-url";
 import type { Translate } from "../types/extension";
 
 export const DEFAULT_THEME_DIR = "src/public/themes/degoog-theme";
+const CORE_CSS_PATH = "/public/themes/degoog-theme/style.css";
+const LAYERED_CORE_CSS_PATH = "/public/themes/degoog-theme/style.layered.css";
 const CORE_LOCALES_ROOT = "src";
 
 export const basePrefix = (): string => {
@@ -38,9 +44,16 @@ export const getCoreTranslator = async (): Promise<Translate> => {
 
 export const themeCssLink = async (): Promise<string> => {
   const theme = await getActiveTheme();
-  if (!theme?.cssVersion) return "";
-  return `<link rel="stylesheet" href="/theme/style.css?v=${theme.cssVersion}&theme=${encodeURIComponent(theme.id)}">`;
+  if (!theme) return "";
+  const link = theme.cssVersion
+    ? `<link rel="stylesheet" href="/theme/style.css?v=${theme.cssVersion}&theme=${encodeURIComponent(theme.id)}">`
+    : "";
+  const vars = await getActiveThemeCssVars();
+  return vars ? `${link}<style id="degoog-theme-vars">${vars}</style>` : link;
 };
+
+export const layerCoreCss = async (html: string): Promise<string> =>
+  (await isCoreCssLayered()) ? html.replaceAll(CORE_CSS_PATH, () => LAYERED_CORE_CSS_PATH) : html;
 
 export const customCssTag = async (): Promise<string> => {
   const settings = await getInstanceSettings();

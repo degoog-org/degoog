@@ -16,10 +16,12 @@ import {
   TOOLS_PIN_EVENT,
   TOOLS_TOGGLE_ID,
 } from "./ids";
+import { fillFromTheme, PanelTemplate } from "../../utils/dom/themed-panel";
 import { getEngines, getRegistry } from "../../utils/search/engines";
-import { setupRetryLinks } from "../renderer/sidebar/render-sidebar";
+import { setupRetryLinks, wireLinks } from "../renderer/sidebar/render-sidebar";
 import { registerMediaTimings } from "../media/media-scroll";
 import { EngineStatsPanel } from "../renderer/sidebar/engine-stats-panel";
+import { seatRegion } from "../layout/regions";
 import { paintOrigins } from "../../utils/search/engine-stats/engine-origins";
 
 const PIN_MIN_WIDTH = 768;
@@ -128,7 +130,7 @@ const ensureShell = (): HTMLElement | null => {
 
 const wireAccordions = (bar: HTMLElement): void => {
   bar
-    .querySelectorAll<HTMLElement>(".degoog-accordion-toggle")
+    .querySelectorAll<HTMLElement>(".degoog-accordion-toggle, .sidebar-accordion-toggle")
     .forEach((btn) => {
       const group = btn.closest(".degoog-accordion, .sidebar-accordion");
       btn.setAttribute(
@@ -150,6 +152,26 @@ const wireAccordions = (bar: HTMLElement): void => {
   }
 };
 
+const groupsContext = (
+  groups: string[],
+  union: Record<string, string[]>,
+): Record<string, unknown> => ({
+  groups: groups.map((group) => {
+    const active = activeValue(group, union[group]);
+    return {
+      group,
+      title: tf(group),
+      active,
+      active_label: active ? labelFor(active) : "",
+      options: ["", ...union[group]].map((value) => ({
+        value,
+        label: value ? labelFor(value) : tf("default"),
+        selected: value === active,
+      })),
+    };
+  }),
+});
+
 const buildGroups = async (): Promise<void> => {
   const bar = ensureShell();
   if (!bar) return;
@@ -159,6 +181,10 @@ const buildGroups = async (): Promise<void> => {
   const union = await buildUnion();
   pruneStaleFilters(union);
   const groups = orderedGroups(union);
+  if (fillFromTheme(groupsEl, PanelTemplate.ImageFilters, groupsContext(groups, union))) {
+    wireAccordions(bar);
+    return;
+  }
   render(
     <>
       {groups.map((group) => (
@@ -224,12 +250,15 @@ export const renderImgEngines = (timings: EngineTiming[]): void => {
   const panel = document.getElementById(ENGINE_PANEL_ID);
   if (panel) {
     const stats = EngineStatsPanel({ timings });
+    const wasOpen = !!panel.querySelector(".engine-performance-panel.open");
     if (stats) render(stats, panel);
     else clear(panel);
+    if (wasOpen) panel.querySelector(".engine-performance-panel")?.classList.add("open");
     void paintOrigins(panel);
   }
   if (bar) {
     setupRetryLinks(bar);
+    wireLinks(bar);
     wireAccordions(bar);
   }
 };
@@ -282,7 +311,7 @@ export const syncImgFilters = (type: string): void => {
   const isImage = isImageSearchType(type);
 
   if (isImage) {
-    if (!bar.isConnected) {
+    if (!bar.isConnected && !seatRegion("filters", bar)) {
       const layout = document.getElementById(LAYOUT_ID);
       layout?.appendChild(bar);
     }
