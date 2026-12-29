@@ -199,6 +199,9 @@ const _lineup = async (opts?: OutgoingProxyOptions): Promise<Lineup> => {
   return { urls: savedProxyUrls(settings.proxyUrls), direct: false };
 };
 
+export const goesThroughProxy = async (opts?: OutgoingProxyOptions): Promise<boolean> =>
+  !(await _lineup(opts)).direct;
+
 export const lineupUrls = async (): Promise<string[]> => (await _lineup()).urls;
 
 const _firstOffTheBench = (untils: number[]): number =>

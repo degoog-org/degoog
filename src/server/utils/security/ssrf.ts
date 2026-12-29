@@ -158,6 +158,7 @@ const onAllowList = (
 const warned = new Set<string>();
 
 const OVERLAY_NETWORK_HOST = /\.(onion|i2p)\.?$/i;
+const LOCAL_NAME = /^[^.]+\.?$|\.(?:localhost|local|lan|internal|intranet|home|corp|home\.arpa)\.?$/i;
 
 const youShallNotPass = (host: string): void => {
   if (warned.has(host)) return;
@@ -181,6 +182,7 @@ const youShallNotPass = (host: string): void => {
 export const isSafeHost = async (
   host: string,
   access?: LocalImageAccess,
+  viaProxy = false,
 ): Promise<boolean> => {
   const bare = strip(host);
   if (isIP(bare)) {
@@ -188,6 +190,13 @@ export const isSafeHost = async (
     if (onAllowList([bare, host], access)) return true;
     youShallNotPass(host);
     return false;
+  }
+  if (viaProxy) {
+    if (!LOCAL_NAME.test(bare)) return true;
+    if (!access?.enabled) {
+      youShallNotPass(host);
+      return false;
+    }
   }
   try {
     const records = await lookup(host, { all: true });

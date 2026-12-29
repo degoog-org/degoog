@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { outgoingFetch } from "../utils/net/outgoing";
+import { goesThroughProxy, outgoingFetch } from "../utils/net/outgoing";
 import { verifyFaviconSig, verifyProxyUrl } from "../utils/net/proxy-sign";
 import { mayAskForJpegXl } from "../utils/net/jpeg-xl";
 import { readWithin } from "../utils/net/read-body";
@@ -165,7 +165,7 @@ router.get(
             outgoingFetch,
             url,
             { signal: controller.signal, headers },
-            await localImageAccess(),
+            { access: await localImageAccess(), viaProxy: await goesThroughProxy() },
           );
       clearTimeout(timeout);
 

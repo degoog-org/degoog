@@ -131,4 +131,22 @@ describe("a chosen proxy sees every request", () => {
     expect(err).not.toContain("s3cret");
     expect(hits).toBe(0);
   });
+
+  test("fetch never sends the login to an https proxy that isn't encrypted", async () => {
+    const heard: string[] = [];
+    const plain = net.createServer((sock) => {
+      sock.on("error", () => {});
+      sock.on("data", (data) => {
+        heard.push(data.toString("latin1"));
+        sock.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+      });
+    });
+    await new Promise<void>((resolve) => plain.listen(0, "127.0.0.1", resolve));
+    await _useProxies(`https://alice:s3cret@127.0.0.1:${(plain.address() as net.AddressInfo).port}`);
+    await expect(outgoingFetch(site.url.href, {}, "fetch")).rejects.toThrow("http://");
+    plain.close();
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.join("")).not.toMatch(/CONNECT|Proxy-Authorization/);
+    expect(hits).toBe(0);
+  });
 });
