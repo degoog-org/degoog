@@ -251,7 +251,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
     } else {
       currentResults = results;
       state.currentResults = currentResults;
-      if (firstResult) {
+      if (firstResult && results.length > 0) {
         firstResult = false;
         if (resultsList) clear(resultsList);
       }

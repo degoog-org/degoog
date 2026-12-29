@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import type { EngineTiming } from "../../../src/shared/search-types";
 import type { SearchEventSource } from "../../../src/client/utils/search/streaming/fetch-event-stream";
 import { state } from "../../../src/client/state";
@@ -61,6 +61,7 @@ beforeAll(async () => {
         if (id === "results-meta") return { textContent: "" };
         return null;
       },
+      createElement: () => ({ firstElementChild: null }),
       querySelector: () => null,
       querySelectorAll: () => [],
     },
@@ -197,5 +198,40 @@ describe("image stream completion (production path)", () => {
     source.fire("error", {});
 
     expect(failures).toEqual(["failed"]);
+  });
+});
+
+describe("web results stream", () => {
+  test("keeps the placeholders until an engine has a result", async () => {
+    source = fakeSource();
+    let cleared = 0;
+    const list = {
+      addEventListener: () => {},
+      appendChild: () => {},
+      children: [],
+      querySelectorAll: () => [],
+      replaceChildren: () => cleared++,
+    };
+    const lookup = spyOn(document, "getElementById").mockImplementation(
+      (id) => (id === "results-list" ? (list as unknown as HTMLElement) : null),
+    );
+    state.currentType = "web";
+    await performStreamingSearch("cats", "web", () => {}, false, 1, { progressive: true });
+    const answer = (results: unknown[]): void =>
+      source.fire("engine-result", {
+        engine: "Beta",
+        timing: pageTiming(results.length),
+        results,
+        retry: false,
+        attempt: 0,
+      });
+
+    cleared = 0;
+    answer([]);
+    expect(cleared).toBe(0);
+
+    answer([{ title: "Cat", url: "https://example.test/cat", snippet: "", source: "Beta", sources: ["Beta"], score: 1 }]);
+    expect(cleared).toBe(1);
+    lookup.mockRestore();
   });
 });
