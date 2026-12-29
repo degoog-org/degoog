@@ -21,7 +21,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   .filter-toggle {
     height: 2.75rem;
     background: var(--bg-light);
-    border-radius: 0.5rem;
+    border-radius: var(--store-control-radius, 0.5rem);
   }
 
   .filter-tabs {
@@ -42,7 +42,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     height: 3.75rem;
     padding: 0.25rem;
     border: 2px solid transparent;
-    border-radius: 0.5rem;
+    border-radius: var(--store-control-radius, 0.5rem);
     background: var(--bg-light);
     font-size: 0.75rem;
   }
@@ -121,7 +121,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 0.75rem;
+    border-radius: var(--store-card-radius, 0.5rem);
     background: var(--bg-light);
   }
 
@@ -153,7 +153,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     margin: -1.125rem 0 0;
     margin-inline-start: -1rem;
     padding: 0.5rem 1rem 0.25rem;
-    border-start-end-radius: 0.75rem;
+    border-start-end-radius: var(--store-card-radius, 0.5rem);
     background: var(--bg-light);
     font-size: 1.0625rem;
     font-weight: 600;
@@ -217,7 +217,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
     gap: 0;
     min-width: 0;
     height: 2rem;
-    border-radius: 0.5rem;
+    border-radius: var(--store-control-radius, 0.5rem);
     background: var(--bg);
   }
 
@@ -231,7 +231,7 @@ $store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   }
 
   .store-actions .store-icon-btn {
-    border-radius: 0.5rem;
+    border-radius: var(--store-control-radius, 0.5rem);
   }
 
   .store-actions .store-icon-btn .fa-solid {
