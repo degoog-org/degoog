@@ -83,8 +83,8 @@ const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g
 export const rewriteThemePaths = (content: string, id: string, basePath = ""): string => {
   const root = `${basePath}/themes/${id}`;
   return content
-    .replace(/__THEME_PATH__/g, () => root)
     .replace(/(["'(`\s])\/themes\/[\w-]+\//g, (_match, before: string) => `${before}${root}/`)
+    .replace(/__THEME_PATH__/g, () => root)
     .replace(_THEME_URLS, (match, quote: string, path?: string) =>
       path ? `url(${quote}${root}/${path}${quote})` : match,
     );
