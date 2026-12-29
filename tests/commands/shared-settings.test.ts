@@ -8,7 +8,7 @@ import {
 } from "../../src/server/extensions/commands/registry";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { getExtensionMetaGroups } from "../../src/server/extensions/resolve";
-import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
+import { getSlotPluginById, initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import {
   clearPluginSettingsCache,
   getSettings,
@@ -18,15 +18,18 @@ const ENV = ["DEGOOG_DATA_DIR", "DEGOOG_PLUGINS_DIR", "DEGOOG_PLUGIN_SETTINGS_FI
 const saved = Object.fromEntries(ENV.map((key) => [key, process.env[key]]));
 
 const MANIFEST = `export const plugin = {
-  id: "shared",
+  id: "Shared",
   name: "Shared",
-  settingsSchema: [{ key: "url", label: "URL", type: "url", default: "https://example.com" }],
+  settingsSchema: [
+    { key: "url", label: "URL", type: "url", default: "https://example.com" },
+    { key: "token", label: "Token", type: "text" },
+  ],
 };`;
 const COMMAND = `export const command = {
   name: "Command", description: "", trigger: "shared-probe",
   naturalLanguagePhrases: ["shared probe"],
   settingsSchema: [
-    { key: "url", label: "URL again", type: "url" },
+    { key: "url", label: "URL again", type: "url", default: "https://example.org" },
     { key: "token", label: "Token", type: "password", secret: true },
   ],
   configure(settings) { this.seen = settings; },
@@ -36,6 +39,7 @@ const SLOT = `export const slot = {
   name: "Card", description: "", position: "above-results",
   settingsSchema: [{ key: "size", label: "Size", type: "text" }],
   trigger: () => true,
+  configure(settings) { this.seen = settings; },
   async execute() { return { html: "" }; },
 };`;
 const INTERCEPTOR = `export const interceptor = {
@@ -64,8 +68,7 @@ const rows = async (): Promise<string[]> => {
 const stored = (): Record<string, unknown> =>
   JSON.parse(readFileSync(join(dir, "plugin-settings.json"), "utf-8"));
 
-const seen = (id: string): unknown =>
-  (getCommandInstanceById(id) as unknown as { seen: unknown }).seen;
+const seen = (hook: unknown): unknown => (hook as { seen: unknown }).seen;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "degoog-shared-settings-"));
@@ -92,14 +95,17 @@ describe("a command whose plugin has a manifest", () => {
 
     expect(await rows()).toEqual(["shared"]);
     expect(stored()).toEqual({ shared: { token: "abc", size: "big", naturalLanguage: "true" } });
-    expect(seen("shared")).toMatchObject({ url: "https://example.com", token: "abc", size: "big" });
+    const values = { url: "https://example.com", token: "abc", size: "big" };
+    expect(seen(getCommandInstanceById("shared"))).toMatchObject(values);
+    expect(seen(getSlotPluginById("shared"))).toMatchObject(values);
 
     const [row] = (await getExtensionMetaGroups()).slots.filter((slot) => slot.id === "shared");
     const keys = row.settingsSchema.map((field) => field.key);
-    expect(keys.slice(0, 4)).toEqual(["url", "size", "token", "naturalLanguage"]);
+    expect(keys.slice(0, 4)).toEqual(["url", "token", "size", "naturalLanguage"]);
     expect(new Set(keys).size).toBe(keys.length);
     expect(row.settings.token).toBe("__SET__");
 
+    clearPluginSettingsCache();
     await initPlugins();
     expect(await getSettings("shared")).toEqual({ token: "abc", size: "big", naturalLanguage: "true" });
   });
@@ -113,11 +119,19 @@ describe("a command whose plugin has a manifest", () => {
     expect(stored()).toEqual({ shared: { token: "abc", disabled: "true" } });
   });
 
+  test("keeps its settings when the manifest already uses the command's id", async () => {
+    const settings = { "probe-command": { token: "abc", disabled: "true" } };
+    await boot([MANIFEST.replace("Shared", "probe-command"), COMMAND], settings);
+
+    expect(await rows()).toEqual(["probe-command"]);
+    expect(stored()).toEqual(settings);
+  });
+
   test("changes nothing for plugins without one", async () => {
     await boot([SLOT, COMMAND], { "probe-command": { token: "abc" } });
 
     expect(await rows()).toEqual(["probe-command", "probe-slot"]);
     expect(stored()).toEqual({ "probe-command": { token: "abc" } });
-    expect(seen("probe-command")).toEqual({ token: "abc" });
+    expect(seen(getCommandInstanceById("probe-command"))).toEqual({ url: "https://example.org", token: "abc" });
   });
 });

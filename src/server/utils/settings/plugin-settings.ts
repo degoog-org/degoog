@@ -169,11 +169,11 @@ export function removeSettings(id: string): Promise<void> {
   });
 }
 
-export function moveSettings(from: string, to: string, drop: string[] = []): Promise<void> {
+export function moveSettings(from: string, to: string, drop: string[] = []): Promise<boolean> {
   return writeLock(async () => {
     const store = await load();
     const moved = store[from];
-    if (!moved) return;
+    if (!moved || from === to) return false;
     const kept = Object.fromEntries(
       Object.entries(moved).filter(([key]) => !drop.includes(key)),
     );
@@ -182,6 +182,7 @@ export function moveSettings(from: string, to: string, drop: string[] = []): Pro
     await persist(store);
     cache = store;
     await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, to);
+    return true;
   });
 }
 

@@ -68,7 +68,7 @@ export const syncExtSettings = async (
   await publishInvalidate(INVALIDATE_SCOPE.EXTENSION_SETTINGS, id);
 };
 
-const reapplyStored = async (id: string): Promise<void> => {
+export const reapplyStored = async (id: string): Promise<void> => {
   applyExtSettings(id, await getSettings(id));
   await reconfigureManifestEngines(id);
 };

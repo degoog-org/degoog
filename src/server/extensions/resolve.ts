@@ -66,6 +66,17 @@ type OptionsHost = {
   pluginManifest?: { getFieldOptions?: GetFieldOptions };
 };
 
+const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): ExtensionMeta => {
+  const command = commands.find(({ id }) => id === slot.id);
+  if (!command) return slot;
+  return {
+    ...slot,
+    isClientExposed: command.isClientExposed || slot.isClientExposed,
+    needsAppRestart: command.needsAppRestart || slot.needsAppRestart,
+    defaultFeedUrls: command.defaultFeedUrls,
+  };
+};
+
 export const getExtensionMetaGroups = async (locale?: string) => {
   const coreT = await getCoreTranslator();
   const [
@@ -97,7 +108,7 @@ export const getExtensionMetaGroups = async (locale?: string) => {
   return {
     engines,
     plugins: plugins.filter((plugin) => !slotIds.has(plugin.id)),
-    slots,
+    slots: slots.map((slot) => _withCommand(slot, plugins)),
     interceptors,
     searchBar,
     tabs,

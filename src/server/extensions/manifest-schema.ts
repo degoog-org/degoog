@@ -16,5 +16,8 @@ export const sharedSchema = (
       .filter((i) => i.pluginManifest?.id === manifest.id)
       .flatMap((i) => i.settingsSchema ?? []),
   ];
-  return fields.filter(({ key }, at) => fields.findIndex((other) => other.key === key) === at);
+  const secrets = new Set(fields.filter((f) => f.secret).map((f) => f.key));
+  return fields
+    .filter(({ key }, at) => fields.findIndex((other) => other.key === key) === at)
+    .map((field) => (secrets.has(field.key) ? { ...field, secret: true } : field));
 };

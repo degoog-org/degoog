@@ -22,8 +22,8 @@ import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugi
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { createRegistry } from "../registry-factory";
 import { metaTranslator, translateSchema } from "../extension-meta";
-import { getCommandInstanceById, getCommandSchema } from "../commands/registry";
-import { isPluginManifest } from "../plugin-manifest";
+import { getCommandSchema } from "../commands/registry";
+import { readPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { getInstalledSearchTypes } from "../engines/catalog";
 import { baseSlotTypes } from "../../utils/extension-support/slot-types";
@@ -65,7 +65,7 @@ const registry = createRegistry<SlotPlugin>({
       mod.slotPlugin ??
       (mod.default as Record<string, unknown>)?.slot;
     if (!isSlotPlugin(s)) return null;
-    if (isPluginManifest(mod.plugin)) s.pluginManifest = mod.plugin;
+    s.pluginManifest = readPluginManifest(mod.plugin);
     return s;
   },
   canonicalIdKind: "slot",
@@ -147,7 +147,6 @@ export const getSlotExtensionMeta = async (
     const baseSchema = translateSchema(slot.id, slot.settingsSchema ?? [], slot.t, locale);
     const hasPositionChoice = (slot.slotPositions?.length ?? 0) > 0;
 
-    const command = getCommandInstanceById(slot.id);
     const fullSchema: SettingField[] = sharedSchema(manifest, [
       ...baseSchema,
       ...getCommandSchema(slot.id, coreT, locale),
@@ -220,10 +219,8 @@ export const getSlotExtensionMeta = async (
       settingsSchema: fullSchema,
       settings,
       source: getSlotSource(slot.id),
-      isClientExposed: command?.isClientExposed || slot.isClientExposed,
-      needsAppRestart: isExtensionRestartFlagVisible(
-        command?.needsAppRestart || slot.needsAppRestart,
-      ),
+      isClientExposed: slot.isClientExposed,
+      needsAppRestart: isExtensionRestartFlagVisible(slot.needsAppRestart),
       extensionDocsAvailable: docsExist,
     });
   }

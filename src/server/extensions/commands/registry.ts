@@ -17,7 +17,7 @@ import { bootCircuitFromPath } from "../../utils/extension-support/translation-c
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
-import { isPluginManifest } from "../plugin-manifest";
+import { readPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
 import type { EngineConfig } from "../../types/search";
@@ -33,7 +33,6 @@ interface CommandEntry {
   folder: string;
   trigger: string;
   displayName: string;
-  hasSlot: boolean;
   instance: BangCommand;
 }
 
@@ -65,13 +64,24 @@ const seenTriggers = new Set<string>();
 
 const _ownId = (entry: CommandEntry): string => makeExtID(entry.folder, "command");
 
+const movedIds = new Set<string>();
+
 async function _joinManifest(entry: CommandEntry): Promise<void> {
   lockinSettingsId(entry.folder, entry.id);
+  const { getSlotPluginById } = await import("../slots/registry");
+  const drop = getSlotPluginById(entry.id) ? ["disabled"] : [];
   try {
-    await moveSettings(_ownId(entry), entry.id, entry.hasSlot ? ["disabled"] : []);
+    if (await moveSettings(_ownId(entry), entry.id, drop)) movedIds.add(entry.id);
   } catch (err) {
     logger.warn("commands", `could not move the settings of ${_ownId(entry)} to ${entry.id}`, err);
   }
+}
+
+async function _reapplyMoved(): Promise<void> {
+  if (movedIds.size === 0) return;
+  const { reapplyStored } = await import("../settings-sync");
+  for (const id of movedIds) await reapplyStored(id);
+  movedIds.clear();
 }
 
 const registry = createRegistry<CommandEntry>({
@@ -83,15 +93,12 @@ const registry = createRegistry<CommandEntry>({
         ? new (Export as new () => BangCommand)()
         : (Export as BangCommand);
     if (!isBangCommand(instance)) return null;
-    if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
+    instance.pluginManifest = readPluginManifest(mod.plugin);
     return {
       id: "",
       folder: "",
       trigger: instance.trigger,
       displayName: instance.name,
-      hasSlot: Boolean(
-        mod.slot ?? mod.slotPlugin ?? (mod.default as Record<string, unknown>)?.slot,
-      ),
       instance,
     };
   },
@@ -143,11 +150,13 @@ async function loadAliases(): Promise<void> {
 export async function initPlugins(): Promise<void> {
   await loadAliases();
   await registry.init();
+  await _reapplyMoved();
 }
 
 export async function reloadCommands(bust = false): Promise<void> {
   await loadAliases();
   await (bust ? registry.reload() : registry.refresh());
+  await _reapplyMoved();
 }
 
 function getCommandSource(id: string): "builtin" | "plugin" {
