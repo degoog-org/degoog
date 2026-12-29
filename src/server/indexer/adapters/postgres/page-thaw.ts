@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import type { IndexRow } from "../../recorders/default";
-import { urlKey, type SavedPage } from "../../pages/pack";
-import { changesPage, mergeTwin } from "../../pages/touch";
+import { urlKey } from "../../pages/pack";
+import { changesPage, mergeTwin, type OpenPage } from "../../pages/touch";
 import { pgShelf } from "./page-schema";
 import { stripAccents } from "../../shared/terms";
 
@@ -10,12 +10,6 @@ export interface PackedRow {
   first_seen: string;
   last_seen: string;
   packed: Uint8Array;
-}
-
-export interface OpenPage extends SavedPage {
-  id: number;
-  first_seen: number;
-  last_seen: number;
 }
 
 export const foldSource = (row: { title: string; snippet: string; url: string }): string =>
@@ -125,11 +119,10 @@ export const packedIds = async (
   return new Map(rows.map((r) => [keys.get(r.key)!, Number(r.id)]));
 };
 
-export const thawChanged = async (
+export const packedPages = async (
   tx: TransactionSql,
   schema: string,
   rows: IndexRow[],
-  now: number,
   withFold: boolean,
 ): Promise<Map<string, OpenPage>> => {
   const keys = [...new Set(rows.map((r) => urlKey(r.url_norm)))];
@@ -137,9 +130,18 @@ export const thawChanged = async (
     SELECT id, first_seen, last_seen, data AS packed FROM ${tx(schema)}.pages WHERE url_key = ANY(${keys}::uuid[])
   `;
   if (packed.length === 0) return new Map();
-  const unchanged = new Map(
-    (await mergeTwins(tx, schema, await openPages(tx, schema, packed), withFold)).map((p) => [p.url_norm, p]),
-  );
+  const alone = await mergeTwins(tx, schema, await openPages(tx, schema, packed), withFold);
+  return new Map(alone.map((p) => [p.url_norm, p]));
+};
+
+export const thawChanged = async (
+  tx: TransactionSql,
+  schema: string,
+  rows: IndexRow[],
+  now: number,
+  withFold: boolean,
+): Promise<Map<string, OpenPage>> => {
+  const unchanged = await packedPages(tx, schema, rows, withFold);
   const changed = new Map<string, OpenPage>();
   for (const row of rows) {
     const page = unchanged.get(row.url_norm);

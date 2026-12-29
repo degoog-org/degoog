@@ -41,7 +41,7 @@ const _tmpFiles = (): string[] => {
 beforeAll(async () => {
   process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD = "true";
   delete process.env.DEGOOG_PUBLIC_INSTANCE;
-  await setInstanceSettings({ degoogIndexerEnabled: "true" });
+  await setInstanceSettings({ degoogIndexerEnabled: "true", degoogIndexerCompressed: "false" });
   await clearAll();
   await recordResults("export me", TYPE, [
     { title: "T", url: "https://example.com/export", snippet: "s", source: "E" },

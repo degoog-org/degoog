@@ -16,7 +16,9 @@ import { sqliteShelf } from "../adapters/sqlite/page-store";
 import { EXPORT_PAGES_SQL } from "../adapters/sqlite/statements";
 import type { MaybePacked } from "../pages/shelf";
 import { getAdapter } from "../db/factory";
+import { getIndexerConfig } from "../config/load";
 import { mutexFor } from "../queue/locks";
+import { startUpkeep } from "../queue/queue";
 import { parseSqlDump } from "./sql-parser";
 import { logger } from "../../utils/logger";
 
@@ -72,8 +74,9 @@ const makeBatchWriter = (type: string): BatchWriter => {
 
   const flush = async (): Promise<void> => {
     if (pending.length === 0) return;
+    const { isCompressed } = await getIndexerConfig();
     const result = await mutexFor(type)(() =>
-      adapter.importRows(type, pending),
+      adapter.importRows(type, pending, isCompressed),
     );
     urls += result.urls;
     hits += result.hits;
@@ -87,6 +90,7 @@ const makeBatchWriter = (type: string): BatchWriter => {
     },
     finish: async () => {
       await flush();
+      startUpkeep();
       return { urls, hits };
     },
   };

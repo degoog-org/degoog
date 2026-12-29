@@ -171,6 +171,49 @@ for (const setup of SETUPS) {
       expect((await adapter.queryFuzzy(TYPE, "number77", 10)).map((r) => r.url)).toContain(page(77).url);
     });
 
+    test("new results are saved compressed right away, and hold the same as uncompressed ones", async () => {
+      const rounds = [
+        Array.from({ length: 60 }, (_, i) => page(i)),
+        [page(3), page(3, { query_norm: "other", position: 2 }), page(200), page(200, { title: `${page(200).title} longer zebracorn` })],
+        [page(5, { snippet: `${page(5).snippet} with more to say` }), page(13, { extras_json: '{"publishedAt":"2026-01-02"}' })],
+      ];
+      const results: string[][] = [];
+      for (const isPacking of [false, true]) {
+        await adapter.clearType(TYPE);
+        await adapter.open(TYPE);
+        for (const [i, rows] of rounds.entries()) await adapter.writeBatch(TYPE, rows, 1_000 + i, 10, isPacking);
+        expect(await adapter.getTypeCounts(TYPE)).toMatchObject({ urls: 61, packed: isPacking ? 61 : 0 });
+        expect((await words("zebracorn"))[0]).toBe(page(200).url);
+        expect((await words("東京 number12"))[0]).toBe(page(12).url);
+        results.push((await dump()).map((row) => JSON.stringify(JSON.parse(row, (_, v) => (typeof v === "string" && v.startsWith("{") ? Object.entries(JSON.parse(v)).sort() : v)))));
+      }
+      expect(results[1]).toEqual(results[0]);
+      expect(await adapter.pageJob(TYPE, true)).toBeNull();
+    });
+
+    test("text inside unspaced words is found in compressed pages too", async () => {
+      await adapter.writeBatch(TYPE, [page(90_004, { title: "日本東京都内の天気予報", query_norm: "tenki" })], Date.now(), 10, true);
+      const find = async (): Promise<string[]> => (await adapter.querySubstring(TYPE, "天気", ["天気"], 10)).map((r) => r.url);
+      expect(await find()).toEqual([page(90_004).url]);
+      expect(await adapter.querySubstring(TYPE, "tenki", ["天気"], 10)).toEqual([]);
+      await move(true);
+      expect(await find()).toEqual([page(90_004).url]);
+    });
+
+    test("saves and imports into a compressed index leave nothing uncompressed", async () => {
+      await move(true);
+      await adapter.writeBatch(TYPE, [page(5, { title: `${page(5).title} zebracorn` }), page(90_002)], Date.now(), 10, true);
+      const row: ExportRow = { ...page(80_001), first_seen: 1, last_seen: 1, source_instance: null };
+      expect(await adapter.importRows(TYPE, [row, { ...row, query_norm: "twice" }, { ...page(3), first_seen: 1, last_seen: 1, source_instance: null }], true)).toMatchObject({ urls: 1 });
+      expect(await adapter.getTypeCounts(TYPE)).toMatchObject({ urls: PAGES + 2, packed: PAGES + 2 });
+      expect(await words("zebracorn")).toEqual([page(5).url]);
+      await restart();
+      await adapter.writeBatch(TYPE, [page(90_003, { query_norm: "after restart" })], Date.now(), 10, true);
+      expect((await adapter.queryExact(TYPE, "after restart", 10)).map((r) => r.url)).toEqual([page(90_003).url]);
+      await move(false);
+      expect(await adapter.getTypeCounts(TYPE)).toMatchObject({ urls: PAGES + 3, packed: 0 });
+    });
+
     test("search answers the same before and after", async () => {
       const answers = [await words("number77"), await words("東京 number12"), await adapter.queryExact(TYPE, "seed 7", 100)];
       await move(true);

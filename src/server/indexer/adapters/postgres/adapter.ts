@@ -24,7 +24,6 @@ import {
 import { dropSchema } from "./word-lock";
 import { ensureWordTables } from "./word-schema";
 import { wordsNeedWork } from "./word-upkeep";
-import { PACK_FROM } from "../../pages/job";
 import { PageScans } from "../../pages/scan";
 import type { DictionaryShelf } from "../../pages/shelf";
 import { holdPagesStill, pgShelf } from "./page-schema";
@@ -150,20 +149,21 @@ export class PgAdapter implements IndexerAdapter {
 
   async checkpoint(_type: string): Promise<void> {}
 
-  async writeBatch(type: string, rows: IndexRow[], now: number, window: number): Promise<void> {
+  async writeBatch(type: string, rows: IndexRow[], now: number, window: number, isPacking = false): Promise<void> {
     const schema = safeSlug(type);
     await this.open(type);
     const withFold = this._foldColumn.has(schema);
-    await this._sql.begin(async (tx) => writePgRows(tx, schema, rows, now, window, withFold));
+    await this._sql.begin(async (tx) => writePgRows(tx, schema, rows, now, window, withFold, isPacking));
   }
 
   async importRows(
     type: string,
     rows: ExportRow[],
+    isPacking = false,
   ): Promise<{ urls: number; hits: number }> {
     const schema = safeSlug(type);
     await this.open(type);
-    return importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema));
+    return importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema), isPacking);
   }
 
   async queryExact(
@@ -262,7 +262,7 @@ export class PgAdapter implements IndexerAdapter {
     const sql = this._sql;
     const [due] = await sql<{ due: boolean }[]>`
       SELECT ${isPacking
-        ? sql`ready AND (SELECT count(*) FROM (SELECT 1 FROM ${sql(schema)}.urls LIMIT ${PACK_FROM}) u) >= ${PACK_FROM}`
+        ? sql`ready AND EXISTS (SELECT 1 FROM ${sql(schema)}.urls)`
         : sql`EXISTS (SELECT 1 FROM ${sql(schema)}.pages)`} AS due
       FROM ${sql(schema)}.word_state WHERE id = 1
     `;
@@ -280,7 +280,14 @@ export class PgAdapter implements IndexerAdapter {
     if (needles.length === 0) return [];
     const schema = safeSlug(type);
     try {
-      return await selectSubstring(this._sql, schema, type, queryNorm, needles, limit, offset);
+      const end = limit + offset;
+      const plain = await selectSubstring(this._sql, schema, type, queryNorm, needles, end, 0);
+      if (plain.length >= end) return plain.slice(offset);
+      const packed = await this._reads.read<UrlRow[]>({
+        target: this._readTarget(schema),
+        request: { op: "embedded", type, query: queryNorm, needles, limit: end - plain.length },
+      });
+      return [...plain, ...packed].slice(offset, end);
     } catch (err) {
       logger.warn("indexer", `querySubstring failed for type=${type}`, err);
       return [];

@@ -1,4 +1,3 @@
-export const PACK_FROM = 1_000;
 const PAGES_PER_BATCH = 1_000;
 
 export interface PageReport {

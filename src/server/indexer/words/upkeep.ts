@@ -17,6 +17,7 @@ const CHECK_SWITCH_MS = 2_000;
 let _worker: Worker | null = null;
 let _abandon: ((reason: Error) => void) | null = null;
 let _pass: Promise<void> | null = null;
+let _isAskedAgain = false;
 let _stopping = false;
 const _failedAt = new Map<string, number>();
 
@@ -128,11 +129,18 @@ const _keepUp = async (type: string): Promise<void> => {
 
 export const wordPass = (): Promise<void> => {
   _stopping = false;
-  _pass ??= (async () => {
-    for (const type of discoverTypes()) {
-      if (_stopping) return;
-      await _keepUp(type);
-    }
+  if (_pass) {
+    _isAskedAgain = true;
+    return _pass;
+  }
+  _pass = (async () => {
+    do {
+      _isAskedAgain = false;
+      for (const type of discoverTypes()) {
+        if (_stopping) return;
+        await _keepUp(type);
+      }
+    } while (_isAskedAgain);
   })().finally(() => {
     _pass = null;
   });

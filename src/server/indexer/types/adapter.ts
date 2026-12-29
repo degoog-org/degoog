@@ -56,8 +56,8 @@ export interface IndexerAdapter {
   touchHold(id: string): void;
   freeExport(id: string): void;
 
-  writeBatch(type: string, rows: IndexRow[], now: number, window: number): Promise<void>;
-  importRows(type: string, rows: ExportRow[]): Promise<{ urls: number; hits: number }>;
+  writeBatch(type: string, rows: IndexRow[], now: number, window: number, isPacking?: boolean): Promise<void>;
+  importRows(type: string, rows: ExportRow[], isPacking?: boolean): Promise<{ urls: number; hits: number }>;
 
   queryExact(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
   queryFuzzy(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;

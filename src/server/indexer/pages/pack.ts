@@ -15,6 +15,8 @@ const ID_BYTES = 4;
 const MOST_IDS = 0xffffffff;
 const LEVEL = 6;
 const MOST_DICTIONARY_BYTES = 32_768;
+const FULL_DICTIONARY_BYTES = 24_576;
+const LEAST_GROWTH_BYTES = 1_024;
 const DECODER = new TextDecoder();
 
 type Fields = [
@@ -49,9 +51,9 @@ const _write = (page: SavedPage): Buffer => {
 export const urlKey = (urlNorm: string): string =>
   new Bun.CryptoHasher("md5").update(urlNorm).digest("hex");
 
-export const makeDictionary = (sample: SavedPage[]): Uint8Array => {
-  const parts: Buffer[] = [];
-  let size = 0;
+const _join = (start: Uint8Array, sample: SavedPage[]): Buffer => {
+  const parts: Uint8Array[] = [start];
+  let size = start.length;
   for (const page of sample) {
     const part = _write(page);
     if (size + part.length > MOST_DICTIONARY_BYTES) break;
@@ -59,6 +61,17 @@ export const makeDictionary = (sample: SavedPage[]): Uint8Array => {
     size += part.length;
   }
   return Buffer.concat(parts);
+};
+
+export const makeDictionary = (sample: SavedPage[]): Uint8Array => _join(new Uint8Array(), sample);
+
+export const isFullDictionary = (bytes: Uint8Array | undefined): boolean =>
+  (bytes?.length ?? 0) >= FULL_DICTIONARY_BYTES;
+
+export const growDictionary = (bytes: Uint8Array | undefined, sample: SavedPage[]): Uint8Array | null => {
+  if (isFullDictionary(bytes)) return null;
+  const grown = _join(bytes ?? new Uint8Array(), sample);
+  return grown.length - (bytes?.length ?? 0) >= LEAST_GROWTH_BYTES ? grown : null;
 };
 
 export const newDictionaryId = (): number => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % MOST_IDS);

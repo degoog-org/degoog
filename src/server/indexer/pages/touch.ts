@@ -29,3 +29,45 @@ export const mergeTwin = <Page extends SavedPage & { first_seen: number; last_se
   first_seen: Math.min(packed.first_seen, plain.first_seen),
   last_seen: Math.max(packed.last_seen, plain.last_seen),
 });
+
+const _parse = (json: string | null): Record<string, unknown> | null => {
+  try {
+    const value: unknown = JSON.parse(json ?? "");
+    return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+
+const _joinExtras = (saved: string | null, fresh: string | null): string | null => {
+  const before = _parse(saved);
+  const publishedAt = _parse(fresh)?.publishedAt;
+  if (!before || !publishedAt || before.publishedAt) return saved ?? fresh;
+  return JSON.stringify({ ...before, publishedAt });
+};
+
+export interface OpenPage extends SavedPage {
+  id: number;
+  first_seen: number;
+  last_seen: number;
+}
+
+export const newPage = (id: number, row: SavedPage, firstSeen: number, lastSeen: number): OpenPage => {
+  const { url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json } = row;
+  return {
+    id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json,
+    first_seen: firstSeen, last_seen: lastSeen,
+  };
+};
+
+export const refreshPage = (saved: OpenPage, row: SavedPage, now: number): OpenPage => ({
+  ...saved,
+  title: row.title.length > saved.title.length ? row.title : saved.title,
+  snippet: row.snippet.length > saved.snippet.length ? row.snippet : saved.snippet,
+  thumbnail: saved.thumbnail ?? row.thumbnail,
+  image_url: saved.image_url ?? row.image_url,
+  is_gif: saved.is_gif ?? row.is_gif,
+  duration: saved.duration ?? row.duration,
+  extras_json: _joinExtras(saved.extras_json, row.extras_json),
+  last_seen: now,
+});

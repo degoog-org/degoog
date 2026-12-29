@@ -1,8 +1,8 @@
 import type { Database } from "bun:sqlite";
 import type { IndexRow } from "../../recorders/default";
-import { urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
+import { growDictionary, newDictionaryId, packPage, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
 import { DictionaryShelf } from "../../pages/shelf";
-import { changesPage, mergeTwin } from "../../pages/touch";
+import { changesPage, mergeTwin, newPage, refreshPage, type OpenPage } from "../../pages/touch";
 
 export const PAGE_TABLES_DDL = [
   "CREATE TABLE IF NOT EXISTS page_dictionaries (id INTEGER PRIMARY KEY, bytes BLOB NOT NULL)",
@@ -20,11 +20,19 @@ export const PAGE_TABLES_DDL = [
 export const isHalfMoved = (db: Database): boolean =>
   db.query("SELECT 1 FROM page_move WHERE is_big = 1").get() !== null;
 
-export interface OpenPage extends SavedPage {
-  id: number;
-  first_seen: number;
-  last_seen: number;
-}
+export const canPack = (db: Database): boolean =>
+  db.query("SELECT 1 FROM word_state WHERE id = 1 AND ready").get() !== null;
+
+export const holdsPages = (db: Database): boolean => db.query("SELECT 1 FROM pages LIMIT 1").get() !== null;
+
+export const bestDictionary = (db: Database): Dictionary | null =>
+  db.query("SELECT id, bytes FROM page_dictionaries ORDER BY length(bytes) DESC LIMIT 1").get() as Dictionary | null;
+
+export const saveDictionary = (db: Database, bytes: Uint8Array): Dictionary => {
+  const dictionary = { id: newDictionaryId(), bytes };
+  db.query("INSERT INTO page_dictionaries (id, bytes) VALUES (?, ?)").run(dictionary.id, bytes);
+  return dictionary;
+};
 
 export interface PackedRow {
   id: number;
@@ -46,6 +54,7 @@ export const sqliteShelf = (db: Database): DictionaryShelf =>
 
 export class PageShelf {
   private readonly _shelf: DictionaryShelf;
+  private _dictionary: Dictionary | null = null;
 
   constructor(private readonly _db: Database) {
     this._shelf = sqliteShelf(_db);
@@ -105,6 +114,56 @@ export class PageShelf {
   joinTwinOf(urlNorm: string): boolean {
     const page = this._find(urlNorm);
     return page !== null && this.joinTwin(page);
+  }
+
+  learn(rows: SavedPage[]): void {
+    this._dictionary = bestDictionary(this._db);
+    const grown = growDictionary(this._dictionary?.bytes, rows);
+    if (grown) this._dictionary = saveDictionary(this._db, grown);
+  }
+
+  private _nextId(): number {
+    const { id } = this._db
+      .query(
+        `SELECT 1 + MAX(
+           COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'urls'), 0),
+           COALESCE((SELECT MAX(id) FROM urls), 0),
+           COALESCE((SELECT MAX(id) FROM pages), 0)
+         ) AS id`,
+      )
+      .get() as { id: number };
+    const { changes } = this._db.query("UPDATE sqlite_sequence SET seq = ? WHERE name = 'urls'").run(id);
+    if (changes === 0) this._db.query("INSERT INTO sqlite_sequence (name, seq) VALUES ('urls', ?)").run(id);
+    return id;
+  }
+
+  private _putPacked(page: OpenPage): void {
+    this._db
+      .query(
+        `INSERT INTO pages (id, url_key, first_seen, last_seen, data) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET last_seen = excluded.last_seen, data = excluded.data`,
+      )
+      .run(page.id, keyBytes(page.url_norm), page.first_seen, page.last_seen, packPage(page, this._dictionary));
+  }
+
+  private _isPlain(urlNorm: string): boolean {
+    return this._db.query("SELECT 1 FROM urls WHERE url_norm = ?").get(urlNorm) !== null;
+  }
+
+  add(row: SavedPage, firstSeen: number, lastSeen: number): number | null {
+    if (this._isPlain(row.url_norm)) return null;
+    const page = newPage(this._nextId(), row, firstSeen, lastSeen);
+    this._putPacked(page);
+    return page.id;
+  }
+
+  settle(row: IndexRow, now: number): { page: OpenPage; before: OpenPage | null } | null {
+    const before = this._find(row.url_norm);
+    if (before ? this.joinTwin(before) : this._isPlain(row.url_norm)) return null;
+    if (before && !changesPage(before, row, now)) return { page: before, before };
+    const page = before ? refreshPage(before, row, now) : newPage(this._nextId(), row, now, now);
+    this._putPacked(page);
+    return { page, before };
   }
 
   unchanged(row: IndexRow, now: number): OpenPage | null {

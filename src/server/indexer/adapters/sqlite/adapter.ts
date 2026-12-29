@@ -15,10 +15,9 @@ import {
   EXACT_SQL,
   EXPORT_PAGES_SQL,
 } from "./statements";
-import { PACK_FROM } from "../../pages/job";
 import { PageScans, type ScanRequest } from "../../pages/scan";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
-import { isHalfMoved, PageShelf, sqliteShelf } from "./page-store";
+import { canPack, holdsPages, isHalfMoved, PageShelf, sqliteShelf } from "./page-store";
 import { createRowImporter, urlParams } from "./import-rows";
 
 import { dropHits, runSqlitePrune } from "./prune";
@@ -143,7 +142,7 @@ export class SqliteAdapter implements IndexerAdapter {
     this._holds.checkpoint(type);
   }
 
-  async writeBatch(type: string, rows: IndexRow[], now: number, window: number): Promise<void> {
+  async writeBatch(type: string, rows: IndexRow[], now: number, window: number, isPacking = false): Promise<void> {
     this._holds.dropStale();
     const db = this._db(type);
     const upsertUrl = this._stmt(this._upsertUrlStmts, type, UPSERT_URL);
@@ -151,9 +150,12 @@ export class SqliteAdapter implements IndexerAdapter {
     const tx = db.transaction((batch: IndexRow[]) => {
       const words = new FreshWords(db);
       const packed = new PageShelf(db);
+      const packs = isPacking && canPack(db);
+      if (packs) packed.learn(batch);
       for (const row of batch) {
-        const still = packed.unchanged(row, now);
-        const before = still ?? words.known(row.url_norm);
+        const settled = packs ? packed.settle(row, now) : null;
+        const still = settled ? settled.page : packed.unchanged(row, now);
+        const before = settled ? settled.before : (still ?? words.known(row.url_norm));
         const urlIdRow = still ?? (upsertUrl!.get(urlParams(row, now, now)) as PageText);
         words.save(urlIdRow, before);
         upsertHit!.run({
@@ -173,9 +175,9 @@ export class SqliteAdapter implements IndexerAdapter {
     tx.immediate(rows);
   }
 
-  async importRows(type: string, rows: ExportRow[]): Promise<{ urls: number; hits: number }> {
+  async importRows(type: string, rows: ExportRow[], isPacking = false): Promise<{ urls: number; hits: number }> {
     const db = this._db(type);
-    const bringIn = createRowImporter(db, true);
+    const bringIn = createRowImporter(db, true, isPacking && canPack(db) && holdsPages(db));
     return db
       .transaction(() => {
         const added = bringIn(rows, type);
@@ -272,7 +274,7 @@ export class SqliteAdapter implements IndexerAdapter {
     const { due } = db
       .query(
         isPacking
-          ? `SELECT ready AND (SELECT COUNT(*) FROM (SELECT 1 FROM urls LIMIT ${PACK_FROM})) >= ${PACK_FROM} AS due
+          ? `SELECT ready AND EXISTS (SELECT 1 FROM urls) AS due
              FROM word_state WHERE id = 1`
           : "SELECT EXISTS (SELECT 1 FROM pages) AS due",
       )

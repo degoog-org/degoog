@@ -2,9 +2,10 @@ import { statfsSync, statSync } from "fs";
 import { dirname } from "path";
 import { logger } from "../../../utils/logger";
 import type { PageMover } from "../../pages/job";
-import { makeDictionary, newDictionaryId, packPage, type Dictionary, type SavedPage } from "../../pages/pack";
+import { isFullDictionary, makeDictionary, packPage, type Dictionary, type SavedPage } from "../../pages/pack";
 import { FTS_TRIGGERS_DDL } from "./schema";
-import { isHalfMoved, keyBytes, PageShelf, sqliteShelf, type OpenPage, type PackedRow } from "./page-store";
+import type { OpenPage } from "../../pages/touch";
+import { bestDictionary, isHalfMoved, keyBytes, PageShelf, saveDictionary, sqliteShelf, type PackedRow } from "./page-store";
 import { SqliteWarehouse } from "./word-warehouse";
 
 const SAMPLE_PAGES = 400;
@@ -31,14 +32,9 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
   }
 
   private _loadDictionary(): void {
-    const read = this._db.query("SELECT id, bytes FROM page_dictionaries ORDER BY id DESC LIMIT 1");
-    if (!read.get()) {
-      const bytes = makeDictionary(this._sample());
-      if (bytes.length > 0) {
-        this._db.query("INSERT INTO page_dictionaries (id, bytes) VALUES (?, ?)").run(newDictionaryId(), bytes);
-      }
-    }
-    this._dictionary = read.get() as Dictionary | null;
+    const best = bestDictionary(this._db);
+    const bytes = isFullDictionary(best?.bytes) ? new Uint8Array() : makeDictionary(this._sample());
+    this._dictionary = bytes.length > (best?.bytes.length ?? 0) ? saveDictionary(this._db, bytes) : best;
   }
 
   private _count(table: "urls" | "pages"): number {

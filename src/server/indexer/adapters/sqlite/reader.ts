@@ -14,6 +14,7 @@ import {
   TYPE_COUNTS_SQL,
 } from "./statements";
 import { holdsText, type ScanRequest } from "../../pages/scan";
+import { findEmbedded, type PackedPages } from "../../pages/embedded";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { sqliteShelf } from "./page-store";
 import { SqliteWordStore } from "./word-store";
@@ -85,6 +86,27 @@ export class SqliteReader {
     return found;
   }
 
+  private _packedPages(): PackedPages {
+    return {
+      newest: async (before, limit) =>
+        this._db.query("SELECT id, data AS packed FROM pages WHERE id < ? ORDER BY id DESC LIMIT ?").all(before, limit) as {
+          id: number;
+          packed: Uint8Array;
+        }[],
+      withOtherQuery: async (ids, type, query) =>
+        new Set(
+          (
+            this._db
+              .query(
+                `SELECT DISTINCT url_id FROM query_hits
+                 WHERE url_id IN (SELECT value FROM json_each(?)) AND engine_type = ? AND query_norm != ?`,
+              )
+              .values(JSON.stringify(ids), type, query) as [number][]
+          ).map(([id]) => id),
+        ),
+    };
+  }
+
   private _hits(needle: string, ids: number[], limit: number, offset: number): IndexerHitRow[] {
     const page = { $limit: limit, $offset: offset };
     const rows = needle
@@ -125,8 +147,11 @@ export class SqliteReader {
     }
     const { needles } = request;
     if (needles.length === 0) return [];
-    return this._db
+    const end = limit + offset;
+    const plain = this._db
       .query(substringSql(needles.length))
-      .all(SUBSTRING_SCAN_WINDOW, ...needles.flatMap((n) => [n, n]), type, query, limit, offset) as UrlRow[];
+      .all(SUBSTRING_SCAN_WINDOW, ...needles.flatMap((n) => [n, n]), type, query, end, 0) as UrlRow[];
+    const packed = await findEmbedded(this._packedPages(), this._shelf, { type, query, needles, limit: end - plain.length });
+    return [...plain, ...packed].slice(offset, end);
   }
 }

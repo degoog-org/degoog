@@ -1,8 +1,10 @@
 import type { TransactionSql } from "postgres";
 import type { PageMover } from "../../pages/job";
-import { makeDictionary, newDictionaryId, packPage, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
+import { isFullDictionary, makeDictionary, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
 import { ensureFoldColumn, ensureFoldIndex, ensureSearchIndex, foldIndexName, searchIndexName, isBuildingIndex } from "./maintenance";
-import { insertPlain, mergeTwins, openPages, type OpenPage, type PackedRow } from "./page-thaw";
+import type { OpenPage } from "../../pages/touch";
+import { bestDictionary, insertPacked, saveDictionary } from "./page-save";
+import { insertPlain, mergeTwins, openPages, type PackedRow } from "./page-thaw";
 import { PgWarehouse } from "./word-warehouse";
 
 const SAMPLE_PAGES = 400;
@@ -34,19 +36,10 @@ export class PgPageMover extends PgWarehouse implements PageMover {
   }
 
   private async _loadDictionary(): Promise<void> {
-    const sql = this._sql;
-    const read = () => sql<Dictionary[]>`
-      SELECT id, bytes FROM ${sql(this._schema)}.page_dictionaries ORDER BY id DESC LIMIT 1
-    `;
-    if ((await read()).length === 0) {
-      const bytes = makeDictionary(await this._sample());
-      if (bytes.length > 0) {
-        await sql`
-          INSERT INTO ${sql(this._schema)}.page_dictionaries (id, bytes) VALUES (${newDictionaryId()}, ${Buffer.from(bytes)})
-        `;
-      }
-    }
-    this._dictionary = (await read())[0] ?? null;
+    const best = await bestDictionary(this._sql, this._schema);
+    const bytes = isFullDictionary(best?.bytes) ? new Uint8Array() : makeDictionary(await this._sample());
+    this._dictionary =
+      bytes.length > (best?.bytes.length ?? 0) ? await saveDictionary(this._sql, this._schema, bytes) : best;
   }
 
   private async _briefly(change: (tx: TransactionSql) => Promise<void>): Promise<void> {
@@ -127,15 +120,7 @@ export class PgPageMover extends PgWarehouse implements PageMover {
     if (rows.length === 0) return [];
     if (await this._joinTwins(tx, rows.map((r) => r.url_norm))) rows = await read();
     const ids = rows.map((r) => Number(r.id));
-    await tx`
-      INSERT INTO ${tx(this._schema)}.pages (id, url_key, first_seen, last_seen, data)
-      SELECT id, key::uuid, first_seen, last_seen, decode(data, 'hex')
-      FROM unnest(
-        ${ids}::bigint[], ${rows.map((r) => urlKey(r.url_norm))}::text[],
-        ${rows.map((r) => Number(r.first_seen))}::bigint[], ${rows.map((r) => Number(r.last_seen))}::bigint[],
-        ${rows.map((r) => packPage(r, this._dictionary).toString("hex"))}::text[]
-      ) AS f(id, key, first_seen, last_seen, data)
-    `;
+    await insertPacked(tx, this._schema, rows, this._dictionary);
     await tx`DELETE FROM ${tx(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])`;
     return ids;
   }

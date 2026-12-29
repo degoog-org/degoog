@@ -5,6 +5,8 @@ import { useIndexerDir } from "../helpers/indexer-env";
 
 const SHARED = useIndexerDir("degoog-indexer-tests-");
 
+import { keyBytes } from "../../src/server/indexer/adapters/sqlite/page-store";
+import { normalizeUrl } from "../../src/server/search/url-normalize";
 import { clearAll } from "../../src/server/indexer/store/admin";
 import { countHits, deleteHits, listHits } from "../../src/server/indexer/store/hits";
 import { dateRangeOf } from "../../src/server/indexer/shared/date-range";
@@ -40,10 +42,10 @@ const readHit = (type: string, urlPart: string): RawHit | null => {
       .prepare(
         `SELECT h.sources_json, h.filters_json, h.meta_json,
                 h.pos_sum, h.hit_count, h.best_position
-         FROM query_hits h JOIN urls u ON u.id = h.url_id
-         WHERE u.url LIKE ?`,
+         FROM query_hits h LEFT JOIN urls u ON u.id = h.url_id LEFT JOIN pages p ON p.id = h.url_id
+         WHERE u.url LIKE ? OR p.url_key = ?`,
       )
-      .get(`%${urlPart}%`) as RawHit | null;
+      .get(`%${urlPart}%`, keyBytes(normalizeUrl(`https://${urlPart}/page-1`))) as RawHit | null;
   } finally {
     db.close();
   }

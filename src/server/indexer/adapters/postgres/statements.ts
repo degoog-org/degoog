@@ -3,8 +3,9 @@ import type { TransactionSql } from "postgres";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import type { ExportRow, UrlRow } from "../../types/adapter";
 import type { IndexRow } from "../../recorders/default";
-import { foldSource, thawChanged } from "./page-thaw";
-import { SEEN_AGAIN_MS } from "../../pages/touch";
+import { foldSource, packedPages, thawChanged } from "./page-thaw";
+import { canPack, learnFrom, nextIds, rewritePacked } from "./page-save";
+import { changesPage, newPage, refreshPage, SEEN_AGAIN_MS, type OpenPage } from "../../pages/touch";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { entriesOf, type WordEntry } from "../../words/page-words";
 import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike } from "../../shared/terms";
@@ -64,17 +65,29 @@ export const writePgRows = async (
   now: number,
   window: number,
   withFold = false,
+  isPacking = false,
 ): Promise<void> => {
+  const packs = isPacking && (await canPack(tx, schema));
   const [state] = await tx<{ generation: string; typical_length: number }[]>`
     SELECT generation, typical_length FROM ${tx(schema)}.word_state WHERE id = 1 FOR SHARE
   `;
-  const packed = await thawChanged(tx, schema, rows, now, withFold);
+  const packed = packs ? await packedPages(tx, schema, rows, withFold) : await thawChanged(tx, schema, rows, now, withFold);
   const known = await _knownUrls(tx, schema, rows);
   const learnsDate = tx`(urls.extras_json LIKE '{"%'
     AND strpos(urls.extras_json, '"publishedAt":') = 0
     AND EXCLUDED.extras_json ~ ${PUBLISHED_AT})`;
   const entries: WordEntry[] = [];
+  const dictionary = packs ? await learnFrom(tx, schema, rows) : null;
+  const unseen = new Set(packs ? rows.map((r) => r.url_norm).filter((n) => !packed.has(n) && !known.has(n)) : []);
+  const ids = await nextIds(tx, schema, unseen.size);
+  const rewritten = new Map<string, OpenPage>();
   for (const row of rows) {
+    const earlierPage = packed.get(row.url_norm);
+    if (packs && !known.has(row.url_norm) && (!earlierPage || changesPage(earlierPage, row, now))) {
+      const page = earlierPage ? refreshPage(earlierPage, row, now) : newPage(ids.pop()!, row, now, now);
+      packed.set(row.url_norm, page);
+      rewritten.set(row.url_norm, page);
+    }
     const still = packed.get(row.url_norm);
     const [saved] = still ? [] : await tx<SavedUrl[]>`
       INSERT INTO ${tx(schema)}.urls (
@@ -110,10 +123,10 @@ export const writePgRows = async (
         OR ${learnsDate}
       RETURNING id, title, snippet, url
     `;
-    const earlier = still ?? known.get(row.url_norm);
+    const earlier = packs && still ? earlierPage : still ?? known.get(row.url_norm);
     const urlRow = saved
       ? { ...saved, id: Number(saved.id) }
-      : (earlier ?? (await _findUrl(tx, schema, row.url_norm)));
+      : (still ?? earlier ?? (await _findUrl(tx, schema, row.url_norm)));
     const before = earlier?.id === urlRow.id ? earlier : undefined;
     if (!before || before.title !== urlRow.title || before.snippet !== urlRow.snippet) {
       entries.push(...entriesOf(urlRow, state.typical_length, before));
@@ -162,6 +175,7 @@ export const writePgRows = async (
         meta_json = COALESCE(query_hits.meta_json, EXCLUDED.meta_json)
     `;
   }
+  await rewritePacked(tx, schema, [...rewritten.values()], dictionary);
   await _saveFresh(tx, schema, entries, state.generation);
 };
 

@@ -10,13 +10,14 @@ import { clearTypeCache } from "../../extensions/engines/search-types";
 
 const FLUSH_INTERVAL_MS = 3_000;
 const PRUNE_INTERVAL_MS = 5 * 60_000;
-const WORD_INTERVAL_MS = 60_000;
+const UPKEEP_CHECK_MS = 60_000;
+const ROWS_PER_WRITE = 100;
 
 const _pending = new Map<string, IndexRow[]>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
-let _wordTimer: ReturnType<typeof setInterval> | null = null;
+let _upkeepCheckedAt = 0;
 let _starting: Promise<void> | null = null;
 
 export const MAX_PENDING_PER_TYPE = 10_000;
@@ -64,15 +65,28 @@ const _requeue = (type: string, rows: IndexRow[]): number => {
   return kept.length;
 };
 
+export const startUpkeep = (): void => {
+  if (!_flushTimer) return;
+  _upkeepCheckedAt = Date.now();
+  void wordPass();
+};
+
 const flushType = (type: string, rows: IndexRow[]): Promise<void> =>
   mutexFor(type)(async () => {
+    let written = 0;
     try {
-      const cfg = await getIndexerConfig();
+      const { rankingWindow, isCompressed } = await getIndexerConfig();
       const isNewType = !discoverTypes().includes(safeSlug(type));
-      await getAdapter().writeBatch(type, rows, Date.now(), cfg.rankingWindow);
+      const now = Date.now();
+      while (written < rows.length) {
+        const group = rows.slice(written, written + ROWS_PER_WRITE);
+        await getAdapter().writeBatch(type, group, now, rankingWindow, isCompressed);
+        written += group.length;
+        await Bun.sleep(0);
+      }
       if (isNewType) clearTypeCache();
     } catch (err) {
-      const kept = _requeue(type, rows);
+      const kept = _requeue(type, rows.slice(written));
       logger.warn(
         "indexer",
         `flush failed for type=${type}, ${kept} rows held for the next flush`,
@@ -91,6 +105,7 @@ export const flushQueue = async (): Promise<void> => {
       rows.length > 0 ? flushType(type, rows) : Promise.resolve(),
     ),
   );
+  if (Date.now() - _upkeepCheckedAt >= UPKEEP_CHECK_MS) startUpkeep();
 };
 
 export const prunePass = async (): Promise<void> => {
@@ -116,7 +131,7 @@ const _boot = async (): Promise<void> => {
     await bootAdapter();
     _flushTimer = setInterval(() => void flushQueue(), FLUSH_INTERVAL_MS);
     _pruneTimer = setInterval(() => void prunePass(), PRUNE_INTERVAL_MS);
-    _wordTimer = setInterval(() => void wordPass(), WORD_INTERVAL_MS);
+    startUpkeep();
   } finally {
     _starting = null;
   }
@@ -137,10 +152,6 @@ export const stopQueue = async (): Promise<void> => {
   if (_pruneTimer) {
     clearInterval(_pruneTimer);
     _pruneTimer = null;
-  }
-  if (_wordTimer) {
-    clearInterval(_wordTimer);
-    _wordTimer = null;
   }
   await stopWordUpkeep();
   await flushQueue();
