@@ -54,6 +54,15 @@ describe("search", () => {
       expect(twice.map((r) => r.score)).toEqual(once.map((r) => r.score));
     });
 
+    test("keeps a page's trailing slash and still merges the copy without one", () => {
+      const out = scoreResults([
+        { results: [result("https://a.com/docs/", "E1")] },
+        { results: [result("https://a.com/docs", "E2")] },
+      ]);
+      expect(out.map((r) => r.url)).toEqual(["https://a.com/docs/"]);
+      expect(out[0].sources).toEqual(["E1", "E2"]);
+    });
+
     test("higher multiplier pushes engine results up", () => {
       const out = scoreResults([
         { results: [result("https://low.com", "E1")], multiplier: 1 },

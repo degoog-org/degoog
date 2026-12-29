@@ -100,7 +100,7 @@ router.get("/", async (c) => {
       302,
     );
   }
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   const html = _injectIntoHead(
     await _buildHomePage(locale),
     _buildAuthScript(await gandalfAtTheGate(c)),
@@ -163,7 +163,7 @@ const _buildSettingsGatePage = async (locale?: string): Promise<string> => {
 };
 
 router.get("/search", async (c) => {
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   const override = await getThemeHtml("search");
   const authenticated = await gandalfAtTheGate(c);
   const actionsScript = await _buildResultActionsScript(authenticated);
@@ -189,7 +189,7 @@ router.get("/settings/", (c) =>
   c.redirect(`${BASE_URL || BASE_PATH}/settings`, 301),
 );
 router.get("/settings", async (c) => {
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   if (isPublicInstance() || ADMIN_PATH !== "settings")
     return c.html(await buildPage("settings-public.html", locale));
   if (await shouldServeSettingsGate(c)) {
@@ -205,7 +205,7 @@ router.get("/settings/:tab", async (c) => {
   if (!(SETTINGS_TABS as readonly string[]).includes(tab)) {
     return c.redirect(`${BASE_URL || BASE_PATH}/settings`, 302);
   }
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   if (await shouldServeSettingsGate(c)) {
     return c.html(await _buildSettingsGatePage(locale));
   }
@@ -222,7 +222,7 @@ for (const ap of _adminPaths) {
   router.get(`/${ap}`, async (c) => {
     if (isPublicInstance() && !isPasswordRequired())
       return c.notFound();
-    const locale = getLocale(c);
+    const locale = await getLocale(c);
     if (await shouldServeSettingsGate(c)) {
       return c.html(await _buildSettingsGatePage(locale));
     }
@@ -236,7 +236,7 @@ for (const ap of _adminPaths) {
     if (!(SETTINGS_TABS as readonly string[]).includes(tab)) {
       return c.redirect(`${BASE_URL || BASE_PATH}/${ap}`, 302);
     }
-    const locale = getLocale(c);
+    const locale = await getLocale(c);
     if (await shouldServeSettingsGate(c)) {
       return c.html(await _buildSettingsGatePage(locale));
     }
@@ -294,7 +294,7 @@ const renderTakeoverResults = (): string =>
   ).join("\n");
 
 router.get("/robots-takeover", async (c) => {
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   const override = await getThemeHtml("robots-takeover");
   const raw =
     override ??

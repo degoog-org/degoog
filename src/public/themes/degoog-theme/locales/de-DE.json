@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "Etwa {count} Ergebnisse (Streaming…)",
+      "connection-lost": "Etwa {count} Ergebnisse (Verbindung unterbrochen)",
       "done": "Etwa {count} Ergebnisse ({time} Sekunden)",
       "page": "Etwa {count} Ergebnisse – Seite {page}",
       "searching": "Suche…",

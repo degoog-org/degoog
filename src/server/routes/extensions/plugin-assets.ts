@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { etag, RETAINED_304_HEADERS } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import { getActiveTheme } from "../../extensions/themes/registry";
 import {
@@ -11,7 +12,7 @@ import {
   getPluginNamespace,
   pluginAssetPath,
 } from "../../utils/extension-support/plugin-assets";
-import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
+import { rewritePluginPaths, rewriteThemeCss } from "../../utils/extension-support/extension-id";
 import { assetCacheControl, scriptVersion } from "../../utils/net/asset-version";
 import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
@@ -34,9 +35,11 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+const revalidated = etag({ retainedHeaders: [...RETAINED_304_HEADERS, CSP_HEADER] });
+
 const router = new Hono();
 
-router.get("/plugins/:folder/*", async (c) => {
+router.get("/plugins/:folder/*", revalidated, async (c) => {
   const folder = c.req.param("folder");
   const rest = routeSuffix(c.req.path, `/plugins/${folder}`).replace(/^\//, "");
   if (!rest || rest.includes("..") || rest.startsWith("index.")) {
@@ -115,7 +118,7 @@ router.get("/themes/:folder/*", async (c) => {
     return c.body(scoped);
   }
   if (ext === ".css") {
-    return c.body(rewriteThemePaths(new TextDecoder().decode(bytes), folder));
+    return c.body(rewriteThemeCss(new TextDecoder().decode(bytes), folder));
   }
   return c.body(bytes);
 });

@@ -2,7 +2,8 @@ import { asBoolean } from "./plugin-settings";
 import {
   acknowledgeServerSettingsRecovery,
   getInstanceSettings,
-  setInstanceSettings,
+  restoreInstanceSettings,
+  updateInstanceSettings,
   type ServerSettingValue,
 } from "./server-settings";
 import { SETTINGS_SCHEMA, coerceSetting } from "./settings-schema";
@@ -151,10 +152,11 @@ const _persistListFields = async (
 
 const _rollback = async (
   scalars: Record<string, ServerSettingValue>,
+  changed: readonly string[],
   lists: Record<string, string>,
 ): Promise<void> => {
   try {
-    await setInstanceSettings(scalars);
+    await restoreInstanceSettings(changed, scalars);
   } catch (err) {
     logger.error("settings", "could not roll back the settings file", err);
   }
@@ -172,18 +174,19 @@ type AfterBatch = () => Promise<void>;
 export const applySettingsBatch = async (
   body: Record<string, string>,
   after?: AfterBatch,
+  afterKeys: readonly string[] = [],
 ): Promise<SettingsSaveResult> => {
   const { updates, existing } = await settingsLock(async () => {
     const before = await getInstanceSettings();
     const lists = await _listSnapshot(body);
     const next = _schemaUpdates(body);
     try {
-      await setInstanceSettings({ ...before, ...next });
+      await updateInstanceSettings(next);
       await _persistListFields(body);
       if (after) await after();
     } catch (err) {
       logger.error("settings", "settings write failed, rolling back", err);
-      await _rollback(before, lists);
+      await _rollback(before, [...Object.keys(next), ...afterKeys], lists);
       throw err;
     }
     return { updates: next, existing: before };

@@ -34,6 +34,12 @@ describe("keepPlacedOrder", () => {
     expect(urls(keepPlacedOrder([result("gone")], [result("b")]))).toEqual(["gone", "b"]);
   });
 
+  test("a later copy without the trailing slash does not become a second card", () => {
+    const placed = [result("https://a.test/x/")];
+    const batch = [result("https://a.test/x"), result("https://a.test/y")];
+    expect(urls(keepPlacedOrder(placed, batch))).toEqual(["https://a.test/x", "https://a.test/y"]);
+  });
+
   test("ranks everything by the batch when nothing has been placed", () => {
     const batch = [result("c"), result("a")];
     expect(urls(keepPlacedOrder([], batch))).toEqual(["c", "a"]);

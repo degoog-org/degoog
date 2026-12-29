@@ -57,7 +57,7 @@ describe("nojs is mounted on the global router", () => {
     const globalRouter = (await import("../../src/server/routes")).default;
     const app = new Hono();
     app.route("/", globalRouter);
-    app.notFound(async (c) => c.html(await build404(getLocale(c)), 404));
+    app.notFound(async (c) => c.html(await build404(await getLocale(c)), 404));
 
     const off = await app.request("http://localhost/nojs");
     const nowhere = await app.request("http://localhost/purple-elephant");

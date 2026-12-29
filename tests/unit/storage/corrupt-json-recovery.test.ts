@@ -147,6 +147,99 @@ describe("a corrupt server-settings.json fails closed", () => {
     expect((await mod.getInstanceSettings()).rateLimitEnabled).toBe(true);
   });
 
+  test("any admin save lifts the hold, the language included", async () => {
+    await writeFile(join(dir, "server-settings.json"), CORRUPT, "utf-8");
+    const mod = await import("../../../src/server/utils/settings/server-settings");
+    const { applySettingsBatch } = await import("../../../src/server/utils/settings/settings-write");
+    mod.clearServerSettingsCache();
+    expect(await guardStatus()).toBe(401);
+
+    await applySettingsBatch({ instanceLanguage: "it" });
+    expect((await mod.getInstanceSettings()).instanceLanguage).toBe("it");
+    expect(await guardStatus()).toBe(200);
+  });
+
+  test("a failed batch only puts back the keys it touched", async () => {
+    const path = join(dir, "server-settings.json");
+    const mod = await import("../../../src/server/utils/settings/server-settings");
+    const { applySettingsBatch } = await import("../../../src/server/utils/settings/settings-write");
+    mod.clearServerSettingsCache();
+    await mod.updateInstanceSettings({ instanceLanguage: "de-DE" });
+
+    const batch = applySettingsBatch({ instanceLanguage: "it", faviconShape: "circle" }, async () => {
+      await mod.updateInstanceSettings({ engineTabsOrder: ["web"] });
+      const onDisk = JSON.parse(await readFile(path, "utf-8"));
+      onDisk.settings.fromAnotherReplica = "saved";
+      await writeFile(path, JSON.stringify(onDisk), "utf-8");
+      throw new Error("the list did not write");
+    }, ["engineTabsOrder"]);
+
+    await expect(batch).rejects.toThrow("the list did not write");
+    expect((await mod.getInstanceSettings())).toEqual({
+      instanceLanguage: "de-DE",
+      fromAnotherReplica: "saved",
+    });
+  });
+
+  test.each([CORRUPT, "null"])(
+    "a write onto a file that broke after boot (%s) keeps its bytes and the policy in memory",
+    async (body) => {
+      const path = join(dir, "server-settings.json");
+      const mod = await import("../../../src/server/utils/settings/server-settings");
+      mod.clearServerSettingsCache();
+      await mod.updateInstanceSettings({ apiKeySearchEnabled: true });
+      await mod.readServerSettings();
+      await writeFile(path, body, "utf-8");
+
+      await mod.updateInstanceSettings({ instanceLanguage: "it" });
+
+      const kept = await quarantined("server-settings.json");
+      expect(kept).toHaveLength(1);
+      expect(await readFile(join(dir, kept[0]), "utf-8")).toBe(body);
+      mod.clearServerSettingsCache();
+      expect(await mod.getInstanceSettings()).toEqual({
+        apiKeySearchEnabled: true,
+        instanceLanguage: "it",
+      });
+      expect(await mod.didServerSettingsLoadFail()).toBe(true);
+    },
+  );
+
+  test.each([
+    ["a recovery file", { wizard: false, instanceId: "fresh", settings: {}, corruptRecoveredAt: "2026-01-01" }, true],
+    ["a file with no settings", {}, false],
+  ] as const)("a warm replica keeps its settings when another one leaves %s", async (_name, onDisk, held) => {
+    const mod = await import("../../../src/server/utils/settings/server-settings");
+    mod.clearServerSettingsCache();
+    await mod.updateInstanceSettings({ apiKeySearchEnabled: true });
+    const { instanceId } = await mod.readServerSettings();
+    await writeFile(join(dir, "server-settings.json"), JSON.stringify(onDisk), "utf-8");
+
+    await mod.updateInstanceSettings({ instanceLanguage: "it" });
+
+    mod.clearServerSettingsCache();
+    const stored = await mod.readServerSettings();
+    expect(stored.instanceId).toBe(instanceId);
+    expect(stored.settings).toEqual({ apiKeySearchEnabled: true, instanceLanguage: "it" });
+    expect(await mod.didServerSettingsLoadFail()).toBe(held);
+  });
+
+  test("a held replica keeps its settings when another one resets the file again", async () => {
+    const path = join(dir, "server-settings.json");
+    const mod = await import("../../../src/server/utils/settings/server-settings");
+    const held = { wizard: false, instanceId: "mine", settings: { apiKeySearchEnabled: true }, corruptRecoveredAt: "2026-01-01" };
+    await writeFile(path, JSON.stringify(held), "utf-8");
+    mod.clearServerSettingsCache();
+    await mod.readServerSettings();
+    await writeFile(path, JSON.stringify({ wizard: false, instanceId: "fresh", settings: {}, corruptRecoveredAt: "2026-01-02" }), "utf-8");
+
+    await mod.updateInstanceSettings({ instanceLanguage: "it" });
+
+    const stored = await mod.readServerSettings();
+    expect(stored.instanceId).toBe("mine");
+    expect(stored.settings).toEqual({ apiKeySearchEnabled: true, instanceLanguage: "it" });
+  });
+
   test("a first boot with no file at all is not treated as corrupt", async () => {
     const mod = await import("../../../src/server/utils/settings/server-settings");
     mod.clearServerSettingsCache();

@@ -4,7 +4,7 @@ import { SYNC_KEYS, isValidSyncValue } from "../../../shared/settings/sync";
 
 export type SyncedDefaults = Record<string, unknown>;
 
-const DEFAULTS_KEY = "syncedDefaults";
+export const DEFAULTS_KEY = "syncedDefaults";
 
 const _whitelist = (raw: SyncedDefaults): SyncedDefaults => {
   const out: SyncedDefaults = {};

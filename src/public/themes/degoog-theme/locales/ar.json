@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "نحو {count} من النتائج (بث مباشر...)",
+      "connection-lost": "نحو {count} من النتائج (انقطع الاتصال)",
       "done": "نحو {count} من النتائج ({time} ثانية)",
       "page": "نحو {count} من النتائج - الصفحة {page}",
       "searching": "جارٍ البحث...",

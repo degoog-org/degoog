@@ -28,7 +28,8 @@
     },
     "appearance": {
       "heading": "Appearance",
-      "theme-label": "Theme"
+      "theme-label": "Theme",
+      "language-desc": "Only for this browser. The page reloads when you pick one."
     },
     "theme": {
       "system": "System default",
@@ -399,6 +400,11 @@
       "compat-desc": "Run engines written for other search aggregators.",
       "4get-enable": "4get compatibility layer",
       "4get-enable-desc": "Run 4get scrapers as engines. Needs PHP 8.1+ on the server.",
+      "instance-language-heading": "Language",
+      "instance-language-desc": "The language this instance speaks until a visitor picks their own.",
+      "instance-language-label": "Interface language",
+      "instance-language-reload": "Automatic uses DEGOOG_I18N when it is set, otherwise each visitor's browser. Reload the page to see the change. The percentage is how much is translated, the rest shows in English.",
+      "instance-language-browser": "Automatic",
       "engine-origins-label": "Engine badges",
       "engine-origins-desc": "Default icon next to each engine in the results sidebar. Visitors can pick their own.",
       "engine-origins-favicon": "Engine favicons",

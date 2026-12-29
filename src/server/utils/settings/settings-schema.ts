@@ -6,6 +6,10 @@ import {
   DEFAULT_FAVICON_SHAPE,
   FAVICON_SHAPE_VALUES,
 } from "../../../shared/favicon-shapes";
+import {
+  BROWSER_LANGUAGE,
+  INSTANCE_LANGUAGE_VALUES,
+} from "../../../shared/settings/instance-language";
 import { asBoolean, asString, type SettingValue } from "./plugin-settings";
 
 type SettingKind = "string" | "boolean" | "number" | "lines";
@@ -92,6 +96,7 @@ export const SETTINGS_SCHEMA = {
   engineOriginDisplay:          { kind: "string",  default: DEFAULT_ENGINE_ORIGIN_DISPLAY, values: ENGINE_ORIGIN_DISPLAY_VALUES },
   faviconShape:                 { kind: "string",  default: DEFAULT_FAVICON_SHAPE, values: FAVICON_SHAPE_VALUES },
   logosEnabled:                 { kind: "boolean", default: true },
+  instanceLanguage:             { kind: "string",  default: BROWSER_LANGUAGE, values: INSTANCE_LANGUAGE_VALUES },
 } satisfies Record<string, SettingDef>;
 
 export type SettingKey = keyof typeof SETTINGS_SCHEMA;

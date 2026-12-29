@@ -1,4 +1,5 @@
 import type { ScoredResult } from "../../../../shared/search-types";
+import { slashlessUrl } from "../../../utils/search/streaming/page-rows";
 
 export interface ColumnLoad {
   height: number;
@@ -29,10 +30,10 @@ export const keepPlacedOrder = (
   placed: readonly ScoredResult[],
   batch: readonly ScoredResult[],
 ): ScoredResult[] => {
-  const latest = new Map(batch.map((result) => [result.url, result]));
-  const placedUrls = new Set(placed.map((result) => result.url));
+  const latest = new Map(batch.map((result) => [slashlessUrl(result.url), result]));
+  const placedUrls = new Set(placed.map((result) => slashlessUrl(result.url)));
   return [
-    ...placed.map((result) => latest.get(result.url) ?? result),
-    ...batch.filter((result) => !placedUrls.has(result.url)),
+    ...placed.map((result) => latest.get(slashlessUrl(result.url)) ?? result),
+    ...batch.filter((result) => !placedUrls.has(slashlessUrl(result.url))),
   ];
 };

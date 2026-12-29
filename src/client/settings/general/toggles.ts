@@ -16,6 +16,7 @@ export const INSTANCE_DEFAULT_VALUE = "";
 export const FOLLOW_INSTANCE_ORIGIN = "follow-instance";
 export const REGION_HOST_ID = "region-select-host";
 export const REGION_SELECT_ID = "region-select";
+export const LANGUAGE_SELECT_ID = "language-select";
 
 export interface PrefCheck {
   id: string;

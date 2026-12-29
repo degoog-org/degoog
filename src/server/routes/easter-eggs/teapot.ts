@@ -46,7 +46,7 @@ const showTeapot = async (c: Context): Promise<Response> => {
     return refuseCoffee(null, wantsHtml(c) ? HTML_CONTENT_TYPE : MEDIA_TEA);
   }
   if (c.req.method === "GET" && wantsHtml(c)) {
-    const html = await buildTeapotPage(getLocale(c));
+    const html = await buildTeapotPage(await getLocale(c));
     return new Response(html, {
       status: 418,
       statusText: TEAPOT_STATUS_TEXT,
