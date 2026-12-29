@@ -112,6 +112,16 @@ describe("asset versions", () => {
     expect(await cacheControl(path)).toBe("no-cache");
   });
 
+  test("an unchanged plugin file is not sent twice", async () => {
+    const url = `http://localhost/plugins/${PLUGIN_ID}/script.js`;
+    const first = await pluginAssetsRouter.request(url);
+    const again = await pluginAssetsRouter.request(url, {
+      headers: { "If-None-Match": first.headers.get("ETag") ?? "" },
+    });
+    expect(first.status).toBe(200);
+    expect(again.status).toBe(304);
+  });
+
   test("a new plugin namespace stops the old version from being kept", async () => {
     const path = await pluginScriptUrl();
     lockinNameSpace(PLUGIN_ID, "slots/renamed");

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { etag } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import { getActiveTheme } from "../../extensions/themes/registry";
 import {
@@ -36,7 +37,7 @@ const MIME_TYPES: Record<string, string> = {
 
 const router = new Hono();
 
-router.get("/plugins/:folder/*", async (c) => {
+router.get("/plugins/:folder/*", etag(), async (c) => {
   const folder = c.req.param("folder");
   const rest = routeSuffix(c.req.path, `/plugins/${folder}`).replace(/^\//, "");
   if (!rest || rest.includes("..") || rest.startsWith("index.")) {
