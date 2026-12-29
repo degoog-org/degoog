@@ -1,6 +1,6 @@
 import type { ScoredResult } from "../../../../shared/search-types";
 
-export const dedupeKey = (url: string): string => {
+const _dedupeKey = (url: string): string => {
   try {
     const parsed = new URL(url);
     const host = parsed.host.toLowerCase().replace(/^www\./, "");
@@ -10,10 +10,12 @@ export const dedupeKey = (url: string): string => {
   }
 };
 
+export const slashlessUrl = (url: string): string => url.replace(/\/+$/, "");
+
 export const shownKeys = (results: ScoredResult[]): Set<string> =>
-  new Set(results.map((r) => dedupeKey(r.url)));
+  new Set(results.map((r) => _dedupeKey(r.url)));
 
 export const unseenRows = (
   results: ScoredResult[],
   shown: ReadonlySet<string>,
-): ScoredResult[] => results.filter((r) => !shown.has(dedupeKey(r.url)));
+): ScoredResult[] => results.filter((r) => !shown.has(_dedupeKey(r.url)));

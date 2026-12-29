@@ -3,7 +3,7 @@ import {
   type EngineTiming,
   type ScoredResult,
 } from "../../../../shared/search-types";
-import { dedupeKey } from "../streaming/page-rows";
+import { slashlessUrl } from "../streaming/page-rows";
 
 export type EngineTimingWithPage = EngineTiming & {
   failedPage?: number;
@@ -58,18 +58,19 @@ export const mergeScoredResults = (
 ): ScoredResult[] => {
   const merged = new Map<string, ScoredResult>();
   existing.forEach((result) => {
-    merged.set(dedupeKey(result.url), { ...result, sources: [...result.sources] });
+    merged.set(slashlessUrl(result.url), { ...result, sources: [...result.sources] });
   });
 
   incoming.forEach((result) => {
-    const prev = merged.get(dedupeKey(result.url));
+    const prev = merged.get(slashlessUrl(result.url));
     if (!prev) {
-      merged.set(dedupeKey(result.url), { ...result, sources: [...result.sources] });
+      merged.set(slashlessUrl(result.url), { ...result, sources: [...result.sources] });
       return;
     }
-    merged.set(dedupeKey(result.url), {
+    merged.set(slashlessUrl(result.url), {
       ...prev,
       ...result,
+      url: prev.url,
       score: Math.max(prev.score, result.score),
       ...(prev.visual || result.visual ? { visual: true } : {}),
       sources: Array.from(new Set([...prev.sources, ...result.sources])),

@@ -120,4 +120,23 @@ describe("engine stats", () => {
       },
     ]);
   });
+
+  test("a retried copy keeps the shown link's slash and stays apart from its http twin", () => {
+    const row = (url: string, source: string) => ({
+      title: url,
+      url,
+      snippet: "",
+      source,
+      score: 1,
+      sources: [source],
+    });
+    const merged = mergeScoredResults(
+      [row("https://example.com/docs/", "Google")],
+      [row("https://example.com/docs", "Bing"), row("http://example.com/docs", "Brave")],
+    );
+    expect(merged.map((r) => [r.url, r.sources])).toEqual([
+      ["https://example.com/docs/", ["Google", "Bing"]],
+      ["http://example.com/docs", ["Brave"]],
+    ]);
+  });
 });
