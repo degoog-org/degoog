@@ -98,11 +98,12 @@ const _attempt = async (
     _failedAt.delete(name);
     if (!report) return false;
     wipeStatsCache();
+    const isCut = "isCut" in report && report.isCut;
     logger.info(
       "indexer",
-      `upkeep for type=${type}: ${report.task} of ${report.pages} pages took ${report.seconds.toFixed(1)}s`,
+      `upkeep for type=${type}: ${report.task} of ${report.pages} pages ${isCut ? "stopped halfway after" : "took"} ${report.seconds.toFixed(1)}s`,
     );
-    return "isCut" in report && report.isCut;
+    return isCut;
   } catch (err) {
     if (_stopping) return false;
     _failedAt.set(name, Date.now());
