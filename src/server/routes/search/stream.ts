@@ -25,6 +25,7 @@ import type {
 } from "../../../shared/streams/search-stream";
 import { hasSearchInput, INVALID_IMAGE, rejectsImage } from "../../search/search-image";
 import type { SearchBody, SearchImage, SearchParams } from "../../types/search";
+import { compressEvents } from "../../utils/net/compress-events";
 import { readObjectBody } from "../../utils/net/hono";
 import { publicBodyLimit } from "../_guards";
 import { agreedPageTotal } from "../../search/page-counter";
@@ -68,6 +69,7 @@ const _guard = async (c: Context): Promise<Response | null> =>
 router.get(
   "/api/search/stream",
   apiDoc({ access: "api-key", query: SEARCH_QUERY, response: "sse" }),
+  compressEvents,
   async (c) => {
     const blocked = await _guard(c);
     if (blocked) return blocked;
@@ -80,6 +82,7 @@ router.get(
 router.post(
   "/api/search/stream",
   apiDoc({ access: "api-key", body: SEARCH_BODY, response: "sse" }),
+  compressEvents,
   publicBodyLimit,
   async (c) => {
     const blocked = await _guard(c);
