@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "約 {count} 條結果（流式返回中...）",
+      "connection-lost": "約 {count} 條結果（連線已中斷）",
       "done": "約 {count} 條結果（{time} 秒）",
       "page": "約 {count} 條結果 - 第 {page} 頁",
       "searching": "搜尋中...",

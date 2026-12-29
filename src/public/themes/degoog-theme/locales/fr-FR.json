@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "Environ {count} résultats (streaming...)",
+      "connection-lost": "Environ {count} résultats (connexion perdue)",
       "done": "Environ {count} résultats ({time} secondes)",
       "page": "Environ {count} résultats - Page {page}",
       "searching": "Recherche...",

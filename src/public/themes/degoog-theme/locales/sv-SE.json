@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "Ungefär {count} resultat (strömmar...)",
+      "connection-lost": "Ungefär {count} resultat (anslutningen bröts)",
       "done": "Ungefär {count} resultat ({time} sekunder)",
       "page": "Ungefär {count} resultat - sida {page}",
       "searching": "Söker...",

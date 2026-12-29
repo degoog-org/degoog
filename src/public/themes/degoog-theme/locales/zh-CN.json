@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "约 {count} 条结果（流式返回中...）",
+      "connection-lost": "约 {count} 条结果（连接已断开）",
       "done": "约 {count} 条结果（{time} 秒）",
       "page": "约 {count} 条结果 - 第 {page} 页",
       "searching": "搜索中...",

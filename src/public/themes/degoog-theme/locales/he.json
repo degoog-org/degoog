@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "כ-{count} תוצאות (בסטרימינג...)",
+      "connection-lost": "כ-{count} תוצאות (החיבור נותק)",
       "done": "כ-{count} תוצאות ({time} שניות)",
       "page": "כ-{count} תוצאות - עמוד {page}",
       "searching": "מחפש...",
