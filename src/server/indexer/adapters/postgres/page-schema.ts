@@ -13,7 +13,7 @@ export const ensurePageTables = async (sql: PgSql, schema: string): Promise<void
   await sql.begin(async (tx) => {
     await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`degoog-page-tables:${schema}`}, 0))`;
     await tx`
-      CREATE TABLE IF NOT EXISTS ${tx(schema)}.page_dictionaries (id SMALLINT PRIMARY KEY, bytes BYTEA NOT NULL)
+      CREATE TABLE IF NOT EXISTS ${tx(schema)}.page_dictionaries (id BIGINT PRIMARY KEY, bytes BYTEA NOT NULL)
     `;
     await tx`
       CREATE TABLE IF NOT EXISTS ${tx(schema)}.pages (

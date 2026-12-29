@@ -11,6 +11,8 @@ export interface Dictionary {
 }
 
 const NO_DICTIONARY = 0;
+const ID_BYTES = 4;
+const MOST_IDS = 0xffffffff;
 const LEVEL = 6;
 const MOST_DICTIONARY_BYTES = 32_768;
 const DECODER = new TextDecoder();
@@ -59,18 +61,28 @@ export const makeDictionary = (sample: SavedPage[]): Uint8Array => {
   return Buffer.concat(parts);
 };
 
+export const newDictionaryId = (): number => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % MOST_IDS);
+
+const _header = (id: number): Buffer => {
+  const header = Buffer.alloc(ID_BYTES);
+  header.writeUInt32BE(id);
+  return header;
+};
+
 export const packPage = (page: SavedPage, dictionary: Dictionary | null): Buffer =>
   Buffer.concat([
-    Buffer.from([dictionary?.id ?? NO_DICTIONARY]),
+    _header(Number(dictionary?.id ?? NO_DICTIONARY)),
     deflateRawSync(_write(page), { level: LEVEL, dictionary: dictionary?.bytes }),
   ]);
 
-export const dictionaryOf = (data: Uint8Array): number => data[0];
+export const dictionaryOf = (data: Uint8Array): number =>
+  new DataView(data.buffer, data.byteOffset, ID_BYTES).getUint32(0);
 
 export const unpackPage = (data: Uint8Array, dictionary: Uint8Array | undefined): SavedPage => {
-  if (data[0] !== NO_DICTIONARY && !dictionary) throw new Error(`page dictionary ${data[0]} is missing`);
+  const id = dictionaryOf(data);
+  if (id !== NO_DICTIONARY && !dictionary) throw new Error(`page dictionary ${id} is missing`);
   const text = DECODER.decode(
-    inflateRawSync(data.subarray(1), { dictionary }),
+    inflateRawSync(data.subarray(ID_BYTES), { dictionary }),
   );
   const [url, norm, title, snippet, thumbnail, image_url, is_gif, duration, source_engine, extras_json] =
     JSON.parse(text) as Fields;

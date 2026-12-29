@@ -2,7 +2,7 @@ import { statfsSync, statSync } from "fs";
 import { dirname } from "path";
 import { logger } from "../../../utils/logger";
 import type { PageMover } from "../../pages/job";
-import { makeDictionary, packPage, type Dictionary, type SavedPage } from "../../pages/pack";
+import { makeDictionary, newDictionaryId, packPage, type Dictionary, type SavedPage } from "../../pages/pack";
 import { FTS_TRIGGERS_DDL } from "./schema";
 import { isHalfMoved, keyBytes, PageShelf, sqliteShelf, type OpenPage, type PackedRow } from "./page-store";
 import { SqliteWarehouse } from "./word-warehouse";
@@ -15,6 +15,7 @@ const ROOM_NEEDED = 2.5;
 export class SqlitePageMover extends SqliteWarehouse implements PageMover {
   private _dictionary: Dictionary | null = null;
   private _isBig = false;
+  private _mustShrink = false;
 
   private _sample(): SavedPage[] {
     const { first, last } = this._db.query("SELECT MIN(id) AS first, MAX(id) AS last FROM urls").get() as {
@@ -33,7 +34,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     if (!read.get()) {
       const bytes = makeDictionary(this._sample());
       if (bytes.length > 0) {
-        this._db.query("INSERT OR IGNORE INTO page_dictionaries (id, bytes) VALUES (1, ?)").run(bytes);
+        this._db.query("INSERT INTO page_dictionaries (id, bytes) VALUES (?, ?)").run(newDictionaryId(), bytes);
       }
     }
     this._dictionary = read.get() as Dictionary | null;
@@ -46,6 +47,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
   async start(isPacking: boolean): Promise<void> {
     this._db.exec("PRAGMA foreign_keys = OFF");
     this._db.exec("PRAGMA wal_autocheckpoint = 1000");
+    this._mustShrink = this._db.query("SELECT 1 FROM page_move WHERE is_big = 2").get() !== null;
     this._db.exec("INSERT OR IGNORE INTO page_move (id, is_big) VALUES (1, 0)");
     this._isBig = isHalfMoved(this._db) || this._count(isPacking ? "urls" : "pages") >= BIG_TABLE_PAGES;
     if (this._isBig) {
@@ -58,24 +60,20 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     if (isPacking) this._loadDictionary();
   }
 
-  private _mergeTwin(page: OpenPage): void {
-    const twin = new PageShelf(this._db).idOf(page.url_norm);
-    if (twin === null) throw new Error(`page ${page.id} could not be compressed`);
-    this._db.query("UPDATE OR IGNORE query_hits SET url_id = ? WHERE url_id = ?").run(twin, page.id);
-    this._db.query("DELETE FROM query_hits WHERE url_id = ?").run(page.id);
-  }
-
   private _pack(after: number, limit: number): number[] {
-    const rows = this._db.query("SELECT * FROM urls WHERE id > ? ORDER BY id LIMIT ?").all(after, limit) as OpenPage[];
+    const shelf = new PageShelf(this._db);
+    const read = this._db.query("SELECT * FROM urls WHERE id > ? ORDER BY id LIMIT ?");
+    let rows = read.all(after, limit) as OpenPage[];
+    const joined = rows.filter((row) => shelf.joinTwinOf(row.url_norm));
+    if (joined.length > 0) rows = read.all(after, limit) as OpenPage[];
     const put = this._db.query(
-      "INSERT OR IGNORE INTO pages (id, url_key, first_seen, last_seen, data) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO pages (id, url_key, first_seen, last_seen, data) VALUES (?, ?, ?, ?, ?)",
     );
     const drop = this._db.query("DELETE FROM urls WHERE id = ?");
     for (const row of rows) {
-      const { changes } = put.run(
+      put.run(
         row.id, keyBytes(row.url_norm), row.first_seen, row.last_seen, packPage(row, this._dictionary),
       );
-      if (changes === 0) this._mergeTwin(row);
       drop.run(row.id);
     }
     return rows.map((r) => r.id);
@@ -88,6 +86,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     const shelf = new PageShelf(this._db);
     const drop = this._db.query("DELETE FROM pages WHERE id = ?");
     for (const page of sqliteShelf(this._db).openWholeNow(rows)) {
+      if (shelf.joinTwin(page)) continue;
       shelf.putPlain(page);
       drop.run(page.id);
     }
@@ -111,12 +110,14 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
       logger.warn("indexer", `not enough free disk to shrink ${this._indexFile}, its free space gets reused instead`);
       return;
     }
+    this._db.exec(`PRAGMA temp_store_directory = '${dirname(this._indexFile).replaceAll("'", "''")}'`);
     this._db.exec("VACUUM");
     this._db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   }
 
   async finish(isPacking: boolean): Promise<void> {
     if (!this._isBig) {
+      if (this._mustShrink) this._shrinkFile();
       this._db.exec("DELETE FROM page_move");
       return;
     }
@@ -124,8 +125,9 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
       if (isPacking) this._pack(0, BIG_TABLE_PAGES);
       this._db.exec("INSERT INTO urls_fts(urls_fts) VALUES('rebuild')");
       for (const ddl of FTS_TRIGGERS_DDL) this._db.exec(ddl);
-      this._db.exec("DELETE FROM page_move");
+      this._db.exec("UPDATE page_move SET is_big = 2");
     }).immediate();
     this._shrinkFile();
+    this._db.exec("DELETE FROM page_move");
   }
 }

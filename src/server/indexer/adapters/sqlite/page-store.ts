@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { IndexRow } from "../../recorders/default";
 import { urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
 import { DictionaryShelf } from "../../pages/shelf";
-import { changesPage } from "../../pages/touch";
+import { changesPage, mergeTwin } from "../../pages/touch";
 
 export const PAGE_TABLES_DDL = [
   "CREATE TABLE IF NOT EXISTS page_dictionaries (id INTEGER PRIMARY KEY, bytes BLOB NOT NULL)",
@@ -72,8 +72,44 @@ export class PageShelf {
     });
   }
 
+  private _joinHits(from: number, into: number): void {
+    const both = [into, from];
+    this._db.query(`
+      UPDATE query_hits AS k SET
+        pos_sum = k.pos_sum + o.pos_sum, hit_count = k.hit_count + o.hit_count,
+        best_position = MIN(k.best_position, o.best_position),
+        first_seen = MIN(k.first_seen, o.first_seen), last_seen = MAX(k.last_seen, o.last_seen)
+      FROM query_hits AS o
+      WHERE k.url_id = ? AND o.url_id = ? AND o.query_norm = k.query_norm AND o.engine_type = k.engine_type
+    `).run(...both);
+    this._db.query("UPDATE OR IGNORE query_hits SET url_id = ? WHERE url_id = ?").run(...both);
+    this._db.query("DELETE FROM query_hits WHERE url_id = ?").run(from);
+  }
+
+  joinTwin(page: OpenPage): boolean {
+    const plain = this._db.query("SELECT * FROM urls WHERE url_norm = ?").get(page.url_norm) as OpenPage | null;
+    if (!plain) return false;
+    const joined = mergeTwin(page, plain);
+    this._db.query(`
+      UPDATE urls SET title = ?, snippet = ?, thumbnail = ?, image_url = ?, is_gif = ?, duration = ?,
+        extras_json = ?, first_seen = ?, last_seen = ? WHERE id = ?
+    `).run(
+      joined.title, joined.snippet, joined.thumbnail, joined.image_url, joined.is_gif, joined.duration,
+      joined.extras_json, joined.first_seen, joined.last_seen, plain.id,
+    );
+    this._joinHits(page.id, plain.id);
+    this._db.query("DELETE FROM pages WHERE id = ?").run(page.id);
+    return true;
+  }
+
+  joinTwinOf(urlNorm: string): boolean {
+    const page = this._find(urlNorm);
+    return page !== null && this.joinTwin(page);
+  }
+
   unchanged(row: IndexRow, now: number): OpenPage | null {
     const page = this._find(row.url_norm);
+    if (page && this.joinTwin(page)) return null;
     if (!page || !changesPage(page, row, now)) return page;
     this._db.query("DELETE FROM pages WHERE id = ?").run(page.id);
     this.putPlain(page);

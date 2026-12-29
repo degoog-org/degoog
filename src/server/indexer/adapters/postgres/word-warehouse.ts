@@ -1,4 +1,5 @@
-import postgres from "postgres";
+import postgres, { type TransactionSql } from "postgres";
+import { logger } from "../../../utils/logger";
 import type { PgConnectionInput } from "../../db/pg-pool";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { pgShelf } from "./page-schema";
@@ -26,6 +27,7 @@ const CONNECTIONS = 4;
 const COPY_CHECK_MS = 5_000;
 const COPY_LOST_CHECKS = 2;
 const LOCK_TIMEOUT = "5s";
+const RELEASE_WITHIN_MS = 5_000;
 
 abstract class BatchedSource<Row> implements MergeSource {
   word: Buffer = Buffer.alloc(0);
@@ -183,6 +185,7 @@ export class PgWarehouse implements WordWarehouse {
   private readonly _shelf: DictionaryShelf;
   private _born = "";
   private _lock: postgres.ReservedSql | null = null;
+  private _lockPid = 0;
 
   constructor(
     connection: PgConnectionInput,
@@ -192,6 +195,7 @@ export class PgWarehouse implements WordWarehouse {
       max: CONNECTIONS,
       connect_timeout: 10,
       prepare: false,
+      onnotice: () => {},
       connection: { application_name: workerName(_schema) },
     };
     this._sql =
@@ -202,12 +206,15 @@ export class PgWarehouse implements WordWarehouse {
   async acquire(): Promise<boolean> {
     const lock = await this._sql.reserve();
     await lock`BEGIN`;
-    const [row] = await lock<{ got: boolean }[]>`
-      SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got
+    const [row] = await lock<{ got: boolean; pid: number }[]>`
+      SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got, pg_backend_pid() AS pid
     `;
     this._lock = lock;
+    this._lockPid = row.pid;
     if (row.got) return true;
-    await this.release();
+    this._lock = null;
+    await lock`COMMIT`;
+    lock.release();
     return false;
   }
 
@@ -215,8 +222,17 @@ export class PgWarehouse implements WordWarehouse {
     const lock = this._lock;
     if (!lock) return;
     this._lock = null;
-    await lock`COMMIT`;
-    lock.release();
+    const isHeld = await this.stillLocked(this._sql).catch(() => false);
+    this._lockPid = 0;
+    if (!isHeld) return;
+    const freed = lock`COMMIT`.then(() => lock.release());
+    freed.catch((err) => logger.debug("indexer", `could not free the job lock for ${this._schema}`, err));
+    await Promise.race([freed.catch(() => {}), Bun.sleep(RELEASE_WITHIN_MS)]);
+  }
+
+  protected async stillLocked(sql: PgSql | TransactionSql): Promise<boolean> {
+    const held = await sql`SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND granted AND pid = ${this._lockPid}`;
+    return held.length > 0;
   }
 
   async close(): Promise<void> {

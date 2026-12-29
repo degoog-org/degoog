@@ -12,9 +12,11 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { randomBytes } from "crypto";
 import type { ExportRow } from "../types/adapter";
+import { sqliteShelf } from "../adapters/sqlite/page-store";
+import { EXPORT_PAGES_SQL } from "../adapters/sqlite/statements";
+import type { MaybePacked } from "../pages/shelf";
 import { getAdapter } from "../db/factory";
 import { mutexFor } from "../queue/locks";
-import { safeSlug } from "../shared/safe-type";
 import { parseSqlDump } from "./sql-parser";
 import { logger } from "../../utils/logger";
 
@@ -49,6 +51,9 @@ const buildSelectSql = (db: Database): string => {
   `;
 };
 
+const holdsPackedPages = (db: Database): boolean =>
+  db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pages'").get() !== null;
+
 interface ImportResult {
   urls: number;
   hits: number;
@@ -67,7 +72,7 @@ const makeBatchWriter = (type: string): BatchWriter => {
 
   const flush = async (): Promise<void> => {
     if (pending.length === 0) return;
-    const result = await mutexFor(safeSlug(type))(() =>
+    const result = await mutexFor(type)(() =>
       adapter.importRows(type, pending),
     );
     urls += result.urls;
@@ -114,10 +119,10 @@ const importSqlite = async (path: string, type: string): Promise<ImportResult> =
   try {
     sourceDb.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0);
     sourceDb.exec("PRAGMA journal_mode = DELETE");
-    for (const row of sourceDb
-      .prepare(buildSelectSql(sourceDb))
-      .iterate() as Iterable<ExportRow>) {
-      await batch.add(row);
+    const shelf = sqliteShelf(sourceDb);
+    const rows = sourceDb.prepare(holdsPackedPages(sourceDb) ? EXPORT_PAGES_SQL : buildSelectSql(sourceDb));
+    for (const row of rows.iterate() as Iterable<ExportRow & MaybePacked>) {
+      await batch.add(shelf.openNow<ExportRow>([row])[0]);
       read++;
     }
   } catch (err) {

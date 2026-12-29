@@ -7,6 +7,8 @@ export interface PageReport {
   seconds: number;
 }
 
+export type HoldWrites = (run: () => Promise<void>) => Promise<void>;
+
 export interface PageMover {
   acquire(): Promise<boolean>;
   release(): Promise<void>;
@@ -20,12 +22,12 @@ export const runPageJob = async (
   mover: PageMover,
   isPacking: boolean,
   restShare: number,
-  holdWrites: () => Promise<void>,
+  holdWrites: HoldWrites,
 ): Promise<PageReport | null> => {
   if (!(await mover.acquire())) return null;
   try {
     const started = performance.now();
-    await mover.start(isPacking);
+    await holdWrites(() => mover.start(isPacking));
     let pages = 0;
     for (let after = 0; ;) {
       const since = performance.now();
@@ -35,8 +37,7 @@ export const runPageJob = async (
       after = last;
       await Bun.sleep((performance.now() - since) * restShare);
     }
-    await holdWrites();
-    await mover.finish(isPacking);
+    await holdWrites(() => mover.finish(isPacking));
     return {
       task: isPacking ? "compress" : "uncompress",
       pages,

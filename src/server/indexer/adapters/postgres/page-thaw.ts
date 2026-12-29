@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import type { IndexRow } from "../../recorders/default";
 import { urlKey, type SavedPage } from "../../pages/pack";
-import { changesPage } from "../../pages/touch";
+import { changesPage, mergeTwin } from "../../pages/touch";
 import { pgShelf } from "./page-schema";
 import { stripAccents } from "../../shared/terms";
 
@@ -38,18 +38,78 @@ export const insertPlain = async (
   withFold: boolean,
 ): Promise<void> => {
   if (pages.length === 0) return;
-  const rows = pages.map(
-    ({ id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json, first_seen, last_seen }) => ({
-      id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json, first_seen, last_seen,
-    }),
-  );
-  await tx`INSERT INTO ${tx(schema)}.urls ${tx(rows)}`;
-  if (!withFold) return;
+  const text = (pick: (page: OpenPage) => string | null) => tx`${pages.map(pick)}::text[]`;
+  const whole = (pick: (page: OpenPage) => number | null) => tx`${pages.map(pick)}::bigint[]`;
   await tx`
-    UPDATE ${tx(schema)}.urls u SET search_fold = to_tsvector('simple', f.text)
-    FROM unnest(${pages.map((p) => p.id)}::bigint[], ${pages.map(foldSource)}::text[]) AS f(id, text)
-    WHERE u.id = f.id
+    INSERT INTO ${tx(schema)}.urls (
+      id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json,
+      first_seen, last_seen${withFold ? tx`, search_fold` : tx``}
+    )
+    SELECT id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json,
+      first_seen, last_seen${withFold ? tx`, to_tsvector('simple', fold)` : tx``}
+    FROM unnest(
+      ${whole((p) => p.id)}, ${text((p) => p.url_norm)}, ${text((p) => p.url)}, ${text((p) => p.source_engine)},
+      ${text((p) => p.title)}, ${text((p) => p.snippet)}, ${text((p) => p.thumbnail)}, ${text((p) => p.image_url)},
+      ${whole((p) => p.is_gif)}, ${text((p) => p.duration)}, ${text((p) => p.extras_json)},
+      ${whole((p) => p.first_seen)}, ${whole((p) => p.last_seen)}, ${text((p) => (withFold ? foldSource(p) : ""))}
+    ) AS f(id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json,
+      first_seen, last_seen, fold)
   `;
+};
+
+const _joinHits = async (tx: TransactionSql, schema: string, from: number, into: number): Promise<void> => {
+  const hits = tx`${tx(schema)}.query_hits`;
+  await tx`
+    UPDATE ${hits} k SET
+      pos_sum = k.pos_sum + o.pos_sum, hit_count = k.hit_count + o.hit_count,
+      best_position = LEAST(k.best_position, o.best_position),
+      first_seen = LEAST(k.first_seen, o.first_seen), last_seen = GREATEST(k.last_seen, o.last_seen)
+    FROM ${hits} o
+    WHERE k.url_id = ${into} AND o.url_id = ${from}
+      AND o.query_norm = k.query_norm AND o.engine_type = k.engine_type
+  `;
+  await tx`
+    DELETE FROM ${hits} o USING ${hits} k
+    WHERE k.url_id = ${into} AND o.url_id = ${from}
+      AND o.query_norm = k.query_norm AND o.engine_type = k.engine_type
+  `;
+  await tx`UPDATE ${hits} SET url_id = ${into} WHERE url_id = ${from}`;
+};
+
+export const mergeTwins = async (
+  tx: TransactionSql,
+  schema: string,
+  packed: OpenPage[],
+  withFold: boolean,
+): Promise<OpenPage[]> => {
+  if (packed.length === 0) return packed;
+  const rows = await tx<OpenPage[]>`
+    SELECT id, url_norm, url, source_engine, title, snippet, thumbnail, image_url, is_gif, duration, extras_json,
+           first_seen, last_seen
+    FROM ${tx(schema)}.urls WHERE url_norm = ANY(${packed.map((p) => p.url_norm)}::text[])
+  `;
+  if (rows.length === 0) return packed;
+  const twins = new Map(
+    rows.map((r) => [
+      r.url_norm,
+      { ...r, id: Number(r.id), first_seen: Number(r.first_seen), last_seen: Number(r.last_seen) },
+    ]),
+  );
+  for (const page of packed) {
+    const plain = twins.get(page.url_norm);
+    if (!plain) continue;
+    const { title, snippet, thumbnail, image_url, is_gif, duration, extras_json, first_seen, last_seen } =
+      mergeTwin(page, plain);
+    await tx`
+      UPDATE ${tx(schema)}.urls SET ${tx({
+        title, snippet, thumbnail, image_url, is_gif, duration, extras_json, first_seen, last_seen,
+      })}${withFold ? tx`, search_fold = to_tsvector('simple', ${foldSource({ title, snippet, url: plain.url })})` : tx``}
+      WHERE id = ${plain.id}
+    `;
+    await _joinHits(tx, schema, page.id, plain.id);
+    await tx`DELETE FROM ${tx(schema)}.pages WHERE id = ${page.id}`;
+  }
+  return packed.filter((p) => !twins.has(p.url_norm));
 };
 
 export const packedIds = async (
@@ -77,7 +137,9 @@ export const thawChanged = async (
     SELECT id, first_seen, last_seen, data AS packed FROM ${tx(schema)}.pages WHERE url_key = ANY(${keys}::uuid[])
   `;
   if (packed.length === 0) return new Map();
-  const unchanged = new Map((await openPages(tx, schema, packed)).map((p) => [p.url_norm, p]));
+  const unchanged = new Map(
+    (await mergeTwins(tx, schema, await openPages(tx, schema, packed), withFold)).map((p) => [p.url_norm, p]),
+  );
   const changed = new Map<string, OpenPage>();
   for (const row of rows) {
     const page = unchanged.get(row.url_norm);

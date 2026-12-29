@@ -1,4 +1,5 @@
 const IDS_PER_LOOK = 100_000;
+const MOST_FOUND = 250_000;
 const REMEMBER_MS = 60_000;
 
 interface Remembered {
@@ -18,7 +19,7 @@ export class PageScans {
     const found: number[] = [];
     let next = 0;
     const lane = async (): Promise<void> => {
-      while (next < lastId) {
+      while (next < lastId && found.length < MOST_FOUND) {
         const after = next;
         next += IDS_PER_LOOK;
         for (const id of await look(after, after + IDS_PER_LOOK)) found.push(id);

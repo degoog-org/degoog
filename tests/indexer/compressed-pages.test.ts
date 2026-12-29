@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import { mkdirSync } from "fs";
+import { copyFileSync, mkdirSync } from "fs";
 import { join } from "path";
+import postgres from "postgres";
 import { useIndexerDir } from "../helpers/indexer-env";
 
 const DIR = useIndexerDir("degoog-compressed-pages-");
@@ -12,6 +13,8 @@ import { PgWarehouse } from "../../src/server/indexer/adapters/postgres/word-war
 import { SqliteAdapter } from "../../src/server/indexer/adapters/sqlite/adapter";
 import { SqlitePageMover } from "../../src/server/indexer/adapters/sqlite/page-mover";
 import { SqliteWarehouse } from "../../src/server/indexer/adapters/sqlite/word-warehouse";
+import { getAdapter } from "../../src/server/indexer/db/factory";
+import { importFromFile } from "../../src/server/indexer/import/importer";
 import { runPageJob, type PageMover } from "../../src/server/indexer/pages/job";
 import { makeDictionary, packPage, unpackPage, type SavedPage } from "../../src/server/indexer/pages/pack";
 import type { IndexRow } from "../../src/server/indexer/recorders/default";
@@ -111,7 +114,7 @@ for (const setup of SETUPS) {
       await adapter.pageJob(TYPE, isPacking);
       const mover = setup.mover();
       try {
-        return (await runPageJob(mover, isPacking, 0, async () => {}))?.pages;
+        return (await runPageJob(mover, isPacking, 0, (run) => run()))?.pages;
       } finally {
         await mover.close();
       }
@@ -238,6 +241,64 @@ for (const setup of SETUPS) {
       });
     }
 
+    const olderVersionSaves = async (n: number, title: string): Promise<void> => {
+      const id = 5_000_000 + n;
+      const { url, url_norm } = page(n);
+      const query = page(n).query_norm;
+      if (setup.name === "sqlite") {
+        const db = new Database(indexerDbForType(TYPE));
+        db.query("INSERT INTO urls (id, url_norm, url, source_engine, title, snippet, first_seen, last_seen) VALUES (?, ?, ?, 'x', ?, 's', 1, 2)").run(id, url_norm, url, title);
+        for (const q of [query, "older"]) db.query("INSERT INTO query_hits (query_norm, engine_type, url_id, best_position, pos_sum, hit_count, first_seen, last_seen) VALUES (?, ?, ?, 1, 1, 1, 1, 2)").run(q, TYPE, id);
+        db.close();
+        return;
+      }
+      const sql = postgres(PG_URL!, { max: 1 });
+      await sql`INSERT INTO ${sql(TYPE)}.urls (id, url_norm, url, source_engine, title, snippet, first_seen, last_seen) VALUES (${id}, ${url_norm}, ${url}, 'x', ${title}, 's', 1, 2)`;
+      for (const q of [query, "older"]) await sql`INSERT INTO ${sql(TYPE)}.query_hits (query_norm, engine_type, url_id, best_position, pos_sum, hit_count, first_seen, last_seen) VALUES (${q}, ${TYPE}, ${id}, 1, 1, 1, 1, 2)`;
+      await sql.end();
+    };
+
+    for (const next of ["save", "undo", "compress"] as const) {
+      test(`a page an older version saved twice becomes one again on the next ${next}`, async () => {
+        await move(true);
+        const longer = `${page(5).title} made longer by an older version`;
+        await olderVersionSaves(5, longer);
+        await olderVersionSaves(6, "short");
+        if (next === "save") await save([page(5), page(6)]);
+        else await move(next === "compress");
+        expect((await adapter.getTypeCounts(TYPE)).urls).toBe(PAGES);
+        const [five] = await adapter.queryExact(TYPE, "older", 10).then((rows) => rows.filter((r) => r.url === page(5).url));
+        expect(five.title).toBe(longer);
+        expect(five.snippet).toBe(page(5).snippet);
+        expect((await adapter.queryExact(TYPE, "older", 10)).find((r) => r.url === page(6).url)?.title).toBe(page(6).title);
+        expect((await adapter.queryExact(TYPE, "seed 5", 100)).filter((r) => r.url === page(5).url)).toHaveLength(1);
+        expect((await adapter.getTypeCounts(TYPE)).hits).toBe(PAGES + 2);
+      });
+    }
+
+    test("thousands of compressed pages can change in one save", async () => {
+      const many = Array.from({ length: 6_000 }, (_, i) => page(i));
+      await save(many);
+      await move(true);
+      await save(many.map((r) => ({ ...r, title: `${r.title} now longer` })));
+      expect(await adapter.getTypeCounts(TYPE)).toMatchObject({ urls: 6_000, packed: 0 });
+      expect((await adapter.queryExact(TYPE, "seed 7", 1))[0].title).toContain("now longer");
+    }, 30_000);
+
+    test("clearing and compressing again never opens pages with the old dictionary", async () => {
+      const other = setup.adapter();
+      await other.boot();
+      await move(true);
+      expect(await other.queryExact(TYPE, "seed 7", 100)).toHaveLength(24);
+      if (setup.name === "sqlite") await other.close();
+      await adapter.clearType(TYPE);
+      await adapter.open(TYPE);
+      await save(Array.from({ length: PAGES }, (_, i) => page(i, { title: `Another title ${i}` })));
+      await move(true);
+      expect((await other.queryExact(TYPE, "seed 7", 100)).map((r) => r.title)).toContain("Another title 7");
+      await other.close();
+    }, 30_000);
+
     test("pruning counts and removes compressed pages too", async () => {
       await move(true);
       await save([page(60_000, { query_norm: "newest" })], Date.now() + DAY);
@@ -256,7 +317,7 @@ for (const setup of SETUPS) {
         return fn();
       });
       expect(report).toMatchObject({ task: "compress", pages: PAGES });
-      expect(held).toBe(1);
+      expect(held).toBe(2);
       await stopWordUpkeep();
     });
 
@@ -269,7 +330,48 @@ for (const setup of SETUPS) {
   });
 }
 
+describe.skipIf(!PG_URL)("a postgres mover that lost its lock", () => {
+  test("stops before touching anything and still lets go", async () => {
+    const adapter = new PgAdapter(PG_URL!);
+    await adapter.boot();
+    await adapter.writeBatch(TYPE, Array.from({ length: 2_000 }, (_, i) => page(i)), Date.now(), 10);
+    const mover = new PgPageMover(PG_URL!, TYPE);
+    await mover.acquire();
+    await mover.start(true);
+    await mover.move(true, 0, 500);
+    const sql = postgres(PG_URL!, { max: 1 });
+    await sql`SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' AND granted
+      AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`;
+    await Bun.sleep(200);
+    await expect(mover.move(true, 500, 500)).rejects.toThrow("took over");
+    expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 2_000, urls: 2_000, queries: 50, packed: 500 });
+    await Promise.all([mover.release(), sql.end()]);
+    await mover.close();
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  }, 20_000);
+});
+
 describe("compressing a big sqlite index", () => {
+  test("a compressed index file can be imported as it is", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.open(TYPE);
+    await adapter.writeBatch(TYPE, Array.from({ length: 1_500 }, (_, i) => page(i)), Date.now(), 10);
+    const mover = new SqlitePageMover(indexerDbForType(TYPE));
+    await runPageJob(mover, true, 0, (run) => run());
+    await mover.close();
+    await adapter.close();
+    const copy = join(DIR, "copied.db");
+    copyFileSync(indexerDbForType(TYPE), copy);
+    const into = `${TYPE}copy`;
+    expect(await importFromFile(copy, into)).toEqual({ urls: 1_500, hits: 1_500 });
+    const rows = await getAdapter().queryExact(into, "seed 7", 100);
+    expect(rows.map((r) => r.title)).toContain(page(7).title);
+    await getAdapter().clearType(into);
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  });
+
   test("a crash after the old search was emptied keeps every later save working", async () => {
     const adapter = new SqliteAdapter();
     await adapter.open(TYPE);
@@ -284,7 +386,7 @@ describe("compressing a big sqlite index", () => {
     await adapter.writeBatch(TYPE, [page(5, { title: `${page(5).title} zebracorn` })], Date.now(), 10);
     expect(await adapter.pageJob(TYPE, false)).not.toBeNull();
     const mover = new SqlitePageMover(indexerDbForType(TYPE));
-    await runPageJob(mover, false, 0, async () => {});
+    await runPageJob(mover, false, 0, (run) => run());
     await mover.close();
     expect(await adapter.pageJob(TYPE, false)).toBeNull();
     expect((await adapter.queryFuzzy(TYPE, "zebracorn", 10)).map((r) => r.url)).toEqual([page(5).url]);

@@ -279,7 +279,8 @@ export class SqliteAdapter implements IndexerAdapter {
           : "SELECT EXISTS (SELECT 1 FROM pages) AS due",
       )
       .get() as { due: number };
-    if (!due && !isHalfMoved(db)) return null;
+    const isUnfinished = db.query("SELECT 1 FROM page_move WHERE is_big > 0").get() !== null;
+    if (!due && !isUnfinished) return null;
     if (this._holds.isHeld(key)) return null;
     db.exec("INSERT OR IGNORE INTO page_move (id, is_big) VALUES (1, 0)");
     return { kind: "sqlite", file: indexerDbForType(key) };

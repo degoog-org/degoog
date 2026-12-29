@@ -1,12 +1,14 @@
+import { safeSlug } from "../shared/safe-type";
 import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
 
 const _mutexes = new Map<string, RunExclusive>();
 
 export const mutexFor = (type: string): RunExclusive => {
-  let mutex = _mutexes.get(type);
+  const key = safeSlug(type);
+  let mutex = _mutexes.get(key);
   if (!mutex) {
     mutex = createMutex();
-    _mutexes.set(type, mutex);
+    _mutexes.set(key, mutex);
   }
   return mutex;
 };

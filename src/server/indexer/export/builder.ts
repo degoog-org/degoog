@@ -28,6 +28,7 @@ export const buildSqliteExportFile = async (type: string): Promise<string> => {
 
     for await (const batch of adapter.exportBatches(type, EXPORT_BATCH_SIZE)) {
       importRows(batch);
+      await Bun.sleep(0);
     }
     db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     db.exec("PRAGMA journal_mode = DELETE");

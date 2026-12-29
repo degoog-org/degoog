@@ -43,11 +43,17 @@ export const runInWorker = (
     _worker = worker;
     _abandon = reject;
     let letGo = (): void => {};
-    const done = new Promise<void>((free) => (letGo = free));
-    worker.addEventListener("close", letGo, { once: true });
+    let isGone = false;
+    worker.addEventListener("close", () => {
+      isGone = true;
+      letGo();
+    }, { once: true });
     worker.onmessage = (event: MessageEvent<WordJobReply>) => {
       if ("holdWrites" in event.data) {
+        if (!event.data.holdWrites) return letGo();
         void hold(async () => {
+          if (isGone) return;
+          const done = new Promise<void>((free) => (letGo = free));
           worker.postMessage("held");
           await done;
         });
