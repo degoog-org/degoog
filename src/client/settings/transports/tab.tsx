@@ -12,15 +12,16 @@ import {
   settingsIsOn,
 } from "../shared/filter/ext-filter";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import type { ExtFilterGroup } from "../../types/ext-filter";
 
 const t = window.scopedT("core");
 
 const BUILTIN_IDS = new Set([
-  "transport-fetch",
-  "transport-curl",
-  "transport-curl-impersonate",
-  "transport-curl-fallback",
+  "fetch",
+  "curl",
+  "curl-impersonate",
+  "curl-fallback",
 ]);
 
 export function initTransportsTab(allExtensions: AllExtensions): void {
@@ -33,11 +34,13 @@ export function initTransportsTab(allExtensions: AllExtensions): void {
     {
       key: "custom",
       label: t("settings-page.extensions.group-transports"),
+      icon: "fa-network-wired",
       items: transports.filter((transport) => !BUILTIN_IDS.has(transport.id)),
     },
     {
       key: "builtin",
       label: t("settings-page.extensions.group-builtin-transports"),
+      icon: "fa-cube",
       items: transports.filter((transport) => BUILTIN_IDS.has(transport.id)),
     },
   ].filter((group) => group.items.length > 0);
@@ -79,6 +82,7 @@ export function initTransportsTab(allExtensions: AllExtensions): void {
       container,
     );
     revealActiveTab(ids.tabs);
+    watchStuckBar(ids.tabs);
   }
 
   paint();

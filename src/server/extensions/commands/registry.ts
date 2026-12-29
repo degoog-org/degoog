@@ -374,6 +374,7 @@ export async function getPluginExtensionMeta(
       schema: translateSchema(entry.id, schema, t, locale),
       rawSettings,
       extra: {
+        pluginType: "command",
         trigger: entry.trigger,
         source: commandSourceMap.get(entry.id) ?? "plugin",
         isClientExposed: entry.instance.isClientExposed,

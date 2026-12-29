@@ -227,6 +227,7 @@ export const getSlotExtensionMeta = async (
       displayName: manifest?.name ?? say("name", slot.name),
       description: manifest?.description ?? say("description", slot.description),
       type: ExtensionStoreType.Plugin,
+      pluginType: "slot",
       configurable: fullSchema.length > 0,
       settingsSchema: fullSchema,
       settings,

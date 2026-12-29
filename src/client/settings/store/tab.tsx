@@ -11,14 +11,14 @@ import { REPO_GRID_ID } from "./render/repos/repo-grid";
 import { syncClampedDescs } from "./render/card/card-desc";
 import { KIND_TABS_ID } from "./render/catalog/kind-tabs";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import { REPO_FILTER_CLASS } from "./render/catalog/repo-filter";
 import { UPDATES_MENU_CLASS } from "./render/attention/updates-menu";
 import { maybeShowRestartNotice } from "./overlays/restart-notice";
 import { createViewActions } from "./actions/view-actions";
 import {
-  deleteOrphan,
+  deleteItem,
   installItem,
-  uninstallItem,
   updateAllItems,
   updateItem,
 } from "./actions/item-actions";
@@ -91,8 +91,7 @@ export async function initStoreTab(
     ...createViewActions(ctx),
     install: (item) => void installItem(ctx, item),
     update: (item) => void updateItem(ctx, item),
-    uninstall: (item) => void uninstallItem(ctx, item),
-    deleteOrphan: (item) => void deleteOrphan(ctx, item),
+    delete: (item) => void deleteItem(ctx, item),
     updateAll: () => void updateAllItems(ctx),
     restart: () => void restartServer(ctx),
     refreshRepo: (url) => void refreshRepo(ctx, url),
@@ -106,6 +105,7 @@ export async function initStoreTab(
   function paint(): void {
     renderNodes(<StoreRoot state={state} actions={actions} />, container);
     revealActiveTab(KIND_TABS_ID);
+    watchStuckBar(KIND_TABS_ID);
     const cols = _gridCols();
     if (cols && cols !== state.repoCols) {
       state.repoCols = cols;

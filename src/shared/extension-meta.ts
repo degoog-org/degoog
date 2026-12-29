@@ -1,5 +1,12 @@
 import type { SettingField } from "./settings/setting-field";
 
+export type PluginType =
+  | "command"
+  | "slot"
+  | "interceptor"
+  | "search-result-tab"
+  | "searchBarAction";
+
 export interface ExtensionMeta<
   TType extends string = string,
   TValue = string | string[],
@@ -10,6 +17,7 @@ export interface ExtensionMeta<
   primaryType?: string;
   searchTypes?: string[];
   type: TType;
+  pluginType?: PluginType;
   trigger?: string;
   configurable: boolean;
   settingsSchema: SettingField[];

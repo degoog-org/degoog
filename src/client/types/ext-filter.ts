@@ -12,6 +12,7 @@ export interface ExtFilter {
 export interface ExtFilterGroup {
   key: string;
   label: string;
+  icon?: string;
   items: ExtensionMeta[];
 }
 
