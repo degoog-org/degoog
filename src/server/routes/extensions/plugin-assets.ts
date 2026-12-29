@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { etag, RETAINED_304_HEADERS } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
 import { getActiveTheme } from "../../extensions/themes/registry";
 import {
@@ -34,9 +35,11 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+const revalidated = etag({ retainedHeaders: [...RETAINED_304_HEADERS, CSP_HEADER] });
+
 const router = new Hono();
 
-router.get("/plugins/:folder/*", async (c) => {
+router.get("/plugins/:folder/*", revalidated, async (c) => {
   const folder = c.req.param("folder");
   const rest = routeSuffix(c.req.path, `/plugins/${folder}`).replace(/^\//, "");
   if (!rest || rest.includes("..") || rest.startsWith("index.")) {
