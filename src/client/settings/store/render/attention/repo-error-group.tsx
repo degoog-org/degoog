@@ -7,14 +7,6 @@ import { repoKey } from "../../model";
 import { ago, counted, listNames, st } from "../../format";
 import type { RepoInfo, StoreActions, StoreState } from "../../../../types/store-tab";
 
-const _OneError = ({ repo }: { repo: RepoInfo }): JSX.Element => (
-  <>
-    <code class="store-code">{repo.error ?? ""}</code>
-    <br />
-    {`${st("repo-failed-desc", { ago: ago(repo.lastFetched) })} `}
-  </>
-);
-
 export const RepoErrorGroup = ({
   repos,
   state,
@@ -45,7 +37,11 @@ export const RepoErrorGroup = ({
         desc={
           <>
             {only ? (
-              <_OneError repo={only} />
+              <>
+                <code class="store-code">{only.error ?? ""}</code>
+                <br />
+                {`${st("repo-failed-desc", { ago: ago(only.lastFetched) })} `}
+              </>
             ) : (
               `${st("repos-failed-desc", { names: listNames(repos.map((repo) => repo.name)) })} `
             )}

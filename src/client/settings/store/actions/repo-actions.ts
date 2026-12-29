@@ -34,8 +34,13 @@ export const refreshRepo = async (
   state.repoNotes.delete(key);
   ctx.render();
   const res = await sendStore("/api/store/repos/refresh", { url: repo.url }, ctx.getToken);
-  await ctx.reload();
-  state.repoBusy.delete(key);
+  try {
+    await ctx.reload();
+  } catch (err) {
+    console.debug("[store] reload after refresh failed", err);
+  } finally {
+    state.repoBusy.delete(key);
+  }
   const after = findRepo(state, url);
   if (!res.ok || !after || after.error) {
     state.repoNotes.set(key, { ok: false, text: st("still-failing") });
@@ -56,7 +61,7 @@ export const refreshRepo = async (
 export const retryFailedRepos = async (ctx: StoreContext): Promise<void> => {
   const urls = ctx.state.repos.filter((repo) => repo.error).map((repo) => repo.url);
   if (urls.length === 1) return refreshRepo(ctx, urls[0]);
-  await Promise.all(urls.map((url) => refreshRepo(ctx, url, true)));
+  for (const url of urls) await refreshRepo(ctx, url, true);
   const left = urls.filter((url) => findRepo(ctx.state, url)?.error).length;
   if (left) flashError(counted("repos-failed-flash", left));
   else flashSuccess(st("all-refreshed"));
