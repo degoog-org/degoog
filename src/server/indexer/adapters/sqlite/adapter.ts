@@ -14,21 +14,18 @@ import {
   UPSERT_HIT,
   EXACT_SQL,
   EXPORT_PAGES_SQL,
-  LIST_SEARCH_SQL,
-  LIST_ALL_SQL,
-  COUNT_SEARCH_SQL,
-  COUNT_ALL_SQL,
 } from "./statements";
 import { PACK_FROM } from "../../pages/job";
 import { PageScans, type ScanRequest } from "../../pages/scan";
 import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { isHalfMoved, PageShelf, sqliteShelf } from "./page-store";
 import { createRowImporter, urlParams } from "./import-rows";
-import { escapeLike } from "../../shared/terms";
-import { pruneOrphans, runSqlitePrune } from "./prune";
+
+import { dropHits, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
 import { applySqliteJournal } from "./journal";
+import type { ReadResult } from "../../reads/read-worker";
 import { ReadPool } from "../../reads/read-pool";
 import type { ReadRequest } from "./reader";
 import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
@@ -44,10 +41,6 @@ export class SqliteAdapter implements IndexerAdapter {
   private readonly _upsertUrlStmts = new Map<string, Statement>();
   private readonly _upsertHitStmts = new Map<string, Statement>();
   private readonly _exactQs = new Map<string, Statement>();
-  private readonly _listAllQs = new Map<string, Statement>();
-  private readonly _listSearchQs = new Map<string, Statement>();
-  private readonly _countAllQs = new Map<string, Statement>();
-  private readonly _countSearchQs = new Map<string, Statement>();
   private readonly _sampleQs = new Map<string, Statement>();
   private readonly _reads = new ReadPool();
   private readonly _clearing = new Set<string>();
@@ -129,8 +122,8 @@ export class SqliteAdapter implements IndexerAdapter {
     this._shelves.clear();
     for (const cache of [
       this._upsertUrlStmts, this._upsertHitStmts, this._exactQs,
-      this._listAllQs, this._listSearchQs,
-      this._countAllQs, this._countSearchQs, this._sampleQs,
+     
+      this._sampleQs,
     ]) cache.clear();
   }
 
@@ -212,14 +205,19 @@ export class SqliteAdapter implements IndexerAdapter {
     return shelf;
   }
 
-  private _holding(type: string, needle: string): Promise<number[]> {
+  private _ask<Result extends ReadResult>(type: string, request: ReadRequest): Promise<Result> {
     const key = safeSlug(type);
-    const { last } = this._db(key).query("SELECT MAX(id) AS last FROM pages").get() as { last: number | null };
-    return this._scans.find(`${key} ${needle}`, last ?? 0, this._reads.lanes, (after, upTo) =>
-      this._reads.read<number[]>({
-        target: { kind: "sqlite", file: indexerDbForType(key) },
-        request: { op: "scan", needle, after, upTo },
-      }),
+    this._db(key);
+    return this._reads.read<Result>({ target: { kind: "sqlite", file: indexerDbForType(key) }, request });
+  }
+
+  private async _holding(type: string, needle: string): Promise<number[]> {
+    if (!needle) return [];
+    const { last } = this._db(type)
+      .query("SELECT MAX(COALESCE((SELECT MAX(id) FROM pages), 0), COALESCE((SELECT MAX(id) FROM urls), 0)) AS last")
+      .get() as { last: number };
+    return this._scans.find(`${safeSlug(type)} ${needle}`, last, this._reads.lanes, (after, upTo) =>
+      this._ask<number[]>(type, { op: "scan", needle, after, upTo }),
     );
   }
 
@@ -295,13 +293,7 @@ export class SqliteAdapter implements IndexerAdapter {
 
   async getTypeCounts(type: string): Promise<TypeCounts> {
     try {
-      const db = this._db(type);
-      const hits = (db.prepare("SELECT COUNT(*) AS c FROM query_hits").get() as { c: number }).c;
-      const packed = (db.prepare("SELECT COUNT(*) AS c FROM pages").get() as { c: number }).c;
-      const urls = packed + (db.prepare("SELECT COUNT(*) AS c FROM urls").get() as { c: number }).c;
-      const queries = (
-        db.prepare("SELECT COUNT(DISTINCT query_norm) AS c FROM query_hits").get() as { c: number }
-      ).c;
+      const [hits, urls, queries, packed] = await this._ask<number[]>(type, { op: "typeCounts" });
       return { hits, urls, queries, packed };
     } catch (err) {
       logger.warn("indexer", `getTypeCounts failed for type=${type}`, err);
@@ -323,14 +315,6 @@ export class SqliteAdapter implements IndexerAdapter {
     return total;
   }
 
-  private _openHits(type: string, rows: unknown[]): IndexerHitRow[] {
-    return this._shelf(type)
-      .openNow(rows as (IndexerHitRow & MaybePacked)[])
-      .map(({ id, query_norm, engine_type, url, title, snippet, last_seen, score }) => ({
-        id, query_norm, engine_type, url, title, snippet, last_seen, score,
-      }));
-  }
-
   async listHitsForType(
     type: string,
     q: string | undefined,
@@ -338,16 +322,9 @@ export class SqliteAdapter implements IndexerAdapter {
     offset: number,
   ): Promise<IndexerHitRow[]> {
     try {
-      const term = q?.trim();
-      const params: Record<string, string | number> = { $limit: limit + offset, $offset: 0 };
-      if (term) {
-        const stmt = this._stmt(this._listSearchQs, type, LIST_SEARCH_SQL);
-        params.$term = `%${escapeLike(term.toLowerCase())}%`;
-        params.$ids = JSON.stringify(await this._holding(type, term.toLowerCase()));
-        return this._openHits(type, stmt.all(params).slice(offset));
-      }
-      const stmt = this._stmt(this._listAllQs, type, LIST_ALL_SQL);
-      return this._openHits(type, stmt.all(params).slice(offset));
+      const needle = q?.trim().toLowerCase() ?? "";
+      const ids = await this._holding(type, needle);
+      return await this._ask<IndexerHitRow[]>(type, { op: "hits", needle, ids, limit, offset });
     } catch (err) {
       logger.warn("indexer", `listHitsForType failed for type=${type}`, err);
       return [];
@@ -356,16 +333,10 @@ export class SqliteAdapter implements IndexerAdapter {
 
   async countHitsForType(type: string, q: string | undefined): Promise<number> {
     try {
-      const term = q?.trim();
-      if (term) {
-        const stmt = this._stmt(this._countSearchQs, type, COUNT_SEARCH_SQL);
-        return (stmt.get({
-          $term: `%${escapeLike(term.toLowerCase())}%`,
-          $ids: JSON.stringify(await this._holding(type, term.toLowerCase())),
-        }) as { c: number }).c;
-      }
-      const stmt = this._stmt(this._countAllQs, type, COUNT_ALL_SQL);
-      return (stmt.get() as { c: number }).c;
+      const needle = q?.trim().toLowerCase() ?? "";
+      const ids = await this._holding(type, needle);
+      const [count] = await this._ask<number[]>(type, { op: "hitCount", needle, ids });
+      return count;
     } catch (err) {
       logger.warn("indexer", `countHitsForType failed for type=${type}`, err);
       return 0;
@@ -408,12 +379,8 @@ export class SqliteAdapter implements IndexerAdapter {
   async deleteHitsForType(type: string, ids: number[]): Promise<void> {
     if (ids.length === 0) return;
     const db = this._db(type);
-    const placeholders = ids.map(() => "?").join(",");
-    const tx = db.transaction(() => {
-      db.prepare(`DELETE FROM query_hits WHERE id IN (${placeholders})`).run(...ids);
-      pruneOrphans(db);
-    });
-    tx();
+    db.transaction(() => dropHits(db, "id IN (SELECT value FROM json_each(?))", JSON.stringify(ids)))();
+    this._scans.forget();
   }
 
   async clearType(type: string): Promise<void> {
@@ -443,10 +410,6 @@ export class SqliteAdapter implements IndexerAdapter {
     this._upsertUrlStmts.delete(key);
     this._upsertHitStmts.delete(key);
     this._exactQs.delete(key);
-    this._listAllQs.delete(key);
-    this._listSearchQs.delete(key);
-    this._countAllQs.delete(key);
-    this._countSearchQs.delete(key);
     this._sampleQs.delete(key);
     const dbFile = indexerDbForType(key);
     for (const id of segmentIdsOnDisk(dbFile)) removeSegmentFile(dbFile, id);

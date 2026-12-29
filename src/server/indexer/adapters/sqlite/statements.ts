@@ -153,26 +153,36 @@ export const substringSql = (needleCount: number): string => `
   LIMIT ? OFFSET ?
 `;
 
-const LIST_SELECT = `
+const listSql = (where: string): string => `
+  WITH chosen AS (
+    SELECT h.id, h.query_norm, h.engine_type, h.url_id, h.last_seen, (h.pos_sum * 1.0 / h.hit_count) AS score
+    FROM query_hits h ${where}
+    ORDER BY h.query_norm ASC, score ASC
+    LIMIT $limit OFFSET $offset
+  )
   SELECT h.id, h.query_norm, h.engine_type, COALESCE(u.url, '') AS url, COALESCE(u.title, '') AS title,
-         COALESCE(u.snippet, '') AS snippet, p.data AS packed, h.last_seen,
-         (h.pos_sum * 1.0 / h.hit_count) AS score
-  FROM query_hits h ${BOTH_PLACES}
+         COALESCE(u.snippet, '') AS snippet, h.last_seen, h.score, p.data AS packed
+  FROM chosen h ${BOTH_PLACES}
+  ORDER BY h.query_norm ASC, h.score ASC
 `;
 
-const LIST_ORDER_BY = "ORDER BY h.query_norm ASC, score ASC";
-
-const SEARCH_WHERE = `
-  WHERE h.query_norm LIKE $term ESCAPE '\\'
-     OR u.url LIKE $term ESCAPE '\\'
-     OR u.title LIKE $term ESCAPE '\\'
-     OR h.url_id IN (SELECT value FROM json_each($ids))
+const MATCHING_HITS = `
+  SELECT id FROM query_hits WHERE query_norm LIKE $term ESCAPE '\\'
+  UNION
+  SELECT id FROM query_hits WHERE url_id IN (SELECT value FROM json_each($ids))
 `;
 
-export const LIST_SEARCH_SQL = `${LIST_SELECT} ${SEARCH_WHERE} ${LIST_ORDER_BY} LIMIT $limit OFFSET $offset`;
+export const LIST_SEARCH_SQL = listSql(`WHERE h.id IN (${MATCHING_HITS})`);
 
-export const LIST_ALL_SQL = `${LIST_SELECT} WHERE ${IS_SAVED} ${LIST_ORDER_BY} LIMIT $limit OFFSET $offset`;
+export const LIST_ALL_SQL = listSql("");
 
-export const COUNT_SEARCH_SQL = `SELECT COUNT(*) AS c FROM query_hits h LEFT JOIN urls u ON u.id = h.url_id ${SEARCH_WHERE}`;
+export const COUNT_SEARCH_SQL = `SELECT COUNT(*) AS c FROM (${MATCHING_HITS})`;
 
 export const COUNT_ALL_SQL = "SELECT COUNT(*) AS c FROM query_hits";
+
+export const TYPE_COUNTS_SQL = `
+  SELECT (SELECT COUNT(*) FROM query_hits) AS hits,
+         (SELECT COUNT(*) FROM urls) AS plain,
+         (SELECT COUNT(DISTINCT query_norm) FROM query_hits) AS queries,
+         (SELECT COUNT(*) FROM pages) AS packed
+`;

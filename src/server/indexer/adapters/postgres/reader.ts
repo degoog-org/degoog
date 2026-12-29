@@ -4,6 +4,7 @@ import type { DictionaryShelf } from "../../pages/shelf";
 import { pgShelf } from "./page-schema";
 import { matchWords } from "../../words/search";
 import { holdsText, type ScanRequest } from "../../pages/scan";
+import { escapeLike } from "../../shared/terms";
 import { selectByIds } from "./statements";
 import { PgWordStore } from "./word-store";
 
@@ -45,11 +46,19 @@ export class PgReader {
 
   private async _scan({ needle, after, upTo }: ScanRequest): Promise<number[]> {
     const sql = this._lease.sql;
+    const term = `%${escapeLike(needle)}%`;
     const found: number[] = [];
     for (let from = after; from < upTo; from += ROWS_PER_LOOK) {
+      const last = Math.min(upTo, from + ROWS_PER_LOOK);
+      const plain = await sql<{ id: string }[]>`
+        SELECT id FROM ${sql(this._schema)}.urls
+        WHERE id > ${from} AND id <= ${last}
+          AND (lower(url) LIKE ${term} ESCAPE '\\' OR lower(title) LIKE ${term} ESCAPE '\\')
+      `;
+      for (const { id } of plain) found.push(Number(id));
       const rows = await sql<{ id: string; packed: Uint8Array }[]>`
         SELECT id, data AS packed FROM ${sql(this._schema)}.pages
-        WHERE id > ${from} AND id <= ${Math.min(upTo, from + ROWS_PER_LOOK)}
+        WHERE id > ${from} AND id <= ${last}
       `;
       await this._shelf.scan([...rows], ({ id }, page) => {
         if (holdsText(page, needle)) found.push(Number(id));

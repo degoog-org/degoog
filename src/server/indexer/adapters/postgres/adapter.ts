@@ -208,11 +208,12 @@ export class PgAdapter implements IndexerAdapter {
     return shelf;
   }
 
-  private async _holding(schema: string, q: string | undefined): Promise<number[]> {
-    const needle = q?.trim().toLowerCase();
+  private async _holding(schema: string, needle: string): Promise<number[]> {
     if (!needle) return [];
     const [{ last }] = await this._sql<{ last: string | null }[]>`
-      SELECT max(id) AS last FROM ${this._sql(schema)}.pages
+      SELECT GREATEST(
+        (SELECT max(id) FROM ${this._sql(schema)}.pages), (SELECT max(id) FROM ${this._sql(schema)}.urls)
+      ) AS last
     `;
     return this._scans.find(`${schema} ${needle}`, Number(last ?? 0), this._reads.lanes, (after, upTo) =>
       this._reads.read<number[]>({
@@ -315,9 +316,9 @@ export class PgAdapter implements IndexerAdapter {
   ): Promise<IndexerHitRow[]> {
     const schema = safeSlug(type);
     try {
-      return await listHits(
-        this._sql, this._shelf(schema), schema, q, await this._holding(schema, q), limit, offset,
-      );
+      const needle = q?.trim().toLowerCase() ?? "";
+      const ids = await this._holding(schema, needle);
+      return await listHits(this._sql, this._shelf(schema), schema, needle, ids, limit, offset);
     } catch (err) {
       logger.warn("indexer", `listHitsForType failed for type=${type}`, err);
       return [];
@@ -327,7 +328,8 @@ export class PgAdapter implements IndexerAdapter {
   async countHitsForType(type: string, q: string | undefined): Promise<number> {
     const schema = safeSlug(type);
     try {
-      return await countHits(this._sql, schema, q, await this._holding(schema, q));
+      const needle = q?.trim().toLowerCase() ?? "";
+      return await countHits(this._sql, schema, needle, await this._holding(schema, needle));
     } catch (err) {
       logger.warn("indexer", `countHitsForType failed for type=${type}`, err);
       return 0;

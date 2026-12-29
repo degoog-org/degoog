@@ -1,6 +1,7 @@
 import { PgReader, type PgRequest } from "../adapters/postgres/reader";
 import { SqliteReader, type ReadRequest } from "../adapters/sqlite/reader";
 import type { PgConnectionInput } from "../db/pg-pool";
+import type { IndexerHitRow } from "../../../shared/indexer";
 import type { UrlRow } from "../types/adapter";
 
 declare const self: Worker;
@@ -17,7 +18,7 @@ export type ReadMessage =
   | { id: number; kind: "read"; job: ReadJob }
   | { id: number; kind: "close"; target: ReadTarget };
 
-export type ReadResult = UrlRow[] | number[] | null;
+export type ReadResult = UrlRow[] | IndexerHitRow[] | number[] | null;
 
 export type ReadReply = { id: number; rows: ReadResult } | { id: number; error: string };
 

@@ -11,12 +11,6 @@ import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike } from "../../sh
 
 export type PgSql = ReturnType<typeof postgres>;
 
-const _searchWhere = (sql: PgSql, term: string) => sql`
-  WHERE lower(h.query_norm) LIKE ${term} ESCAPE '\\'
-     OR lower(u.url) LIKE ${term} ESCAPE '\\'
-     OR lower(u.title) LIKE ${term} ESCAPE '\\'
-`;
-
 const PUBLISHED_AT = '"publishedAt":"[0-9-]+"';
 
 interface SavedUrl {
@@ -320,49 +314,43 @@ export const sumSchemaSize = async (sql: PgSql, schemas: string[]): Promise<numb
   return Number(row.total);
 };
 
-const _hitsWhere = (sql: PgSql, q: string | undefined, packedIds: number[]) => {
-  const typed = q?.trim();
-  if (!typed) return sql`WHERE COALESCE(u.id, p.id) IS NOT NULL`;
-  const term = `%${escapeLike(typed.toLowerCase())}%`;
-  return sql`${_searchWhere(sql, term)} OR h.url_id = ANY(${packedIds}::bigint[])`;
-};
+const _matchingHits = (sql: PgSql, schema: string, q: string, pageIds: number[]) => sql`
+  SELECT id FROM ${sql(schema)}.query_hits
+  WHERE lower(query_norm) LIKE ${`%${escapeLike(q.toLowerCase())}%`} ESCAPE '\\'
+  UNION
+  SELECT id FROM ${sql(schema)}.query_hits WHERE url_id = ANY(${pageIds}::bigint[])
+`;
 
 export const listHits = async (
   sql: PgSql,
   shelf: DictionaryShelf,
   schema: string,
-  q: string | undefined,
-  packedIds: number[],
+  q: string,
+  pageIds: number[],
   limit: number,
   offset: number,
 ): Promise<IndexerHitRow[]> => {
   const rows = await shelf.open(await sql<(IndexerHitRow & MaybePacked)[]>`
+    WITH chosen AS (
+      SELECT h.id, h.query_norm, h.engine_type, h.url_id, h.last_seen, (h.pos_sum::float / h.hit_count) AS score
+      FROM ${sql(schema)}.query_hits h
+      ${q ? sql`WHERE h.id IN (${_matchingHits(sql, schema, q, pageIds)})` : sql``}
+      ORDER BY h.query_norm ASC, score ASC
+      LIMIT ${limit} OFFSET ${offset}
+    )
     SELECT h.id, h.query_norm, h.engine_type, COALESCE(u.url, '') AS url, COALESCE(u.title, '') AS title,
-           COALESCE(u.snippet, '') AS snippet, p.data AS packed, h.last_seen,
-           (h.pos_sum::float / h.hit_count) AS score
-    FROM ${sql(schema)}.query_hits h
+           COALESCE(u.snippet, '') AS snippet, h.last_seen, h.score, p.data AS packed
+    FROM chosen h
     ${_bothPlaces(sql, schema, sql`h.url_id`)}
-    ${_hitsWhere(sql, q, packedIds)}
-    ORDER BY h.query_norm ASC, score ASC
-    LIMIT ${limit} OFFSET ${offset}
+    ORDER BY h.query_norm ASC, h.score ASC
   `);
-  return rows.map(({ id, query_norm, engine_type, url, title, snippet, last_seen, score }) => ({
-    id: Number(id), query_norm, engine_type, url, title, snippet, last_seen: Number(last_seen), score,
-  }));
+  return rows.map((row) => ({ ...row, id: Number(row.id), last_seen: Number(row.last_seen) }));
 };
 
-export const countHits = async (
-  sql: PgSql,
-  schema: string,
-  q: string | undefined,
-  packedIds: number[],
-): Promise<number> => {
+export const countHits = async (sql: PgSql, schema: string, q: string, pageIds: number[]): Promise<number> => {
   const [row] = await sql<{ c: number }[]>`
     SELECT COUNT(*) AS c
-    FROM ${sql(schema)}.query_hits h
-    ${q?.trim()
-      ? sql`LEFT JOIN ${sql(schema)}.urls u ON u.id = h.url_id ${_hitsWhere(sql, q, packedIds)}`
-      : sql``}
+    FROM ${q ? sql`(${_matchingHits(sql, schema, q, pageIds)}) AS found` : sql`${sql(schema)}.query_hits`}
   `;
   return Number(row.c);
 };
