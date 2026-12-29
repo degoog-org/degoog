@@ -229,6 +229,23 @@ for (const setup of SETUPS) {
     });
 
     for (const isPacking of [true, false]) {
+      test(`changing your mind while ${isPacking ? "compressing" : "undoing it"} turns around and loses nothing`, async () => {
+        if (!isPacking) await move(true);
+        await adapter.pageJob(TYPE, isPacking);
+        const mover = setup.mover();
+        const report = await runPageJob(mover, isPacking, 0, (run) => run(), () => true);
+        await mover.close();
+        expect(report).toMatchObject({ isCut: true, pages: 1_000 });
+        expect(await packed()).toBe(isPacking ? 1_000 : PAGES - 1_000);
+        expect(await adapter.pageJob(TYPE, !isPacking)).not.toBeNull();
+        await move(!isPacking);
+        expect(await packed()).toBe(isPacking ? 0 : PAGES);
+        expect(JSON.stringify(await dump())).toBe(before);
+        expect((await words("number77"))[0]).toBe(page(77).url);
+      });
+    }
+
+    for (const isPacking of [true, false]) {
       test(`a crash halfway through ${isPacking ? "compressing" : "undoing it"} loses nothing`, async () => {
         if (!isPacking) await move(true);
         await crash(isPacking);

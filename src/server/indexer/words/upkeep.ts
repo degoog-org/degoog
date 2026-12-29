@@ -12,6 +12,7 @@ import type { UpkeepReport, UpkeepTask, WordJobMessage, WordJobReply, WordJobTar
 const REST_SHARE = 1;
 const GONE_WITHIN_MS = 5_000;
 const RETRY_AFTER_MS = 10 * 60_000;
+const CHECK_SWITCH_MS = 2_000;
 
 let _worker: Worker | null = null;
 let _abandon: ((reason: Error) => void) | null = null;
@@ -36,6 +37,7 @@ export const runInWorker = (
   restShare = REST_SHARE,
   task: UpkeepTask = "words",
   hold: RunExclusive = createMutex(),
+  isUnwanted: () => Promise<boolean> = async () => false,
 ): Promise<UpkeepReport | null> =>
   new Promise<UpkeepReport | null>((resolve, reject) => {
     const worker = new Worker(new URL("./job-worker.ts", import.meta.url).href);
@@ -44,8 +46,17 @@ export const runInWorker = (
     _abandon = reject;
     let letGo = (): void => {};
     let isGone = false;
+    const checks = setInterval(() => {
+      isUnwanted().then(
+        (unwanted) => {
+          if (unwanted && !isGone) worker.postMessage("unwanted");
+        },
+        (err) => logger.warn("indexer", "could not check if the index should still be compressed", err),
+      );
+    }, CHECK_SWITCH_MS);
     worker.addEventListener("close", () => {
       isGone = true;
+      clearInterval(checks);
       letGo();
     }, { once: true });
     worker.onmessage = (event: MessageEvent<WordJobReply>) => {
@@ -76,31 +87,42 @@ const _attempt = async (
   type: string,
   task: UpkeepTask,
   due: () => Promise<WordJobTarget | null>,
-): Promise<void> => {
+  isUnwanted?: () => Promise<boolean>,
+): Promise<boolean> => {
   const name = `${type} ${task}`;
-  if (_stopping || Date.now() - (_failedAt.get(name) ?? 0) < RETRY_AFTER_MS) return;
+  if (_stopping || Date.now() - (_failedAt.get(name) ?? 0) < RETRY_AFTER_MS) return false;
   try {
     const target = await due();
-    if (!target || _stopping) return;
-    const report = await runInWorker(target, join(indexerTmpDir(), type), REST_SHARE, task, mutexFor(type));
+    if (!target || _stopping) return false;
+    const report = await runInWorker(target, join(indexerTmpDir(), type), REST_SHARE, task, mutexFor(type), isUnwanted);
     _failedAt.delete(name);
-    if (!report) return;
+    if (!report) return false;
     wipeStatsCache();
     logger.info(
       "indexer",
       `upkeep for type=${type}: ${report.task} of ${report.pages} pages took ${report.seconds.toFixed(1)}s`,
     );
+    return "isCut" in report && report.isCut;
   } catch (err) {
-    if (_stopping) return;
+    if (_stopping) return false;
     _failedAt.set(name, Date.now());
     logger.warn("indexer", `upkeep for type=${type} failed at ${task}, trying again later`, err);
+    return false;
   }
 };
 
 const _keepUp = async (type: string): Promise<void> => {
   await _attempt(type, "words", () => getAdapter().wordJob(type));
-  const { isCompressed } = await getIndexerConfig();
-  await _attempt(type, isCompressed ? "compress" : "uncompress", () => getAdapter().pageJob(type, isCompressed));
+  let isCut = true;
+  while (isCut && !_stopping) {
+    const { isCompressed } = await getIndexerConfig();
+    isCut = await _attempt(
+      type,
+      isCompressed ? "compress" : "uncompress",
+      () => getAdapter().pageJob(type, isCompressed),
+      async () => (await getIndexerConfig()).isCompressed !== isCompressed,
+    );
+  }
 };
 
 export const wordPass = (): Promise<void> => {

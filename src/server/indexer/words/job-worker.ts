@@ -32,6 +32,7 @@ const _openWarehouse = (target: WordJobTarget): WordWarehouse =>
     : new PgWarehouse(target.connection, target.schema);
 
 let _held: (() => void) | null = null;
+let _isUnwanted = false;
 
 const _holdWrites: HoldWrites = async (run) => {
   await new Promise<void>((resolve) => {
@@ -51,7 +52,7 @@ const _movePages = async ({ target, restShare, task }: WordJobMessage): Promise<
       ? new SqlitePageMover(target.file)
       : new PgPageMover(target.connection, target.schema);
   try {
-    return await runPageJob(mover, task === "compress", restShare, _holdWrites);
+    return await runPageJob(mover, task === "compress", restShare, _holdWrites, () => _isUnwanted);
   } finally {
     await mover.close().catch(() => {});
   }
@@ -71,7 +72,11 @@ const _run = async (message: WordJobMessage): Promise<WordJobReply> => {
   }
 };
 
-self.onmessage = (event: MessageEvent<WordJobMessage | "held">) => {
+self.onmessage = (event: MessageEvent<WordJobMessage | "held" | "unwanted">) => {
+  if (event.data === "unwanted") {
+    _isUnwanted = true;
+    return;
+  }
   if (event.data === "held") {
     _held?.();
     return;
