@@ -10,6 +10,7 @@ const CANDIDATES = 200;
 const DEEPEST_CANDIDATE = 1_000;
 const RANKED = 100;
 const MOST_TRIES = 3;
+const ROUNDING = 1e-9;
 const LONGER_FORMS = 3;
 const MIN_PREFIX = 3;
 const MIN_STEM = 4;
@@ -96,13 +97,23 @@ const _bestLonger = (
     .map(([w]) => w);
 };
 
+interface Collected {
+  value: number;
+  held: number;
+}
+
 const _collect = (
   terms: Term[],
   found: FoundList[],
   fresh: FreshList[],
-): Map<number, number> => {
-  const totals = new Map<number, number>();
+  docs: ReadonlyMap<string, number>,
+): Map<number, Collected> => {
+  const totals = new Map<number, Collected>();
+  let unsure = 0;
   for (const term of terms) {
+    const listed = term.forms.reduce((sum, form) => sum + (docs.get(form.word) ?? 0), 0);
+    const isWhole = listed <= READ_PER_WORD;
+    if (!isWhole) unsure += term.rarity;
     const best = new Map<number, number>();
     let left = READ_PER_WORD;
     for (const form of term.forms) {
@@ -123,8 +134,16 @@ const _collect = (
       }
       left -= read;
     }
-    for (const [page, value] of best) totals.set(page, (totals.get(page) ?? 0) + value);
+    for (const [page, value] of best) {
+      const total = totals.get(page);
+      const held = isWhole ? term.rarity : 0;
+      if (total) {
+        total.value += value;
+        total.held += held;
+      } else totals.set(page, { value, held });
+    }
   }
+  for (const total of totals.values()) total.held += unsure;
   return totals;
 };
 
@@ -259,9 +278,11 @@ const _matchIn = async (
     ...rarest.filter((t) => t.forms.length === 0).slice(0, MOST_WORDS_USED),
   ];
 
-  const totals = _collect(terms, found, fresh);
-  const best = [...totals]
-    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
+  const totals = _collect(terms, found, fresh, docs);
+  const leastHeld = minHeld * terms.reduce((sum, t) => sum + t.rarity, 0) - ROUNDING;
+  const hopeful = [...totals].filter(([, total]) => total.held >= leastHeld);
+  const best = hopeful
+    .sort((a, b) => b[1].value - a[1].value || b[0] - a[0])
     .slice(0, DEEPEST_CANDIDATE)
     .map(([page]) => page);
   if (best.length === 0) return [];
@@ -285,7 +306,7 @@ const _matchIn = async (
   for (let at = 0; at < best.length && ranked.length < enough; at += atOnce) {
     ranked.push(...(await rank(best.slice(at, at + atOnce))));
   }
-  if (ranked.length === 0 && totals.size > best.length) return null;
+  if (ranked.length === 0 && hopeful.length > best.length) return null;
   const head = ranked
     .slice(0, RANKED)
     .sort((a, b) => b.tier - a.tier || b.score - a.score || place.get(a.id)! - place.get(b.id)!);
