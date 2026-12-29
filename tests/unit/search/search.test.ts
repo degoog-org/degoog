@@ -46,6 +46,14 @@ describe("search", () => {
       expect(b!.sources).toContain("E2");
     });
 
+    test("an engine listing the same page twice earns nothing extra", () => {
+      const hit = { title: "A", url: "https://a.com", snippet: "s", source: "E1" };
+      const other = { title: "B", url: "https://b.com", snippet: "s", source: "E1" };
+      const once = scoreResults([{ results: [hit, other], multiplier: 3 }]);
+      const twice = scoreResults([{ results: [hit, other, hit], multiplier: 3 }]);
+      expect(twice.map((r) => r.score)).toEqual(once.map((r) => r.score));
+    });
+
     test("higher multiplier pushes engine results up", () => {
       const out = scoreResults([
         { results: [result("https://low.com", "E1")], multiplier: 1 },

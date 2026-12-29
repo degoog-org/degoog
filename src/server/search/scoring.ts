@@ -13,6 +13,8 @@ import {
 import { snippetDate, isPublishDate } from "../utils/parsing/snippet-date";
 import { cleanUrl, normalizeUrl, urlIsGif } from "./url-normalize";
 
+const AGREEMENT_BONUS = 5;
+
 const _cleanText = (raw: string, source: string): string =>
   decodeEntities(
     source === DEGOOG_ENGINE_NAME ? raw : stripCssBlocks(stripHtml(raw)),
@@ -47,8 +49,8 @@ const _mergeIntoMap = (
 
     if (urlMap.has(normalized)) {
       const existing = urlMap.get(normalized)!;
-      existing.score += positionScore + 5;
       if (!existing.sources.includes(r.source)) {
+        existing.score += positionScore + AGREEMENT_BONUS;
         existing.sources.push(r.source);
       }
       const incoming = _readSnippet(r.snippet, r.source, r.publishedAt);
