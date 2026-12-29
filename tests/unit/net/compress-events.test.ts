@@ -52,6 +52,12 @@ describe("compressEvents", () => {
     expect(wasCancelled()).toBe(true);
   });
 
+  test("a Vary header that is already there survives", async () => {
+    const app = new Hono().get("/", compressEvents, () => new Response("event: first\n\n", { headers: { Vary: "Origin" } }));
+    const res = await app.request("/", { headers: { "Accept-Encoding": "br" } });
+    expect(res.headers.get("Vary")).toBe("Origin, Accept-Encoding");
+  });
+
   test("a client that accepts neither encoding gets plain text", async () => {
     const { res } = await openStream("identity");
     expect(res.headers.has("Content-Encoding")).toBe(false);

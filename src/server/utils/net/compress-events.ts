@@ -3,7 +3,7 @@ import { constants, createBrotliCompress, createGzip } from "node:zlib";
 import type { Context, MiddlewareHandler } from "hono";
 import { accepts } from "hono/accepts";
 
-const BROTLI_QUALITY = 4;
+const BROTLI_QUALITY = 3;
 const BROTLI_WINDOW_BITS = 19;
 
 const PACKERS = {
@@ -34,5 +34,5 @@ export const compressEvents: MiddlewareHandler = async (c, next) => {
   const packer = Duplex.toWeb(PACKERS[encoding]()) as unknown as TransformStream<Uint8Array, Uint8Array>;
   c.res = new Response(c.res.body.pipeThrough(packer), c.res);
   c.res.headers.set("Content-Encoding", encoding);
-  c.res.headers.set("Vary", "Accept-Encoding");
+  c.res.headers.append("Vary", "Accept-Encoding");
 };
