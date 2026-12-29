@@ -20,6 +20,6 @@ export const FilterToggle = ({
   >
     <i class="fa-solid fa-sliders" aria-hidden="true"></i>
     <span>{label}</span>
-    <span class="filter-toggle-n">{active ? String(active) : ""}</span>
+    {active ? <span class="filter-toggle-n">{String(active)}</span> : null}
   </button>
 );

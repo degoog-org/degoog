@@ -2,6 +2,7 @@ export interface FilterTab {
   value: string;
   label: string;
   count: number;
+  icon?: string;
 }
 
 const TAB_SCROLL_GAP = 8;
@@ -64,6 +65,9 @@ export const FilterTabs = ({
           onClick={() => onSelect(tab.value, false)}
           onKeyDown={(event) => _step(event as KeyboardEvent, tabs, value, onSelect)}
         >
+          {tab.icon ? (
+            <i class={`fa-solid ${tab.icon} filter-tab-icon`} aria-hidden="true"></i>
+          ) : null}
           {tab.label}
           <span class="filter-tab-count">{tab.count.toLocaleString()}</span>
         </button>

@@ -1,5 +1,5 @@
 import pkg from "../../../../../../package.json";
-import { itemId } from "../../model";
+import { itemId, restartPending } from "../../model";
 import { kindsLabel } from "../labels";
 import { st } from "../../format";
 import type { StoreItem, StoreState } from "../../../../types/store-tab";
@@ -15,6 +15,9 @@ export const CardNotes = ({
   return (
     <>
       {fail ? <p class="store-note store-danger">{fail.message}</p> : null}
+      {item.installed && !item.orphaned && restartPending(state, item) ? (
+        <p class="store-note store-note--restart store-warn">{st("loads-after-restart")}</p>
+      ) : null}
       {item.requiresNewerVersion ? (
         <p class="store-note store-warn">
           {st("needs-newer", {

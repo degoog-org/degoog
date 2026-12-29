@@ -19,8 +19,7 @@ type ViewActions = Omit<
   StoreActions,
   | "update"
   | "install"
-  | "uninstall"
-  | "deleteOrphan"
+  | "delete"
   | "updateAll"
   | "restart"
   | "refreshRepo"

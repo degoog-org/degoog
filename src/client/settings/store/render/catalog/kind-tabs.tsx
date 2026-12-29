@@ -1,6 +1,6 @@
 import { FilterTabs } from "../../../shared/filter/filter-tabs";
 import { STORE_KINDS, passes, scopeItems } from "../../model";
-import { itemSubLabel, kindsLabel } from "../labels";
+import { KIND_ICONS, itemSubLabel, kindsLabel } from "../labels";
 import { st } from "../../format";
 import type { StoreActions, StoreKind, StoreState } from "../../../../types/store-tab";
 
@@ -23,9 +23,10 @@ export const KindTabs = ({
       value={state.kind}
       onSelect={(kind, focus) => actions.setKind(kind as StoreKind, focus)}
       tabs={[
-        { value: "all", label: st("filter-all"), count: scoped.length },
+        { value: "all", label: st("filter-all"), count: scoped.length, icon: "fa-layer-group" },
         ...STORE_KINDS.map((kind) => ({
           value: kind,
+          icon: KIND_ICONS[kind],
           label: kindsLabel(kind),
           count: scoped.filter((item) => item.type === kind).length,
         })),

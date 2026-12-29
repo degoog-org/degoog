@@ -2,7 +2,6 @@ import { confirmModal } from "../../../modules/modals/confirm-modal/confirm";
 import { flashError, flashSuccess } from "../../shared/flash-msg";
 import { sendStore, streamStoreOp } from "../api";
 import { hasUpdate, itemId, sortByName } from "../model";
-import { kindLabel } from "../render/labels";
 import { counted, st } from "../format";
 import type {
   StoreBusy,
@@ -12,6 +11,7 @@ import type {
 } from "../../../types/store-tab";
 
 const FAILED_CLEAR_MS = 6000;
+const INSTALLED_CLEAR_MS = 6000;
 
 const _body = (item: StoreItem): Record<string, string> => ({
   repoUrl: item.repoUrl,
@@ -33,6 +33,19 @@ const _fail = (ctx: StoreContext, id: string, verb: StoreVerb, error?: string): 
   }, FAILED_CLEAR_MS);
 };
 
+const _celebrate = (ctx: StoreContext, id: string): void => {
+  const timer = window.setTimeout(() => {
+    ctx.state.justInstalled.delete(id);
+    ctx.render();
+  }, INSTALLED_CLEAR_MS);
+  ctx.state.justInstalled.set(id, timer);
+};
+
+const _forgetInstall = (ctx: StoreContext, id: string): void => {
+  window.clearTimeout(ctx.state.justInstalled.get(id));
+  ctx.state.justInstalled.delete(id);
+};
+
 const _run = async (
   ctx: StoreContext,
   item: StoreItem,
@@ -44,12 +57,14 @@ const _run = async (
 ): Promise<boolean> => {
   const id = itemId(item);
   ctx.state.failed.delete(id);
+  _forgetInstall(ctx, id);
   ctx.state.busy.set(id, busy);
   ctx.render();
   const res = await sendStore(path, body, ctx.getToken, method);
   if (res.ok) await ctx.reload();
   ctx.state.busy.delete(id);
   if (!res.ok) _fail(ctx, id, verb, res.error);
+  else if (verb === "install") _celebrate(ctx, id);
   ctx.render();
   if (res.ok) _saved();
   return res.ok;
@@ -75,19 +90,7 @@ export const updateItem = async (ctx: StoreContext, item: StoreItem): Promise<vo
   ctx.showRestartNotice();
 };
 
-export const uninstallItem = async (ctx: StoreContext, item: StoreItem): Promise<void> => {
-  const ok = await confirmModal({
-    title: st("uninstall-title", { name: item.name }),
-    message: st("uninstall-message", { kind: kindLabel(item.type).toLowerCase() }),
-    confirmLabel: st("uninstall"),
-    danger: true,
-  });
-  if (!ok) return;
-  if (await _run(ctx, item, "uninstalling", "uninstall", "/api/store/uninstall", _body(item)))
-    flashSuccess(st("uninstalled-flash", { name: item.name }));
-};
-
-export const deleteOrphan = async (ctx: StoreContext, item: StoreItem): Promise<void> => {
+export const deleteItem = async (ctx: StoreContext, item: StoreItem): Promise<void> => {
   const ok = await confirmModal({
     title: st("delete-title"),
     message: st("delete-message", { name: item.name }),
