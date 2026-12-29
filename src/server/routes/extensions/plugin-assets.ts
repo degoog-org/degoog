@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { etag, RETAINED_304_HEADERS } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
-import { getActiveTheme } from "../../extensions/themes/registry";
+import { pickTheme } from "../../extensions/themes/page-view";
 import {
   enginesDir as getEnginesDir,
   themesDir as getThemesDir,
@@ -104,10 +104,10 @@ router.get("/themes/:folder/*", async (c) => {
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
   const bytes = await file.arrayBuffer();
-  const isActive = (await getActiveTheme())?.id === folder;
+  const theme = await pickTheme(c);
   c.header(
     "Cache-Control",
-    await assetCacheControl(rest, isActive ? c.req.query("v") : undefined),
+    await assetCacheControl(rest, theme?.id === folder ? c.req.query("v") : undefined, theme),
   );
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 

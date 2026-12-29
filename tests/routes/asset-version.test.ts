@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, rm, symlink, utimes, writeFile } from "fs/promises";
 import { join } from "path";
-import { initThemes, setActiveTheme } from "../../src/server/extensions/themes/registry";
+import { getActiveTheme, initThemes, setActiveTheme } from "../../src/server/extensions/themes/registry";
 import pluginAssetsRouter from "../../src/server/routes/extensions/plugin-assets";
 import pagesRouter from "../../src/server/routes/pages/pages";
 import {
@@ -26,7 +26,7 @@ const THEME_SCRIPT = join(THEME_DIR, "theme.js");
 const PLUGIN_SCRIPT = join(PLUGIN_DIR, "script.js");
 
 const linkedVersion = async (): Promise<string> =>
-  (await fillVersions("?v=__APP_VERSION__")).slice("?v=".length);
+  (await fillVersions("?v=__APP_VERSION__", await getActiveTheme())).slice("?v=".length);
 
 const pluginScriptUrl = async (): Promise<string> =>
   `/plugins/${PLUGIN_ID}/script.js?v=${await pluginScriptVersion(PLUGIN_ID)}`;
@@ -59,9 +59,9 @@ afterAll(async () => {
 describe("asset versions", () => {
   test("linked core and theme files are kept, other versions revalidate", async () => {
     const version = await linkedVersion();
-    expect(await assetCacheControl("/public/app.js", version)).toBe(KEPT);
+    expect(await assetCacheControl("/public/app.js", version, await getActiveTheme())).toBe(KEPT);
     expect(await cacheControl(`/themes/${THEME_ID}/theme.js?v=${version}`)).toBe(KEPT);
-    expect(await assetCacheControl("/public/app.js", "1.0.0")).toBe("no-cache");
+    expect(await assetCacheControl("/public/app.js", "1.0.0", await getActiveTheme())).toBe("no-cache");
     expect(await cacheControl(`/themes/${THEME_ID}/theme.js`)).toBe("no-cache");
   });
 
@@ -142,7 +142,7 @@ describe("asset versions", () => {
   });
 
   test("the visible version number stays the app version", async () => {
-    expect(await fillVersions("degoog __APP_VERSION__")).toMatch(/^degoog \d+\.\d+/);
+    expect(await fillVersions("degoog __APP_VERSION__", null)).toMatch(/^degoog \d+\.\d+/);
   });
 
   test("pages render without a plugin script that was removed", async () => {
@@ -160,7 +160,7 @@ describe("asset versions", () => {
     const kept = await linkedVersion();
     await rm(THEME_DIR, { recursive: true });
     expect(await linkedVersion()).toBe("");
-    expect(await assetCacheControl("/public/app.js", kept)).toBe("no-cache");
-    expect(await assetCacheControl("/public/app.js", "")).toBe("no-cache");
+    expect(await assetCacheControl("/public/app.js", kept, await getActiveTheme())).toBe("no-cache");
+    expect(await assetCacheControl("/public/app.js", "", await getActiveTheme())).toBe("no-cache");
   });
 });

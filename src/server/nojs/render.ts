@@ -1,5 +1,6 @@
 import { faviconShapeAttr } from "../utils/settings/favicon-shape";
-import { getActiveTheme, getActiveThemeDataAttrs } from "../extensions/themes/registry";
+import type { PageView } from "../extensions/themes/page-view";
+import { getThemeDataAttrs, type LoadedTheme } from "../extensions/themes/registry";
 import type { Translate } from "../types/extension";
 import { mintToken } from "../utils/security/link-token";
 import { logger } from "../utils/logger";
@@ -45,9 +46,8 @@ export const prefixRootRelativeUrls = (
 const NOJS_STYLESHEET = '<link rel="stylesheet" href="/public/nojs.css?v=__APP_VERSION__">';
 const FONTAWESOME_STYLESHEET = '<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=__APP_VERSION__">';
 
-export const getNojsTranslator = async (): Promise<Translate> => {
+export const getNojsTranslator = async (theme: LoadedTheme | null): Promise<Translate> => {
   const baseT = await getDefaultThemeTranslator();
-  const theme = await getActiveTheme();
   const themeChain = theme?.t ? withBuffer(theme.t, baseT) : baseT;
   return withBuffer(themeChain, await getCoreTranslator());
 };
@@ -55,9 +55,9 @@ export const getNojsTranslator = async (): Promise<Translate> => {
 export const loadNojsPartial = async (
   name: string,
   t: Translate,
-  locale: string,
+  { locale, theme }: PageView,
 ): Promise<string | null> => {
-  const template = await loadNojsTemplate(name);
+  const template = await loadNojsTemplate(name, theme);
   if (template === null) return null;
   return syncVortexSignal(template, t, locale);
 };
@@ -78,26 +78,26 @@ const _themeMode = async (): Promise<string> => {
   return fallback === "light" || fallback === "dark" ? fallback : "";
 };
 
-const _themeAttrs = async (): Promise<string> => {
+const _themeAttrs = async (theme: LoadedTheme | null): Promise<string> => {
   const mode = await _themeMode();
-  const extra = `${await getActiveThemeDataAttrs()}${await faviconShapeAttr()}`;
+  const extra = `${await getThemeDataAttrs(theme)}${await faviconShapeAttr()}`;
   return mode ? ` data-theme="${mode}"${extra}` : extra;
 };
 
 const applyNojsPlaceholders = async (
   html: string,
   t: Translate,
-  locale: string,
+  { locale, theme }: PageView,
 ): Promise<string> => {
   let result = sub(html, "__LANG_ATTR__", locale || "en");
-  result = sub(result, "__THEME_ATTRS__", await _themeAttrs());
+  result = sub(result, "__THEME_ATTRS__", await _themeAttrs(theme));
   result = sub(result, "__RTL_SUPPORT__", `dir="${textDirection(locale)}"`);
-  result = sub(result, "__THEME_CSS__", await themeCssLink());
+  result = sub(result, "__THEME_CSS__", await themeCssLink(theme));
   result = sub(result, "__CUSTOM_CSS__", await customCssTag());
   result = sub(result, "__PLUGIN_ASSETS__", "");
   result = sub(result, "__THEME_TEMPLATES__", "");
-  result = await layerCoreCss(result);
-  result = await fillVersions(result);
+  result = layerCoreCss(result, theme);
+  result = await fillVersions(result, theme);
 
   result = syncVortexSignal(result, t, locale);
 
@@ -108,10 +108,10 @@ const applyNojsPlaceholders = async (
 
 export const buildNojsDocument = async (
   content: string,
-  locale: string,
+  view: PageView,
   bodyClass: string,
 ): Promise<string | null> => {
-  const layout = await loadNojsTemplate("layout");
+  const layout = await loadNojsTemplate("layout", view.theme);
   if (!layout) {
     logger.error("nojs", "missing nojs layout template");
     return null;
@@ -124,11 +124,14 @@ export const buildNojsDocument = async (
     `${NOJS_STYLESHEET}\n    ${FONTAWESOME_STYLESHEET}\n    ${await _cssPingLink()}\n  `,
   );
 
-  return applyNojsPlaceholders(html, await getNojsTranslator(), locale);
+  return applyNojsPlaceholders(html, await getNojsTranslator(view.theme), view);
 };
 
-export const loadNojsShell = async (name: string): Promise<string | null> => {
-  const shell = await loadNojsTemplate(name);
+export const loadNojsShell = async (
+  name: string,
+  theme: LoadedTheme | null,
+): Promise<string | null> => {
+  const shell = await loadNojsTemplate(name, theme);
   if (!shell) logger.error("nojs", `missing nojs shell template: ${name}`);
   return shell;
 };

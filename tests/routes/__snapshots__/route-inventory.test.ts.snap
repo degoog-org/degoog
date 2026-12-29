@@ -395,6 +395,7 @@ exports[`every mounted router exposes the routes it did before teapot route list
 exports[`every mounted router exposes the routes it did before themes route list is unchanged 1`] = `
 [
   "GET /api/themes",
+  "GET /api/themes/:id/thumbnail",
   "GET /theme/style.css",
   "POST /api/theme/active",
 ]

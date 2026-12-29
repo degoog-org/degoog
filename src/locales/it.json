@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Aspetto",
       "theme-label": "Tema",
-      "language-desc": "Vale solo per questo browser. La pagina si ricarica quando ne scegli una."
+      "theme-preference-label": "Preferenza tema",
+      "device-note": "Le modifiche in questa pagina valgono solo per questo dispositivo, a meno che non le salvi come predefinite dell'istanza."
     },
     "theme": {
       "system": "Predefinito di sistema",
@@ -483,7 +484,8 @@
     },
     "extensions": {
       "configure": "Configura",
-      "active": "Attivo",
+      "default-theme": "Predefinito",
+      "set-default-theme": "Imposta come predefinito",
       "built-in-theme-name": "Integrato",
       "built-in-theme-desc": "L'aspetto con cui Degoog arriva.",
       "builtin-badge": "Integrato",
@@ -599,7 +601,7 @@
     },
     "public": {
       "engines-heading": "Motori",
-      "engines-desc": "Quali motori usano le tue ricerche. Le modifiche restano in questo browser."
+      "engines-desc": "Quali motori usano le tue ricerche."
     },
     "indexer": {
       "desc": "Salva i risultati che vedi, poi li rimostra nelle ricerche successive.",
@@ -1377,6 +1379,9 @@
       "get-themes": {
         "summary": "Elenca i temi e quello attivo"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Mostra l'immagine di anteprima di un tema installato"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Easter egg che salvano qualcosa nel browser"
       },
@@ -1631,6 +1636,7 @@
       "tab-id": "ID della scheda dalla lista delle schede di ricerca",
       "tab-order": "ID delle schede in ordine di visualizzazione",
       "theme-id": "ID del tema, null per il tema integrato",
+      "installed-theme-id": "ID di un tema installato, come indicato nell'elenco dei temi",
       "time": "Intervallo di tempo",
       "transport-name": "ID del trasporto",
       "transport-settings": "Impostazioni del trasporto non salvate con cui fare la prova",

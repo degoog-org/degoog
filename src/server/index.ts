@@ -8,7 +8,6 @@ import net from "net";
 import pkg from "../../package.json";
 import { getBasePath } from "./utils/net/base-url";
 import { trimSlash } from "./utils/net/trailing-slash";
-import { getLocale } from "./utils/net/hono";
 import { assetCacheControl } from "./utils/net/asset-version";
 import { initPlugins } from "./extensions/commands/registry";
 import { initUovadipasquas } from "./extensions/uovadipasqua/registry";
@@ -18,6 +17,7 @@ import { initPluginRoutes } from "./extensions/plugin-routes/registry";
 import { initSearchBarActions } from "./extensions/search-bar/registry";
 import { initSearchResultTabs } from "./extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "./extensions/slots/registry";
+import { getPageView, pickTheme } from "./extensions/themes/page-view";
 import { initThemes } from "./extensions/themes/registry";
 import { initTransports } from "./extensions/transports/registry";
 import { initAutocomplete } from "./extensions/autocomplete/registry";
@@ -89,7 +89,7 @@ app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   if (!c.res.ok || type.includes("text/html")) return;
   c.res.headers.set(
     "Cache-Control",
-    await assetCacheControl(c.req.path, c.req.query("v")),
+    await assetCacheControl(c.req.path, c.req.query("v"), await pickTheme(c)),
   );
 });
 app.use(
@@ -103,10 +103,7 @@ app.use(
 );
 app.route(BASE_PATH || "/", globalRouter);
 
-app.notFound(async (c) => {
-  const locale = await getLocale(c);
-  return c.html(await build404(locale), 404);
-});
+app.notFound(async (c) => c.html(await build404(await getPageView(c)), 404));
 
 const bindAddress = process.env.DEGOOG_BIND_ADDRESS?.trim() || "0.0.0.0";
 const port = Number(process.env.DEGOOG_PORT) || 4444;

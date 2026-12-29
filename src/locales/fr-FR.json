@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Apparence",
       "theme-label": "Thème",
-      "language-desc": "Uniquement pour ce navigateur. La page se recharge quand vous en choisissez une."
+      "theme-preference-label": "Préférence de thème",
+      "device-note": "Les changements de cette page ne valent que pour cet appareil, sauf si vous les enregistrez comme paramètres par défaut de l'instance."
     },
     "theme": {
       "system": "Par défaut du système",
@@ -479,7 +480,8 @@
     },
     "extensions": {
       "configure": "Configurer",
-      "active": "Actif",
+      "default-theme": "Par défaut",
+      "set-default-theme": "Définir par défaut",
       "built-in-theme-name": "Intégré",
       "built-in-theme-desc": "L'apparence livrée avec Degoog.",
       "builtin-badge": "Intégré",
@@ -595,7 +597,7 @@
     },
     "public": {
       "engines-heading": "Moteurs",
-      "engines-desc": "Les moteurs utilisés pour vos recherches. Les changements restent dans ce navigateur."
+      "engines-desc": "Les moteurs utilisés pour vos recherches."
     },
     "indexer": {
       "desc": "Enregistrez les résultats que vous voyez, puis montrez-les à nouveau plus tard.",
@@ -1373,6 +1375,9 @@
       "get-themes": {
         "summary": "Lister les thèmes et celui qui est actif"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Fournir l'image d'aperçu d'un thème installé"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Easter eggs qui gardent leur état dans le navigateur"
       },
@@ -1627,6 +1632,7 @@
       "tab-id": "ID de l'onglet dans la liste des onglets de recherche",
       "tab-order": "IDs des onglets dans l'ordre d'affichage",
       "theme-id": "ID du thème, null pour le thème intégré",
+      "installed-theme-id": "ID d'un thème installé, tel qu'indiqué dans la liste des thèmes",
       "time": "Période",
       "transport-name": "ID du transport",
       "transport-settings": "Réglages de transport non enregistrés à utiliser pour le test",
