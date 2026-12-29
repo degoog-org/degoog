@@ -359,6 +359,26 @@ describe.skipIf(!PG_URL)("a postgres mover that lost its lock", () => {
   }, 20_000);
 });
 
+describe.skipIf(!PG_URL)("undoing a big postgres index", () => {
+  test("builds the old search again without waiting for its own lock", async () => {
+    const sql = postgres(PG_URL!, { max: 1 });
+    const adapter = new PgAdapter(PG_URL!);
+    await adapter.boot();
+    await adapter.writeBatch(TYPE, Array.from({ length: 1_500 }, (_, i) => page(i)), Date.now(), 10);
+    const mover = new PgPageMover(PG_URL!, TYPE);
+    while (!(await runPageJob(mover, true, 0, (run) => run()))) await Bun.sleep(50);
+    for (const { name } of await sql<{ name: string }[]>`
+      SELECT indexname AS name FROM pg_indexes WHERE schemaname = ${TYPE} AND indexdef LIKE '%USING gin%'
+    `) await sql`DROP INDEX ${sql(TYPE)}.${sql(name)}`;
+    while (!(await runPageJob(mover, false, 0, (run) => run()))) await Bun.sleep(50);
+    await mover.close();
+    expect(await sql`SELECT 1 FROM pg_indexes WHERE schemaname = ${TYPE} AND indexdef LIKE '%USING gin%'`).toHaveLength(2);
+    expect(await adapter.pageJob(TYPE, false)).toBeNull();
+    await adapter.clearType(TYPE);
+    await Promise.all([adapter.close(), sql.end()]);
+  }, 30_000);
+});
+
 describe("compressing a big sqlite index", () => {
   test("a compressed index file can be imported as it is", async () => {
     const adapter = new SqliteAdapter();

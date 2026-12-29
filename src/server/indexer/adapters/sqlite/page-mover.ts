@@ -115,6 +115,8 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
     this._db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
   }
 
+  async tidy(): Promise<void> {}
+
   async finish(isPacking: boolean): Promise<void> {
     if (!this._isBig) {
       if (this._mustShrink) this._shrinkFile();

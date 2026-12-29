@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import type { PageMover } from "../../pages/job";
 import { makeDictionary, newDictionaryId, packPage, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
-import { ensureFoldColumn, ensureFoldIndex, foldIndexName, isBuildingIndex } from "./maintenance";
+import { ensureFoldColumn, ensureFoldIndex, ensureSearchIndex, foldIndexName, searchIndexName, isBuildingIndex } from "./maintenance";
 import { insertPlain, mergeTwins, openPages, type OpenPage, type PackedRow } from "./page-thaw";
 import { PgWarehouse } from "./word-warehouse";
 
@@ -71,18 +71,14 @@ export class PgPageMover extends PgWarehouse implements PageMover {
   }
 
   private async _dropSearchIndexes(tx: TransactionSql): Promise<void> {
-    for (const name of [`idx_${this._schema}_urls_fts`, foldIndexName(this._schema)]) {
+    for (const name of [searchIndexName(this._schema), foldIndexName(this._schema)]) {
       await tx`DROP INDEX IF EXISTS ${tx(this._schema)}.${tx(name)}`;
     }
   }
 
-  private async _makeSearchIndexes(): Promise<void> {
-    const sql = this._sql;
-    await sql`
-      CREATE INDEX IF NOT EXISTS ${sql(`idx_${this._schema}_urls_fts`)}
-      ON ${sql(this._schema)}.urls USING GIN(search_vec)
-    `;
-    if (this._withFold) await ensureFoldIndex(sql, this._schema);
+  async tidy(): Promise<void> {
+    await ensureSearchIndex(this._sql, this._schema);
+    if (this._withFold) await ensureFoldIndex(this._sql, this._schema);
   }
 
   private async _dropPageLink(tx: TransactionSql): Promise<void> {
@@ -177,6 +173,5 @@ export class PgPageMover extends PgWarehouse implements PageMover {
 
   async finish(isPacking: boolean): Promise<void> {
     if (this._isBig || !isPacking) await this._emptyOut(isPacking);
-    await this._makeSearchIndexes();
   }
 }

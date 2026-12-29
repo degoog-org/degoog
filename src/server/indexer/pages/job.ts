@@ -16,6 +16,7 @@ export interface PageMover {
   start(isPacking: boolean): Promise<void>;
   move(isPacking: boolean, after: number, limit: number): Promise<{ moved: number; last: number }>;
   finish(isPacking: boolean): Promise<void>;
+  tidy(): Promise<void>;
 }
 
 export const runPageJob = async (
@@ -38,6 +39,7 @@ export const runPageJob = async (
       await Bun.sleep((performance.now() - since) * restShare);
     }
     await holdWrites(() => mover.finish(isPacking));
+    await mover.tidy();
     return {
       task: isPacking ? "compress" : "uncompress",
       pages,

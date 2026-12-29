@@ -209,6 +209,7 @@ export class PgWarehouse implements WordWarehouse {
     const [row] = await lock<{ got: boolean; pid: number }[]>`
       SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got, pg_backend_pid() AS pid
     `;
+    await lock.unsafe("SAVEPOINT held");
     this._lock = lock;
     this._lockPid = row.pid;
     if (row.got) return true;
