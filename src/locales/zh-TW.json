@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "外觀",
       "theme-label": "主題",
-      "language-desc": "僅對此瀏覽器生效。選擇後頁面會重新載入。"
+      "theme-preference-label": "主題偏好",
+      "device-note": "此頁面上的更改僅對此裝置生效，除非你將其儲存為實例預設值。"
     },
     "theme": {
       "system": "系統預設",
@@ -479,7 +480,6 @@
     },
     "extensions": {
       "configure": "配置",
-      "active": "使用中",
       "built-in-theme-name": "內建",
       "built-in-theme-desc": "Degoog 自帶的外觀。",
       "builtin-badge": "內建",
@@ -595,7 +595,7 @@
     },
     "public": {
       "engines-heading": "引擎",
-      "engines-desc": "你的搜尋使用哪些引擎。更改只保留在此瀏覽器中。"
+      "engines-desc": "你的搜尋使用哪些引擎。"
     },
     "indexer": {
       "desc": "使用者見過的結果，以 Degoog 引擎的形式提供回去。",

@@ -22,7 +22,10 @@ const _addTheme = async (id: string, manifest: Record<string, unknown>): Promise
 
 const _page = async (theme: string): Promise<string> => {
   await registry.setActiveTheme(theme);
-  return render.buildThemedLayoutPage("<div></div>");
+  return render.buildThemedLayoutPage("<div></div>", {
+    locale: "en",
+    theme: await registry.getActiveTheme(),
+  });
 };
 
 beforeAll(async () => {

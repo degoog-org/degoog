@@ -22,6 +22,7 @@ import { recordSettingsReturn, showHome } from "../utils/navigation/navigation";
 import { performSearch } from "../utils/search/actions/search-actions-perform";
 import { applyUovaStorage } from "../utils/app/uovadipasqua";
 import { initTheme } from "../utils/app/theme";
+import { exposeThemesApi } from "../utils/app/theme-choice";
 import { applyDefaults } from "../utils/storage/sync";
 import { initOptionsDropdown } from "../utils/options-dropdown/time-filter";
 import { initImgFilters } from "./filters/image-filters";
@@ -124,6 +125,7 @@ const _search = (query: string, type?: string): void => {
 
 export async function init(): Promise<void> {
   initLeakWatch();
+  exposeThemesApi();
   await applyDefaults();
 
   const dailyLogo = await readDailyLogo();

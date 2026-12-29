@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Appearance",
       "theme-label": "Theme",
-      "language-desc": "Only for this browser. The page reloads when you pick one."
+      "theme-preference-label": "Theme preference",
+      "device-note": "Changes on this page only apply to this device, unless you save them as instance defaults."
     },
     "theme": {
       "system": "System default",
@@ -484,7 +485,8 @@
     },
     "extensions": {
       "configure": "Configure",
-      "active": "Active",
+      "default-theme": "Default",
+      "set-default-theme": "Set as default",
       "built-in-theme-name": "Built-in",
       "built-in-theme-desc": "The look Degoog ships with.",
       "builtin-badge": "Built-in",
@@ -600,7 +602,7 @@
     },
     "public": {
       "engines-heading": "Engines",
-      "engines-desc": "Which engines your searches use. Changes stay in this browser."
+      "engines-desc": "Which engines your searches use."
     },
     "indexer": {
       "desc": "Results people have seen, served back as the Degoog engine.",
@@ -1368,7 +1370,10 @@
         "summary": "Search a single plugin tab"
       },
       "get-themes": {
-        "summary": "List themes and the active one"
+        "summary": "List themes and the instance default"
+      },
+      "get-themes-id-thumbnail": {
+        "summary": "Serve the preview image of an installed theme"
       },
       "get-uovadipasqua-client-storage": {
         "summary": "Easter eggs that keep state in the browser"
@@ -1539,7 +1544,7 @@
         "summary": "Search a single plugin tab, from a JSON body"
       },
       "post-theme-active": {
-        "summary": "Switch the active theme"
+        "summary": "Switch the instance default theme"
       },
       "post-uovadipasqua-match": {
         "summary": "Which easter eggs a query triggers, from a JSON body"
@@ -1624,6 +1629,7 @@
       "tab-id": "Tab ID from the search tabs list",
       "tab-order": "Tab IDs in display order",
       "theme-id": "Theme ID, null for the built-in theme",
+      "installed-theme-id": "ID of an installed theme, as given in the themes list",
       "time": "Time range",
       "transport-name": "Transport ID",
       "transport-settings": "Unsaved transport settings to test with",

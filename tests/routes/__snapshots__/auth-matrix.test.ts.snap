@@ -261,6 +261,7 @@ exports[`what an unauthenticated caller gets from every route sw unauthenticated
 exports[`what an unauthenticated caller gets from every route themes unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
   "GET /api/themes -> 200",
+  "GET /api/themes/:id/thumbnail -> 404",
   "GET /theme/style.css -> 404",
   "POST /api/theme/active -> 401",
 ]

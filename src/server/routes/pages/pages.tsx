@@ -9,9 +9,9 @@ import {
   getDefaultEngineConfig,
   listEngines,
 } from "../../extensions/engines/catalog";
+import { getPageView, type PageView } from "../../extensions/themes/page-view";
 import { getThemeHtml } from "../../extensions/themes/registry";
 import * as cache from "../../utils/cache/cache";
-import { getLocale } from "../../utils/net/hono";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
@@ -83,12 +83,12 @@ router.get("/style/v/:token", async (c) => {
   });
 });
 
-const _buildHomePage = async (locale?: string): Promise<string> => {
-  const override = await getThemeHtml("index");
-  if (!override) return buildLayoutPage("index.html", locale);
-  if (!isFullDocument(override)) return buildThemedLayoutPage(override, locale);
-  const t = await getTranslator(locale, true);
-  return applyPagePlaceholders(override, t, locale);
+const _buildHomePage = async (view: PageView): Promise<string> => {
+  const override = await getThemeHtml(view.theme, "index");
+  if (!override) return buildLayoutPage("index.html", view);
+  if (!isFullDocument(override)) return buildThemedLayoutPage(override, view);
+  const t = await getTranslator(view.theme);
+  return applyPagePlaceholders(override, t, view);
 };
 
 router.get("/", async (c) => {
@@ -100,12 +100,12 @@ router.get("/", async (c) => {
       302,
     );
   }
-  const locale = await getLocale(c);
+  const view = await getPageView(c);
   const html = _injectIntoHead(
-    await _buildHomePage(locale),
+    await _buildHomePage(view),
     _buildAuthScript(await gandalfAtTheGate(c)),
   );
-  return c.html(await _withDailyLogo(html, locale));
+  return c.html(await _withDailyLogo(html, view.locale));
 });
 
 const AUTH_GLOBAL = "__DEGOOG_AUTH__";
@@ -151,51 +151,51 @@ const _withDailyLogo = async (html: string, locale?: string): Promise<string> =>
 const _buildGateNote = (text: string): string =>
   renderHtml(<GateNote text={text} />);
 
-const _buildSettingsGatePage = async (locale?: string): Promise<string> => {
-  const html = await buildPage("settings-gate.html", locale);
+const _buildSettingsGatePage = async (view: PageView): Promise<string> => {
+  const html = await buildPage("settings-gate.html", view);
   const t = await getCoreTranslator();
   const note = hasGeneratedDefaultSettingsPassword()
     ? _buildGateNote(
-        t("settings-page.gate.generated-password-note", undefined, locale),
+        t("settings-page.gate.generated-password-note", undefined, view.locale),
       )
     : "";
   return subFirst(html, "__SETTINGS_AUTH_DEFAULT_PASSWORD_NOTE__", note);
 };
 
 router.get("/search", async (c) => {
-  const locale = await getLocale(c);
-  const override = await getThemeHtml("search");
+  const view = await getPageView(c);
+  const override = await getThemeHtml(view.theme, "search");
   const authenticated = await gandalfAtTheGate(c);
   const actionsScript = await _buildResultActionsScript(authenticated);
   let html: string;
   if (override) {
     if (isFullDocument(override)) {
-      const t = await getTranslator(locale, true);
-      html = await applyPagePlaceholders(override, t, locale);
+      const t = await getTranslator(view.theme);
+      html = await applyPagePlaceholders(override, t, view);
     } else {
-      html = await buildThemedLayoutPage(override, locale, "has-results");
+      html = await buildThemedLayoutPage(override, view, "has-results");
     }
   } else {
-    html = await buildLayoutPage("search.html", locale, "has-results");
+    html = await buildLayoutPage("search.html", view, "has-results");
   }
   const withScripts = _injectIntoHead(
     html,
     `${_buildAuthScript(authenticated)}\n${actionsScript}\n${_buildFaviconsScript()}`,
   );
-  return c.html(await _withDailyLogo(withScripts, locale));
+  return c.html(await _withDailyLogo(withScripts, view.locale));
 });
 
 router.get("/settings/", (c) =>
   c.redirect(`${BASE_URL || BASE_PATH}/settings`, 301),
 );
 router.get("/settings", async (c) => {
-  const locale = await getLocale(c);
+  const view = await getPageView(c);
   if (isPublicInstance() || ADMIN_PATH !== "settings")
-    return c.html(await buildPage("settings-public.html", locale));
+    return c.html(await buildPage("settings-public.html", view));
   if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(locale));
+    return c.html(await _buildSettingsGatePage(view));
   }
-  return c.html(await buildPage("settings.html", locale));
+  return c.html(await buildPage("settings.html", view));
 });
 
 router.get("/settings/:tab", async (c) => {
@@ -205,11 +205,11 @@ router.get("/settings/:tab", async (c) => {
   if (!(SETTINGS_TABS as readonly string[]).includes(tab)) {
     return c.redirect(`${BASE_URL || BASE_PATH}/settings`, 302);
   }
-  const locale = await getLocale(c);
+  const view = await getPageView(c);
   if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(locale));
+    return c.html(await _buildSettingsGatePage(view));
   }
-  return c.html(await buildPage("settings.html", locale));
+  return c.html(await buildPage("settings.html", view));
 });
 
 const _adminPaths = [ADMIN_PATH].filter((p) => p !== "settings");
@@ -222,11 +222,11 @@ for (const ap of _adminPaths) {
   router.get(`/${ap}`, async (c) => {
     if (isPublicInstance() && !isPasswordRequired())
       return c.notFound();
-    const locale = await getLocale(c);
+    const view = await getPageView(c);
     if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(locale));
+      return c.html(await _buildSettingsGatePage(view));
     }
-    return c.html(await buildPage("settings.html", locale));
+    return c.html(await buildPage("settings.html", view));
   });
 
   router.get(`/${ap}/:tab`, async (c) => {
@@ -236,11 +236,11 @@ for (const ap of _adminPaths) {
     if (!(SETTINGS_TABS as readonly string[]).includes(tab)) {
       return c.redirect(`${BASE_URL || BASE_PATH}/${ap}`, 302);
     }
-    const locale = await getLocale(c);
+    const view = await getPageView(c);
     if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(locale));
+      return c.html(await _buildSettingsGatePage(view));
     }
-    return c.html(await buildPage("settings.html", locale));
+    return c.html(await buildPage("settings.html", view));
   });
 }
 
@@ -294,8 +294,8 @@ const renderTakeoverResults = (): string =>
   ).join("\n");
 
 router.get("/robots-takeover", async (c) => {
-  const locale = await getLocale(c);
-  const override = await getThemeHtml("robots-takeover");
+  const view = await getPageView(c);
+  const override = await getThemeHtml(view.theme, "robots-takeover");
   const raw =
     override ??
     (await Bun.file(
@@ -306,26 +306,26 @@ router.get("/robots-takeover", async (c) => {
     "__ROBOTS_RESULTS__",
     renderTakeoverResults(),
   );
-  const layout = await getLayout();
+  const layout = await getLayout(view.theme);
   const html = subFirst(
     subFirst(layout, "__PAGE_CONTENT__", withResults),
     "__BODY_CLASS__",
     'class="has-results"',
   );
-  const t = await getTranslator(locale, !!override);
-  return c.html(await applyPagePlaceholders(html, t, locale));
+  const t = await getTranslator(override ? view.theme : null);
+  return c.html(await applyPagePlaceholders(html, t, view));
 });
 
-export const build404 = async (locale?: string): Promise<string> => {
-  const override = await getThemeHtml("404");
-  if (override) return buildThemedLayoutPage(override, locale);
-  return buildLayoutPage("404.html", locale);
+export const build404 = async (view: PageView): Promise<string> => {
+  const override = await getThemeHtml(view.theme, "404");
+  if (override) return buildThemedLayoutPage(override, view);
+  return buildLayoutPage("404.html", view);
 };
 
-export const buildGandalf = async (locale?: string): Promise<string> => {
-  const override = await getThemeHtml("gandalf");
-  if (override) return buildThemedLayoutPage(override, locale);
-  return buildLayoutPage("easter-eggs/gandalf.html", locale);
+export const buildGandalf = async (view: PageView): Promise<string> => {
+  const override = await getThemeHtml(view.theme, "gandalf");
+  if (override) return buildThemedLayoutPage(override, view);
+  return buildLayoutPage("easter-eggs/gandalf.html", view);
 };
 
 export default router;

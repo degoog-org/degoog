@@ -1,8 +1,8 @@
 import { type Context, Hono } from "hono";
 
+import { getPageView, type PageView } from "../../extensions/themes/page-view";
 import { getThemeHtml } from "../../extensions/themes/registry";
 import { getBasePath } from "../../utils/net/base-url";
-import { getLocale } from "../../utils/net/hono";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { buildLayoutPage, buildThemedLayoutPage } from "../pages/render";
 import {
@@ -35,10 +35,10 @@ const wantsHtml = (c: Context): boolean =>
   c.req.header("Sec-Fetch-Dest") === "document" ||
   (c.req.header("Accept") ?? "").includes("text/html");
 
-const buildTeapotPage = async (locale?: string): Promise<string> => {
-  const override = await getThemeHtml("teapot");
-  if (override) return buildThemedLayoutPage(override, locale);
-  return buildLayoutPage("easter-eggs/teapot.html", locale);
+const buildTeapotPage = async (view: PageView): Promise<string> => {
+  const override = await getThemeHtml(view.theme, "teapot");
+  if (override) return buildThemedLayoutPage(override, view);
+  return buildLayoutPage("easter-eggs/teapot.html", view);
 };
 
 const showTeapot = async (c: Context): Promise<Response> => {
@@ -46,7 +46,7 @@ const showTeapot = async (c: Context): Promise<Response> => {
     return refuseCoffee(null, wantsHtml(c) ? HTML_CONTENT_TYPE : MEDIA_TEA);
   }
   if (c.req.method === "GET" && wantsHtml(c)) {
-    const html = await buildTeapotPage(await getLocale(c));
+    const html = await buildTeapotPage(await getPageView(c));
     return new Response(html, {
       status: 418,
       statusText: TEAPOT_STATUS_TEXT,

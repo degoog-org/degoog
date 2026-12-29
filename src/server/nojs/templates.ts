@@ -1,8 +1,8 @@
 import { access, readFile, readdir } from "fs/promises";
 import { join } from "path";
 import {
-  getActiveTheme,
   getThemeGeneration,
+  type LoadedTheme,
   type ThemeManifest,
 } from "../extensions/themes/registry";
 import { rewriteThemePaths } from "../utils/extension-support/extension-id";
@@ -39,7 +39,6 @@ const resolved = new Map<string, string | null>();
 
 let defaultManifest: ThemeManifest | null = null;
 let cachedGeneration = -1;
-let cachedTheme: string | null = null;
 
 const _exists = async (path: string): Promise<boolean> => {
   try {
@@ -131,10 +130,12 @@ const _readInherited = async (
   }
 };
 
-const _resolve = async (name: string): Promise<string | null> => {
+const _resolve = async (
+  name: string,
+  theme: LoadedTheme | null,
+): Promise<string | null> => {
   const fileName = `${name}${HTML_SUFFIX}`;
 
-  const theme = await getActiveTheme();
   if (theme) {
     const dir = join(theme.dir, NOJS_DIR_NAME);
     await _auditOverrides(dir, theme.id);
@@ -168,27 +169,27 @@ const _resolve = async (name: string): Promise<string | null> => {
   return inherited;
 };
 
-function _syncCache(themeId: string): void {
+function _syncCache(): void {
   const generation = getThemeGeneration();
-  if (cachedGeneration === generation && cachedTheme === themeId) return;
+  if (cachedGeneration === generation) return;
   cachedGeneration = generation;
-  cachedTheme = themeId;
   resolved.clear();
 }
 
 export const loadNojsTemplate = async (
   name: string,
+  theme: LoadedTheme | null,
 ): Promise<string | null> => {
   if (!SAFE_NAME_RE.test(name)) return null;
 
-  const theme = await getActiveTheme();
-  _syncCache(theme?.id ?? "");
+  _syncCache();
 
-  const hit = resolved.get(name);
+  const key = `${name}:${theme?.id ?? ""}`;
+  const hit = resolved.get(key);
   if (hit !== undefined) return hit;
 
-  const html = await _resolve(name);
+  const html = await _resolve(name, theme);
   const template = html === null ? null : await sanitizeTemplate(html);
-  resolved.set(name, template);
+  resolved.set(key, template);
   return template;
 };

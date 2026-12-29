@@ -9,7 +9,6 @@ const t = window.scopedT("core");
 export const LanguageSelect = (): JSX.Element => (
   <SettingRow
     label={t("settings-page.server.instance-language-label")}
-    desc={t("settings-page.appearance.language-desc")}
     forId={LANGUAGE_SELECT_ID}
   >
     <SettingSelect id={LANGUAGE_SELECT_ID}>

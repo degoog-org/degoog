@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Aspetto",
       "theme-label": "Tema",
-      "language-desc": "Vale solo per questo browser. La pagina si ricarica quando ne scegli una."
+      "theme-preference-label": "Preferenza tema",
+      "device-note": "Le modifiche in questa pagina valgono solo per questo dispositivo, a meno che non le salvi come predefinite dell'istanza."
     },
     "theme": {
       "system": "Predefinito di sistema",
@@ -483,7 +484,8 @@
     },
     "extensions": {
       "configure": "Configura",
-      "active": "Attivo",
+      "default-theme": "Predefinito",
+      "set-default-theme": "Imposta come predefinito",
       "built-in-theme-name": "Integrato",
       "built-in-theme-desc": "L'aspetto con cui Degoog arriva.",
       "builtin-badge": "Integrato",
@@ -599,7 +601,7 @@
     },
     "public": {
       "engines-heading": "Motori",
-      "engines-desc": "Quali motori usano le tue ricerche. Le modifiche restano in questo browser."
+      "engines-desc": "Quali motori usano le tue ricerche."
     },
     "indexer": {
       "desc": "Salva i risultati che vedi, poi li rimostra nelle ricerche successive.",

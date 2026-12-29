@@ -27,7 +27,7 @@ export const ThemeCard = ({
       info={[
         <ExtCardNameText name={ext.displayName} />,
         ext.description ? <ExtCardDesc html={ext.description} /> : null,
-        isActive ? <ExtCardActive label={t("settings-page.extensions.active")} /> : null,
+        isActive ? <ExtCardActive label={t("settings-page.extensions.default-theme")} /> : null,
         extCardVersionWarningNode(ext),
       ]}
       actions={[

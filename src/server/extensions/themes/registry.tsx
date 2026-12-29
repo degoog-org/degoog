@@ -44,7 +44,7 @@ export interface ThemeManifest {
   templates?: Record<string, string>;
 }
 
-interface LoadedTheme {
+export interface LoadedTheme {
   id: string;
   manifest: ThemeManifest;
   dir: string;
@@ -178,6 +178,7 @@ export function getThemeById(id: string): LoadedTheme | null {
 }
 
 export async function getThemeHtml(
+  theme: LoadedTheme | null,
   page:
     | "layout"
     | "index"
@@ -188,7 +189,6 @@ export async function getThemeHtml(
     | "teapot"
     | "404",
 ): Promise<string | null> {
-  const theme = await getActiveTheme();
   if (!theme) return null;
   const htmlFile = theme.manifest.html?.[page];
   if (!htmlFile) return null;
@@ -225,8 +225,7 @@ export async function getThemeExtensionMeta(): Promise<ExtensionMeta[]> {
   return results;
 }
 
-export async function getActiveThemeDataAttrs(): Promise<string> {
-  const theme = await getActiveTheme();
+export async function getThemeDataAttrs(theme: LoadedTheme | null): Promise<string> {
   if (
     !theme?.manifest.dataAttrsFromSettings ||
     Object.keys(theme.manifest.dataAttrsFromSettings).length === 0
@@ -256,8 +255,7 @@ export async function getActiveThemeDataAttrs(): Promise<string> {
   return parts.length > 0 ? " " + parts.join(" ") : "";
 }
 
-export const getActiveThemeCssVars = async (): Promise<string> => {
-  const theme = await getActiveTheme();
+export const getThemeCssVars = async (theme: LoadedTheme | null): Promise<string> => {
   if (!theme?.manifest.cssVarsFromSettings) return "";
   return buildThemeCssVars(
     theme.manifest.cssVarsFromSettings,
@@ -266,14 +264,10 @@ export const getActiveThemeCssVars = async (): Promise<string> => {
   );
 };
 
-export const getActiveThemeRegions = async (): Promise<ThemeRegions | null> =>
-  parseThemeRegions((await getActiveTheme())?.manifest.regions);
+export const getThemeRegions = (theme: LoadedTheme | null): ThemeRegions | null =>
+  parseThemeRegions(theme?.manifest.regions);
 
-export const isCoreCssLayered = async (): Promise<boolean> =>
-  (await getActiveTheme())?.manifest.layerCoreCss === true;
-
-export async function getThemeTemplatesHtml(): Promise<string> {
-  const theme = await getActiveTheme();
+export async function getThemeTemplatesHtml(theme: LoadedTheme | null): Promise<string> {
   if (!theme?.manifest.templates) return "";
   const parts: string[] = [];
   for (const [id, filePath] of Object.entries(theme.manifest.templates)) {

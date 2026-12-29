@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Darstellung",
       "theme-label": "Theme",
-      "language-desc": "Gilt nur für diesen Browser. Die Seite lädt nach der Auswahl neu."
+      "theme-preference-label": "Theme-Präferenz",
+      "device-note": "Änderungen auf dieser Seite gelten nur für dieses Gerät, außer du speicherst sie als Instanz-Standardwerte."
     },
     "theme": {
       "system": "Systemstandard",
@@ -479,7 +480,6 @@
     },
     "extensions": {
       "configure": "Konfigurieren",
-      "active": "Aktiv",
       "built-in-theme-name": "Eingebaut",
       "built-in-theme-desc": "Das Standard-Design von degoog.",
       "builtin-badge": "Integriert",
@@ -595,7 +595,7 @@
     },
     "public": {
       "engines-heading": "Suchmaschinen",
-      "engines-desc": "Welche Suchmaschinen deine Suchen verwenden. Änderungen bleiben in diesem Browser."
+      "engines-desc": "Welche Suchmaschinen deine Suchen verwenden."
     },
     "indexer": {
       "desc": "Zeichne still jedes Ergebnis auf, das du siehst, und blende es bei künftigen Suchen wieder ein.",
