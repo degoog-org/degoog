@@ -11,7 +11,7 @@ import {
   getPluginNamespace,
   pluginAssetPath,
 } from "../../utils/extension-support/plugin-assets";
-import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
+import { rewritePluginPaths, rewriteThemeCss } from "../../utils/extension-support/extension-id";
 import { assetCacheControl, scriptVersion } from "../../utils/net/asset-version";
 import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
@@ -115,7 +115,7 @@ router.get("/themes/:folder/*", async (c) => {
     return c.body(scoped);
   }
   if (ext === ".css") {
-    return c.body(rewriteThemePaths(new TextDecoder().decode(bytes), folder));
+    return c.body(rewriteThemeCss(new TextDecoder().decode(bytes), folder));
   }
   return c.body(bytes);
 });
