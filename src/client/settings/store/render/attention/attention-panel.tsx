@@ -2,7 +2,7 @@ import { BehindGroup } from "./behind-group";
 import { RepoErrorGroup } from "./repo-error-group";
 import { RestartGroup } from "./restart-group";
 import { parseReason } from "../../../shared/restart-state";
-import { repoBehind, repoKey } from "../../model";
+import { repoBehind } from "../../model";
 import { st } from "../../format";
 import type { StoreActions, StoreState } from "../../../../types/store-tab";
 
@@ -27,9 +27,7 @@ export const AttentionPanel = ({
       {restartNames.length ? (
         <RestartGroup names={restartNames} restarting={state.restarting} actions={actions} />
       ) : null}
-      {errored.map((repo) => (
-        <RepoErrorGroup key={repoKey(repo.url)} repo={repo} state={state} actions={actions} />
-      ))}
+      {errored.length ? <RepoErrorGroup repos={errored} state={state} actions={actions} /> : null}
       {behind.length ? <BehindGroup repos={behind} state={state} actions={actions} /> : null}
     </section>
   );

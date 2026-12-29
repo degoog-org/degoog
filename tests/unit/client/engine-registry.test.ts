@@ -7,6 +7,7 @@ const REGISTRY = { engines: [{ id: "alpha-engine" }], defaults: {} };
 
 let restoreEnv: () => void;
 let getRegistry: GetRegistry;
+let extensionsSaved: () => void;
 const savedFetch = globalThis.fetch;
 
 const stubFetch = (responses: Array<() => Promise<Response>>): { calls: number } => {
@@ -21,6 +22,9 @@ const stubFetch = (responses: Array<() => Promise<Response>>): { calls: number }
 
 beforeAll(async () => {
   restoreEnv = installClientEnv();
+  window.addEventListener = ((type: string, listener: () => void) => {
+    if (type === "extensions-saved") extensionsSaved = listener;
+  }) as typeof window.addEventListener;
   ({ getRegistry } = await import("../../../src/client/utils/search/engines"));
 });
 
@@ -48,5 +52,19 @@ describe("engine registry fetch", () => {
 
     expect(reg.engines.map((e) => e.id)).toEqual(["alpha-engine"]);
     expect(counter.calls).toBe(3);
+  });
+
+  test("a response that was pending when extensions changed is not cached", async () => {
+    extensionsSaved();
+    const late = Promise.withResolvers<Response>();
+    const updated = { engines: [{ id: "beta-engine" }], defaults: {} };
+    stubFetch([() => late.promise, async () => Response.json(updated)]);
+
+    const pending = getRegistry();
+    extensionsSaved();
+    late.resolve(Response.json(REGISTRY));
+    await pending;
+
+    expect((await getRegistry()).engines.map((e) => e.id)).toEqual(["beta-engine"]);
   });
 });

@@ -707,6 +707,7 @@
       "restarted-flash": "Serveur redémarré. Tout est chargé.",
       "repo-failed": "{name} ne s'est pas actualisé",
       "repo-failed-desc": "Affichage de sa dernière récupération réussie, {ago}.",
+      "repos-failed-desc": "{names}. Affichage de leur dernière récupération réussie.",
       "manage": "Gérer",
       "retry": "Réessayer",
       "retrying": "Nouvelle tentative…",

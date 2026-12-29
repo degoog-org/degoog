@@ -22,8 +22,10 @@ export const getRegistry = async (): Promise<EngineRegistry> => {
         return res.json() as Promise<EngineRegistry>;
       })
       .then((data) => {
-        cachedRegistry = data;
-        if (inflightRegistry === request) inflightRegistry = null;
+        if (inflightRegistry === request) {
+          cachedRegistry = data;
+          inflightRegistry = null;
+        }
         return data;
       })
       .catch((err: unknown) => {

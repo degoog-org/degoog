@@ -711,6 +711,7 @@
       "restarted-flash": "Server riavviato. Tutto è caricato.",
       "repo-failed": "{name} non si è aggiornato",
       "repo-failed-desc": "Mostra l'ultimo recupero riuscito di {ago}.",
+      "repos-failed-desc": "{names}. Mostra il loro ultimo recupero riuscito.",
       "manage": "Gestisci",
       "retry": "Riprova",
       "retrying": "Nuovo tentativo…",

@@ -112,6 +112,69 @@ describe("refreshing one repo from the store tab", () => {
   });
 });
 
+describe("opening the store tab", () => {
+  test("refreshes every repo and skips the behind check when all of them succeeded", async () => {
+    const { ctx, state, refreshOnOpen } = await setup();
+    let asked = 0;
+    statusReply = async () => {
+      asked++;
+      return statuses(1, 1);
+    };
+    await refreshOnOpen(ctx);
+
+    expect(calls).toEqual([{ url: "/api/store/repos/refresh", body: {} }]);
+    expect(asked).toBe(0);
+    expect(state.behind).toEqual({});
+  });
+
+  test("still asks who is behind when the request failed", async () => {
+    ok = false;
+    const { ctx, state, repoKey, refreshOnOpen } = await setup();
+    statusReply = async () => statuses(1, 0);
+    await refreshOnOpen(ctx);
+
+    expect(state.behind).toEqual({ [repoKey(REPO_URL)]: 1, [repoKey(OTHER_URL)]: 0 });
+  });
+});
+
+describe("retrying from the bundled error", () => {
+  test("refreshes every failed repo and leaves the healthy ones alone", async () => {
+    const { ctx, state, retryFailedRepos } = await setup();
+    const third = { ...state.repos[0], url: "https://example.com/acme/third.git" };
+    state.repos = [...state.repos.map((repo) => ({ ...repo, error: "nope" })), third];
+    await retryFailedRepos(ctx);
+
+    expect(calls.map((call) => call.body)).toEqual([{ url: REPO_URL }, { url: OTHER_URL }]);
+  });
+
+  test("retry can be pressed again when the store failed to reload", async () => {
+    const { ctx, state, retryFailedRepos } = await setup();
+    state.repos = state.repos.map((repo) => ({ ...repo, error: "nope" }));
+    ctx.reload = () => Promise.reject(new Error("offline"));
+    await retryFailedRepos(ctx);
+
+    expect(calls.length).toBe(2);
+    expect(state.repoBusy.size).toBe(0);
+  });
+
+  test("a slow reload cannot bring back an error the next one cleared", async () => {
+    const { ctx, state, retryFailedRepos } = await setup();
+    state.repos = state.repos.map((repo) => ({ ...repo, error: "nope" }));
+    let reloads = 0;
+    ctx.reload = async () => {
+      const fixed = [REPO_URL, OTHER_URL].slice(0, ++reloads);
+      await Bun.sleep(fixed.length === 1 ? 10 : 0);
+      state.repos = state.repos.map((repo) => ({
+        ...repo,
+        error: fixed.includes(repo.url) ? null : "nope",
+      }));
+    };
+    await retryFailedRepos(ctx);
+
+    expect(state.repos.map((repo) => repo.error)).toEqual([null, null]);
+  });
+});
+
 describe("behind counts and status responses", () => {
   test("a late status response cannot restore a count the refresh cleared", async () => {
     const { ctx, state, repoKey, refreshRepo, loadBehind } = await setup();

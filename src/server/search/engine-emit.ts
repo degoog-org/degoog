@@ -1,7 +1,7 @@
 import type { SearchResult } from "../../shared/search-types";
 import { TimeoutError } from "../utils/net/timeout-error";
 import { ENGINE_TIMEOUT_REASON } from "./engine-timeout";
-import { normalizeUrl } from "./url-normalize";
+import { resultUrls } from "./url-normalize";
 
 export interface EmitLimits {
   idleMs: number;
@@ -25,7 +25,7 @@ export interface EngineEmitter {
 }
 
 const _keyOf = (result: SearchResult | undefined): string =>
-  result && typeof result.url === "string" && result.url ? normalizeUrl(result.url) : "";
+  result && typeof result.url === "string" && result.url ? resultUrls(result).normalized : "";
 
 const _mergeInOrder = (
   returned: SearchResult[],

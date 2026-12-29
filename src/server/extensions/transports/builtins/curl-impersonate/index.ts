@@ -52,6 +52,24 @@ function _resolveBinary(): string | null {
   return null;
 }
 
+let _binary: string | null = null;
+
+const _knownBinary = (): string | null => (_binary ??= _resolveBinary());
+
+function _forgetBinary(binary: string): void {
+  if (_binary === binary) _binary = null;
+}
+
+const _spawnCurl = (binary: string, args: string[]) => {
+  try {
+    return Bun.spawn([binary, ...args], { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+  } catch (err) {
+    logger.warn("transport:curl-impersonate", `${binary} could not start, the next request looks for another binary`, err);
+    _forgetBinary(binary);
+    throw err;
+  }
+};
+
 function _buildCurlArgs(
   url: string,
   options: TransportFetchOptions,
@@ -98,11 +116,7 @@ async function _run(
   proxyUrl: string | undefined,
 ): Promise<CurlRunResult> {
   signal?.throwIfAborted();
-  const proc = Bun.spawn([binary, ...args], {
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const proc = _spawnCurl(binary, args);
   const release = killOnAbort(proc, signal);
 
   const stdin = proc.stdin;
@@ -124,6 +138,7 @@ async function _run(
 
   signal?.throwIfAborted();
   if (exitCode !== 0) {
+    _forgetBinary(binary);
     throw curlFailure(
       exitCode,
       hideProxy(stderrText.trim(), proxyUrl) || `curl-impersonate failed (${exitCode})`,
@@ -223,7 +238,7 @@ export class CurlImpersonateTransport implements Transport {
     "Uses curl-impersonate to mimic Firefox TLS fingerprints. Helps with endpoints that block based on TLS fingerprinting. With libcurl-impersonate installed it also keeps connections open per proxy like a browser does, instead of starting a new connection for every request.";
 
   async available() {
-    return _resolveBinary() !== null || (await impersonateAvailable());
+    return _knownBinary() !== null || (await impersonateAvailable());
   }
 
   async fetch(
@@ -232,7 +247,7 @@ export class CurlImpersonateTransport implements Transport {
     context: TransportContext,
   ): Promise<Response> {
     const viaLibrary = await impersonateAvailable();
-    const binary = viaLibrary ? null : _resolveBinary();
+    const binary = viaLibrary ? null : _knownBinary();
     if (!viaLibrary && !binary) {
       throw new SentinelBreach(
         THREAT_LEVEL.NETWORK,

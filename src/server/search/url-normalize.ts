@@ -45,9 +45,8 @@ export const cleanUrl = (url: string): string => {
   }
 };
 
-export const normalizeUrl = (url: string): string => {
+const _dedupeKey = (url: string, cleaned: string): string => {
   try {
-    const cleaned = cleanUrl(url);
     const parsed = new URL(cleaned);
     parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, "");
     return parsed.href.replace(/\/+$/, "");
@@ -55,6 +54,25 @@ export const normalizeUrl = (url: string): string => {
     logger.debug("search", `normalizeUrl failed for "${url}"`, err);
     return url;
   }
+};
+
+export const normalizeUrl = (url: string): string => _dedupeKey(url, cleanUrl(url));
+
+interface ResultUrls {
+  raw: string;
+  cleaned: string;
+  normalized: string;
+}
+
+const _urlsByResult = new WeakMap<object, ResultUrls>();
+
+export const resultUrls = (result: { url: string }): ResultUrls => {
+  const known = _urlsByResult.get(result);
+  if (known && known.raw === result.url) return known;
+  const cleaned = cleanUrl(result.url);
+  const urls = { raw: result.url, cleaned, normalized: _dedupeKey(result.url, cleaned) };
+  _urlsByResult.set(result, urls);
+  return urls;
 };
 
 export const urlIsGif = (url?: string): boolean =>

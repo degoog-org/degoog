@@ -80,7 +80,7 @@ export const getSettings = async (
   id: string,
 ): Promise<Record<string, SettingValue>> => {
   const store = await load();
-  return store[id] ?? {};
+  return store[id.toLowerCase()] ?? {};
 };
 
 export const isDisabled = async (id: string): Promise<boolean> => {
@@ -108,7 +108,8 @@ export function setSettings(
 ): Promise<void> {
   return writeLock(async () => {
     const store = await load();
-    store[id] = { ...(store[id] ?? {}), ...values };
+    const key = id.toLowerCase();
+    store[key] = { ...(store[key] ?? {}), ...values };
     await persist(store);
     cache = store;
     loadFailed = false;
@@ -161,11 +162,49 @@ export const getTypeOverride = async (id: string): Promise<string | null> => {
 export function removeSettings(id: string): Promise<void> {
   return writeLock(async () => {
     const store = await load();
-    if (!(id in store)) return;
-    delete store[id];
+    const key = id.toLowerCase();
+    if (!(key in store)) return;
+    delete store[key];
     await persist(store);
     cache = store;
     await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, id);
+  });
+}
+
+interface JoinOptions {
+  keepDisabled: boolean;
+}
+
+const _isBlank = (value: SettingValue): boolean =>
+  Array.isArray(value) ? value.length === 0 : value === "";
+
+export const joinSettings = (
+  moved: Record<string, SettingValue>,
+  current: Record<string, SettingValue> = {},
+  { keepDisabled }: JoinOptions,
+): Record<string, SettingValue> => {
+  const { disabled, ...values } = moved;
+  const filled = Object.entries(current).filter(
+    ([key, value]) => !(key in values) || !_isBlank(value),
+  );
+  const joined = { ...values, ...Object.fromEntries(filled) };
+  return keepDisabled && asBoolean(disabled) ? { ...joined, disabled } : joined;
+};
+
+export function moveSettings(
+  from: string,
+  to: string,
+  options: JoinOptions,
+): Promise<boolean> {
+  return writeLock(async () => {
+    const key = to.toLowerCase();
+    const { [from]: moved, ...store } = await load();
+    if (!moved || from === key) return false;
+    store[key] = joinSettings(moved, store[key], options);
+    await persist(store);
+    cache = store;
+    await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, key);
+    return true;
   });
 }
 

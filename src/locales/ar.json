@@ -707,6 +707,7 @@
       "restarted-flash": "أُعيد تشغيل الخادم. تم تحميل كل شيء.",
       "repo-failed": "لم يتم تحديث {name}",
       "repo-failed-desc": "يُعرض آخر جلب ناجح له منذ {ago}.",
+      "repos-failed-desc": "{names}. يُعرض آخر جلب ناجح لها.",
       "manage": "إدارة",
       "retry": "إعادة المحاولة",
       "retrying": "جارٍ إعادة المحاولة…",

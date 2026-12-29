@@ -2,20 +2,22 @@ import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { AttentionLabel } from "./attention-label";
 import { AttentionRow } from "./attention-row";
 import { BusyLabel } from "../busy-label";
+import { RepoStack } from "../repo-stack";
 import { repoKey } from "../../model";
-import { ago, st } from "../../format";
+import { ago, counted, listNames, st } from "../../format";
 import type { RepoInfo, StoreActions, StoreState } from "../../../../types/store-tab";
 
 export const RepoErrorGroup = ({
-  repo,
+  repos,
   state,
   actions,
 }: {
-  repo: RepoInfo;
+  repos: RepoInfo[];
   state: StoreState;
   actions: StoreActions;
 }): JSX.Element => {
-  const busy = state.repoBusy.has(repoKey(repo.url));
+  const busy = repos.some((repo) => state.repoBusy.has(repoKey(repo.url)));
+  const only = repos.length === 1 ? repos[0] : null;
   return (
     <div class="settings-group">
       <AttentionRow
@@ -23,29 +25,37 @@ export const RepoErrorGroup = ({
           <AttentionLabel
             icon="fa-circle-exclamation"
             danger
-            text={st("repo-failed", { name: repo.name })}
-          />
+            text={
+              only
+                ? st("repo-failed", { name: only.name })
+                : counted("repos-failed-flash", repos.length)
+            }
+          >
+            <RepoStack repos={repos} />
+          </AttentionLabel>
         }
         desc={
           <>
-            <code class="store-code">{repo.error ?? ""}</code>
-            <br />
-            {`${st("repo-failed-desc", { ago: ago(repo.lastFetched) })} `}
+            {only ? (
+              <>
+                <code class="store-code">{only.error ?? ""}</code>
+                <br />
+                {`${st("repo-failed-desc", { ago: ago(only.lastFetched) })} `}
+              </>
+            ) : (
+              `${st("repos-failed-desc", { names: listNames(repos.map((repo) => repo.name)) })} `
+            )}
             <button
               type="button"
               class="settings-linkish"
-              onClick={() => actions.manageRepo(repo.url)}
+              onClick={() => (only ? actions.manageRepo(only.url) : actions.setView("repos"))}
             >
               {st("manage")}
             </button>
           </>
         }
         control={
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => actions.refreshRepo(repo.url)}
-          >
+          <Button variant="secondary" disabled={busy} onClick={actions.retryFailed}>
             {busy ? <BusyLabel label={st("retrying")} /> : st("retry")}
           </Button>
         }
