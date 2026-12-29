@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { Database } from "bun:sqlite";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
 import { useIndexerDir } from "../helpers/indexer-env";
@@ -8,6 +9,7 @@ const DIR = useIndexerDir("degoog-word-lists-");
 import { PgAdapter } from "../../src/server/indexer/adapters/postgres/adapter";
 import { PgWarehouse } from "../../src/server/indexer/adapters/postgres/word-warehouse";
 import { SqliteAdapter } from "../../src/server/indexer/adapters/sqlite/adapter";
+import { segmentIdsOnDisk } from "../../src/server/indexer/adapters/sqlite/word-files";
 import { SqliteWarehouse } from "../../src/server/indexer/adapters/sqlite/word-warehouse";
 import type { IndexRow } from "../../src/server/indexer/recorders/default";
 import type { ExportRow, IndexerAdapter } from "../../src/server/indexer/types/adapter";
@@ -169,7 +171,7 @@ for (const setup of SETUPS) {
       await expectShelf();
     });
 
-    test("a build that breaks halfway leaves the old lists working and no leftovers", async () => {
+    test("a build that breaks halfway leaves every page searchable and no leftovers", async () => {
       await save(SHELF);
       await build();
       await adapter.importRows(TYPE, [asImport(page(70, "after the crash"))]);
@@ -177,7 +179,9 @@ for (const setup of SETUPS) {
       broken.publish = () => Promise.reject(new Error("power cut"));
       await expect(runWordJob(broken, TMP, 0)).rejects.toThrow("power cut");
       await broken.close();
-      await expectShelf();
+      expect(await adapter.queryWords(TYPE, "bicycle", 10, 0.5)).toBeNull();
+      expect(await adapter.queryFuzzy(TYPE, "bicycle", 10)).toHaveLength(1);
+      expect(await adapter.queryFuzzy(TYPE, "crash", 10)).toHaveLength(1);
       await save([page(71, "saved after the crash")]);
       expect(await adapter.wordJob(TYPE)).not.toBeNull();
       expect(await job()).toBe("build");
@@ -222,11 +226,58 @@ for (const setup of SETUPS) {
       };
       await runWordJob(warehouse, TMP, 0);
       await warehouse.close();
+      expect(await adapter.queryWords(TYPE, "ocelot", 10, 0.5)).toBeNull();
       expect(await adapter.wordJob(TYPE)).not.toBeNull();
       expect(await job()).toBe("build");
       expect(await find("ocelot")).toEqual(["site80.test"]);
       expect(await adapter.wordJob(TYPE)).toBeNull();
     });
+
+    test("imported pages are never hidden behind the lists from before the import", async () => {
+      await save(SHELF);
+      await build();
+      await adapter.importRows(TYPE, [asImport(page(81, "Imported ocelot"))]);
+      expect(await adapter.queryWords(TYPE, "ocelot", 10, 0.5)).toBeNull();
+      expect(await adapter.queryFuzzy(TYPE, "ocelot", 10)).toHaveLength(1);
+      expect(await job()).toBe("build");
+      expect(await find("ocelot")).toEqual(["site81.test"]);
+    });
+
+    test("an import while new pages are being merged stays searchable", async () => {
+      await save(Array.from({ length: FRESH_PAGES_LIMIT }, (_, i) => page(i + 30_000, `Topic ${i}`)));
+      const warehouse = setup.warehouse();
+      const publish = warehouse.publish.bind(warehouse);
+      warehouse.publish = async (publication) => {
+        await adapter.importRows(TYPE, [asImport(page(82, "Imported lynx"))]);
+        await publish(publication);
+      };
+      expect((await runWordJob(warehouse, TMP, 0))?.task).toBe("compact");
+      await warehouse.close();
+      expect(await adapter.queryWords(TYPE, "lynx", 10, 0.5)).toBeNull();
+      expect(await job()).toBe("build");
+      expect(await find("lynx")).toEqual(["site82.test"]);
+    }, 60_000);
+
+    test("pages that lost a word don't crowd out the ones that still have it", async () => {
+      const crowd = (title: string): IndexRow[] =>
+        Array.from({ length: 300 }, (_, i) => page(i + 100, title));
+      await save(crowd("walrus"));
+      await save([page(1, "Everything there is to know about the walrus", padding(1))]);
+      await save(crowd("something else entirely"));
+      expect(await find("walrus")).toEqual(["site1.test"]);
+      await save([page(499, "walrus")]);
+      expect((await find("walrus")).sort()).toEqual(["site1.test", "site499.test"]);
+    });
+
+    test("more outdated pages than can be checked means the lists have no answer", async () => {
+      const crowd = (title: string): IndexRow[] =>
+        Array.from({ length: 1_100 }, (_, i) => page(i + 100, title));
+      await save(crowd("walrus"));
+      await save([page(1, "Everything there is to know about the walrus", padding(1))]);
+      await save(crowd("something else entirely"));
+      expect(await adapter.queryWords(TYPE, "walrus", 10, 0.5)).toBeNull();
+      expect(await adapter.queryFuzzy(TYPE, "walrus", 10)).toHaveLength(1);
+    }, 30_000);
 
     test("clearing the index while its lists are being merged neither hangs nor brings old pages back", async () => {
       await save(SHELF);
@@ -355,6 +406,56 @@ for (const setup of SETUPS) {
 }
 
 describe("sqlite word list files", () => {
+  test("a build finishing after a clear leaves nothing of the old index behind", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.importRows(TYPE, [asImport(page(1, "secret walrus"))]);
+    const file = indexerDbForType(TYPE);
+    const warehouse = new SqliteWarehouse(file);
+    const sink = warehouse.sink.bind(warehouse);
+    warehouse.sink = async (id) => {
+      await adapter.clearType(TYPE);
+      await adapter.open(TYPE);
+      return sink(id);
+    };
+    await expect(runWordJob(warehouse, TMP, 0)).rejects.toThrow("cleared");
+    await warehouse.close();
+    expect(segmentIdsOnDisk(file)).toEqual([]);
+    expect(await adapter.queryWords(TYPE, "walrus", 10, 0.5)).toEqual([]);
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  });
+
+  test("only one build runs at a time, and a finished one makes room", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.open(TYPE);
+    const one = new SqliteWarehouse(indexerDbForType(TYPE));
+    const two = new SqliteWarehouse(indexerDbForType(TYPE));
+    expect(await one.acquire()).toBe(true);
+    expect(await two.acquire()).toBe(false);
+    await one.close();
+    expect(await two.acquire()).toBe(true);
+    await two.close();
+    await adapter.clearType(TYPE);
+    await adapter.close();
+  });
+
+  test("pages an older version saved after the lists were built are found on the next start", async () => {
+    const adapter = new SqliteAdapter();
+    await adapter.importRows(TYPE, [asImport(page(1, "Known walrus"))]);
+    await runInWorker((await adapter.wordJob(TYPE))!, TMP, 0);
+    await adapter.writeBatch(TYPE, [page(2, "Unlisted ocelot")], Date.now(), 10);
+    await adapter.close();
+    const older = new Database(indexerDbForType(TYPE));
+    older.exec("DELETE FROM word_fresh");
+    older.close();
+    const again = new SqliteAdapter();
+    await again.open(TYPE);
+    expect(await again.queryWords(TYPE, "ocelot", 10, 0.5)).toBeNull();
+    expect(await again.queryFuzzy(TYPE, "ocelot", 10)).toHaveLength(1);
+    await again.clearType(TYPE);
+    await again.close();
+  });
+
   test("an index copied without its lists still finds pages and builds them again", async () => {
     const adapter = new SqliteAdapter();
     await adapter.open(TYPE);

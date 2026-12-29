@@ -72,12 +72,22 @@ describe("fetchWithSafeRedirects", () => {
       expect(asked).toEqual([]);
     });
 
-    test.each(["http://127.0.0.1/", "http://[::1]/", "http://192.168.1.1/", "http://localhost/", "http://router/", "http://nas.local/", "http://nas.lan./"])(
+    test.each(["http://127.0.0.1/", "http://[::1]/", "http://192.168.1.1/", "http://localhost/", "http://router/", "http://nas.local/", "http://nas.lan./", "http://localhost.localdomain/", "http://nas.private/"])(
       "%s is still refused",
       async (url) => {
         const { calls, fetchFn } = recorder({});
         expect(await fetchWithSafeRedirects(fetchFn, url, {}, { viaProxy })).toBeNull();
         expect(calls).toEqual([]);
+        expect(asked).toEqual([]);
+      },
+    );
+
+    test.each(["http://2130706433/", "http://0x7f000001/", "http://127.1/", "http://127.0.0.1./", "http://[::ffff:127.0.0.1]/", "http://localhost.localdomain/"])(
+      "a redirect to %s is still refused",
+      async (url) => {
+        const { calls, fetchFn } = recorder({ "http://pictures.example/a": redirectTo(url) });
+        expect(await fetchWithSafeRedirects(fetchFn, "http://pictures.example/a", {}, { viaProxy })).toBeNull();
+        expect(calls).toHaveLength(1);
         expect(asked).toEqual([]);
       },
     );

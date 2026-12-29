@@ -7,6 +7,9 @@ const _prefixOf = (indexFile: string): string =>
 export const segmentFile = (indexFile: string, id: number): string =>
   join(dirname(indexFile), `${_prefixOf(indexFile)}${id}.db`);
 
+export const lockFile = (indexFile: string): string =>
+  join(dirname(indexFile), `${_prefixOf(indexFile)}building.lock`);
+
 export const segmentIdsOnDisk = (indexFile: string): number[] => {
   const prefix = _prefixOf(indexFile);
   return readdirSync(dirname(indexFile))

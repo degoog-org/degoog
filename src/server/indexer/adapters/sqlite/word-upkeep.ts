@@ -9,12 +9,10 @@ import { RETIRED_GRACE_MS } from "../../words/types";
 
 const SIZE_CHECK_MS = 60 * 60_000;
 
-export function markForBuild(db: Database): void {
-  db.exec(
-    `UPDATE word_state SET build_asked = build_asked + 1,
-       ready = ready AND EXISTS (SELECT 1 FROM word_segments WHERE retired_at IS NULL)
-     WHERE id = 1`,
-  );
+export function markForBuild(db: Database, everyPageListed = false): void {
+  db.query(
+    `UPDATE word_state SET build_asked = build_asked + 1, ready = ready AND ? WHERE id = 1`,
+  ).run(everyPageListed ? 1 : 0);
 }
 
 function _dropLostLists(db: Database, file: string): void {
@@ -70,7 +68,7 @@ export const wordsNeedWork = (
     )
     .get() as { listed: number; fresh: number; saved: number };
   if (!isOutOfStep(counts)) return false;
-  markForBuild(db);
+  markForBuild(db, counts.listed + counts.fresh >= counts.saved);
   return true;
 };
 

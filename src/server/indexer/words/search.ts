@@ -206,7 +206,7 @@ const _matchIn = async (
   store: WordStore,
   query: string,
   { depth, minHeld }: MatchOptions,
-): Promise<number[]> => {
+): Promise<number[] | null> => {
   const typed = [...new Set(splitWords(query, true))].slice(0, MOST_WORDS_TYPED);
   if (typed.length === 0) return [];
 
@@ -259,7 +259,8 @@ const _matchIn = async (
     ...rarest.filter((t) => t.forms.length === 0).slice(0, MOST_WORDS_USED),
   ];
 
-  const best = [..._collect(terms, found, fresh)]
+  const totals = _collect(terms, found, fresh);
+  const best = [...totals]
     .sort((a, b) => b[1] - a[1] || b[0] - a[0])
     .slice(0, DEEPEST_CANDIDATE)
     .map(([page]) => page);
@@ -278,10 +279,13 @@ const _matchIn = async (
       .map((page) => _rankPage(page, ctx))
       .filter((r) => r.held >= minHeld)
       .sort((a, b) => place.get(a.id)! - place.get(b.id)!);
-  const enough = Math.max(CANDIDATES, depth);
-  const firstPick = await rank(best.slice(0, enough));
-  const ranked =
-    firstPick.length === 0 && best.length > enough ? await rank(best.slice(enough)) : firstPick;
+  const atOnce = Math.max(CANDIDATES, depth);
+  const enough = Math.max(RANKED, depth);
+  const ranked: Ranked[] = [];
+  for (let at = 0; at < best.length && ranked.length < enough; at += atOnce) {
+    ranked.push(...(await rank(best.slice(at, at + atOnce))));
+  }
+  if (ranked.length === 0 && totals.size > best.length) return null;
   const head = ranked
     .slice(0, RANKED)
     .sort((a, b) => b.tier - a.tier || b.score - a.score || place.get(a.id)! - place.get(b.id)!);

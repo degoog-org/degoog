@@ -16,7 +16,12 @@ export const UPSERT_URL = `
     image_url = COALESCE(urls.image_url, excluded.image_url),
     is_gif = COALESCE(urls.is_gif, excluded.is_gif),
     duration = COALESCE(urls.duration, excluded.duration),
-    extras_json = COALESCE(urls.extras_json, excluded.extras_json)
+    extras_json = CASE WHEN json_valid(urls.extras_json) AND json_valid(excluded.extras_json)
+      THEN CASE WHEN json_extract(urls.extras_json, '$.publishedAt') IS NULL
+          AND json_extract(excluded.extras_json, '$.publishedAt') IS NOT NULL
+        THEN json_set(urls.extras_json, '$.publishedAt', json_extract(excluded.extras_json, '$.publishedAt'))
+        ELSE urls.extras_json END
+      ELSE COALESCE(urls.extras_json, excluded.extras_json) END
   RETURNING id, title, snippet, url
 `;
 

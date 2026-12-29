@@ -41,6 +41,7 @@ const _mergeIntoMap = (
   multiplier = 1,
   visual = false,
 ): void => {
+  const listed = new Set<string>();
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
     const normalized = normalizeUrl(r.url);
@@ -49,10 +50,8 @@ const _mergeIntoMap = (
 
     if (urlMap.has(normalized)) {
       const existing = urlMap.get(normalized)!;
-      if (!existing.sources.includes(r.source)) {
-        existing.score += positionScore + AGREEMENT_BONUS;
-        existing.sources.push(r.source);
-      }
+      if (!listed.has(normalized)) existing.score += positionScore + AGREEMENT_BONUS;
+      if (!existing.sources.includes(r.source)) existing.sources.push(r.source);
       const incoming = _readSnippet(r.snippet, r.source, r.publishedAt);
       if (incoming.text.length > existing.snippet.length) {
         existing.snippet = incoming.text;
@@ -87,6 +86,7 @@ const _mergeIntoMap = (
         ...(visual ? { visual: true } : {}),
       });
     }
+    listed.add(normalized);
   }
 };
 

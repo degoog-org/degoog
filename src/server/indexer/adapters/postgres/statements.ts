@@ -18,6 +18,7 @@ export const foldSource = (row: { title: string; snippet: string; url: string })
   stripAccents(`${row.title ?? ""} ${row.snippet ?? ""} ${row.url ?? ""}`);
 
 const SEEN_AGAIN_MS = 86_400_000;
+const PUBLISHED_AT = '"publishedAt":"[0-9-]+"';
 
 interface SavedUrl {
   id: number;
@@ -75,6 +76,9 @@ export const writePgRows = async (
     SELECT generation, typical_length FROM ${tx(schema)}.word_state WHERE id = 1 FOR SHARE
   `;
   const known = await _knownUrls(tx, schema, rows);
+  const learnsDate = tx`(urls.extras_json LIKE '{"%'
+    AND strpos(urls.extras_json, '"publishedAt":') = 0
+    AND EXCLUDED.extras_json ~ ${PUBLISHED_AT})`;
   const entries: WordEntry[] = [];
   for (const row of rows) {
     const [saved] = await tx<SavedUrl[]>`
@@ -96,7 +100,9 @@ export const writePgRows = async (
         image_url = COALESCE(urls.image_url, EXCLUDED.image_url),
         is_gif = COALESCE(urls.is_gif, EXCLUDED.is_gif),
         duration = COALESCE(urls.duration, EXCLUDED.duration),
-        extras_json = COALESCE(urls.extras_json, EXCLUDED.extras_json)
+        extras_json = CASE WHEN ${learnsDate}
+          THEN '{' || substring(EXCLUDED.extras_json from ${PUBLISHED_AT}) || ',' || substr(urls.extras_json, 2)
+          ELSE COALESCE(urls.extras_json, EXCLUDED.extras_json) END
       WHERE urls.last_seen < EXCLUDED.last_seen - ${SEEN_AGAIN_MS}
         OR length(urls.title) < length(EXCLUDED.title)
         OR length(urls.snippet) < length(EXCLUDED.snippet)
@@ -106,6 +112,7 @@ export const writePgRows = async (
         OR (urls.is_gif IS NULL AND EXCLUDED.is_gif IS NOT NULL)
         OR (urls.duration IS NULL AND EXCLUDED.duration IS NOT NULL)
         OR (urls.extras_json IS NULL AND EXCLUDED.extras_json IS NOT NULL)
+        OR ${learnsDate}
       RETURNING id, title, snippet, url
     `;
     const earlier = known.get(row.url_norm);

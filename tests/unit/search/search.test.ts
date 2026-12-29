@@ -54,6 +54,14 @@ describe("search", () => {
       expect(twice.map((r) => r.score)).toEqual(once.map((r) => r.score));
     });
 
+    test("two engines that share a name still count as agreeing", () => {
+      const page = "https://a.com";
+      const shared = scoreResults([{ results: [result(page, "Mojeek")] }, { results: [result(page, "Mojeek")] }]);
+      const named = scoreResults([{ results: [result(page, "Mojeek")] }, { results: [result(page, "Brave")] }]);
+      expect(shared[0].score).toBe(named[0].score);
+      expect(shared[0].sources).toEqual(["Mojeek"]);
+    });
+
     test("keeps a page's trailing slash and still merges the copy without one", () => {
       const out = scoreResults([
         { results: [result("https://a.com/docs/", "E1")] },

@@ -1,4 +1,5 @@
 import { Database } from "bun:sqlite";
+import { statSync } from "fs";
 import { eachEntry, readBlock, type PackedWord } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
 import {
@@ -10,7 +11,7 @@ import {
   type WordWarehouse,
 } from "../../words/types";
 import { SEGMENT_TABLES_DDL } from "./word-schema";
-import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
+import { lockFile, removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 
 const ROWS_PER_COMMIT = 500;
 const FRESH_ROWS_PER_READ = 5_000;
@@ -150,20 +151,44 @@ class SegmentFileSource implements MergeSource {
 export class SqliteWarehouse implements WordWarehouse {
   readonly blockBytes = BLOCK_BYTES;
   private readonly _db: Database;
+  private readonly _inode: number | undefined;
+  private _lock: Database | null = null;
 
   constructor(private readonly _indexFile: string) {
     this._db = new Database(_indexFile, { create: false, readwrite: true });
     this._db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     this._db.exec("PRAGMA wal_autocheckpoint = 0");
+    this._inode = this._inodeNow();
+  }
+
+  private _inodeNow(): number | undefined {
+    return statSync(this._indexFile, { throwIfNoEntry: false })?.ino;
+  }
+
+  private get _cleared(): boolean {
+    return this._inodeNow() !== this._inode;
   }
 
   async acquire(): Promise<boolean> {
+    const lock = new Database(lockFile(this._indexFile), { create: true });
+    try {
+      lock.exec("BEGIN EXCLUSIVE");
+    } catch (err) {
+      lock.close();
+      if ((err as { code?: string }).code !== "SQLITE_BUSY") throw err;
+      return false;
+    }
+    this._lock = lock;
     return true;
   }
 
-  async release(): Promise<void> {}
+  async release(): Promise<void> {
+    this._lock?.close();
+    this._lock = null;
+  }
 
   async close(): Promise<void> {
+    await this.release();
     this._db.close();
   }
 
@@ -252,6 +277,9 @@ export class SqliteWarehouse implements WordWarehouse {
   }
 
   async publish({ segment, retired, generation, buildAnswered }: Publication): Promise<void> {
+    if (this._cleared) {
+      throw new Error("the index was cleared while its word lists were being built");
+    }
     this._db.transaction(() => {
       const retire = this._db.query("UPDATE word_segments SET retired_at = ? WHERE id = ?");
       for (const id of retired) retire.run(Date.now(), id);
@@ -262,8 +290,8 @@ export class SqliteWarehouse implements WordWarehouse {
       }
       this._db
         .query(
-          `UPDATE word_state SET ready = 1, typical_length = COALESCE(?, typical_length),
-             build_asked = CASE WHEN build_asked = ? THEN 0 ELSE build_asked END
+          `UPDATE word_state SET ready = ready OR build_asked = ?2, typical_length = COALESCE(?1, typical_length),
+             build_asked = CASE WHEN build_asked = ?2 THEN 0 ELSE build_asked END
            WHERE id = 1`,
         )
         .run(segment?.typicalLength ?? null, buildAnswered ?? -1);
@@ -277,7 +305,7 @@ export class SqliteWarehouse implements WordWarehouse {
   }
 
   async discard(id: number): Promise<void> {
-    if (this._db.query("SELECT 1 FROM word_segments WHERE id = ?").get(id)) return;
+    if (!this._cleared && this._db.query("SELECT 1 FROM word_segments WHERE id = ?").get(id)) return;
     removeSegmentFile(this._indexFile, id);
   }
 }

@@ -5,11 +5,14 @@ import type { PgSql } from "./statements";
 
 const SIZE_CHECK_MS = 60 * 60_000;
 
-export const markForBuild = async (sql: PgSql | TransactionSql, schema: string): Promise<void> => {
+export const markForBuild = async (
+  sql: PgSql | TransactionSql,
+  schema: string,
+  everyPageListed = false,
+): Promise<void> => {
   await sql`
     UPDATE ${sql(schema)}.word_state
-    SET build_asked = build_asked + 1,
-      ready = ready AND EXISTS (SELECT 1 FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL)
+    SET build_asked = build_asked + 1, ready = ready AND ${everyPageListed}
     WHERE id = 1
   `;
 };
@@ -39,6 +42,6 @@ export const wordsNeedWork = async (
   `;
   const step = { listed: Number(counts.listed), fresh: Number(counts.fresh), saved: Number(counts.saved) };
   if (!isOutOfStep(step)) return false;
-  await markForBuild(sql, schema);
+  await markForBuild(sql, schema, step.listed + step.fresh >= step.saved);
   return true;
 };

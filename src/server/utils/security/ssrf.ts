@@ -158,7 +158,7 @@ const onAllowList = (
 const warned = new Set<string>();
 
 const OVERLAY_NETWORK_HOST = /\.(onion|i2p)\.?$/i;
-const LOCAL_NAME = /^[^.]+\.?$|\.(?:localhost|local|lan|internal|intranet|home|corp|home\.arpa)\.?$/i;
+const LOCAL_NAME = /^[^.]+\.?$|\.(?:localhost|localdomain|local|lan|internal|intranet|private|home|corp|home\.arpa)\.?$/i;
 
 const youShallNotPass = (host: string): void => {
   if (warned.has(host)) return;

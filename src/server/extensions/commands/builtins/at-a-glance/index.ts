@@ -16,7 +16,6 @@ import {
 import { useCache, type AsyncTtlCache } from "../../../../utils/cache/cache";
 import { looksLikeProse } from "../../../../utils/parsing/html-text";
 import { stripSnippetPrefix } from "../../../../utils/parsing/snippet-date";
-import { goesThroughProxy } from "../../../../utils/net/outgoing";
 import { getRandomUserAgent } from "../../../../utils/net/user-agents";
 import { logger } from "../../../../utils/logger";
 import { fetchWithSafeRedirects } from "../../../../utils/security/safe-redirects";
@@ -201,15 +200,10 @@ const _fetchExtract = async (
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchWithSafeRedirects(
-      fetchFn,
-      url,
-      {
-        signal: controller.signal,
-        headers: { "User-Agent": getRandomUserAgent(), Accept: "text/html" },
-      },
-      { viaProxy: await goesThroughProxy() },
-    );
+    const res = await fetchWithSafeRedirects(fetchFn, url, {
+      signal: controller.signal,
+      headers: { "User-Agent": getRandomUserAgent(), Accept: "text/html" },
+    });
     if (!res?.ok) return null;
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("text/html")) return null;

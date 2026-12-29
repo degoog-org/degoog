@@ -376,7 +376,7 @@ export class PgWarehouse implements WordWarehouse {
       }
       const same = await tx`
         UPDATE ${tx(this._schema)}.word_state
-        SET ready = true,
+        SET ready = ready OR build_asked = ${buildAnswered ?? -1},
           typical_length = COALESCE(${segment?.typicalLength ?? null}::float8, typical_length),
           build_asked = CASE WHEN build_asked = ${buildAnswered ?? -1} THEN 0 ELSE build_asked END
         WHERE id = 1 AND born = ${this._born}
