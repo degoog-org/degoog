@@ -12,7 +12,7 @@ export const REPO_SLUG_PARAMS = shape({ repoSlug: REPO_SLUG }, ["repoSlug"]);
 
 export const REPO_URL_BODY = shape({ url: REPO_URL }, ["url"]);
 
-export const REPO_REFRESH_BODY = shape({ url: REPO_URL });
+export const REPO_REFRESH_BODY = shape({ url: REPO_URL, staleOnly: flag("repo-stale-only") });
 
 export const REPO_BETA_BODY = shape({ url: REPO_URL, beta: flag("repo-beta") }, ["url", "beta"]);
 

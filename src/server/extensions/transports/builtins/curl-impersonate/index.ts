@@ -52,6 +52,10 @@ function _resolveBinary(): string | null {
   return null;
 }
 
+let _binary: string | null = null;
+
+const _knownBinary = (): string | null => (_binary ??= _resolveBinary());
+
 function _buildCurlArgs(
   url: string,
   options: TransportFetchOptions,
@@ -223,7 +227,7 @@ export class CurlImpersonateTransport implements Transport {
     "Uses curl-impersonate to mimic Firefox TLS fingerprints. Helps with endpoints that block based on TLS fingerprinting. With libcurl-impersonate installed it also keeps connections open per proxy like a browser does, instead of starting a new connection for every request.";
 
   async available() {
-    return _resolveBinary() !== null || (await impersonateAvailable());
+    return _knownBinary() !== null || (await impersonateAvailable());
   }
 
   async fetch(
@@ -232,7 +236,7 @@ export class CurlImpersonateTransport implements Transport {
     context: TransportContext,
   ): Promise<Response> {
     const viaLibrary = await impersonateAvailable();
-    const binary = viaLibrary ? null : _resolveBinary();
+    const binary = viaLibrary ? null : _knownBinary();
     if (!viaLibrary && !binary) {
       throw new SentinelBreach(
         THREAT_LEVEL.NETWORK,

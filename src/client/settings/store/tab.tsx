@@ -1,9 +1,6 @@
-import { jsonHeaders } from "../../utils/net/request";
-import { getBase } from "../../utils/net/base-url";
 import { render as renderNodes } from "../../../shared/ui/tribute/dom";
 import { fetchRestartState } from "../shared/restart-state";
 import { fetchItems, fetchRepos } from "./api";
-import { loadBehind } from "./behind";
 import { createStoreState } from "./state";
 import { hasUpdate } from "./model";
 import { StoreRoot } from "./render/store-root";
@@ -27,6 +24,7 @@ import {
   refreshAllRepos,
   refreshBehind,
   refreshRepo,
+  refreshStaleRepos,
   removeRepo,
   setRepoBeta,
 } from "./actions/repo-actions";
@@ -155,14 +153,7 @@ export async function initStoreTab(
   const refreshRemoteIfVisible = async (): Promise<void> => {
     if (remoteRefreshed || !isVisible()) return;
     remoteRefreshed = true;
-    await fetch(`${getBase()}/api/store/repos/refresh`, {
-      method: "POST",
-      headers: jsonHeaders(getToken),
-      body: JSON.stringify({}),
-    }).catch((err) => console.debug("[store] background refresh failed", err));
-    await ctx.reload();
-    paint();
-    await loadBehind(ctx);
+    await refreshStaleRepos(ctx);
   };
 
   try {

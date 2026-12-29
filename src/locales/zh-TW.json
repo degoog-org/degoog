@@ -1596,6 +1596,7 @@
       "repo-asset-path": "倉庫內的檔案路徑",
       "repo-beta": "跟隨 beta 分支",
       "repo-slug": "倉庫 slug，與倉庫列表中顯示的一致",
+      "repo-stale-only": "未提供 URL 時，跳過最近 10 分鐘內拉取過的倉庫",
       "repo-url": "倉庫的 Git URL",
       "safe-mode": "安全搜尋級別",
       "screenshot-file": "截圖檔名",

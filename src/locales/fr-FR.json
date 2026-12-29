@@ -1596,6 +1596,7 @@
       "repo-asset-path": "Chemin du fichier dans le dépôt",
       "repo-beta": "Suivre la branche bêta",
       "repo-slug": "Slug du dépôt, tel qu'affiché dans la liste des dépôts",
+      "repo-stale-only": "Sans URL, ignorer les dépôts récupérés au cours des 10 dernières minutes",
       "repo-url": "URL git du dépôt",
       "safe-mode": "Niveau de safe search",
       "screenshot-file": "Nom du fichier de la capture d'écran",

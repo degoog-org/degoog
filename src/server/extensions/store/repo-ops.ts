@@ -30,6 +30,7 @@ import { OFFICIAL_REPO_URL } from "../../../shared/official-repo";
 const OLD_OFFICIAL_REPO_URL =
   "https://github.com/fccview/fccview-degoog-extensions.git";
 const MAX_PARALLEL_REPOS = 6;
+const REPO_FRESH_MS = 10 * 60_000;
 
 const readRepoPackage = async (repoPath: string): Promise<RepoPackageJson> =>
   JSON.parse(await readFile(join(repoPath, "package.json"), "utf-8")) as RepoPackageJson;
@@ -246,13 +247,33 @@ interface RefreshProgress {
   error?: string;
 }
 
+type RefreshResult = Pick<RepoInfo, "url" | "error">;
+
+const _isStale = (repo: RepoInfo): boolean => {
+  const age = Date.now() - Date.parse(repo.lastFetched);
+  // A missing or future date fails this check, so it counts as stale.
+  const fresh = age >= 0 && age < REPO_FRESH_MS;
+  return !!repo.error || !fresh;
+};
+
 export function refreshAllRepos(
   onProgress?: (p: RefreshProgress) => void,
-): Promise<{ url: string; error: string | null }[]> {
+): Promise<RefreshResult[]> {
+  return _refreshWhere(() => true, onProgress);
+}
+
+export const refreshStaleRepos = (): Promise<RefreshResult[]> => _refreshWhere(_isStale);
+
+function _refreshWhere(
+  wanted: (repo: RepoInfo) => boolean,
+  onProgress?: (p: RefreshProgress) => void,
+): Promise<RefreshResult[]> {
   return runStoreExclusive(async () => {
     const data = await readReposData();
-    const total = data.repos.length;
-    const results = await _mapRepos(data.repos, async (repo, idx) => {
+    const repos = data.repos.filter(wanted);
+    const total = repos.length;
+    if (!total) return [];
+    const results = await _mapRepos(repos, async (repo, idx) => {
       const base = { url: repo.url, name: repo.name, i: idx + 1, total };
       onProgress?.({ ...base, phase: "start" });
       await _refreshRepo(repo);

@@ -1600,6 +1600,7 @@
       "repo-asset-path": "Percorso del file nel repo",
       "repo-beta": "Segui il branch beta",
       "repo-slug": "Slug del repo, come appare nella lista dei repo",
+      "repo-stale-only": "Senza URL, salta i repo recuperati negli ultimi 10 minuti",
       "repo-url": "URL git del repo",
       "safe-mode": "Livello di safe search",
       "screenshot-file": "Nome del file dello screenshot",

@@ -43,6 +43,7 @@ import { runMigrations } from "./migrations";
 import { runFaviconDefaultsMigration093026 } from "./migrations/2026-09-favicon-defaults-migration";
 import { startQueue } from "./indexer/queue/queue";
 import { logger } from "./utils/logger";
+import { impersonateAvailable } from "./utils/net/impersonate";
 import { dropStrayNoProxy } from "./utils/net/curl-proxy";
 import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
@@ -260,6 +261,8 @@ Promise.all([initServerKey(), initExtensionRegistries()])
       );
     }
     markReady();
+    // The first call boots the curl worker, and without this the first search would wait for it.
+    void impersonateAvailable();
     void runFaviconDefaultsMigration093026();
 
     logSettingsPasswordStatus();
