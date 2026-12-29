@@ -1,0 +1,175 @@
+.store {
+  .filter-bar-wrap {
+    position: static;
+  }
+
+  .filter-bar {
+    gap: 1rem;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .filter-bar .filter-search .degoog-input,
+  .filter-select select,
+  .store-repo-filter-btn,
+  .filter-toggle {
+    height: 2.75rem;
+    background: var(--bg-light);
+    border-radius: 0.5rem;
+  }
+
+  .filter-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(5.5rem, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .filter-tab {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4375rem;
+    height: 3.75rem;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: var(--bg-light);
+    font-size: 0.8125rem;
+  }
+
+  .filter-tab:not(:disabled, [aria-selected="true"]):hover {
+    background: var(--bg-hover);
+  }
+
+  .filter-tab[aria-selected="true"] {
+    background: color-mix(in srgb, var(--primary) 22%, var(--bg-light));
+    color: var(--text-primary);
+  }
+
+  .filter-tab[aria-selected="true"] .filter-tab-icon {
+    color: var(--text-link);
+  }
+
+  .filter-tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .filter-tab .filter-tab-icon {
+    display: block;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .filter-tab-count {
+    @include visually-hidden-input;
+    overflow: hidden;
+  }
+
+  .filter-summary {
+    padding: 0;
+    border: 0;
+  }
+
+  .store-results {
+    margin-top: 1.75rem;
+  }
+
+  .store-group + .store-group {
+    margin-top: 2.5rem;
+  }
+
+  .store-group-head {
+    margin-bottom: 0.875rem;
+  }
+
+  .store-group-more {
+    color: var(--text-link);
+    text-decoration: none;
+  }
+
+  .store-group-more:hover {
+    text-decoration: underline;
+  }
+
+  .store-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .store-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--bg-light);
+  }
+
+  .store-thumb {
+    flex: none;
+    border-radius: 0;
+    background: var(--bg-hover);
+    font-size: 2rem;
+  }
+
+  button.store-thumb:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .store-card .store-card-text {
+    flex: 1;
+    padding: 0.875rem 1rem 0;
+  }
+
+  .store-desc-toggle {
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+
+  .store-desc-toggle:hover {
+    text-decoration: underline;
+  }
+
+  .store-card-desc {
+    font-size: 0.8125rem;
+  }
+
+  .store-card-foot {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .store-card-foot .store-actions:has(.degoog-btn) {
+    flex: 1 0 100%;
+  }
+
+  .store-card-foot .degoog-btn {
+    flex: 1;
+  }
+
+  .store-card-foot .store-state {
+    font-size: 0.8125rem;
+  }
+
+  .store-keys .store-keycap {
+    min-width: 2rem;
+    height: 2.125rem;
+    font-size: 0.875rem;
+  }
+}
+
+@container settings-main (max-width: 760px) {
+  .store .store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container settings-main (max-width: 460px) {
+  .store .store-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

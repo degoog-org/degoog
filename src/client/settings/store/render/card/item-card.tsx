@@ -36,7 +36,6 @@ const _meta = (item: StoreItem): Child[] => {
   const parts: Child[] = [
     item.type === "theme" ? "" : itemSubLabel(item),
     _author(item),
-    item.repoName,
   ].filter(Boolean);
   return parts.flatMap((part, i) => (i === 0 ? [part] : [" · ", part]));
 };

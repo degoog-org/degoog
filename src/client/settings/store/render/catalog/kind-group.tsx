@@ -41,7 +41,7 @@ export const KindGroup = ({
           </button>
         ) : null}
       </div>
-      <div class={kind === "theme" ? "store-grid store-grid--theme" : "store-grid"}>
+      <div class="store-grid">
         {shown.map((item) => (
           <ItemCard key={itemId(item)} item={item} state={state} actions={actions} />
         ))}
