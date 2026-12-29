@@ -24,7 +24,7 @@ const image = (url: string): ScoredResult => ({
 });
 
 const pageResponse = (): SearchResponse => ({
-  results: [image("https://example.com/2")],
+  results: [image("https://example.com/1/"), image("https://example.com/2")],
   query: "cats",
   totalTime: 5,
   type: "images",
@@ -95,6 +95,10 @@ describe("loadMoreMedia engine stats", () => {
     await loadMoreMedia("images");
 
     expect(rendered).toEqual([7]);
+    expect(state.currentResults.map((r) => r.url)).toEqual([
+      "https://example.com/1",
+      "https://example.com/2",
+    ]);
     expect(state.imagePage).toBe(2);
     expect(state.currentData?.engineTimings).toHaveLength(1);
     expect(state.currentData?.engineTimings[0].resultCount).toBe(7);

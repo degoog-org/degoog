@@ -38,7 +38,7 @@ export const cleanUrl = (url: string): string => {
     // adds the site-specific rules and unwraps redirector links on top of it.
     const cleaned = new URL(applyClearUrls(parsed.href));
     cleaned.hash = "";
-    return cleaned.href.replace(/\/+$/, "");
+    return cleaned.href === `${cleaned.origin}/` ? cleaned.origin : cleaned.href;
   } catch (err) {
     logger.debug("search", `cleanUrl failed for "${url}"`, err);
     return url;
