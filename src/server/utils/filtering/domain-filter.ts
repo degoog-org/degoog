@@ -12,6 +12,7 @@ import {
   type CompiledRedirect,
 } from "../../../shared/redirects/redirect-rules";
 import { normalizeHostname } from "../../../shared/redirects/redirect-match";
+import { splitScoreLine } from "../../../shared/settings/score-line";
 
 interface BlockPatterns {
   exact: Set<string>;
@@ -117,7 +118,7 @@ const _parseScoreList = (raw: string): ScoreEntry[] =>
     .map((line) => line.trim())
     .filter((line) => line.includes("|"))
     .map((line) => {
-      const [pattern, scoreRaw] = line.split("|").map((s) => s.trim());
+      const [pattern, scoreRaw] = splitScoreLine(line);
       const score = Number(scoreRaw);
       return { pattern: pattern ? _compileScorePattern(pattern) : null, score };
     })

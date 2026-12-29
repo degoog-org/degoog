@@ -1,6 +1,7 @@
 import { confirmModal } from "../../../modules/modals/confirm-modal/confirm";
 import { flashError, flashSuccess } from "../../shared/flash-msg";
 import { sendStore, streamStoreOp } from "../api";
+import { loadBehind, settleAllBehind, settleBehind } from "../behind";
 import { findRepo, hasUpdate, repoBehind, repoItems, repoKey } from "../model";
 import { ADD_INPUT_ID } from "../render/repos/repo-add-form";
 import { counted, st } from "../format";
@@ -34,13 +35,14 @@ export const refreshRepo = async (
   ctx.render();
   const res = await sendStore("/api/store/repos/refresh", { url: repo.url }, ctx.getToken);
   await ctx.reload();
-  ctx.reloadStatus();
   state.repoBusy.delete(key);
   const after = findRepo(state, url);
   if (!res.ok || !after || after.error) {
     state.repoNotes.set(key, { ok: false, text: st("still-failing") });
     if (!quiet) flashError(st("did-not-refresh-flash", { name: repo.name }));
+    if (!after?.error) void loadBehind(ctx);
   } else {
+    settleBehind(state, key);
     const fresh = _updateCount(ctx, after) - before;
     state.repoNotes.set(key, {
       ok: true,
@@ -67,6 +69,8 @@ export const setRepoBeta = async (
   ctx.render();
   const res = await sendStore("/api/store/repos/beta", { url: repo.url, beta }, ctx.getToken);
   repo.beta = res.ok ? beta : previous;
+  if (res.ok) settleBehind(state, key);
+  else void loadBehind(ctx);
   state.repoNotes.set(
     key,
     res.ok
@@ -75,7 +79,6 @@ export const setRepoBeta = async (
   );
   try {
     await ctx.reload();
-    ctx.reloadStatus();
   } catch (err) {
     console.debug("[store] reload after branch switch failed", err);
   } finally {
@@ -102,7 +105,8 @@ export const refreshAllRepos = async (ctx: StoreContext): Promise<void> => {
     ctx.render();
   });
   await ctx.reload();
-  ctx.reloadStatus();
+  if (result) settleAllBehind(state);
+  else void loadBehind(ctx);
   state.repoBusy.clear();
   state.refreshingAll = false;
   ctx.render();
@@ -141,8 +145,8 @@ export const removeRepo = async (ctx: StoreContext, url: string): Promise<void> 
   }
   state.repoSel = state.repoSel.filter((u) => u !== key);
   if (state.expanded === key) state.expanded = "";
+  settleBehind(state, key);
   await ctx.reload();
-  ctx.reloadStatus();
   ctx.render();
   flashSuccess(st("removed-flash", { name: repo.name }));
 };
@@ -166,10 +170,7 @@ export const addRepo = async (ctx: StoreContext): Promise<void> => {
   state.adding = true;
   ctx.render();
   const res = await sendStore<RepoInfo>("/api/store/repos", { url }, ctx.getToken);
-  if (res.ok) {
-    await ctx.reload();
-    ctx.reloadStatus();
-  }
+  if (res.ok) await ctx.reload();
   state.adding = false;
   const added = res.ok && res.data ? findRepo(state, res.data.url) : undefined;
   if (!added) {

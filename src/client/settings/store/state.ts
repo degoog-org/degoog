@@ -12,6 +12,8 @@ export const createStoreState = (): StoreState => ({
   globalBeta: false,
   items: [],
   behind: {},
+  behindRun: 0,
+  behindSettled: new Set(),
   restartReasons: [],
   view: _hashView(),
   q: "",

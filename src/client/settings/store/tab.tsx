@@ -2,7 +2,8 @@ import { jsonHeaders } from "../../utils/net/request";
 import { getBase } from "../../utils/net/base-url";
 import { render as renderNodes } from "../../../shared/ui/tribute/dom";
 import { fetchRestartState } from "../shared/restart-state";
-import { fetchBehind, fetchItems, fetchRepos } from "./api";
+import { fetchItems, fetchRepos } from "./api";
+import { loadBehind } from "./behind";
 import { createStoreState } from "./state";
 import { hasUpdate } from "./model";
 import { StoreRoot } from "./render/store-root";
@@ -52,8 +53,6 @@ export async function initStoreTab(
   const isVisible = (): boolean =>
     !!container.closest(".settings-tab-panel")?.classList.contains("active");
 
-  let statusRun = 0;
-
   const ctx: StoreContext = {
     state,
     getToken,
@@ -71,14 +70,6 @@ export async function initStoreTab(
       if (items) state.items = items;
       if (!state.updatingAll && !state.items.some(hasUpdate)) state.updatesOpen = false;
       if (restart) state.restartReasons = restart.pending ? restart.reasons : [];
-    },
-    reloadStatus: () => {
-      const run = ++statusRun;
-      void fetchBehind(getToken).then((behind) => {
-        if (!behind || run !== statusRun) return;
-        state.behind = behind;
-        paint();
-      });
     },
     focus: (selector) => {
       const el = container.querySelector<HTMLElement>(selector);
@@ -171,7 +162,7 @@ export async function initStoreTab(
     }).catch((err) => console.debug("[store] background refresh failed", err));
     await ctx.reload();
     paint();
-    ctx.reloadStatus();
+    await loadBehind(ctx);
   };
 
   try {
