@@ -3,6 +3,7 @@ import type { TransactionSql } from "postgres";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import type { ExportRow, UrlRow } from "../../types/adapter";
 import type { IndexRow } from "../../recorders/default";
+import { entriesOf, type WordEntry } from "../../words/page-words";
 import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike, stripAccents } from "../../shared/terms";
 
 export type PgSql = ReturnType<typeof postgres>;
@@ -16,6 +17,52 @@ const _searchWhere = (sql: PgSql, term: string) => sql`
 export const foldSource = (row: { title: string; snippet: string; url: string }): string =>
   stripAccents(`${row.title ?? ""} ${row.snippet ?? ""} ${row.url ?? ""}`);
 
+const SEEN_AGAIN_MS = 86_400_000;
+
+interface SavedUrl {
+  id: number;
+  title: string;
+  snippet: string;
+  url: string;
+}
+
+const _knownUrls = async (
+  tx: TransactionSql,
+  schema: string,
+  rows: IndexRow[],
+): Promise<Map<string, SavedUrl>> => {
+  const known = await tx<(SavedUrl & { url_norm: string })[]>`
+    SELECT url_norm, id, title, snippet, url FROM ${tx(schema)}.urls
+    WHERE url_norm = ANY(${[...new Set(rows.map((r) => r.url_norm))]}::text[])
+  `;
+  return new Map(known.map(({ url_norm, ...page }) => [url_norm, { ...page, id: Number(page.id) }]));
+};
+
+const _findUrl = async (tx: TransactionSql, schema: string, urlNorm: string): Promise<SavedUrl> => {
+  const [page] = await tx<SavedUrl[]>`
+    SELECT id, title, snippet, url FROM ${tx(schema)}.urls WHERE url_norm = ${urlNorm}
+  `;
+  return { ...page, id: Number(page.id) };
+};
+
+const _saveFresh = async (
+  tx: TransactionSql,
+  schema: string,
+  entries: WordEntry[],
+  generation: string,
+): Promise<void> => {
+  if (entries.length === 0) return;
+  await tx`
+    INSERT INTO ${tx(schema)}.word_fresh (word, score, page, generation)
+    SELECT word, score, page, ${generation}::bigint
+    FROM unnest(
+      ${entries.map((e) => e.word)}::text[],
+      ${entries.map((e) => e.score)}::smallint[],
+      ${entries.map((e) => e.page)}::bigint[]
+    ) AS f(word, score, page)
+  `;
+};
+
 export const writePgRows = async (
   tx: TransactionSql,
   schema: string,
@@ -24,8 +71,13 @@ export const writePgRows = async (
   window: number,
   withFold = false,
 ): Promise<void> => {
+  const [state] = await tx<{ generation: string; typical_length: number }[]>`
+    SELECT generation, typical_length FROM ${tx(schema)}.word_state WHERE id = 1 FOR SHARE
+  `;
+  const known = await _knownUrls(tx, schema, rows);
+  const entries: WordEntry[] = [];
   for (const row of rows) {
-    const [urlRow] = await tx<{ id: number; title: string; snippet: string; url: string }[]>`
+    const [saved] = await tx<SavedUrl[]>`
       INSERT INTO ${tx(schema)}.urls (
         url_norm, url, source_engine, title, snippet,
         thumbnail, image_url, is_gif, duration, extras_json,
@@ -45,10 +97,28 @@ export const writePgRows = async (
         is_gif = COALESCE(urls.is_gif, EXCLUDED.is_gif),
         duration = COALESCE(urls.duration, EXCLUDED.duration),
         extras_json = COALESCE(urls.extras_json, EXCLUDED.extras_json)
+      WHERE urls.last_seen < EXCLUDED.last_seen - ${SEEN_AGAIN_MS}
+        OR length(urls.title) < length(EXCLUDED.title)
+        OR length(urls.snippet) < length(EXCLUDED.snippet)
+        ${withFold ? tx`OR urls.search_fold IS NULL` : tx``}
+        OR (urls.thumbnail IS NULL AND EXCLUDED.thumbnail IS NOT NULL)
+        OR (urls.image_url IS NULL AND EXCLUDED.image_url IS NOT NULL)
+        OR (urls.is_gif IS NULL AND EXCLUDED.is_gif IS NOT NULL)
+        OR (urls.duration IS NULL AND EXCLUDED.duration IS NOT NULL)
+        OR (urls.extras_json IS NULL AND EXCLUDED.extras_json IS NOT NULL)
       RETURNING id, title, snippet, url
     `;
+    const before = known.get(row.url_norm);
+    const urlRow = saved
+      ? { ...saved, id: Number(saved.id) }
+      : (before ?? (await _findUrl(tx, schema, row.url_norm)));
+    if (!before || before.title !== urlRow.title || before.snippet !== urlRow.snippet) {
+      entries.push(...entriesOf(urlRow, state.typical_length, before));
+    }
+    known.set(row.url_norm, urlRow);
     if (
       withFold &&
+      saved &&
       (urlRow.title !== row.title || urlRow.snippet !== row.snippet || urlRow.url !== row.url)
     ) {
       await tx`
@@ -89,6 +159,7 @@ export const writePgRows = async (
         meta_json = COALESCE(query_hits.meta_json, EXCLUDED.meta_json)
     `;
   }
+  await _saveFresh(tx, schema, entries, state.generation);
 };
 
 export const selectExact = (
@@ -108,6 +179,17 @@ export const selectExact = (
     ORDER BY (h.pos_sum::float / h.hit_count) ASC, h.hit_count DESC, h.best_position ASC
     LIMIT ${limit} OFFSET ${offset}
   `;
+
+export const selectByIds = async (sql: PgSql, schema: string, ids: number[]): Promise<UrlRow[]> => {
+  if (ids.length === 0) return [];
+  return sql<UrlRow[]>`
+    SELECT u.url, u.source_engine, u.title, u.snippet, u.thumbnail,
+           u.image_url, u.is_gif, u.duration, u.extras_json
+    FROM unnest(${ids}::bigint[]) WITH ORDINALITY AS wanted(id, place)
+    JOIN ${sql(schema)}.urls u ON u.id = wanted.id
+    ORDER BY wanted.place
+  `;
+};
 
 export const selectFuzzy = (
   sql: PgSql,

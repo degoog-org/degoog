@@ -249,6 +249,21 @@ function adapterContract(c: AdapterCase): void {
         expect((JSON.parse(hit!.sources_json!) as string[]).sort()).toEqual(["A", "B", "C"]);
       });
 
+      test("a page seen again still picks up a better title and a missing thumbnail", async () => {
+        const at = 5 * DAY_MS;
+        await adapter.writeBatch(TYPE, [row(TYPE)], at, WINDOW);
+        await adapter.writeBatch(TYPE, [row(TYPE)], at + 1, WINDOW);
+        await adapter.writeBatch(
+          TYPE,
+          [row(TYPE, { title: "A longer title", thumbnail: "t.png" })],
+          at + 2,
+          WINDOW,
+        );
+        const [only] = await adapter.queryExact(TYPE, "rust", 10);
+        expect(only.title).toBe("A longer title");
+        expect(only.thumbnail).toBe("t.png");
+      });
+
       test("newer filters win, existing meta sticks", async () => {
         const url = "https://example.com/a";
         await write(TYPE, [row(TYPE, { filters_json: '{"v":1}', meta_json: '{"m":1}' })]);

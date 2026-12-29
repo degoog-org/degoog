@@ -17,7 +17,7 @@ export const UPSERT_URL = `
     is_gif = COALESCE(urls.is_gif, excluded.is_gif),
     duration = COALESCE(urls.duration, excluded.duration),
     extras_json = COALESCE(urls.extras_json, excluded.extras_json)
-  RETURNING id
+  RETURNING id, title, snippet, url
 `;
 
 export const UPSERT_HIT = `

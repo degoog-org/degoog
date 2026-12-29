@@ -39,6 +39,7 @@ const _matchRows = async (
   const terms = splitTerms(queryNorm);
   const wanted = depth - seen.size;
   if (wanted <= 0 || terms.length === 0) return [];
+  const listed = await adapter.queryWords(engineType, queryNorm, depth, cfg.fuzzyMinTermRatio);
   const minHits = Math.max(1, Math.ceil(terms.length * cfg.fuzzyMinTermRatio));
   const keep = (rows: UrlRow[]): UrlRow[] =>
     rows.filter((r) => {
@@ -47,7 +48,11 @@ const _matchRows = async (
       const text = `${r.title ?? ""} ${r.snippet ?? ""} ${r.url}`.toLowerCase();
       return terms.filter((t) => termHit(text, t)).length >= minHits;
     });
-  const matched = keep(await adapter.queryFuzzy(engineType, queryNorm, depth));
+  const fresh = (rows: UrlRow[]): UrlRow[] =>
+    rows.filter((r) => !seen.has(r.url) && Boolean(seen.add(r.url)));
+  const matched = listed
+    ? fresh(listed)
+    : keep(await adapter.queryFuzzy(engineType, queryNorm, depth));
   const needles = _needlesOf(terms);
   if (matched.length >= wanted || needles.length === 0) return matched;
   return [

@@ -1,0 +1,151 @@
+import { Database } from "bun:sqlite";
+import { OWN_ROW_BYTES, readBlock } from "../../words/codec";
+import type { PageText } from "../../words/page-words";
+import type {
+  FoundList,
+  FreshList,
+  LongerWord,
+  WordLookup,
+  WordStore,
+  WordView,
+} from "../../words/types";
+import { segmentFile } from "./word-files";
+
+export const AFTER_EVERYTHING = String.fromCodePoint(0x10ffff);
+
+const LONGER_PER_SEGMENT = 3;
+const MOST_BLOCKS = 64;
+
+const OWN_SQL = "SELECT docs, list FROM own WHERE word = ?";
+const BLOCK_SQL = "SELECT data FROM block WHERE first <= ? ORDER BY first DESC LIMIT 1";
+const LONGER_SQL =
+  "SELECT word, docs FROM own WHERE word > ? AND word < ? ORDER BY docs DESC, word LIMIT ?";
+const LONGER_BLOCKS_SQL = `
+  SELECT data FROM block
+  WHERE first >= COALESCE((SELECT first FROM block WHERE first <= ?1 ORDER BY first DESC LIMIT 1), ?1)
+    AND first < ?2
+  ORDER BY first LIMIT ?3`;
+const FRESH_SQL = "SELECT page, score FROM word_fresh WHERE word = ? ORDER BY score DESC, page LIMIT ?";
+const LONGER_FRESH_SQL = `
+  SELECT word, COUNT(*) AS docs FROM word_fresh
+  WHERE word > ? AND word < ? GROUP BY word ORDER BY docs DESC, word LIMIT ?`;
+
+interface SegmentRow {
+  id: number;
+  pages: number;
+  common: string;
+}
+
+export class SqliteWordStore implements WordStore {
+  private readonly _files = new Map<number, Database>();
+  private readonly _common = new Map<number, ReadonlyMap<string, number>>();
+
+  constructor(
+    private readonly _db: Database,
+    private readonly _indexFile: string,
+  ) {}
+
+  close(): void {
+    for (const db of this._files.values()) db.close();
+    this._files.clear();
+    this._common.clear();
+  }
+
+  private _segment(id: number): Database {
+    let db = this._files.get(id);
+    if (!db) {
+      db = new Database(segmentFile(this._indexFile, id), { readonly: true });
+      this._files.set(id, db);
+    }
+    return db;
+  }
+
+  private _forget(live: Set<number>): void {
+    for (const [id, db] of this._files) {
+      if (live.has(id)) continue;
+      db.close();
+      this._files.delete(id);
+      this._common.delete(id);
+    }
+  }
+
+  async view(): Promise<WordView | null> {
+    const state = this._db
+      .query("SELECT ready, typical_length FROM word_state WHERE id = 1")
+      .get() as { ready: number; typical_length: number } | null;
+    if (!state?.ready) return null;
+    const rows = this._db
+      .query("SELECT id, pages FROM word_segments WHERE retired_at IS NULL")
+      .all() as SegmentRow[];
+    this._forget(new Set(rows.map((r) => r.id)));
+    const segments = rows.map(({ id, pages }) => {
+      let common = this._common.get(id);
+      if (!common) {
+        const row = this._db
+          .query("SELECT common FROM word_segments WHERE id = ?")
+          .get(id) as { common: string };
+        common = new Map(JSON.parse(row.common) as [string, number][]);
+        this._common.set(id, common);
+      }
+      return { id, pages, common };
+    });
+    return { segments, typicalLength: state.typical_length };
+  }
+
+  private _find(db: Database, word: string): FoundList | null {
+    const own = db.query(OWN_SQL).get(word) as { docs: number; list: Uint8Array } | null;
+    if (own) return { word, ...own };
+    const block = db.query(BLOCK_SQL).get(word) as { data: Uint8Array } | null;
+    return (block && readBlock(block.data).find((w) => w.word === word)) || null;
+  }
+
+  private _longer(db: Database, prefix: string): LongerWord[] {
+    const end = prefix + AFTER_EVERYTHING;
+    const own = db.query(LONGER_SQL).all(prefix, end, LONGER_PER_SEGMENT) as {
+      word: string;
+      docs: number;
+    }[];
+    const found = own.map((o) => ({ prefix, ...o }));
+    if (own.length === LONGER_PER_SEGMENT && own[own.length - 1].docs > OWN_ROW_BYTES) return found;
+    const blocks = db.query(LONGER_BLOCKS_SQL).all(prefix, end, MOST_BLOCKS) as { data: Uint8Array }[];
+    for (const { data } of blocks) {
+      for (const { word, docs } of readBlock(data)) {
+        if (word !== prefix && word.startsWith(prefix)) found.push({ prefix, word, docs });
+      }
+    }
+    return found;
+  }
+
+  async lookup(view: WordView, words: string[], prefixes: string[]): Promise<WordLookup> {
+    const longer: LongerWord[] = [];
+    for (const prefix of prefixes) {
+      for (const { id } of view.segments) longer.push(...this._longer(this._segment(id), prefix));
+      const fresh = this._db
+        .query(LONGER_FRESH_SQL)
+        .all(prefix, prefix + AFTER_EVERYTHING, LONGER_PER_SEGMENT) as { word: string; docs: number }[];
+      longer.push(...fresh.map((f) => ({ prefix, ...f })));
+    }
+    return { lists: await this.lists(view, words), longer };
+  }
+
+  async lists(view: WordView, words: string[]): Promise<FoundList[]> {
+    return view.segments.flatMap(({ id }) => {
+      const db = this._segment(id);
+      return words.map((w) => this._find(db, w)).filter((f): f is FoundList => f !== null);
+    });
+  }
+
+  async fresh(words: string[], limit: number): Promise<FreshList[]> {
+    const read = this._db.query(FRESH_SQL);
+    return words.flatMap((word) => {
+      const rows = read.values(word, limit) as [number, number][];
+      return rows.length ? [{ word, pages: rows.map((r) => r[0]), scores: rows.map((r) => r[1]) }] : [];
+    });
+  }
+
+  async pages(ids: number[]): Promise<PageText[]> {
+    return this._db
+      .query("SELECT id, title, snippet, url FROM urls WHERE id IN (SELECT value FROM json_each(?))")
+      .all(JSON.stringify(ids)) as PageText[];
+  }
+}

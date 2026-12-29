@@ -1,6 +1,7 @@
 import type { IndexRow } from "../recorders/default";
 import type { IndexerHitRow } from "../../../shared/indexer";
 import type { IndexerConfig } from "./config";
+import type { WordJobTarget } from "../words/job-worker";
 
 export interface ExportRow {
   query_norm: string;
@@ -59,6 +60,8 @@ export interface IndexerAdapter {
 
   queryExact(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
   queryFuzzy(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
+  queryWords(type: string, queryNorm: string, depth: number, minHeld: number): Promise<UrlRow[] | null>;
+  wordJob(type: string): Promise<WordJobTarget | null>;
   querySubstring(
     type: string,
     queryNorm: string,

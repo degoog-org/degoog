@@ -2,6 +2,7 @@ import { describe, test, expect, beforeAll, afterAll } from "bun:test";
 import postgres from "postgres";
 import { PgAdapter } from "../../src/server/indexer/adapters/postgres/adapter";
 import { initPgSchema } from "../../src/server/indexer/adapters/postgres/schema";
+import { ensureWordTables } from "../../src/server/indexer/adapters/postgres/word-schema";
 import { writePgRows } from "../../src/server/indexer/adapters/postgres/statements";
 import type { IndexRow } from "../../src/server/indexer/recorders/default";
 
@@ -51,7 +52,11 @@ describe.skipIf(!PG_URL)("postgres accent-insensitive search on an existing inst
   beforeAll(async () => {
     await sql!.begin(async (tx) => {
       await initPgSchema(tx, TYPE);
+    });
+    await ensureWordTables(sql!, TYPE);
+    await sql!.begin(async (tx) => {
       await writePgRows(tx, TYPE, OLD_ROWS, 1000, 10);
+      await tx`DROP TABLE ${tx(TYPE)}.word_state, ${tx(TYPE)}.word_segments, ${tx(TYPE)}.word_fresh`;
     });
     oldSnapshot = [...await sql!`
       SELECT url, title, snippet, first_seen, last_seen, search_vec::text AS vec

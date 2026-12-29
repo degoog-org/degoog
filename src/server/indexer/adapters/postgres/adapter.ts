@@ -20,12 +20,18 @@ import {
   ensureHitsColumns,
   ensureHitsIndex,
 } from "./maintenance";
+import { ensureWordTables } from "./word-schema";
+import { markForBuild, wordsNeedWork } from "./word-upkeep";
+import { PgWordStore } from "./word-store";
+import { matchWords } from "../../words/search";
+import type { WordJobTarget } from "../../words/job-worker";
 import { importPgRows } from "./import-rows";
 import {
   countHits,
   countType,
   exportCursor,
   listHits,
+  selectByIds,
   selectExact,
   selectFuzzy,
   selectSample,
@@ -41,7 +47,11 @@ export class PgAdapter implements IndexerAdapter {
   private readonly _foldColumn = new Set<string>();
   private readonly _foldReady = new Set<string>();
 
-  constructor(connection: PgConnectionInput) {
+  private readonly _wordStores = new Map<string, PgWordStore>();
+  private readonly _sizeChecked = new Map<string, number>();
+
+  constructor(private readonly _connection: PgConnectionInput) {
+    const connection = _connection;
     this._lease = leasePgPool(connection);
     this._sql = this._lease.sql;
   }
@@ -71,6 +81,7 @@ export class PgAdapter implements IndexerAdapter {
           );
         }
         await this._prepareFold(schema);
+        await ensureWordTables(this._sql, schema);
       }
     } catch (err) {
       logger.error("indexer", "postgres adapter boot failed", err);
@@ -85,6 +96,7 @@ export class PgAdapter implements IndexerAdapter {
     await this._sql.begin(async (tx) => initPgSchema(tx, schema));
     await ensureHitsIndex(this._sql, schema);
     await ensureHitsColumns(this._sql, schema);
+    await ensureWordTables(this._sql, schema);
 
     this._types.add(schema);
     await this._prepareFold(schema);
@@ -142,7 +154,9 @@ export class PgAdapter implements IndexerAdapter {
   ): Promise<{ urls: number; hits: number }> {
     const schema = safeSlug(type);
     await this.open(type);
-    return importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema));
+    const added = await importPgRows(this._sql, schema, type, rows, this._foldColumn.has(schema));
+    if (added.urls > 0) await markForBuild(this._sql, schema);
+    return added;
   }
 
   async queryExact(
@@ -176,6 +190,39 @@ export class PgAdapter implements IndexerAdapter {
       logger.warn("indexer", `queryFuzzy failed for type=${type}`, err);
       return [];
     }
+  }
+
+  private _words(schema: string): PgWordStore {
+    let store = this._wordStores.get(schema);
+    if (!store) {
+      store = new PgWordStore(this._sql, schema);
+      this._wordStores.set(schema, store);
+    }
+    return store;
+  }
+
+  async queryWords(
+    type: string,
+    queryNorm: string,
+    depth: number,
+    minHeld: number,
+  ): Promise<UrlRow[] | null> {
+    const schema = safeSlug(type);
+    if (!this._types.has(schema)) return [];
+    try {
+      const ids = await matchWords(this._words(schema), queryNorm, { depth, minHeld });
+      return ids && (await selectByIds(this._sql, schema, ids));
+    } catch (err) {
+      logger.warn("indexer", `queryWords failed for type=${type}`, err);
+      return [];
+    }
+  }
+
+  async wordJob(type: string): Promise<WordJobTarget | null> {
+    const schema = safeSlug(type);
+    return (await wordsNeedWork(this._sql, schema, this._sizeChecked))
+      ? { kind: "postgres", connection: this._connection, schema }
+      : null;
   }
 
   async querySubstring(
@@ -304,6 +351,7 @@ export class PgAdapter implements IndexerAdapter {
     this._types.delete(schema);
     this._foldColumn.delete(schema);
     this._foldReady.delete(schema);
+    this._wordStores.delete(schema);
   }
 
   async pruneType(type: string, cfg: IndexerConfig): Promise<void> {
