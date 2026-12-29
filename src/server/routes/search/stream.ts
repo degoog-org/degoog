@@ -391,6 +391,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
             dateTo,
             imageFilter,
           },
+          page,
         ).catch((err: unknown) => {
           logger.warn("search-stream", "indexing failed, finishing the stream without it", err);
           return [] as string[];

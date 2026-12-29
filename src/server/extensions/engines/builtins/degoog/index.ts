@@ -5,6 +5,7 @@ import {
 } from "../../../../../shared/search-types";
 import { getKnownTypes } from "../../../../indexer/store/admin";
 import { queryIndex } from "../../../../indexer/store/query";
+import { dateRangeOf } from "../../../../indexer/shared/date-range";
 import { isIndexerOn } from "../../../../indexer/config/load";
 
 export const DEGOOG_ENGINE_ID = "degoog-engine";
@@ -29,13 +30,19 @@ class DegoogEngine {
   async executeSearch(
     query: string,
     page?: number,
-    _timeFilter?: string,
+    timeFilter?: string,
     context?: EngineContext,
   ): Promise<SearchResult[]> {
     if (!(await isIndexerOn())) return [];
     const engineType = context?.searchType;
     if (!engineType) return [];
-    return queryIndex(query, engineType, undefined, page);
+    return queryIndex(
+      query,
+      engineType,
+      undefined,
+      page,
+      dateRangeOf(timeFilter, context?.dateFrom, context?.dateTo),
+    );
   }
 }
 

@@ -7,6 +7,7 @@ const SHARED = useIndexerDir("degoog-indexer-tests-");
 
 import { clearAll } from "../../src/server/indexer/store/admin";
 import { countHits, deleteHits, listHits } from "../../src/server/indexer/store/hits";
+import { dateRangeOf } from "../../src/server/indexer/shared/date-range";
 import { queryIndex } from "../../src/server/indexer/store/query";
 import { recordResults } from "../../src/server/indexer/store/record";
 import { getStats, wipeStatsCache } from "../../src/server/indexer/store/stats";
@@ -205,5 +206,45 @@ describe("indexer store", () => {
 
     const sources = JSON.parse(readHit(TYPE, "multi.test")!.sources_json!) as string[];
     expect(sources.sort()).toEqual(["Alpha", "Beta"]);
+  });
+
+  test("results of a later page never count as top results", async () => {
+    await recordResults("deep", TYPE, [mk(1, "first.test"), mk(2, "second.test")]);
+    await recordResults("deep", TYPE, [mk(3, "later.test")], null, 2);
+    await flushQueue();
+    expect((await queryIndex("deep", TYPE)).map((r) => new URL(r.url).host)).toEqual([
+      "first.test",
+      "second.test",
+      "later.test",
+    ]);
+  });
+
+  test("pages joined skip nothing and repeat nothing", async () => {
+    await baseSettings({ degoogIndexerFuzzyEnabled: "true", degoogIndexerFuzzyMinTermRatio: "0" });
+    await recordResults("snippet", TYPE, [mk(1), mk(2), mk(3)]);
+    await recordResults("other", TYPE, Array.from({ length: 12 }, (_, i) => mk(i + 10)));
+    await flushQueue();
+    const pages = await Promise.all([1, 2, 3, 4].map((p) => queryIndex("snippet", TYPE, 5, p)));
+    const urls = pages.flat().map((r) => r.url);
+    expect(pages.map((p) => p.length)).toEqual([5, 5, 5, 0]);
+    expect(new Set(urls).size).toBe(15);
+  });
+
+  test("a time filter only lets dated results from that window through", async () => {
+    const day = (back: number): string =>
+      new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+    await recordResults("news", TYPE, [
+      { ...mk(1, "fresh.test"), publishedAt: day(0) },
+      { ...mk(2, "old.test"), publishedAt: day(40) },
+      mk(3, "undated.test"),
+    ]);
+    await flushQueue();
+    const hosts = async (range: ReturnType<typeof dateRangeOf>): Promise<string[]> =>
+      (await queryIndex("news", TYPE, undefined, 1, range)).map((r) => new URL(r.url).host);
+    expect(await hosts(dateRangeOf("any"))).toHaveLength(3);
+    expect(await hosts(dateRangeOf("day"))).toEqual(["fresh.test"]);
+    expect(await hosts(dateRangeOf("year"))).toEqual(["fresh.test", "old.test"]);
+    expect(await hosts(dateRangeOf("custom", day(50), day(30)))).toEqual(["old.test"]);
+    expect(await hosts(dateRangeOf("hour"))).toEqual([]);
   });
 });

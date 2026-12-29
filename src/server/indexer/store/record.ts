@@ -56,7 +56,10 @@ interface Indexable {
   positions: number[];
 }
 
-const selectIndexable = async (results: SearchResult[]): Promise<Indexable> => {
+const PAGE_SPAN = 100;
+
+const selectIndexable = async (results: SearchResult[], page: number): Promise<Indexable> => {
+  const pageStart = (Math.max(1, page) - 1) * PAGE_SPAN;
   const cfg = await getIndexerConfig();
   const items: SearchResult[] = [];
   const positions: number[] = [];
@@ -64,7 +67,7 @@ const selectIndexable = async (results: SearchResult[]): Promise<Indexable> => {
     const r = results[i];
     if (isRecalled(r) || !shouldIndex(r, cfg)) continue;
     items.push(r);
-    positions.push(i);
+    positions.push(pageStart + i);
     if (cfg.maxPerSearch > 0 && items.length >= cfg.maxPerSearch) break;
   }
   return { items, positions };
@@ -91,11 +94,12 @@ export const recordResults = async (
   engineType: string,
   results: SearchResult[],
   filtersJson: string | null = null,
+  page = 1,
 ): Promise<void> => {
   if (!query || results.length === 0) return;
   const queryNorm = normalizeQuery(query);
   if (!queryNorm) return;
-  const selected = await selectIndexable(results);
+  const selected = await selectIndexable(results, page);
   if (selected.items.length === 0) return;
   await enqueueIndexable(queryNorm, engineType, selected, filtersJson || null);
 };
@@ -106,11 +110,12 @@ export const maybeIndex = async (
   engineType: string,
   results: ScoredResult[],
   filtersJson = "",
+  page = 1,
 ): Promise<string[]> => {
   if (!enabled || !query) return [];
   const queryNorm = normalizeQuery(query);
   if (!queryNorm) return [];
-  const selected = await selectIndexable(results);
+  const selected = await selectIndexable(results, page);
   if (selected.items.length === 0) return [];
   await enqueueIndexable(queryNorm, engineType, selected, filtersJson || null);
   return selected.items.map((r) => r.url);

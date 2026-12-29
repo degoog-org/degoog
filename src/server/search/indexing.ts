@@ -7,5 +7,6 @@ export const recordIndexBasis = async (
   type: string,
   basis: ScoredResult[],
   scope: FilterContext,
+  page: number,
 ): Promise<string[]> =>
-  maybeIndex(enabled, query, type, basis, toFilterTag(scope));
+  maybeIndex(enabled, query, type, basis, toFilterTag(scope), page);

@@ -105,6 +105,7 @@ export async function handleSearch(params: SearchParams, runOpts: RunOptions = {
     type,
     await applyMergedDomainRules(indexBasis),
     { lang: resolvedLang, region, timeFilter: resolvedTime, dateFrom, dateTo, imageFilter },
+    page,
   );
 
   return {
@@ -231,6 +232,7 @@ export async function handleRetry(
       scoreResults(runs.filter((r) => r.name !== DEGOOG_ENGINE_NAME)),
     ),
     { lang: resolvedLang, region, timeFilter: resolvedTime, dateFrom, dateTo, imageFilter },
+    page,
   );
 
   return {
