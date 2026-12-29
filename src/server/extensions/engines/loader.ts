@@ -1,5 +1,5 @@
 import type { SearchEngine, Translate } from "../../types/extension";
-import { readPluginManifest } from "../plugin-manifest";
+import { isPluginManifest } from "../plugin-manifest";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { enginesDir } from "../../utils/paths";
 import { join } from "path";
@@ -80,7 +80,7 @@ const engineRegistry = createRegistry<PluginEntry>({
       ? (mod.type as TypeFn)
       : undefined;
     const declared = isFn ? [] : coerceTypeList(mod.type);
-    instance.pluginManifest = readPluginManifest(mod.plugin);
+    if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
     const routes = extractRoutes(
       instance.routes ? { routes: instance.routes } : mod,
     );

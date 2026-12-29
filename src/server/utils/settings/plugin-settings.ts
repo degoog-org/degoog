@@ -80,7 +80,7 @@ export const getSettings = async (
   id: string,
 ): Promise<Record<string, SettingValue>> => {
   const store = await load();
-  return store[id] ?? {};
+  return store[id.toLowerCase()] ?? {};
 };
 
 export const isDisabled = async (id: string): Promise<boolean> => {
@@ -108,7 +108,8 @@ export function setSettings(
 ): Promise<void> {
   return writeLock(async () => {
     const store = await load();
-    store[id] = { ...(store[id] ?? {}), ...values };
+    const key = id.toLowerCase();
+    store[key] = { ...(store[key] ?? {}), ...values };
     await persist(store);
     cache = store;
     loadFailed = false;
@@ -161,27 +162,30 @@ export const getTypeOverride = async (id: string): Promise<string | null> => {
 export function removeSettings(id: string): Promise<void> {
   return writeLock(async () => {
     const store = await load();
-    if (!(id in store)) return;
-    delete store[id];
+    const key = id.toLowerCase();
+    if (!(key in store)) return;
+    delete store[key];
     await persist(store);
     cache = store;
     await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, id);
   });
 }
 
-export function moveSettings(from: string, to: string, drop: string[] = []): Promise<boolean> {
+export function moveSettings(
+  from: string,
+  to: string,
+  { keepDisabled }: { keepDisabled: boolean },
+): Promise<boolean> {
   return writeLock(async () => {
-    const store = await load();
-    const moved = store[from];
-    if (!moved || from === to) return false;
-    const kept = Object.fromEntries(
-      Object.entries(moved).filter(([key]) => !drop.includes(key)),
-    );
-    store[to] = { ...kept, ...(store[to] ?? {}) };
-    delete store[from];
+    const key = to.toLowerCase();
+    const { [from]: moved, ...store } = await load();
+    if (!moved || from === key) return false;
+    const { disabled, ...values } = moved;
+    store[key] = { ...values, ...store[key] };
+    if (keepDisabled && asBoolean(disabled)) store[key].disabled = disabled;
     await persist(store);
     cache = store;
-    await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, to);
+    await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, key);
     return true;
   });
 }

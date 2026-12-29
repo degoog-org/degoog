@@ -17,7 +17,7 @@ import { bootCircuitFromPath } from "../../utils/extension-support/translation-c
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
-import { readPluginManifest } from "../plugin-manifest";
+import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
 import type { EngineConfig } from "../../types/search";
@@ -66,21 +66,30 @@ const _ownId = (entry: CommandEntry): string => makeExtID(entry.folder, "command
 
 const movedIds = new Set<string>();
 
-async function _joinManifest(entry: CommandEntry): Promise<void> {
-  lockinSettingsId(entry.folder, entry.id);
+async function _joinManifest(entry: CommandEntry, id: string): Promise<void> {
   const { getSlotPluginById } = await import("../slots/registry");
-  const drop = getSlotPluginById(entry.id) ? ["disabled"] : [];
   try {
-    if (await moveSettings(_ownId(entry), entry.id, drop)) movedIds.add(entry.id);
+    const moved = await moveSettings(_ownId(entry), id, {
+      keepDisabled: !getSlotPluginById(id),
+    });
+    if (moved) movedIds.add(id);
+    entry.id = id;
+    lockinSettingsId(entry.folder, id);
   } catch (err) {
-    logger.warn("commands", `could not move the settings of ${_ownId(entry)} to ${entry.id}`, err);
+    entry.instance.pluginManifest = undefined;
+    logger.warn("commands", `could not move the settings of ${entry.id} to ${id}`, err);
   }
 }
 
 async function _reapplyMoved(): Promise<void> {
   if (movedIds.size === 0) return;
   const { reapplyStored } = await import("../settings-sync");
-  for (const id of movedIds) await reapplyStored(id);
+  for (const id of movedIds) {
+    if (await isDisabled(id)) continue;
+    await reapplyStored(id).catch((err) =>
+      logger.warn("commands", `could not apply the moved settings of ${id}`, err),
+    );
+  }
   movedIds.clear();
 }
 
@@ -93,7 +102,7 @@ const registry = createRegistry<CommandEntry>({
         ? new (Export as new () => BangCommand)()
         : (Export as BangCommand);
     if (!isBangCommand(instance)) return null;
-    instance.pluginManifest = readPluginManifest(mod.plugin);
+    if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
     return {
       id: "",
       folder: "",
@@ -107,8 +116,9 @@ const registry = createRegistry<CommandEntry>({
     if (seenTriggers.has(entry.trigger)) return false;
     seenTriggers.add(entry.trigger);
     entry.folder = folderName;
-    entry.id = entry.instance.pluginManifest?.id ?? _ownId(entry);
-    if (entry.instance.pluginManifest) await _joinManifest(entry);
+    entry.id = _ownId(entry);
+    const sharedId = entry.instance.pluginManifest?.id;
+    if (sharedId) await _joinManifest(entry, sharedId);
     commandSourceMap.set(entry.id, source);
     entry.instance.t = await bootCircuitFromPath(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);

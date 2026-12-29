@@ -71,6 +71,7 @@ const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): Extension
   if (!command) return slot;
   return {
     ...slot,
+    settings: { ...command.settings, ...slot.settings },
     isClientExposed: command.isClientExposed || slot.isClientExposed,
     needsAppRestart: command.needsAppRestart || slot.needsAppRestart,
     defaultFeedUrls: command.defaultFeedUrls,
@@ -180,9 +181,13 @@ const bindOptionsProvider = (
   return null;
 };
 
-export const findOptionsProvider = (id: string): GetFieldOptions | null => {
-  const resolved = resolveExtension(id);
-  for (const target of liveTargets(resolved)) {
+const _declares = (target: LiveTarget, key: string): boolean =>
+  "settingsSchema" in target && !!target.settingsSchema?.some((field) => field.key === key);
+
+export const findOptionsProvider = (id: string, key: string): GetFieldOptions | null => {
+  const targets = liveTargets(resolveExtension(id));
+  const owners = targets.filter((target) => _declares(target, key));
+  for (const target of [...owners, ...targets]) {
     const provider = bindOptionsProvider(target);
     if (provider) return provider;
   }

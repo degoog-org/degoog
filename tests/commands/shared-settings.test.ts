@@ -7,7 +7,7 @@ import {
   initPlugins,
 } from "../../src/server/extensions/commands/registry";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
-import { getExtensionMetaGroups } from "../../src/server/extensions/resolve";
+import { findOptionsProvider, getExtensionMetaGroups } from "../../src/server/extensions/resolve";
 import { getSlotPluginById, initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import {
   clearPluginSettingsCache,
@@ -24,6 +24,7 @@ const MANIFEST = `export const plugin = {
     { key: "url", label: "URL", type: "url", default: "https://example.com" },
     { key: "token", label: "Token", type: "text" },
   ],
+  getFieldOptions: () => ({ options: [{ value: "plugin" }] }),
 };`;
 const COMMAND = `export const command = {
   name: "Command", description: "", trigger: "shared-probe",
@@ -33,6 +34,7 @@ const COMMAND = `export const command = {
     { key: "token", label: "Token", type: "password", secret: true },
   ],
   configure(settings) { this.seen = settings; },
+  getFieldOptions: () => ({ options: [{ value: "command" }] }),
   async execute() { return { title: "", html: "" }; },
 };`;
 const SLOT = `export const slot = {
@@ -93,30 +95,41 @@ describe("a command whose plugin has a manifest", () => {
       "probe-command": { token: "abc", size: "small", disabled: "true", naturalLanguage: "true" },
     });
 
-    expect(await rows()).toEqual(["shared"]);
+    expect(await rows()).toEqual(["Shared"]);
     expect(stored()).toEqual({ shared: { token: "abc", size: "big", naturalLanguage: "true" } });
     const values = { url: "https://example.com", token: "abc", size: "big" };
-    expect(seen(getCommandInstanceById("shared"))).toMatchObject(values);
-    expect(seen(getSlotPluginById("shared"))).toMatchObject(values);
+    expect(seen(getCommandInstanceById("Shared"))).toMatchObject(values);
+    expect(seen(getSlotPluginById("Shared"))).toMatchObject(values);
 
-    const [row] = (await getExtensionMetaGroups()).slots.filter((slot) => slot.id === "shared");
+    const [row] = (await getExtensionMetaGroups()).slots.filter((slot) => slot.id === "Shared");
     const keys = row.settingsSchema.map((field) => field.key);
     expect(keys.slice(0, 4)).toEqual(["url", "token", "size", "naturalLanguage"]);
     expect(new Set(keys).size).toBe(keys.length);
     expect(row.settings.token).toBe("__SET__");
+    expect(await findOptionsProvider("Shared", "token")?.("token", {})).toEqual({ options: [{ value: "command" }] });
+    expect(await findOptionsProvider("Shared", "size")?.("size", {})).toEqual({ options: [{ value: "plugin" }] });
 
     clearPluginSettingsCache();
     await initPlugins();
-    expect(await getSettings("shared")).toEqual({ token: "abc", size: "big", naturalLanguage: "true" });
+    expect(await getSettings("Shared")).toEqual({ token: "abc", size: "big", naturalLanguage: "true" });
   });
 
   test("stays off when its row was the plugin's only one", async () => {
     await boot([MANIFEST, INTERCEPTOR, COMMAND], {
+      shared: { disabled: "" },
       "probe-command": { token: "abc", disabled: "true" },
     });
 
-    expect(await rows()).toEqual(["shared"]);
+    expect(await rows()).toEqual(["Shared"]);
     expect(stored()).toEqual({ shared: { token: "abc", disabled: "true" } });
+    expect(seen(getCommandInstanceById("Shared"))).toBeUndefined();
+  });
+
+  test("starts even when another hook rejects the moved settings", async () => {
+    const picky = SLOT.replace("this.seen = settings;", 'if (settings.token) throw new Error("no");');
+    await boot([MANIFEST, picky, COMMAND], { "probe-command": { token: "abc" } });
+
+    expect(seen(getCommandInstanceById("Shared"))).toMatchObject({ token: "abc" });
   });
 
   test("keeps its settings when the manifest already uses the command's id", async () => {

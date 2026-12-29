@@ -23,7 +23,7 @@ import { bootCircuitFromPath } from "../../utils/extension-support/translation-c
 import { createRegistry } from "../registry-factory";
 import { metaTranslator, translateSchema } from "../extension-meta";
 import { getCommandSchema } from "../commands/registry";
-import { readPluginManifest } from "../plugin-manifest";
+import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { getInstalledSearchTypes } from "../engines/catalog";
 import { baseSlotTypes } from "../../utils/extension-support/slot-types";
@@ -65,7 +65,7 @@ const registry = createRegistry<SlotPlugin>({
       mod.slotPlugin ??
       (mod.default as Record<string, unknown>)?.slot;
     if (!isSlotPlugin(s)) return null;
-    s.pluginManifest = readPluginManifest(mod.plugin);
+    if (isPluginManifest(mod.plugin)) s.pluginManifest = mod.plugin;
     return s;
   },
   canonicalIdKind: "slot",

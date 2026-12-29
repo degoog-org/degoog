@@ -14,7 +14,7 @@ import {
 } from "../../utils/settings/plugin-settings";
 import { createRegistry } from "../registry-factory";
 import { buildExtensionMeta } from "../extension-meta";
-import { readPluginManifest } from "../plugin-manifest";
+import { isPluginManifest } from "../plugin-manifest";
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
@@ -36,7 +36,7 @@ const registry = createRegistry<QueryInterceptor>({
       mod.interceptor ??
       (mod.default as Record<string, unknown>)?.interceptor;
     if (!isInterceptor(i)) return null;
-    i.pluginManifest = readPluginManifest(mod.plugin);
+    if (isPluginManifest(mod.plugin)) i.pluginManifest = mod.plugin;
     return i;
   },
   onLoad: async (interceptor, { entryPath, folderName }) => {
