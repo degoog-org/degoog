@@ -29,6 +29,10 @@ import { initMediaPreview } from "./media/media-preview";
 import { onOverlayPop } from "../utils/navigation/overlay-history";
 import { performTabSearch } from "./tabs/tab-search";
 import { initTabs } from "./tabs/tabs";
+import { initRegions } from "./layout/regions";
+import { initRegionEvents } from "./layout/region-events";
+import { initHomeCards } from "./layout/home-cards";
+import { initPressKeys } from "../utils/dom/press-keys";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
 import { initInstallPrompt } from "../utils/app/install-prompt";
@@ -124,6 +128,10 @@ export async function init(): Promise<void> {
 
   const dailyLogo = await readDailyLogo();
   renderPageTemplates();
+  initRegions();
+  initRegionEvents();
+  initHomeCards();
+  initPressKeys();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);
   initPrivacyPolicyLink();
   void applyUovaStorage();
@@ -164,6 +172,7 @@ export async function init(): Promise<void> {
     if (resultsInput) {
       resultsInput.value = "";
       syncResultsClearButton("");
+      resultsInput.focus();
     }
   });
 

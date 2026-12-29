@@ -3,6 +3,7 @@ import { AutocompleteItem } from "./autocomplete-item";
 import { state } from "../../state";
 import { searchAuthHeaders } from "../net/request";
 import { getBase } from "../net/base-url";
+import { reveal } from "../../ui-kit/reveal";
 
 const _w = window as Window & { __DEGOOG_AC_DEBOUNCE__?: number };
 const _acDebounce = (): number => _w.__DEGOOG_AC_DEBOUNCE__ ?? 150;
@@ -10,11 +11,13 @@ const _acDebounce = (): number => _w.__DEGOOG_AC_DEBOUNCE__ ?? 150;
 let acController: AbortController | null = null;
 let acTimeout: ReturnType<typeof setTimeout> | null = null;
 let acSelectedIdx = -1;
+const AC_REVEAL_GAP = 28;
 
-function _updateAcHighlight(items: NodeListOf<HTMLElement>): void {
+function _updateAcHighlight(items: NodeListOf<HTMLElement>, list: HTMLElement): void {
   items.forEach((el, i) => {
     el.classList.toggle("ac-active", i === acSelectedIdx);
   });
+  reveal(items[acSelectedIdx], { scroller: list, gap: AC_REVEAL_GAP });
 }
 
 export const abortAcReq = (): void => {
@@ -126,7 +129,7 @@ export function initAutocomplete(
     if (e.key === "ArrowDown") {
       e.preventDefault();
       acSelectedIdx = Math.min(acSelectedIdx + 1, items.length - 1);
-      _updateAcHighlight(items);
+      _updateAcHighlight(items, dropdown);
       input.value =
         items[acSelectedIdx].dataset.text ??
         items[acSelectedIdx].querySelector(".degoog-ac-text")?.textContent ??
@@ -134,7 +137,7 @@ export function initAutocomplete(
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       acSelectedIdx = Math.max(acSelectedIdx - 1, 0);
-      _updateAcHighlight(items);
+      _updateAcHighlight(items, dropdown);
       input.value =
         items[acSelectedIdx].dataset.text ??
         items[acSelectedIdx].querySelector(".degoog-ac-text")?.textContent ??

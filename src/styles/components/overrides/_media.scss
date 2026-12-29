@@ -186,7 +186,7 @@
     border-radius: 0;
     border-top: none;
     bottom: auto;
-    height: 100vh;
+    height: 0;
     left: auto;
     max-height: none;
     min-width: 0;
@@ -200,6 +200,7 @@
 
     &.open {
       box-shadow: none;
+      height: 100vh;
       margin-inline-start: $space-7;
       min-width: 33%;
       transform: none;

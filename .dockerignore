@@ -3,5 +3,6 @@ dist
 .git
 *.md
 src/public/themes/degoog-theme/style.css
+src/public/themes/degoog-theme/style.layered.css
 documentation
 howto

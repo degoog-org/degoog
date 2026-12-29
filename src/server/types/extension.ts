@@ -175,6 +175,8 @@ export const OUTGOING_TRANSPORT_SETTING_KEY = "outgoingTransport";
 export const SEARCH_TYPE_OVERRIDE_SETTING_KEY = "searchTypeOverride";
 export const SLOT_SEARCH_TYPES_KEY = "slotSearchTypes";
 
+export type HomeCards = boolean | (() => boolean | Promise<boolean>);
+
 export interface SlotPluginContext {
   clientIp?: string;
   results?: ScoredResult[];
@@ -205,6 +207,7 @@ export interface SlotPlugin {
   supportsNojs?: boolean;
   gridSize?: 1 | 2 | 3 | 4;
   timeoutMs?: number;
+  homeCards?: HomeCards;
   execute(
     query: string,
     context?: SlotPluginContext,
@@ -262,6 +265,7 @@ export interface BangCommand {
   searchType?: string;
   init?(context: PluginContext): void | Promise<void>;
   execute(args: string, context?: CommandContext): Promise<CommandResult>;
+  homeCards?: HomeCards;
   describesImages?(): boolean | Promise<boolean>;
   imageQuery?(image: SearchImage, context: ImageQueryContext): Promise<string | null>;
   t?: Translate;

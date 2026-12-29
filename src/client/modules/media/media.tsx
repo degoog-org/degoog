@@ -13,6 +13,7 @@ import {
 } from "../../utils/navigation/overlay-history";
 import { findColumnTarget, pickOtherMedia } from "./media-grid-nav";
 import { setPreviewSource } from "./media-preview-source";
+import { seatRegion } from "../layout/regions";
 
 const MORE_IMAGES_COUNT = 15;
 export const MEDIA_PREVIEW_OVERLAY = "media-preview";
@@ -264,7 +265,7 @@ export const syncMediaPreviewPanel = (isMediaType: boolean): void => {
   if (!panel) return;
 
   if (isMediaType) {
-    if (!panel.isConnected) {
+    if (!panel.isConnected && !seatRegion("preview", panel)) {
       const sidebarCol = document.getElementById("sidebar-col");
       sidebarCol?.after(panel);
     }

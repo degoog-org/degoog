@@ -7,7 +7,9 @@ import { firstUnordered, placeByOrder } from "../render-slots";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { raw } from "../../../../shared/ui/tribute/rawdogit";
 import { SidebarAccordion } from "../../../../shared/ui/components/layout/sidebar-accordion";
+import { makePressable } from "../../../utils/dom/press-keys";
 import { retryEngine } from "../../../utils/search/actions/search-actions-retry";
+import { isPhoneLayout } from "../../layout/regions";
 import { paintOrigins } from "../../../utils/search/engine-stats/engine-origins";
 import type { EngineTimingWithPage } from "../../../utils/search/engine-stats/engine-stats";
 
@@ -65,30 +67,47 @@ export const renderEngineStats = (
   _wireSidebar(sidebar, onRelatedSearch);
 };
 
+function _wireLinks(root: Element): void {
+  root
+    .querySelectorAll<HTMLElement>(".engine-retry-link:not([href]), .related-search-link:not([href])")
+    .forEach((link) => {
+      if (link.localName === "button") return;
+      makePressable(link, link.matches(".engine-retry-link") ? "button" : "link");
+    });
+}
+
 function _wireToggles(root: Element): void {
   root
     .querySelectorAll<HTMLElement>(".sidebar-accordion-toggle")
     .forEach((btn) => {
       if (btn.dataset.sidebarToggleWired === "true") return;
       btn.dataset.sidebarToggleWired = "true";
+      const panel = btn.closest(".sidebar-accordion");
+      btn.setAttribute("aria-expanded", String(!!panel?.classList.contains("open")));
       btn.addEventListener("click", () => {
-        btn.closest(".sidebar-accordion")?.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(!!panel?.classList.toggle("open")));
       });
     });
 }
 
-const _opensAccordions = (): boolean => window.innerWidth >= 768;
+const _opensAccordions = (): boolean => !isPhoneLayout();
+
+function _openPanel(panel: Element): void {
+  panel.classList.add("open");
+  panel.querySelector(".sidebar-accordion-toggle")?.setAttribute("aria-expanded", "true");
+}
 
 const _wireSidebar = (
   sidebar: HTMLElement,
   onRelatedSearch: (q: string) => void,
 ): void => {
   _wireToggles(sidebar);
+  _wireLinks(sidebar);
 
   if (_opensAccordions()) {
     sidebar
       .querySelectorAll<HTMLElement>(".sidebar-accordion")
-      .forEach((el) => el.classList.add("open"));
+      .forEach(_openPanel);
   }
 
   setupRetryLinks(sidebar);
@@ -175,5 +194,5 @@ export function placeKnowledgePanel(panel: OrderedSlotPanel): void {
   const placed = placeByOrder(sidebar, _knowledgePanel(panel), panel.order);
   if (!placed) return;
   _wireToggles(placed);
-  if (_opensAccordions()) placed.classList.add("open");
+  if (_opensAccordions()) _openPanel(placed);
 }
