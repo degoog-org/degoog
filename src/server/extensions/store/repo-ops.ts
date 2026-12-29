@@ -15,7 +15,7 @@ import { normalizeRepoUrl, sameRepo } from "../../../shared/utils/url";
 import { clearItemCachesForRepo } from "./item-metadata";
 import {
   cloneRepo,
-  fetchRef,
+  fetchIfNew,
   hardReset,
   hasNewCommit,
   isGlobalBetaStore,
@@ -30,7 +30,6 @@ import { OFFICIAL_REPO_URL } from "../../../shared/official-repo";
 const OLD_OFFICIAL_REPO_URL =
   "https://github.com/fccview/fccview-degoog-extensions.git";
 const MAX_PARALLEL_REPOS = 6;
-const REPO_FRESH_MS = 10 * 60_000;
 
 const readRepoPackage = async (repoPath: string): Promise<RepoPackageJson> =>
   JSON.parse(await readFile(join(repoPath, "package.json"), "utf-8")) as RepoPackageJson;
@@ -147,7 +146,7 @@ async function _refreshRepo(repo: RepoInfo): Promise<void> {
   try {
     await syncBranch(repoPath, repo.beta);
     const branch = await resolveTrackedBranch(repoPath);
-    const fetched = await fetchRef(repoPath, branch);
+    const fetched = await fetchIfNew(repoPath, branch);
     if (!fetched.ok) {
       repo.error = fetched.error || `Git fetch failed for ${branch}`;
       return;
@@ -247,33 +246,13 @@ interface RefreshProgress {
   error?: string;
 }
 
-type RefreshResult = Pick<RepoInfo, "url" | "error">;
-
-const _isStale = (repo: RepoInfo): boolean => {
-  const age = Date.now() - Date.parse(repo.lastFetched);
-  // A missing or future date fails this check, so it counts as stale.
-  const fresh = age >= 0 && age < REPO_FRESH_MS;
-  return !!repo.error || !fresh;
-};
-
 export function refreshAllRepos(
   onProgress?: (p: RefreshProgress) => void,
-): Promise<RefreshResult[]> {
-  return _refreshWhere(() => true, onProgress);
-}
-
-export const refreshStaleRepos = (): Promise<RefreshResult[]> => _refreshWhere(_isStale);
-
-function _refreshWhere(
-  wanted: (repo: RepoInfo) => boolean,
-  onProgress?: (p: RefreshProgress) => void,
-): Promise<RefreshResult[]> {
+): Promise<{ url: string; error: string | null }[]> {
   return runStoreExclusive(async () => {
     const data = await readReposData();
-    const repos = data.repos.filter(wanted);
-    const total = repos.length;
-    if (!total) return [];
-    const results = await _mapRepos(repos, async (repo, idx) => {
+    const total = data.repos.length;
+    const results = await _mapRepos(data.repos, async (repo, idx) => {
       const base = { url: repo.url, name: repo.name, i: idx + 1, total };
       onProgress?.({ ...base, phase: "start" });
       await _refreshRepo(repo);

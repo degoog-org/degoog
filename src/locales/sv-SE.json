@@ -1596,7 +1596,6 @@
       "repo-asset-path": "Filens sökväg i repot",
       "repo-beta": "Följ betagrenen",
       "repo-slug": "Repots slug, så som repolistan visar den",
-      "repo-stale-only": "Utan URL: hoppa över felfria repon som hämtats de senaste 10 minuterna",
       "repo-url": "Repots git-URL",
       "safe-mode": "Nivå för safe search",
       "screenshot-file": "Skärmbildens filnamn",

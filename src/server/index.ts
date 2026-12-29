@@ -261,7 +261,6 @@ Promise.all([initServerKey(), initExtensionRegistries()])
       );
     }
     markReady();
-    // The first call boots the curl worker, and without this the first search would wait for it.
     void impersonateAvailable();
     void runFaviconDefaultsMigration093026();
 

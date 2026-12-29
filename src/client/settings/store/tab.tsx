@@ -23,8 +23,8 @@ import {
   addRepo,
   refreshAllRepos,
   refreshBehind,
+  refreshOnOpen,
   refreshRepo,
-  refreshStaleRepos,
   removeRepo,
   setRepoBeta,
 } from "./actions/repo-actions";
@@ -153,7 +153,7 @@ export async function initStoreTab(
   const refreshRemoteIfVisible = async (): Promise<void> => {
     if (remoteRefreshed || !isVisible()) return;
     remoteRefreshed = true;
-    await refreshStaleRepos(ctx);
+    await refreshOnOpen(ctx);
   };
 
   try {

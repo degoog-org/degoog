@@ -10,7 +10,6 @@ import {
   removeRepo,
   refreshRepo,
   refreshAllRepos,
-  refreshStaleRepos,
   setRepoBeta,
 } from "../../extensions/store/repo-ops";
 import { isGlobalBetaStore } from "../../extensions/store/git";
@@ -210,14 +209,14 @@ router.post(
   apiDoc({ access: "admin", body: REPO_REFRESH_BODY, response: "json" }),
   settingsAuth(),
   async (c) => {
-    const body = await readObjectBody<{ url?: string; staleOnly?: boolean }>(c);
+    const body = await readObjectBody<{ url?: string }>(c);
     const url = body?.url?.trim();
     try {
       if (url) {
         await refreshRepo(url);
         return c.json({ ok: true });
       }
-      const results = await (body?.staleOnly === true ? refreshStaleRepos() : refreshAllRepos());
+      const results = await refreshAllRepos();
       return c.json({ ok: true, results });
     } catch (e) {
       const message = e instanceof Error ? e.message : "Refresh failed";

@@ -35,6 +35,7 @@ const BINARIES = [
   "curl_ff",
   "curl-impersonate-ff",
 ] as const;
+const WRAPPER_START_FAILURES = new Set([126, 127]);
 const STRIP_HEADERS = new Set(["user-agent", "accept-encoding", "accept"]);
 
 const _warmedHosts = new Set<string>();
@@ -56,12 +57,16 @@ let _binary: string | null = null;
 
 const _knownBinary = (): string | null => (_binary ??= _resolveBinary());
 
+function _forgetBinary(binary: string, reason: unknown): void {
+  logger.warn("transport:curl-impersonate", `${binary} could not start, the next request looks for another binary`, reason);
+  if (_binary === binary) _binary = null;
+}
+
 const _spawnCurl = (binary: string, args: string[]) => {
   try {
     return Bun.spawn([binary, ...args], { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
   } catch (err) {
-    logger.warn("transport:curl-impersonate", `${binary} could not start, the next request looks for another binary`, err);
-    if (_binary === binary) _binary = null;
+    _forgetBinary(binary, err);
     throw err;
   }
 };
@@ -134,6 +139,7 @@ async function _run(
 
   signal?.throwIfAborted();
   if (exitCode !== 0) {
+    if (WRAPPER_START_FAILURES.has(exitCode)) _forgetBinary(binary, `exit ${exitCode}`);
     throw curlFailure(
       exitCode,
       hideProxy(stderrText.trim(), proxyUrl) || `curl-impersonate failed (${exitCode})`,

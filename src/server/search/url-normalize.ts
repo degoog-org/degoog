@@ -64,7 +64,6 @@ interface ResultUrls {
   normalized: string;
 }
 
-// Every engine that answers triggers a full re-merge, so this saves cleaning the same urls over and over.
 const _urlsByResult = new WeakMap<object, ResultUrls>();
 
 export const resultUrls = (result: { url: string }): ResultUrls => {

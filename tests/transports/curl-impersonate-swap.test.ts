@@ -48,3 +48,17 @@ test("a removed binary is replaced by another installed one without a restart", 
   await expect(transport.fetch(url, {}, context)).rejects.toThrow();
   expect(await (await transport.fetch(url, {}, context)).text()).toContain("curl_ff");
 });
+
+test("a wrapper script that lost the binary behind it is replaced too", async () => {
+  const transport = new CurlImpersonateTransport();
+  const url = "http://127.0.0.1/";
+  rmSync(join(dir, "curl_ff"), { force: true });
+  await transport.fetch(url, {}, context).catch(() => null);
+  install("curl_firefox133");
+  expect(await (await transport.fetch(url, {}, context)).text()).toContain("curl_firefox133");
+
+  writeFileSync(join(dir, "curl_firefox133"), `#!/bin/sh\n"${join(dir, "gone")}" "$@"\n`, { mode: 0o755 });
+  install("curl_ff");
+  await expect(transport.fetch(url, {}, context)).rejects.toThrow();
+  expect(await (await transport.fetch(url, {}, context)).text()).toContain("curl_ff");
+});
