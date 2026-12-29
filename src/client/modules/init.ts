@@ -16,7 +16,7 @@ import {
 } from "../constants";
 import { state, defaultImageFilter } from "../state";
 import { normalizeRegion } from "../../shared/region";
-import { initAutocomplete } from "../utils/autocomplete/autocomplete";
+import { hideAcDropdown, initAutocomplete } from "../utils/autocomplete/autocomplete";
 import { idbGet } from "../utils/storage/db";
 import { recordSettingsReturn, showHome } from "../utils/navigation/navigation";
 import { performSearch } from "../utils/search/actions/search-actions-perform";
@@ -172,6 +172,7 @@ export async function init(): Promise<void> {
     if (resultsInput) {
       resultsInput.value = "";
       syncResultsClearButton("");
+      hideAcDropdown(document.getElementById("ac-dropdown-results"));
       resultsInput.focus();
     }
   });

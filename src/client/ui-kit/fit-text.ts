@@ -39,6 +39,7 @@ function _attach(input: HTMLInputElement, options: FitPlaceholderOptions): void 
     if (when && !when(input)) {
       input.removeAttribute(NO_ROOM_ATTR);
       shown = full;
+      if (input.placeholder !== shown) input.placeholder = shown;
       return;
     }
     const picked = pickHint([full, ...shorter], (hint) => textFits(input, hint, "::placeholder"));

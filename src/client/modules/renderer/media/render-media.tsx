@@ -249,6 +249,7 @@ const _mediaCard = (
 };
 
 const _refreshImageCard = (card: HTMLElement, r: ScoredResult): void => {
+  if (r.title) card.setAttribute("aria-label", r.title);
   const { templateId } = MEDIA_CARDS.image;
   const html = renderTemplate(templateId, _buildMediaContext(r)) ?? "";
   if (_cardHtml.get(card) === html) return;

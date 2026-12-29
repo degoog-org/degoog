@@ -186,11 +186,13 @@ const _paintThemedPanel = (sidebar: HTMLElement, timings: StreamingTiming[]): bo
     toggle.setAttribute("aria-expanded", String(next.classList.toggle("open")));
   });
   if (toggle) toggle.dataset.sidebarToggleWired = "true";
+  const hadFocus = !!current?.contains(document.activeElement);
   if (current) current.replaceWith(next);
   else {
     sidebar.querySelector(".skeleton-sidebar")?.remove();
     _placeLivePanel(sidebar, next);
   }
+  if (hadFocus) toggle?.focus({ preventScroll: true });
   void paintOrigins(next);
   return true;
 };

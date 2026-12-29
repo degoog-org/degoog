@@ -249,6 +249,7 @@ export function navigateMediaPreview(direction: -1 | 1): void {
   const item = state.currentResults[newIdx];
   if (!item) return;
   openMediaPreview(item, newIdx, currentCardSelector);
+  if (document.activeElement?.matches(currentCardSelector)) target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 

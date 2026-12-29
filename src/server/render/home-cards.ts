@@ -6,7 +6,7 @@ import {
 import { expectsHomeCards } from "../utils/extension-support/home-cards";
 
 const HTML_OPEN = /<html\b/i;
-const HOME_CONTAINER = /\bid="main-home"/;
+const HOME_CONTAINER = /\bid\s*=\s*["']?main-home(?=["'\s>])/;
 
 const _memoryScript = `<script>(function(){try{if(localStorage.getItem("${HOME_CARDS_MEMORY_KEY}")==="${HomeCardsState.None}")document.documentElement.removeAttribute("${HOME_CARDS_ATTR}")}catch(e){}})()</script>`;
 

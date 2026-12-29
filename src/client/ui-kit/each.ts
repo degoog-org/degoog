@@ -38,9 +38,9 @@ function _start(): void {
 
 export const each = (selector: string, visit: Visit): (() => void) => {
   const watch: Watch = { selector, visit, seen: new WeakSet() };
-  document.querySelectorAll(selector).forEach((el) => _meet(watch, el));
   _watches.add(watch);
   if (_watches.size === 1) _start();
+  document.querySelectorAll(selector).forEach((el) => _meet(watch, el));
   return () => {
     _watches.delete(watch);
     if (_watches.size === 0) _observer?.disconnect();

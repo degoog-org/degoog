@@ -186,7 +186,7 @@
     border-radius: 0;
     border-top: none;
     bottom: auto;
-    height: 0;
+    height: 100vh;
     left: auto;
     max-height: none;
     min-width: 0;
@@ -200,11 +200,14 @@
 
     &.open {
       box-shadow: none;
-      height: 100vh;
       margin-inline-start: $space-7;
       min-width: 33%;
       transform: none;
       width: 33%;
+    }
+
+    &:where(:not(.open)) {
+      height: 0;
     }
   }
 }

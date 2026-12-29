@@ -26,8 +26,9 @@ export const seatMenu = (
 const _live = new Set<HTMLElement>();
 const _refit = new WeakMap<HTMLElement, () => void>();
 
-function _refitAll(): void {
+function _refitAll(event: Event): void {
   for (const menu of _live) {
+    if (event.target instanceof Node && menu.contains(event.target)) continue;
     if (menu.isConnected) _refit.get(menu)?.();
     else _live.delete(menu);
   }
@@ -38,7 +39,7 @@ let _listening = false;
 function _listen(): void {
   if (_listening) return;
   _listening = true;
-  window.addEventListener("scroll", _refitAll, { passive: true });
+  window.addEventListener("scroll", _refitAll, { passive: true, capture: true });
   window.addEventListener("resize", _refitAll);
   window.visualViewport?.addEventListener("resize", _refitAll);
 }
@@ -66,13 +67,13 @@ function _attach(menu: HTMLElement, options: KeepOnScreenOptions): void {
   };
 
   const queue = (): void => {
+    _live.add(menu);
     if (queued) return;
     queued = true;
     requestAnimationFrame(fit);
   };
 
   _refit.set(menu, queue);
-  _live.add(menu);
   _listen();
   new ResizeObserver(queue).observe(menu);
 }

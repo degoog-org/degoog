@@ -17,9 +17,10 @@ export function trackKeyboard(): void {
   _tracking = true;
   const measure = (): void => {
     const root = document.documentElement.style;
-    const covered = Math.max(0, window.innerHeight - view.height - view.offsetTop);
+    const height = view.height * view.scale;
+    const covered = Math.max(0, window.innerHeight - height - view.offsetTop);
     root.setProperty("--keyboard-height", `${covered}px`);
-    root.setProperty("--visible-height", `${view.height}px`);
+    root.setProperty("--visible-height", `${height}px`);
   };
   view.addEventListener("resize", measure);
   view.addEventListener("scroll", measure);

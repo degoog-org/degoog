@@ -18,7 +18,7 @@ import {
 } from "./ids";
 import { fillFromTheme, PanelTemplate } from "../../utils/dom/themed-panel";
 import { getEngines, getRegistry } from "../../utils/search/engines";
-import { setupRetryLinks } from "../renderer/sidebar/render-sidebar";
+import { setupRetryLinks, wireLinks } from "../renderer/sidebar/render-sidebar";
 import { registerMediaTimings } from "../media/media-scroll";
 import { EngineStatsPanel } from "../renderer/sidebar/engine-stats-panel";
 import { seatRegion } from "../layout/regions";
@@ -130,7 +130,7 @@ const ensureShell = (): HTMLElement | null => {
 
 const wireAccordions = (bar: HTMLElement): void => {
   bar
-    .querySelectorAll<HTMLElement>(".degoog-accordion-toggle")
+    .querySelectorAll<HTMLElement>(".degoog-accordion-toggle, .sidebar-accordion-toggle")
     .forEach((btn) => {
       const group = btn.closest(".degoog-accordion, .sidebar-accordion");
       btn.setAttribute(
@@ -250,12 +250,15 @@ export const renderImgEngines = (timings: EngineTiming[]): void => {
   const panel = document.getElementById(ENGINE_PANEL_ID);
   if (panel) {
     const stats = EngineStatsPanel({ timings });
+    const wasOpen = !!panel.querySelector(".engine-performance-panel.open");
     if (stats) render(stats, panel);
     else clear(panel);
+    if (wasOpen) panel.querySelector(".engine-performance-panel")?.classList.add("open");
     void paintOrigins(panel);
   }
   if (bar) {
     setupRetryLinks(bar);
+    wireLinks(bar);
     wireAccordions(bar);
   }
 };

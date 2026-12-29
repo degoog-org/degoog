@@ -7,6 +7,7 @@ const ROOT = join(tmpdir(), `degoog-theme-toolkit-${Date.now()}`);
 const THEMES_ROOT = join(ROOT, "themes");
 const _themesDir = process.env.DEGOOG_THEMES_DIR;
 const _settingsFile = process.env.DEGOOG_PLUGIN_SETTINGS_FILE;
+const _serverFile = process.env.DEGOOG_SERVER_SETTINGS_FILE;
 
 type Registry = typeof import("../../src/server/extensions/themes/registry");
 type Render = typeof import("../../src/server/routes/pages/render");
@@ -27,6 +28,7 @@ const _page = async (theme: string): Promise<string> => {
 beforeAll(async () => {
   process.env.DEGOOG_THEMES_DIR = THEMES_ROOT;
   process.env.DEGOOG_PLUGIN_SETTINGS_FILE = join(ROOT, "plugin-settings.json");
+  process.env.DEGOOG_SERVER_SETTINGS_FILE = join(ROOT, "server-settings.json");
   await _addTheme("plain", {});
   await _addTheme("full", {
     layerCoreCss: true,
@@ -46,6 +48,8 @@ afterAll(async () => {
   else process.env.DEGOOG_THEMES_DIR = _themesDir;
   if (_settingsFile === undefined) delete process.env.DEGOOG_PLUGIN_SETTINGS_FILE;
   else process.env.DEGOOG_PLUGIN_SETTINGS_FILE = _settingsFile;
+  if (_serverFile === undefined) delete process.env.DEGOOG_SERVER_SETTINGS_FILE;
+  else process.env.DEGOOG_SERVER_SETTINGS_FILE = _serverFile;
 });
 
 describe("theme toolkit on the page", () => {

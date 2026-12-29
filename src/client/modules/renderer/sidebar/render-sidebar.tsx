@@ -67,7 +67,7 @@ export const renderEngineStats = (
   _wireSidebar(sidebar, onRelatedSearch);
 };
 
-function _wireLinks(root: Element): void {
+export function wireLinks(root: Element): void {
   root
     .querySelectorAll<HTMLElement>(".engine-retry-link:not([href]), .related-search-link:not([href])")
     .forEach((link) => {
@@ -102,7 +102,7 @@ const _wireSidebar = (
   onRelatedSearch: (q: string) => void,
 ): void => {
   _wireToggles(sidebar);
-  _wireLinks(sidebar);
+  wireLinks(sidebar);
 
   if (_opensAccordions()) {
     sidebar

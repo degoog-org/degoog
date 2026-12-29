@@ -24,4 +24,9 @@ describe("anyHomeCards", () => {
       ]),
     ).toBe(true);
   });
+
+  test("a plugin that never answers does not hold the page back", async () => {
+    const silent = () => new Promise<boolean>(() => {});
+    expect(await anyHomeCards([{ id: "a-command", homeCards: silent }])).toBe(false);
+  });
 });

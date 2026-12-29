@@ -41,7 +41,8 @@ function _place(item: HTMLElement, observer: ResizeObserver): void {
   }
   const { width, height } = item.getBoundingClientRect();
   if (!height) return;
-  item.style.gridRowEnd = `span ${rowSpan(height, parseFloat(look.columnGap) || 0, row)}`;
+  const pitch = row + (parseFloat(look.rowGap) || 0);
+  item.style.gridRowEnd = `span ${rowSpan(height, parseFloat(look.columnGap) || 0, pitch)}`;
   const after = item.getBoundingClientRect();
   if (after.width === width && Math.abs(after.height - height) > 1) _release(grid, observer);
 }
