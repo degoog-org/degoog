@@ -48,6 +48,7 @@ interface Pending {
 
 let worker: Worker | null = null;
 let ready: Promise<boolean> | null = null;
+let missingLogged = false;
 let nextId = 1;
 const pending = new Map<number, Pending>();
 
@@ -63,13 +64,8 @@ export const findImpersonateLibrary = (): string | null => {
   return null;
 };
 
-const _boot = (): Promise<boolean> => {
-  const libPath = findImpersonateLibrary();
-  if (!libPath) {
-    logger.debug(NS, "libcurl-impersonate not found, curl-impersonate keeps using the binaries");
-    return Promise.resolve(false);
-  }
-  return new Promise((resolve) => {
+const _boot = (libPath: string): Promise<boolean> =>
+  new Promise((resolve) => {
     const spawned = new Worker(new URL("./worker.ts", import.meta.url).href);
     (spawned as Worker & { unref(): void }).unref();
     spawned.onmessage = (event: MessageEvent<WorkerReply>) => {
@@ -103,10 +99,22 @@ const _boot = (): Promise<boolean> => {
     };
     spawned.postMessage({ type: "init", libPath });
   });
-};
 
-export const impersonateAvailable = (): Promise<boolean> => {
-  ready ??= _boot();
+export const impersonateAvailable = async (): Promise<boolean> => {
+  if (ready) return ready;
+  const libPath = findImpersonateLibrary();
+  if (!libPath) {
+    if (!missingLogged) {
+      logger.debug(NS, "libcurl-impersonate not found, curl-impersonate keeps using the binaries");
+    }
+    missingLogged = true;
+    return false;
+  }
+  ready = _boot(libPath).catch((err: unknown) => {
+    logger.warn(NS, "impersonation worker could not start, curl-impersonate keeps using the binaries", err);
+    ready = null;
+    return false;
+  });
   return ready;
 };
 

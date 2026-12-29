@@ -15,7 +15,7 @@ import { normalizeRepoUrl, sameRepo } from "../../../shared/utils/url";
 import { clearItemCachesForRepo } from "./item-metadata";
 import {
   cloneRepo,
-  fetchRef,
+  fetchIfNew,
   hardReset,
   hasNewCommit,
   isGlobalBetaStore,
@@ -146,7 +146,7 @@ async function _refreshRepo(repo: RepoInfo): Promise<void> {
   try {
     await syncBranch(repoPath, repo.beta);
     const branch = await resolveTrackedBranch(repoPath);
-    const fetched = await fetchRef(repoPath, branch);
+    const fetched = await fetchIfNew(repoPath, branch);
     if (!fetched.ok) {
       repo.error = fetched.error || `Git fetch failed for ${branch}`;
       return;

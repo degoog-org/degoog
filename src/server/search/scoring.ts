@@ -11,7 +11,7 @@ import {
   startsWithDoctype,
 } from "../utils/parsing/html-text";
 import { snippetDate, isPublishDate } from "../utils/parsing/snippet-date";
-import { cleanUrl, normalizeUrl, urlIsGif } from "./url-normalize";
+import { resultUrls, urlIsGif } from "./url-normalize";
 
 const AGREEMENT_BONUS = 5;
 
@@ -44,7 +44,7 @@ const _mergeIntoMap = (
   const listed = new Set<string>();
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
-    const normalized = normalizeUrl(r.url);
+    const { cleaned, normalized } = resultUrls(r);
     const insecure = normalized.startsWith("http://");
     const positionScore = Math.max(10 - i, 1) * multiplier;
 
@@ -78,7 +78,7 @@ const _mergeIntoMap = (
         title: _cleanText(r.title, r.source),
         snippet: fresh.text,
         publishedAt: fresh.publishedAt,
-        url: cleanUrl(r.url),
+        url: cleaned,
         score: positionScore,
         sources: [r.source],
         insecure,

@@ -115,6 +115,15 @@ export const refreshAllRepos = async (ctx: StoreContext): Promise<void> => {
   else flashSuccess(st("all-refreshed"));
 };
 
+export const refreshOnOpen = async (ctx: StoreContext): Promise<void> => {
+  const { state } = ctx;
+  const res = await sendStore("/api/store/repos/refresh", {}, ctx.getToken);
+  await ctx.reload();
+  if (res.ok) settleAllBehind(state);
+  ctx.render();
+  if (!res.ok) await loadBehind(ctx);
+};
+
 export const removeRepo = async (ctx: StoreContext, url: string): Promise<void> => {
   const { state } = ctx;
   const repo = findRepo(state, url);

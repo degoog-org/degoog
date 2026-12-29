@@ -45,6 +45,7 @@ import { triggerUovadipasqua } from "../../app/uovadipasqua";
 import {
   getEngines,
   getKnownSearchTypePrefixes,
+  getRegistry,
 } from "../engines";
 import { setActiveTab, setTabsForBang } from "../../navigation/navigation";
 import { Pagination } from "../../pagination/pagination";
@@ -114,6 +115,9 @@ export async function performSearch(
     ({ syncImgFilters }) => syncImgFilters(resolvedType),
   );
   void triggerUovadipasqua(query);
+  getRegistry().catch((err: unknown) => {
+    console.debug("[search] engine registry prefetch failed", err);
+  });
 
   const isInit = state.isInitialLoad;
 

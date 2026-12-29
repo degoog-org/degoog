@@ -112,6 +112,31 @@ describe("refreshing one repo from the store tab", () => {
   });
 });
 
+describe("opening the store tab", () => {
+  test("refreshes every repo and skips the behind check when all of them succeeded", async () => {
+    const { ctx, state, refreshOnOpen } = await setup();
+    let asked = 0;
+    statusReply = async () => {
+      asked++;
+      return statuses(1, 1);
+    };
+    await refreshOnOpen(ctx);
+
+    expect(calls).toEqual([{ url: "/api/store/repos/refresh", body: {} }]);
+    expect(asked).toBe(0);
+    expect(state.behind).toEqual({});
+  });
+
+  test("still asks who is behind when the request failed", async () => {
+    ok = false;
+    const { ctx, state, repoKey, refreshOnOpen } = await setup();
+    statusReply = async () => statuses(1, 0);
+    await refreshOnOpen(ctx);
+
+    expect(state.behind).toEqual({ [repoKey(REPO_URL)]: 1, [repoKey(OTHER_URL)]: 0 });
+  });
+});
+
 describe("behind counts and status responses", () => {
   test("a late status response cannot restore a count the refresh cleared", async () => {
     const { ctx, state, repoKey, refreshRepo, loadBehind } = await setup();
