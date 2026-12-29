@@ -15,6 +15,7 @@ import {
   pluginScriptVersion,
 } from "../../src/server/utils/net/asset-version";
 import { pluginsDir, themesDir } from "../../src/server/utils/paths";
+import { CSP_HEADER, SVG_CSP } from "../../src/server/utils/security/content-policy";
 
 const KEPT = "private, max-age=31536000, immutable";
 const THEME_ID = "asset-version-theme";
@@ -120,6 +121,17 @@ describe("asset versions", () => {
     });
     expect(first.status).toBe(200);
     expect(again.status).toBe(304);
+  });
+
+  test("an unchanged plugin svg keeps its sandbox", async () => {
+    await writeFile(join(PLUGIN_DIR, "logo.svg"), "<svg/>");
+    const url = `http://localhost/plugins/${PLUGIN_ID}/logo.svg`;
+    const first = await pluginAssetsRouter.request(url);
+    const again = await pluginAssetsRouter.request(url, {
+      headers: { "If-None-Match": first.headers.get("ETag") ?? "" },
+    });
+    expect(again.status).toBe(304);
+    expect(again.headers.get(CSP_HEADER)).toBe(SVG_CSP);
   });
 
   test("a new plugin namespace stops the old version from being kept", async () => {
