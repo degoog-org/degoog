@@ -12,14 +12,12 @@ import { clearTypeCache } from "../../extensions/engines/search-types";
 const FLUSH_INTERVAL_MS = 3_000;
 const PRUNE_INTERVAL_MS = 5 * 60_000;
 const UPKEEP_CHECK_MS = 60_000;
-const COMPRESSION_MARK_MS = 60_000;
 const ROWS_PER_WRITE = 100;
 
 const _pending = new Map<string, IndexRow[]>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
-let _markTimer: ReturnType<typeof setInterval> | null = null;
 let _upkeepCheckedAt = 0;
 let _starting: Promise<void> | null = null;
 
@@ -113,6 +111,7 @@ export const flushQueue = async (): Promise<void> => {
 };
 
 export const prunePass = async (): Promise<void> => {
+  await getCompression();
   const types = discoverTypes();
   if (types.length === 0) return;
   const cfg = await getIndexerConfig();
@@ -135,7 +134,6 @@ const _boot = async (): Promise<void> => {
     await bootAdapter();
     _flushTimer = setInterval(() => void flushQueue(), FLUSH_INTERVAL_MS);
     _pruneTimer = setInterval(() => void prunePass(), PRUNE_INTERVAL_MS);
-    _markTimer = setInterval(() => void getCompression(), COMPRESSION_MARK_MS);
     await getCompression();
     startUpkeep();
   } finally {
@@ -151,6 +149,7 @@ export const startQueue = (): Promise<void> => {
 
 export const stopQueue = async (): Promise<void> => {
   if (_starting) await _starting.catch(() => {});
+  const wasRunning = _flushTimer !== null;
   if (_flushTimer) {
     clearInterval(_flushTimer);
     _flushTimer = null;
@@ -161,9 +160,7 @@ export const stopQueue = async (): Promise<void> => {
   }
   await stopWordUpkeep();
   await flushQueue();
-  if (!_markTimer) return;
-  clearInterval(_markTimer);
-  _markTimer = null;
+  if (!wasRunning) return;
   await getAdapter()
     .leaveCompression()
     .catch((err) => logger.warn("indexer", "could not tell the other degoogs that this one stopped", err));

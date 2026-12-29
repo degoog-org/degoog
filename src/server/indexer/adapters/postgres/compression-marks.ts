@@ -2,7 +2,7 @@ import type { PgSql } from "./statements";
 
 const SCHEMA = "degoog_compression";
 const MARK_AGAIN_MS = 30_000;
-const GONE_AFTER = "5 minutes";
+const GONE_AFTER = "15 minutes";
 const LOCK_NAME = "degoog-compression-marks";
 
 export class CompressionMarks {

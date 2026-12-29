@@ -543,6 +543,7 @@ describe.skipIf(!PG_URL)("a shared postgres", () => {
   beforeEach(async () => {
     const sql = postgres(PG_URL!, { max: 1, onnotice: () => {} });
     await sql`DROP SCHEMA IF EXISTS ${sql(TYPE)} CASCADE`;
+    await sql`DROP SCHEMA IF EXISTS degoog_compression CASCADE`;
     await sql.end();
   });
 
@@ -557,7 +558,7 @@ describe.skipIf(!PG_URL)("a shared postgres", () => {
     expect(await off.agreeOnCompression(false)).toBe(false);
     await on.agreeOnCompression(true);
     const sql = postgres(PG_URL!, { max: 1 });
-    await sql`UPDATE degoog_compression.marks SET seen_at = now() - interval '6 minutes'`;
+    await sql`UPDATE degoog_compression.marks SET seen_at = now() - interval '16 minutes'`;
     expect(await off.agreeOnCompression(false)).toBe(false);
     await sql.end();
     await Promise.all([on.close(), off.close()]);
