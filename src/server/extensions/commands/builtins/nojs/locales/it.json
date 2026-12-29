@@ -1,5 +1,6 @@
 {
   "nojs": {
+    "name": "Pagina senza JS",
     "title": "Pagina senza JS",
     "description": "Apri la pagina senza JavaScript, oppure cercaci dentro aggiungendo una query",
     "disabled": "La pagina senza JavaScript è disattivata su questa istanza.",

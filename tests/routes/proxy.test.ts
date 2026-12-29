@@ -62,11 +62,11 @@ describe("routes/proxy jxl", () => {
     });
   };
 
-  const _proxied = async (accept: string): Promise<Response> => {
+  const _proxied = async (accept: string, cookie = ""): Promise<Response> => {
     const { buildSignedProxyUrl } = await import("../../src/server/utils/net/proxy-sign");
     const signed = buildSignedProxyUrl(`http://127.0.0.1:${upstream.port}/photo`);
     return proxyRouter.request(
-      new Request(`http://localhost${signed}`, { headers: { Accept: accept } }),
+      new Request(`http://localhost${signed}`, { headers: { Accept: accept, Cookie: cookie } }),
     );
   };
 
@@ -107,5 +107,26 @@ describe("routes/proxy jxl", () => {
     expect(accepted[0]).toContain("image/jxl");
     expect(accepted[1]).not.toContain("image/jxl");
     expect(withJxl.headers.get("vary")).toBe("Accept");
+  });
+
+  test("a visitor who opted out never has jxl announced for them", async () => {
+    accepted.length = 0;
+    const res = await _proxied("image/jxl,image/*", "degoog-jpeg-xl-off=1");
+    expect(res.status).toBe(200);
+    expect(accepted).toHaveLength(1);
+    expect(accepted[0]).not.toContain("image/jxl");
+  });
+
+  test("the instance switch turns jxl off for everyone", async () => {
+    const { updateInstanceSettings } = await import(
+      "../../src/server/utils/settings/server-settings"
+    );
+    await updateInstanceSettings({ imageProxyJpegXl: false });
+    accepted.length = 0;
+    await _proxied("image/jxl,image/*");
+    await updateInstanceSettings({ imageProxyJpegXl: true });
+    await _proxied("image/jxl,image/*");
+    expect(accepted[0]).not.toContain("image/jxl");
+    expect(accepted[1]).toContain("image/jxl");
   });
 });

@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "测速",
     "title": "测速",
     "description": "运行一次网速测试",
     "download": "下载 (Mbps)",

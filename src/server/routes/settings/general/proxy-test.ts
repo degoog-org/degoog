@@ -10,6 +10,7 @@ import { getInstanceSettings } from "../../../utils/settings/server-settings";
 import { logger } from "../../../utils/logger";
 import { settingsAuth } from "../../_guards";
 import { apiDoc } from "../../../utils/api-docs/api-doc";
+import { withProxyScheme } from "../../../../shared/settings/proxy-line";
 import { PROXY_PING_BODY, PROXY_TEST_BODY } from "../../../utils/api-docs/shapes/settings";
 
 const router = new Hono();
@@ -69,7 +70,7 @@ const _viaProxy = (proxyUrl: string): typeof fetch =>
   }) as typeof fetch;
 
 const _pingOne = async (raw: string): Promise<ProxyPing> => {
-  const proxyUrl = proxyEnv(raw.trim());
+  const proxyUrl = withProxyScheme(proxyEnv(raw).trim());
   if (!proxyUrl) return UNREACHABLE;
   const release = await _pingGate.acquire();
   if (!release) return UNREACHABLE;
@@ -122,7 +123,11 @@ router.post(
     if (urls.length > 0 && !isUrlAllowedForOutgoing(IP_CHECK_URL)) {
       return c.json({ error: IP_CHECK_REFUSED }, 409);
     }
-    const [directIp, proxies] = await Promise.all([fetchIp(fetch), _pingAll(urls)]);
+    const nothingToTest = enabled && urls.length === 0;
+    const [directIp, proxies] = await Promise.all([
+      nothingToTest ? null : fetchIp(fetch),
+      _pingAll(urls),
+    ]);
 
     return c.json({ enabled: urls.length > 0, directIp, proxies });
   },

@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "Test di velocità",
     "title": "Test di velocità",
     "description": "Esegui un test di velocità della connessione",
     "download": "Download (Mbps)",

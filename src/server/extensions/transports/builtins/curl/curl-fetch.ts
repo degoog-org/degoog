@@ -4,6 +4,7 @@ import { logger } from "../../../../utils/logger";
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
+import { curlProxyArgs } from "../../../../utils/net/curl-proxy";
 import { hideProxy } from "../../../../utils/net/proxy-url";
 
 const DEFAULT_TIMEOUT_SEC = 60;
@@ -27,9 +28,7 @@ function buildCurlArgs(
     `\n${DELIMITER}%{http_code}${DELIMITER}%{redirect_url}`,
   ];
 
-  if (proxyUrl?.trim()) {
-    args.push("--proxy", proxyUrl.trim());
-  }
+  args.push(...curlProxyArgs(proxyUrl));
 
   if (method !== "GET" && method !== "HEAD") {
     args.push("-X", method);

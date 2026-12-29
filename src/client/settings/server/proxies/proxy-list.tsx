@@ -6,10 +6,11 @@ const t = window.scopedT("core");
 export interface ProxyListProps {
   rows: ProxyRowState[];
   limit: number;
+  noneValid: boolean;
   actions: ProxyRowActions;
 }
 
-export const ProxyList = ({ rows, limit, actions }: ProxyListProps): JSX.Element => {
+export const ProxyList = ({ rows, limit, noneValid, actions }: ProxyListProps): JSX.Element => {
   const bulk = t("settings-page.server.proxy-bulk-add");
   return (
     <>
@@ -22,6 +23,11 @@ export const ProxyList = ({ rows, limit, actions }: ProxyListProps): JSX.Element
         <button type="button" class="settings-show-all" onClick={actions.showAll}>
           {t("settings-page.server.show-all", { count: String(rows.length) })}
         </button>
+      ) : null}
+      {noneValid ? (
+        <p class="settings-redirect-problem" role="status">
+          {t("settings-page.server.proxy-none-valid")}
+        </p>
       ) : null}
       <div class="settings-proxy-actions">
         <button type="button" class="settings-score-add" onClick={actions.addRow}>

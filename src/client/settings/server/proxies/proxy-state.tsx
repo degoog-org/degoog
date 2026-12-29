@@ -1,3 +1,4 @@
+import { mayBecomeProxy } from "../../../../shared/settings/proxy-line";
 import { render } from "../../../../shared/ui/tribute/dom";
 import { getBase } from "../../../utils/net/base-url";
 import { jsonHeaders } from "../../../utils/net/request";
@@ -6,6 +7,7 @@ import type {
   ProxyRow,
   ProxyRowActions,
 } from "../../../types/settings-proxy";
+import { el } from "../fields";
 import { ProxyList } from "./proxy-list";
 import { openProxyBulkModal, splitProxyLines } from "./proxy-bulk-modal";
 
@@ -37,11 +39,22 @@ function _changed(): void {
   for (const fn of listeners) fn();
 }
 
+const _noneValid = (): boolean =>
+  el("proxy-enabled")?.checked === true && !rows.some((row) => mayBecomeProxy(row.url));
+
 function _draw(): void {
   const container = document.getElementById(PROXY_LIST_ID);
   if (!container) return;
   if (rows.length === 0) rows = [_newRow("")];
-  render(<ProxyList rows={rows} limit={showAll ? rows.length : SHOWN_PROXIES} actions={actions} />, container);
+  render(
+    <ProxyList
+      rows={rows}
+      limit={showAll ? rows.length : SHOWN_PROXIES}
+      noneValid={_noneValid()}
+      actions={actions}
+    />,
+    container,
+  );
   const count = document.getElementById(PROXY_COUNT_ID);
   if (count) {
     const filled = rows.filter((row) => row.url.trim()).length;
@@ -150,6 +163,7 @@ export function addProxyUrls(urls: string[]): void {
 
 export function initProxyList(getToken: () => string | null): void {
   tokenGetter = getToken;
+  el("proxy-enabled")?.addEventListener("change", _draw);
   _draw();
 }
 

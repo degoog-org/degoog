@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { logger } from "../../logger";
 import { curlFailure } from "../curl-failure";
+import { withRemoteDns } from "../proxy-url";
 import { MAX_RESPONSE_BYTES } from "../response-limits";
 import type { WorkerCancel, WorkerFetch, WorkerReply } from "./protocol";
 
@@ -156,7 +157,7 @@ export const impersonateFetch: ImpersonateFetch = async (request) => {
     method: request.method ?? "GET",
     headers: _headerPairs(request.headers),
     body,
-    proxyUrl: request.proxyUrl,
+    proxyUrl: request.proxyUrl && withRemoteDns(request.proxyUrl),
     egressKey: request.egressKey,
     followRedirects: request.followRedirects ?? true,
     timeoutMs: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,

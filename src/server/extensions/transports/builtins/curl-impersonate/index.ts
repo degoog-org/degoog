@@ -16,6 +16,7 @@ import {
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
+import { curlProxyArgs } from "../../../../utils/net/curl-proxy";
 import { hideProxy } from "../../../../utils/net/proxy-url";
 import { SentinelBreach, THREAT_LEVEL } from "../../../../utils/security/sentinel";
 import { DIRECT_EGRESS } from "../../../../utils/net/proxy-bench";
@@ -67,7 +68,7 @@ function _buildCurlArgs(
 
   appendCurlCookieStdoutDelimiters(args, STATUS_DELIMITER, COOKIE_DELIMITER);
 
-  if (proxyUrl?.trim()) args.push("--proxy", proxyUrl.trim());
+  args.push(...curlProxyArgs(proxyUrl));
   if (method !== "GET" && method !== "HEAD") args.push("-X", method);
   args.push(...bodyArgs);
 

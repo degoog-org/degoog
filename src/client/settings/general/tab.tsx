@@ -6,11 +6,12 @@ import { fetchWizardDisabled } from "../../modules/wizard/server";
 import { PublicSettingsTop } from "./public-settings-top";
 import { mountRegionSelect } from "./region-settings";
 import { FOLLOW_INSTANCE_ORIGIN, INSTANCE_DEFAULT_VALUE, PREF_TOGGLES } from "./toggles";
-import { ENGINE_ORIGIN_DISPLAY, REGION_KEY, THEME_KEY } from "../../constants";
+import { ENGINE_ORIGIN_DISPLAY, JPEG_XL_IMAGES, REGION_KEY, THEME_KEY } from "../../constants";
 import { idbGet, idbSet } from "../../utils/storage/db";
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../shared/engines/engine-origins";
 import { resetDefaults, saveDefaults } from "../../utils/storage/sync";
 import { SYNC_KEYS } from "../../../shared/settings/sync";
+import { syncJpegXlCookie } from "../../utils/app/jpeg-xl";
 import { applyTheme } from "../../utils/app/theme";
 import { confirmModal } from "../../modules/modals/confirm-modal/confirm";
 import { isUpdateAvailable } from "../../../shared/utils/version";
@@ -108,6 +109,7 @@ export async function initAppearanceSettings(): Promise<void> {
     el.checked = pref.invert ? !stored : stored;
     _bindOnce(el, "change", async () => {
       await idbSet(pref.key, pref.invert ? !el.checked : el.checked);
+      if (pref.key === JPEG_XL_IMAGES) await syncJpegXlCookie();
     });
   }
 }

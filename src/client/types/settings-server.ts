@@ -9,6 +9,7 @@ export type ServerSettingsData = {
   proxyHostGroups?: string;
   imageProxyAllowLocal?: BoolSetting;
   imageProxyAllowList?: string;
+  imageProxyJpegXl?: BoolSetting;
   blockClientLeaks?: BoolSetting;
   privacyPolicy?: string;
   rateLimitEnabled?: BoolSetting;

@@ -193,7 +193,23 @@ type CommandRegistryEntry = {
   category?: string;
 };
 
-export function getCommandRegistry(): CommandRegistryEntry[] {
+const _metaTranslator = (
+  entry: CommandEntry,
+  locale: string | undefined,
+): ((path: string, fallback: string) => string) => {
+  const namespace =
+    getCommandSource(entry.id) === "builtin"
+      ? folderFromExtID(entry.id, "command")
+      : entry.id;
+  return metaTranslator(namespace, entry.instance.t, locale);
+};
+
+export const getEngineShortcutName = (shortcut: string): string | undefined => {
+  const engineId = getEngineShortcuts().get(shortcut);
+  return engineId ? getSearchEngineMap()[engineId]?.name : undefined;
+};
+
+export function getCommandRegistry(locale?: string): CommandRegistryEntry[] {
   const entries: CommandRegistryEntry[] = registry.items().map((c) => {
     const builtinAliases = c.instance.aliases ?? [];
     const extraAliases = Object.entries(userAliases)
@@ -201,11 +217,13 @@ export function getCommandRegistry(): CommandRegistryEntry[] {
       .map(([alias]) => alias);
     const phrases = c.instance.naturalLanguagePhrases;
     const category = getCommandSource(c.id) === "plugin" ? "Plugins" : "Built-in";
+    const { name, description } = c.instance;
+    const say = locale ? _metaTranslator(c, locale) : undefined;
     return {
       id: c.id,
       trigger: c.instance.trigger,
-      name: c.instance.name,
-      description: c.instance.description,
+      name: say?.("name", name) ?? name,
+      description: say?.("description", description) ?? description,
       aliases: [...builtinAliases, ...extraAliases],
       category,
       ...(phrases && phrases.length > 0
@@ -232,8 +250,9 @@ export function getCommandRegistry(): CommandRegistryEntry[] {
 
 export async function getFilteredCommandRegistry(
   bangs: EngineConfig = getDefaultEngineBangConfig(),
+  locale?: string,
 ): Promise<CommandRegistryEntry[]> {
-  const full = getCommandRegistry();
+  const full = getCommandRegistry(locale);
   const configuredTriggers = new Set<string>();
 
   await Promise.all(
@@ -337,7 +356,7 @@ export async function getPluginExtensionMeta(
       }
     }
     const t = entry.instance.t;
-    const say = metaTranslator(entry.id, t, locale);
+    const say = _metaTranslator(entry, locale);
     const meta = await buildExtensionMeta({
       id: entry.id,
       displayName: say("name", entry.displayName),

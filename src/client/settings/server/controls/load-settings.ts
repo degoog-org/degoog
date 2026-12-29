@@ -52,6 +52,7 @@ export async function loadServerSettings(
     setVal("proxy-host-groups", data.proxyHostGroups);
     setToggle("image-proxy-allow-local", data.imageProxyAllowLocal);
     setVal("image-proxy-allow-list", data.imageProxyAllowList);
+    setToggle("image-proxy-jpeg-xl", data.imageProxyJpegXl ?? "true");
     setToggle("block-client-leaks", data.blockClientLeaks);
     setVal("privacy-policy", data.privacyPolicy);
 

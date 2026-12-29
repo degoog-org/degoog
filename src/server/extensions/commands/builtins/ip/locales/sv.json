@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "IP-uppslagning",
     "title": "IP-uppslagning",
     "description": "Slå upp information om IP-adresser",
     "title-result": "IP-info: {ip}",

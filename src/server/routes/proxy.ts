@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { outgoingFetch } from "../utils/net/outgoing";
 import { verifyFaviconSig, verifyProxyUrl } from "../utils/net/proxy-sign";
+import { mayAskForJpegXl } from "../utils/net/jpeg-xl";
 import { readWithin } from "../utils/net/read-body";
 import { localImageAccess } from "../utils/security/local-image-access";
 import { isFaviconHost } from "../extensions/favicon/host";
@@ -131,7 +132,7 @@ router.get(
     if (!sig || !verifyProxyUrl(url, sig)) {
       return c.body("Invalid or missing signature", 403);
     }
-    const jxl = c.req.header("Accept")?.includes("image/jxl") ? "image/jxl," : "";
+    const jxl = (await mayAskForJpegXl(c)) ? "image/jxl," : "";
     const headers: Record<string, string> = {
       "User-Agent": getRandomHintlessUserAgent(),
       Accept: `${jxl}image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8`,

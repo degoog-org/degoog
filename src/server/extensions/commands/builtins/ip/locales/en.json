@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "IP Lookup",
     "title": "IP Lookup",
     "description": "Look up IP address information",
     "title-result": "IP Info: {ip}",
