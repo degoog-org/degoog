@@ -28,7 +28,8 @@
     },
     "appearance": {
       "heading": "Darstellung",
-      "theme-label": "Theme"
+      "theme-label": "Theme",
+      "language-desc": "Gilt nur für diesen Browser. Die Seite lädt nach der Auswahl neu."
     },
     "theme": {
       "system": "Systemstandard",
@@ -395,9 +396,9 @@
       "4get-enable": "4get-Kompatibilitätsschicht",
       "4get-enable-desc": "Führe 4get-Scraper als Suchmaschinen aus. Benötigt PHP 8.1+ auf dem Server. Fügt auf der Seite der Suchmaschinen einen 4get-Button hinzu.",
       "instance-language-heading": "Sprache",
-      "instance-language-desc": "Die Sprache, in der diese Instanz alle Besucher anspricht.",
+      "instance-language-desc": "Die Sprache dieser Instanz, solange ein Besucher keine eigene wählt.",
       "instance-language-label": "Sprache der Oberfläche",
-      "instance-language-reload": "Automatisch richtet sich nach dem Browser des Besuchers. Lade die Seite neu, um die Änderung zu sehen. Der Prozentwert zeigt, wie viel übersetzt ist, der Rest erscheint auf Englisch.",
+      "instance-language-reload": "Automatisch verwendet DEGOOG_I18N, falls gesetzt, sonst den Browser des Besuchers. Lade die Seite neu, um die Änderung zu sehen. Der Prozentwert zeigt, wie viel übersetzt ist, der Rest erscheint auf Englisch.",
       "instance-language-browser": "Automatisch",
       "engine-origins-label": "Suchmaschinen-Badges",
       "engine-origins-desc": "Das kleine Symbol neben jeder Suchmaschine in der Ergebnis-Seitenleiste. Favicons zeigen die Website an, die die Suchmaschine durchsucht, die Herkunft gibt an, ob die Suchmaschine aus dem Store, von SearX oder von 4get stammt. Besucher können dies in den allgemeinen Einstellungen selbst festlegen.",

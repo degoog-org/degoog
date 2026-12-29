@@ -101,15 +101,6 @@ export const SETTINGS_SCHEMA = {
 
 export type SettingKey = keyof typeof SETTINGS_SCHEMA;
 
-const COSMETIC_SETTINGS: ReadonlySet<string> = new Set<SettingKey>([
-  "engineOriginDisplay",
-  "faviconShape",
-  "instanceLanguage",
-]);
-
-export const isCosmeticSetting = (key: string): boolean =>
-  COSMETIC_SETTINGS.has(key);
-
 type BooleanSettingKey = {
   [K in SettingKey]: (typeof SETTINGS_SCHEMA)[K]["kind"] extends "boolean" ? K : never;
 }[SettingKey];

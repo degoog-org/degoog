@@ -98,7 +98,7 @@ const _quarantineLive = (): Promise<string> =>
     new Error("server-settings.json is valid JSON but not an object"),
   );
 
-export const readServerSettings = async (): Promise<ServerSettings> => {
+const _loadOrCreate = async (): Promise<ServerSettings> => {
   if (_cache) return _cache;
   const existed = existsSync(serverSettingsFile());
   const { value: parsed, quarantinedAt } = await readJsonOrQuarantineDetailed<
@@ -151,13 +151,37 @@ export const readServerSettings = async (): Promise<ServerSettings> => {
 
 const _writeMutex = createMutex();
 
+const _exclusive = <T>(fn: () => Promise<T>): Promise<T> =>
+  _writeMutex(() => withFileLock(serverSettingsFile(), fn));
+
+const _readHealthy = async (): Promise<ServerSettings | null> => {
+  try {
+    const parsed: unknown = JSON.parse(await readFile(serverSettingsFile(), "utf-8"));
+    if (!isRecord(parsed)) return null;
+    const settings = _normalise(parsed, "");
+    return settings.instanceId ? settings : null;
+  } catch (err) {
+    logger.debug("server-settings", "no healthy server-settings.json to read yet", err);
+    return null;
+  }
+};
+
+export const readServerSettings = async (): Promise<ServerSettings> => {
+  if (_cache) return _cache;
+  const healthy = await _readHealthy();
+  if (!healthy) return _exclusive(_loadOrCreate);
+  _cache ??= healthy;
+  return _cache;
+};
+
 const _reconcile = (
   onDisk: Record<string, unknown>,
   cached: ServerSettings,
 ): ServerSettings => {
   const latest = _normalise(onDisk, cached.instanceId);
   if (!isRecord(onDisk.settings)) return { ...latest, settings: cached.settings };
-  const wasResetElsewhere = !!latest.corruptRecoveredAt && !cached.corruptRecoveredAt;
+  const wasResetElsewhere =
+    !!latest.corruptRecoveredAt && latest.corruptRecoveredAt !== cached.corruptRecoveredAt;
   if (!wasResetElsewhere) return latest;
   return {
     ...latest,
@@ -168,7 +192,7 @@ const _reconcile = (
 };
 
 const _readLatest = async (): Promise<ServerSettings> => {
-  const cached = await readServerSettings();
+  const cached = await _loadOrCreate();
   const { value, quarantinedAt } = await readJsonOrQuarantineDetailed<unknown>(
     "server-settings",
     serverSettingsFile(),
@@ -214,9 +238,7 @@ const _mergeAndPersist = async (
 };
 
 const _write = async (toPatch: PatchBuilder): Promise<ServerSettings> => {
-  const next = await _writeMutex(() =>
-    withFileLock(serverSettingsFile(), () => _mergeAndPersist(toPatch)),
-  );
+  const next = await _exclusive(() => _mergeAndPersist(toPatch));
   await publishInvalidate(INVALIDATE_SCOPE.SERVER_SETTINGS);
   return next;
 };
@@ -244,15 +266,24 @@ export const updateInstanceSettings = async (
   await _write((current) => ({ settings: { ...current.settings, ...patch } }));
 };
 
-export const dropInstanceSettings = async (
+export const restoreInstanceSettings = async (
   keys: readonly string[],
+  before: Record<string, ServerSettingValue>,
 ): Promise<void> => {
   await _write((current) => ({
-    settings: Object.fromEntries(
-      Object.entries(current.settings).filter(([key]) => !keys.includes(key)),
-    ),
+    settings: {
+      ...Object.fromEntries(
+        Object.entries(current.settings).filter(([key]) => !keys.includes(key)),
+      ),
+      ...Object.fromEntries(
+        Object.entries(before).filter(([key]) => keys.includes(key)),
+      ),
+    },
   }));
 };
+
+export const dropInstanceSettings = (keys: readonly string[]): Promise<void> =>
+  restoreInstanceSettings(keys, {});
 
 export const getInstanceId = async (): Promise<string> => {
   const s = await readServerSettings();

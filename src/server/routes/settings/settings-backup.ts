@@ -4,7 +4,7 @@ import {
   applySettingsBatch,
   type SettingsSaveResult,
 } from "../../utils/settings/settings-write";
-import { applyInstance } from "../../utils/settings/settings-backup-instance";
+import { INSTANCE_BACKUP_KEYS, applyInstance } from "../../utils/settings/settings-backup-instance";
 import {
   restoreExtensions,
   type ExtensionsRestoreResult,
@@ -157,7 +157,7 @@ router.post(
     try {
       result = await applySettingsBatch(backup.settings, async () => {
         instanceApplied = await applyInstance(backup.instance);
-      });
+      }, INSTANCE_BACKUP_KEYS);
     } catch (err) {
       logger.error(TAG, "settings restore failed and was rolled back", err);
       return c.json(

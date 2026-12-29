@@ -28,7 +28,8 @@
     },
     "appearance": {
       "heading": "Utseende",
-      "theme-label": "Tema"
+      "theme-label": "Tema",
+      "language-desc": "Gäller bara den här webbläsaren. Sidan laddas om när du väljer ett språk."
     },
     "theme": {
       "system": "Systemets standard",
@@ -395,9 +396,9 @@
       "4get-enable": "4get-kompatibilitetslager",
       "4get-enable-desc": "Kör 4get-skrapare som sökmotorer. Kräver PHP 8.1+ på servern.",
       "instance-language-heading": "Språk",
-      "instance-language-desc": "Språket som den här instansen använder för alla besökare.",
+      "instance-language-desc": "Språket som den här instansen använder tills en besökare väljer sitt eget.",
       "instance-language-label": "Gränssnittsspråk",
-      "instance-language-reload": "Automatiskt följer varje besökares webbläsare. Ladda om sidan för att se ändringen. Procenttalet visar hur mycket som är översatt, resten visas på engelska.",
+      "instance-language-reload": "Automatiskt använder DEGOOG_I18N om den är satt, annars varje besökares webbläsare. Ladda om sidan för att se ändringen. Procenttalet visar hur mycket som är översatt, resten visas på engelska.",
       "instance-language-browser": "Automatiskt",
       "engine-origins-label": "Sökmotorssymboler",
       "engine-origins-desc": "Standardikonen bredvid varje sökmotor i resultatpanelen. Besökare kan välja egna.",

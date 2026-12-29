@@ -11,8 +11,7 @@ import {
 } from "../../extensions/engines/catalog";
 import { getThemeHtml } from "../../extensions/themes/registry";
 import * as cache from "../../utils/cache/cache";
-import { LANGUAGE_FORCED_GLOBAL } from "../../../shared/settings/instance-language";
-import { getLocale, isLocaleForced } from "../../utils/net/hono";
+import { getLocale } from "../../utils/net/hono";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
@@ -163,12 +162,6 @@ const _buildSettingsGatePage = async (locale?: string): Promise<string> => {
   return subFirst(html, "__SETTINGS_AUTH_DEFAULT_PASSWORD_NOTE__", note);
 };
 
-const _buildSettingsPage = async (locale: string): Promise<string> =>
-  _injectIntoHead(
-    await buildPage("settings.html", locale),
-    windowGlobalScript(LANGUAGE_FORCED_GLOBAL, isLocaleForced()),
-  );
-
 router.get("/search", async (c) => {
   const locale = await getLocale(c);
   const override = await getThemeHtml("search");
@@ -202,7 +195,7 @@ router.get("/settings", async (c) => {
   if (await shouldServeSettingsGate(c)) {
     return c.html(await _buildSettingsGatePage(locale));
   }
-  return c.html(await _buildSettingsPage(locale));
+  return c.html(await buildPage("settings.html", locale));
 });
 
 router.get("/settings/:tab", async (c) => {
@@ -216,7 +209,7 @@ router.get("/settings/:tab", async (c) => {
   if (await shouldServeSettingsGate(c)) {
     return c.html(await _buildSettingsGatePage(locale));
   }
-  return c.html(await _buildSettingsPage(locale));
+  return c.html(await buildPage("settings.html", locale));
 });
 
 const _adminPaths = [ADMIN_PATH].filter((p) => p !== "settings");
@@ -233,7 +226,7 @@ for (const ap of _adminPaths) {
     if (await shouldServeSettingsGate(c)) {
       return c.html(await _buildSettingsGatePage(locale));
     }
-    return c.html(await _buildSettingsPage(locale));
+    return c.html(await buildPage("settings.html", locale));
   });
 
   router.get(`/${ap}/:tab`, async (c) => {
@@ -247,7 +240,7 @@ for (const ap of _adminPaths) {
     if (await shouldServeSettingsGate(c)) {
       return c.html(await _buildSettingsGatePage(locale));
     }
-    return c.html(await _buildSettingsPage(locale));
+    return c.html(await buildPage("settings.html", locale));
   });
 }
 

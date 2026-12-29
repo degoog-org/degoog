@@ -65,23 +65,4 @@ describe("routes/pages", () => {
       }
     }
   });
-
-  test("GET /settings tells the page whether DEGOOG_I18N forces the language", async () => {
-    const keys = ["DEGOOG_I18N", "DEGOOG_SETTINGS_PASSWORDS", "DEGOOG_DANGEROUSLY_NO_PASSWORD"];
-    const saved = keys.map((key) => [key, process.env[key]] as const);
-    delete process.env.DEGOOG_SETTINGS_PASSWORDS;
-    process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD = "true";
-    try {
-      for (const [forced, expected] of [["", false], ["it", true]] as const) {
-        process.env.DEGOOG_I18N = forced;
-        const html = await (await pagesRouter.request("http://localhost/settings")).text();
-        expect(html).toContain(`window.__DEGOOG_LANGUAGE_FORCED__=${expected}`);
-      }
-    } finally {
-      for (const [key, value] of saved) {
-        if (value !== undefined) process.env[key] = value;
-        else delete process.env[key];
-      }
-    }
-  });
 });

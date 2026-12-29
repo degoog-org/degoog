@@ -2,11 +2,11 @@ import { asBoolean } from "./plugin-settings";
 import {
   acknowledgeServerSettingsRecovery,
   getInstanceSettings,
-  setInstanceSettings,
+  restoreInstanceSettings,
   updateInstanceSettings,
   type ServerSettingValue,
 } from "./server-settings";
-import { SETTINGS_SCHEMA, coerceSetting, isCosmeticSetting } from "./settings-schema";
+import { SETTINGS_SCHEMA, coerceSetting } from "./settings-schema";
 import {
   isDomainListKey,
   readDomainLists,
@@ -120,13 +120,10 @@ const _compatToggled = (
  */
 const _settingsMutex = createMutex();
 
-export const settingsLock = <T>(
-  fn: () => Promise<T>,
-  savedKeys?: readonly string[],
-): Promise<T> =>
+export const settingsLock = <T>(fn: () => Promise<T>): Promise<T> =>
   _settingsMutex(async () => {
     const out = await fn();
-    if (!savedKeys?.every(isCosmeticSetting)) await acknowledgeServerSettingsRecovery();
+    await acknowledgeServerSettingsRecovery();
     return out;
   });
 
@@ -155,10 +152,11 @@ const _persistListFields = async (
 
 const _rollback = async (
   scalars: Record<string, ServerSettingValue>,
+  changed: readonly string[],
   lists: Record<string, string>,
 ): Promise<void> => {
   try {
-    await setInstanceSettings(scalars);
+    await restoreInstanceSettings(changed, scalars);
   } catch (err) {
     logger.error("settings", "could not roll back the settings file", err);
   }
@@ -176,6 +174,7 @@ type AfterBatch = () => Promise<void>;
 export const applySettingsBatch = async (
   body: Record<string, string>,
   after?: AfterBatch,
+  afterKeys: readonly string[] = [],
 ): Promise<SettingsSaveResult> => {
   const { updates, existing } = await settingsLock(async () => {
     const before = await getInstanceSettings();
@@ -187,11 +186,11 @@ export const applySettingsBatch = async (
       if (after) await after();
     } catch (err) {
       logger.error("settings", "settings write failed, rolling back", err);
-      await _rollback(before, lists);
+      await _rollback(before, [...Object.keys(next), ...afterKeys], lists);
       throw err;
     }
     return { updates: next, existing: before };
-  }, Object.keys(body));
+  });
   await syncBlocklist();
   const indexerUp = await reconcileIndexerQueue();
   const toggled = _compatToggled(updates, existing);

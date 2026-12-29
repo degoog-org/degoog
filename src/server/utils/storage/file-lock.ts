@@ -1,27 +1,43 @@
 import { Database } from "bun:sqlite";
 import { mkdir } from "fs/promises";
 import { dirname } from "path";
+import { logger } from "../logger";
 
 const LOCK_SUFFIX = ".lock";
 const RETRY_MS = 25;
-const TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 3_000;
 
 const _isBusy = (err: unknown): boolean =>
   err instanceof Error && "code" in err && String(err.code).startsWith("SQLITE_BUSY");
 
-const _acquire = async (db: Database, path: string): Promise<void> => {
+const _acquire = async (db: Database): Promise<void> => {
   const deadline = Date.now() + TIMEOUT_MS;
   for (;;) {
     try {
       db.exec("BEGIN IMMEDIATE");
       return;
     } catch (err) {
-      if (!_isBusy(err)) throw err;
-      if (Date.now() >= deadline) {
-        throw new Error(`timed out waiting for the lock on ${path}`, { cause: err });
-      }
+      if (!_isBusy(err) || Date.now() >= deadline) throw err;
       await Bun.sleep(RETRY_MS);
     }
+  }
+};
+
+const _lock = async (lockPath: string): Promise<Database | null> => {
+  let db: Database | null = null;
+  try {
+    await mkdir(dirname(lockPath), { recursive: true });
+    db = new Database(lockPath, { create: true });
+    await _acquire(db);
+    return db;
+  } catch (err) {
+    db?.close();
+    logger.warn(
+      "file-lock",
+      `could not lock ${lockPath}, carrying on without it. If this keeps happening, stop degoog and delete that file.`,
+      err,
+    );
+    return null;
   }
 };
 
@@ -29,12 +45,10 @@ export const withFileLock = async <T>(
   path: string,
   fn: () => Promise<T>,
 ): Promise<T> => {
-  await mkdir(dirname(path), { recursive: true });
-  const db = new Database(`${path}${LOCK_SUFFIX}`, { create: true });
+  const db = await _lock(`${path}${LOCK_SUFFIX}`);
   try {
-    await _acquire(db, path);
     return await fn();
   } finally {
-    db.close();
+    db?.close();
   }
 };

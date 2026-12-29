@@ -131,7 +131,7 @@ router.post(
       } else {
         await updateInstanceSettings({ [key]: coerced });
       }
-    }, [key]);
+    });
     await syncBlocklist();
     const indexerUp =
       key === "degoogIndexerEnabled" ? await reconcileIndexerQueue() : true;

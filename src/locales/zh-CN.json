@@ -28,7 +28,8 @@
     },
     "appearance": {
       "heading": "外观",
-      "theme-label": "主题"
+      "theme-label": "主题",
+      "language-desc": "仅对此浏览器生效。选择后页面会重新加载。"
     },
     "theme": {
       "system": "系统默认",
@@ -395,9 +396,9 @@
       "4get-enable": "4get 兼容层",
       "4get-enable-desc": "把 4get 抓取器当作引擎运行。服务器需要 PHP 8.1+。",
       "instance-language-heading": "语言",
-      "instance-language-desc": "本实例向所有访客显示的语言。",
+      "instance-language-desc": "访客自行选择语言之前，本实例使用的语言。",
       "instance-language-label": "界面语言",
-      "instance-language-reload": "选择“自动”时跟随每位访客的浏览器。重新加载页面即可看到更改。百分比表示已翻译的比例，其余内容显示为英文。",
+      "instance-language-reload": "选择“自动”时，如已设置 DEGOOG_I18N 则使用它，否则跟随每位访客的浏览器。重新加载页面即可看到更改。百分比表示已翻译的比例，其余内容显示为英文。",
       "instance-language-browser": "自动",
       "engine-origins-label": "引擎标识",
       "engine-origins-desc": "结果侧边栏中每个引擎旁的默认图标。访客可以自行选择。",

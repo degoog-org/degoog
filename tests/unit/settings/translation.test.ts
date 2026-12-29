@@ -8,14 +8,16 @@ import {
   clearServerSettingsCache,
   setInstanceSettings,
 } from "../../../src/server/utils/settings/server-settings";
-import { INSTANCE_LANGUAGES } from "../../../src/shared/settings/instance-language";
+import { INSTANCE_LANGUAGES, LANGUAGE_COOKIE } from "../../../src/shared/settings/instance-language";
 
-const mockCtx = (acceptLang?: string) =>
-  ({
-    req: {
-      header: (h: string) => (h === "Accept-Language" ? acceptLang : undefined),
-    },
-  }) as Parameters<typeof getLocale>[0];
+const mockCtx = (acceptLang?: string, cookie?: string) => {
+  const headers = new Headers();
+  if (acceptLang) headers.set("Accept-Language", acceptLang);
+  if (cookie) headers.set("Cookie", cookie);
+  return {
+    req: { raw: { headers }, header: (name: string) => headers.get(name) ?? undefined },
+  } as unknown as Parameters<typeof getLocale>[0];
+};
 
 describe("matchField", () => {
   const cases: [string, string, string[], string | null][] = [
@@ -67,7 +69,7 @@ describe("getLocale", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  test("returns DEGOOG_I18N when set, ignoring Accept-Language", async () => {
+  test("DEGOOG_I18N beats Accept-Language when nobody picked a language", async () => {
     process.env.DEGOOG_I18N = "fr";
     expect(await getLocale(mockCtx("en-US"))).toBe("fr");
   });
@@ -95,10 +97,21 @@ describe("getLocale", () => {
     expect(await getLocale(mockCtx("de"))).toBe("it");
   });
 
-  test("DEGOOG_I18N beats the instance language", async () => {
+  test("the instance language beats DEGOOG_I18N", async () => {
     await setInstanceSettings({ instanceLanguage: "it" });
     process.env.DEGOOG_I18N = "fr";
-    expect(await getLocale(mockCtx("de"))).toBe("fr");
+    expect(await getLocale(mockCtx("de"))).toBe("it");
+  });
+
+  test("the visitor's own language beats everything else", async () => {
+    await setInstanceSettings({ instanceLanguage: "it" });
+    process.env.DEGOOG_I18N = "fr";
+    expect(await getLocale(mockCtx("de", `${LANGUAGE_COOKIE}=sv-SE`))).toBe("sv-SE");
+  });
+
+  test("a language cookie we do not ship is ignored", async () => {
+    await setInstanceSettings({ instanceLanguage: "it" });
+    expect(await getLocale(mockCtx("de", `${LANGUAGE_COOKIE}=%22%3E%3Cscript%3E`))).toBe("it");
   });
 
   test("an instance language we do not ship is ignored", async () => {

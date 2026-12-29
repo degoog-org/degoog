@@ -28,7 +28,8 @@
     },
     "appearance": {
       "heading": "Aspetto",
-      "theme-label": "Tema"
+      "theme-label": "Tema",
+      "language-desc": "Vale solo per questo browser. La pagina si ricarica quando ne scegli una."
     },
     "theme": {
       "system": "Predefinito di sistema",
@@ -399,9 +400,9 @@
       "4get-enable": "Livello di compatibilità 4get",
       "4get-enable-desc": "Fa girare gli scraper 4get come motori. Serve PHP 8.1+ sul server. Aggiunge un pulsante 4get nella pagina motori.",
       "instance-language-heading": "Lingua",
-      "instance-language-desc": "La lingua che questa istanza parla a chiunque la visiti.",
+      "instance-language-desc": "La lingua che questa istanza parla finché un visitatore non sceglie la propria.",
       "instance-language-label": "Lingua dell'interfaccia",
-      "instance-language-reload": "Automatica segue il browser di ogni visitatore. Ricarica la pagina per vedere la modifica. La percentuale indica quanto è tradotto, il resto appare in inglese.",
+      "instance-language-reload": "Automatica usa DEGOOG_I18N se è impostata, altrimenti il browser di ogni visitatore. Ricarica la pagina per vedere la modifica. La percentuale indica quanto è tradotto, il resto appare in inglese.",
       "instance-language-browser": "Automatica",
       "engine-origins-label": "Badge dei motori",
       "engine-origins-desc": "Icona predefinita accanto a ogni motore nella barra laterale dei risultati. I visitatori possono scegliere la propria.",

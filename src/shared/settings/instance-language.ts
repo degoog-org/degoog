@@ -23,7 +23,7 @@ export const INSTANCE_LANGUAGE_VALUES: readonly string[] = Object.freeze([
 
 export const BASE_LANGUAGE = "en-US";
 
-export const LANGUAGE_FORCED_GLOBAL = "__DEGOOG_LANGUAGE_FORCED__";
+export const LANGUAGE_COOKIE = "degoog-language";
 
-export const isInstanceLanguage = (value: string): boolean =>
-  INSTANCE_LANGUAGES.includes(value);
+export const isInstanceLanguage = (value: unknown): value is string =>
+  typeof value === "string" && INSTANCE_LANGUAGES.includes(value);
