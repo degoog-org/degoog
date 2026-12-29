@@ -173,6 +173,38 @@ describe("a command whose plugin has a manifest", () => {
     expect(stored()).toEqual({ shared: { token: "abc", size: "big" } });
   });
 
+  test("a backup with only the command's row leaves the slot's other settings running", async () => {
+    await boot([MANIFEST, SLOT, COMMAND], { shared: { token: "now", size: "big" } });
+    await restoreExtensions(readExtensionsBackup({ settings: { "probe-command": { token: "abc" } } }));
+
+    expect(stored()).toEqual({ shared: { token: "abc", size: "big" } });
+    expect(seen(getSlotPluginById("Shared"))).toMatchObject({ token: "abc", size: "big" });
+  });
+
+  test("a backup that spells the shared id with capitals still wins over the command's row", async () => {
+    await boot([MANIFEST, SLOT, COMMAND], {});
+    await restoreExtensions(
+      readExtensionsBackup({ settings: { Shared: { token: "new" }, "probe-command": { token: "old" } } }),
+    );
+
+    expect(stored()).toEqual({ shared: { token: "new" } });
+  });
+
+  test("a reserved id on the command itself doesn't lose its settings either", async () => {
+    const settings = { "probe-command": { token: "abc" } };
+    const own = COMMAND.replace("{", '{ pluginManifest: { id: "__proto__", name: "Shared" },');
+    await boot([own], settings);
+
+    expect(stored()).toEqual(settings);
+  });
+
+  test("a field only the manifest declares gets the manifest's options", async () => {
+    const manifest = MANIFEST.replace("settingsSchema: [", 'settingsSchema: [{ key: "region", label: "Region", type: "text" },');
+    await boot([manifest, COMMAND], {});
+
+    expect(await findOptionsProvider("Shared", "region")?.("region", {})).toEqual({ options: [{ value: "plugin" }] });
+  });
+
   test("a secret only the manifest declares stays out of the logs", async () => {
     const manifest = MANIFEST.replace("settingsSchema: [", 'settingsSchema: [{ key: "pass", secret: true },');
     await boot([manifest, COMMAND], { shared: { pass: "a-saved-pass-1234" } });

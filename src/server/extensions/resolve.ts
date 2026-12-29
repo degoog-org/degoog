@@ -32,6 +32,7 @@ import {
   getSearchResultTabExtensionMeta,
   getSearchResultTabs,
 } from "./search-result-tabs/registry";
+import type { SettingField } from "../../shared/settings/setting-field";
 import type {
   AutocompleteProvider,
   BangCommand,
@@ -64,7 +65,7 @@ type LiveTarget = NonNullable<ResolvedExtension[keyof ResolvedExtension]>;
 
 type OptionsHost = {
   getFieldOptions?: GetFieldOptions;
-  pluginManifest?: { getFieldOptions?: GetFieldOptions };
+  pluginManifest?: { settingsSchema?: SettingField[]; getFieldOptions?: GetFieldOptions };
 };
 
 const _exposure = (command?: boolean, slot?: boolean): boolean | undefined =>
@@ -185,13 +186,19 @@ const bindOptionsProvider = (
   return null;
 };
 
+const _hasField = (host: { settingsSchema?: SettingField[] } | undefined, key: string): boolean =>
+  !!host?.settingsSchema?.some((field) => field.key === key);
+
 const _declares = (target: LiveTarget, key: string): boolean =>
-  "settingsSchema" in target && !!target.settingsSchema?.some((field) => field.key === key);
+  "settingsSchema" in target && _hasField(target, key);
 
 export const findOptionsProvider = (id: string, key: string): GetFieldOptions | null => {
   const targets = liveTargets(resolveExtension(id));
   const owners = targets.filter((target) => _declares(target, key));
-  for (const target of [...owners, ...targets]) {
+  const manifests = targets
+    .map((target: OptionsHost) => target.pluginManifest)
+    .filter((manifest) => _hasField(manifest, key));
+  for (const target of [...owners, ...manifests, ...targets]) {
     const provider = bindOptionsProvider(target);
     if (provider) return provider;
   }

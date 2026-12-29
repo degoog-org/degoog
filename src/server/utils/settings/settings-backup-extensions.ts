@@ -8,6 +8,7 @@ import { joinCommandRows } from "../../extensions/commands/registry";
 import { syncExtSettings } from "../../extensions/settings-sync";
 import {
   getAllSettings,
+  getSettings,
   setSettings,
   type SettingValue,
 } from "./plugin-settings";
@@ -198,7 +199,7 @@ const _restoreSettings = async (
 ): Promise<void> => {
   for (const [id, values] of Object.entries(await joinCommandRows(settings))) {
     await setSettings(id, values);
-    await syncExtSettings(id, values);
+    await syncExtSettings(id, await getSettings(id));
   }
   if (Object.keys(settings).length > 0) clearShortcutsSettingsCache();
 };

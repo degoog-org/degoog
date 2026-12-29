@@ -51,7 +51,7 @@ export const reconfigureManifestEngines = async (
   for (const entry of allEngineEntries()) {
     const manifest = manifestOf(entry);
     if (!manifest) continue;
-    if (manifest.id !== settingsId && entry.id !== settingsId) continue;
+    if (!isSameExtID(manifest.id, settingsId) && entry.id !== settingsId) continue;
     try {
       await configureEngine(entry);
     } catch (err) {

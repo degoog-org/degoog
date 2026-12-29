@@ -87,7 +87,11 @@ export const joinCommandRows = async (
   rows: Record<string, Record<string, SettingValue>>,
 ): Promise<Record<string, Record<string, SettingValue>>> => {
   const { getSlotPluginById } = await import("../slots/registry");
-  const out = { ...rows };
+  const out: Record<string, Record<string, SettingValue>> = {};
+  for (const [id, values] of Object.entries(rows)) {
+    const key = id.toLowerCase();
+    out[key] = { ...out[key], ...values };
+  }
   for (const entry of registry.items()) {
     const from = _ownId(entry);
     const to = entry.id.toLowerCase();
@@ -122,6 +126,9 @@ const registry = createRegistry<CommandEntry>({
         : (Export as BangCommand);
     if (!isBangCommand(instance)) return null;
     if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
+    else if (instance.pluginManifest && !isPluginManifest(instance.pluginManifest)) {
+      instance.pluginManifest = undefined;
+    }
     return {
       id: "",
       folder: "",
