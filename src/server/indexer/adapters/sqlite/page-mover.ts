@@ -9,6 +9,7 @@ import { SqliteWarehouse } from "./word-warehouse";
 
 const SAMPLE_PAGES = 400;
 const BIG_TABLE_PAGES = 50_000;
+const CACHE_KB = 64_000;
 const SPARE_SHARE = 0.2;
 const ROOM_NEEDED = 2.5;
 
@@ -47,6 +48,7 @@ export class SqlitePageMover extends SqliteWarehouse implements PageMover {
   async start(isPacking: boolean): Promise<void> {
     this._db.exec("PRAGMA foreign_keys = OFF");
     this._db.exec("PRAGMA wal_autocheckpoint = 1000");
+    this._db.exec(`PRAGMA cache_size = -${CACHE_KB}`);
     this._mustShrink = this._db.query("SELECT 1 FROM page_move WHERE is_big = 2").get() !== null;
     this._db.exec("INSERT OR IGNORE INTO page_move (id, is_big) VALUES (1, 0)");
     this._isBig = isHalfMoved(this._db) || this._count(isPacking ? "urls" : "pages") >= BIG_TABLE_PAGES;
