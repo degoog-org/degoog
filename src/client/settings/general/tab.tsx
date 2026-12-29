@@ -5,6 +5,7 @@ import { WIZARD_ROW_ID } from "./sections/about-section";
 import { fetchWizardDisabled } from "../../modules/wizard/server";
 import { PublicSettingsTop } from "./public-settings-top";
 import { mountRegionSelect } from "./region-settings";
+import { mountThemeChoice } from "./theme-choice-settings";
 import {
   FOLLOW_INSTANCE_ORIGIN,
   INSTANCE_DEFAULT_VALUE,
@@ -17,9 +18,11 @@ import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../shared/engines/engine-ori
 import { resetDefaults, saveDefaults } from "../../utils/storage/sync";
 import { BROWSER_LANGUAGE } from "../../../shared/settings/instance-language";
 import { SYNC_KEYS } from "../../../shared/settings/sync";
+import { INSTANCE_THEME } from "../../../shared/settings/theme-choice";
 import { syncJpegXlCookie } from "../../utils/app/jpeg-xl";
 import { readLanguage, saveLanguage } from "../../utils/app/language";
 import { applyTheme } from "../../utils/app/theme";
+import { applyThemeChoice, readThemeChoice, saveThemeChoice } from "../../utils/app/theme-choice";
 import { confirmModal } from "../../modules/modals/confirm-modal/confirm";
 import { isUpdateAvailable } from "../../../shared/utils/version";
 import { getBase } from "../../utils/net/base-url";
@@ -113,6 +116,11 @@ export async function initAppearanceSettings(): Promise<void> {
     });
   }
 
+  const themeChoice = await mountThemeChoice();
+  if (themeChoice) {
+    _bindOnce(themeChoice, "change", () => applyThemeChoice(themeChoice.value));
+  }
+
   const regionSelect = await mountRegionSelect();
   if (regionSelect) {
     _bindOnce(regionSelect, "change", async () => {
@@ -146,10 +154,13 @@ export const bindResetDefaults = (
       message: t("settings-page.sync.reset-confirm"),
     });
     if (!confirmed) return;
-    const hadLanguage = (await readLanguage()) !== BROWSER_LANGUAGE;
+    const needsReload =
+      (await readLanguage()) !== BROWSER_LANGUAGE ||
+      (await readThemeChoice()) !== INSTANCE_THEME;
     await resetDefaults(keys);
     await saveLanguage(BROWSER_LANGUAGE);
-    if (hadLanguage) {
+    await saveThemeChoice(INSTANCE_THEME);
+    if (needsReload) {
       window.location.reload();
       return;
     }

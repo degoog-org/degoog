@@ -26,7 +26,7 @@ const writeThemeCss = async (css: string): Promise<void> => {
 };
 
 const linkHref = async (): Promise<string> =>
-  (await themeAssets.themeCssLink()).match(/href="([^"]+)"/)?.[1] ?? "";
+  (await themeAssets.themeCssLink(await registry.getActiveTheme())).match(/href="([^"]+)"/)?.[1] ?? "";
 
 beforeAll(async () => {
   process.env.DEGOOG_THEMES_DIR = THEMES_ROOT;

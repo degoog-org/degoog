@@ -215,13 +215,13 @@ describe("nojs template sanitising", () => {
 
 describe("the nojs template chain", () => {
   test("serves the nojs override for a name that has one", async () => {
-    const html = await loadNojsTemplate("logo");
+    const html = await loadNojsTemplate("logo", null);
     expect(html).toContain("\u{1D68D}");
     expect(html).toContain("logo-letter");
   });
 
   test("inherits the theme template for a name with no override", async () => {
-    const html = (await loadNojsTemplate("result")) ?? "";
+    const html = (await loadNojsTemplate("result", null)) ?? "";
     expect(html).toContain("result-favicon degoog-result--favicon");
     expect(html).toContain("show_actions");
     expect(html).toContain("degoog-result--video-play");
@@ -229,16 +229,16 @@ describe("the nojs template chain", () => {
   });
 
   test("inherits the theme page shells", async () => {
-    expect(await loadNojsTemplate("index")).toContain('id="home-search"');
-    expect(await loadNojsTemplate("search")).toContain(
+    expect(await loadNojsTemplate("index", null)).toContain('id="home-search"');
+    expect(await loadNojsTemplate("search", null)).toContain(
       'id="slot-above-sidebar"',
     );
-    expect(await loadNojsTemplate("layout")).not.toContain("<script");
+    expect(await loadNojsTemplate("layout", null)).not.toContain("<script");
   });
 
   test("returns null for an unsafe file name or an unknown template", async () => {
-    expect(await loadNojsTemplate("../layout")).toBeNull();
-    expect(await loadNojsTemplate("not-a-template")).toBeNull();
+    expect(await loadNojsTemplate("../layout", null)).toBeNull();
+    expect(await loadNojsTemplate("not-a-template", null)).toBeNull();
   });
 });
 

@@ -1,8 +1,4 @@
-import {
-  getActiveTheme,
-  getActiveThemeCssVars,
-  isCoreCssLayered,
-} from "../extensions/themes/registry";
+import { getThemeCssVars, type LoadedTheme } from "../extensions/themes/registry";
 import { bootCircuitFromPath } from "../utils/extension-support/translation-circuit";
 import { getInstanceSettings } from "../utils/settings/server-settings";
 import { asString } from "../utils/settings/plugin-settings";
@@ -42,18 +38,17 @@ export const getCoreTranslator = async (): Promise<Translate> => {
   return _coreTranslator;
 };
 
-export const themeCssLink = async (): Promise<string> => {
-  const theme = await getActiveTheme();
+export const themeCssLink = async (theme: LoadedTheme | null): Promise<string> => {
   if (!theme) return "";
   const link = theme.cssVersion
     ? `<link rel="stylesheet" href="/theme/style.css?v=${theme.cssVersion}&theme=${encodeURIComponent(theme.id)}">`
     : "";
-  const vars = await getActiveThemeCssVars();
+  const vars = await getThemeCssVars(theme);
   return vars ? `${link}<style id="degoog-theme-vars">${vars}</style>` : link;
 };
 
-export const layerCoreCss = async (html: string): Promise<string> =>
-  (await isCoreCssLayered()) ? html.replaceAll(CORE_CSS_PATH, () => LAYERED_CORE_CSS_PATH) : html;
+export const layerCoreCss = (html: string, theme: LoadedTheme | null): string =>
+  theme?.manifest.layerCoreCss === true ? html.replaceAll(CORE_CSS_PATH, () => LAYERED_CORE_CSS_PATH) : html;
 
 export const customCssTag = async (): Promise<string> => {
   const settings = await getInstanceSettings();

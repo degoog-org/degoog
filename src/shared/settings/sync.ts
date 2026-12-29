@@ -19,6 +19,7 @@ export const SHOW_LOGOS = "show_logos";
 export const ENGINE_ORIGIN_DISPLAY = "engine_origin_display";
 export const REGION_KEY = "search_region";
 export const LANGUAGE_KEY = "interface_language";
+export const THEME_CHOICE_KEY = "installed_theme";
 export const TAB_ORDER_SAVED = "tab-order-saved";
 
 const GENERAL_SYNC_KEYS = [

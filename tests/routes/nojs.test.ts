@@ -770,7 +770,7 @@ const NOJS_DIR = "src/public/themes/degoog-theme/nojs";
 describe("nojs template names", () => {
   test("every registered nojs name resolves to a template", async () => {
     for (const name of NOJS_TEMPLATE_NAMES) {
-      expect(await loadNojsTemplate(name)).not.toBeNull();
+      expect(await loadNojsTemplate(name, null)).not.toBeNull();
     }
   });
 
@@ -785,7 +785,7 @@ describe("nojs template names", () => {
 
   test("inherited templates arrive without scripts or inline handlers", async () => {
     for (const name of NOJS_TEMPLATE_NAMES) {
-      const html = (await loadNojsTemplate(name)) ?? "";
+      const html = (await loadNojsTemplate(name, null)) ?? "";
       expect(html).not.toContain("<script");
       expect(INLINE_HANDLER_RE.test(html)).toBe(false);
     }

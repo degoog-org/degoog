@@ -2,7 +2,7 @@ import { Glob } from "bun";
 import { stat } from "fs/promises";
 import { join } from "path";
 import pkg from "../../../../package.json";
-import { getActiveTheme } from "../../extensions/themes/registry";
+import type { LoadedTheme } from "../../extensions/themes/registry";
 import {
   getPluginNamespace,
   pluginAssetPath,
@@ -50,14 +50,14 @@ const _scriptsAndStyles = async (dir: string): Promise<string[]> => {
   return files.sort().map((file) => join(dir, file));
 };
 
-const _hashAssets = async (): Promise<string> => {
-  const theme = await getActiveTheme();
+const _hashAssets = async (theme: LoadedTheme | null): Promise<string> => {
   const dirs = theme ? [PUBLIC_DIR, theme.dir] : [PUBLIC_DIR];
   const files = await Promise.all(dirs.map(_scriptsAndStyles));
   return _hashFiles(files.flat(), "");
 };
 
-export const assetVersion = (): Promise<string> => _orUnversioned(_hashAssets());
+export const assetVersion = (theme: LoadedTheme | null): Promise<string> =>
+  _orUnversioned(_hashAssets(theme));
 
 export const scriptVersion = (namespace: string, code: string): string =>
   _versionOf(namespace, [code]);
@@ -71,14 +71,15 @@ export const pluginScriptVersion = async (folder: string): Promise<string> => {
 export const assetCacheControl = async (
   path: string,
   requested: string | undefined,
+  theme: LoadedTheme | null,
 ): Promise<string> => {
   if (!SCRIPTS_AND_STYLES.match(path.replace(/^\/+/, ""))) {
     return STATIC_ASSET_CACHE;
   }
-  return versionedCacheControl(requested, requested && (await assetVersion()));
+  return versionedCacheControl(requested, requested && (await assetVersion(theme)));
 };
 
-export const fillVersions = async (html: string): Promise<string> =>
+export const fillVersions = async (html: string, theme: LoadedTheme | null): Promise<string> =>
   html
-    .replaceAll(`?v=${VERSION_PLACEHOLDER}`, `?v=${await assetVersion()}`)
+    .replaceAll(`?v=${VERSION_PLACEHOLDER}`, `?v=${await assetVersion(theme)}`)
     .replaceAll(VERSION_PLACEHOLDER, pkg.version);

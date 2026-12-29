@@ -7,12 +7,13 @@ import { getAllSearchBarTranslators } from "../../extensions/search-bar/registry
 import { getAllTabTranslators } from "../../extensions/search-result-tabs/registry";
 import { getAllSlotTranslators } from "../../extensions/slots/registry";
 import {
-  getActiveTheme,
-  getActiveThemeDataAttrs,
-  getActiveThemeRegions,
+  getThemeDataAttrs,
   getThemeHtml,
+  getThemeRegions,
   getThemeTemplatesHtml,
+  type LoadedTheme,
 } from "../../extensions/themes/registry";
+import type { PageView } from "../../extensions/themes/page-view";
 import type { Translate } from "../../types/extension";
 import {
   getEnabledPluginCss,
@@ -95,12 +96,10 @@ async function getDefaultTemplatesHtml(): Promise<string> {
 }
 
 export async function getTranslator(
-  _locale?: string,
-  themed = false,
+  theme: LoadedTheme | null = null,
 ): Promise<Translate> {
   const baseT = await getDefaultThemeTranslator();
-  const theme = await getActiveTheme();
-  const themeChain = themed && theme?.t ? withBuffer(theme.t, baseT) : baseT;
+  const themeChain = theme?.t ? withBuffer(theme.t, baseT) : baseT;
   const coreT = await getCoreTranslator();
   return withBuffer(themeChain, coreT);
 }
@@ -134,9 +133,9 @@ async function pluginAssetsPlaceholder(): Promise<string> {
 export async function applyPagePlaceholders(
   html: string,
   t: Translate,
-  locale?: string,
+  { locale, theme }: PageView,
 ): Promise<string> {
-  const themeAttrs = `${await getActiveThemeDataAttrs()}${await faviconShapeAttr()}`;
+  const themeAttrs = `${await getThemeDataAttrs(theme)}${await faviconShapeAttr()}`;
   const resolvedLocale = locale || "en";
 
   const entries: { namespace: string; translator: Translate }[] = [
@@ -155,8 +154,6 @@ export async function applyPagePlaceholders(
     ...getAllMiddlewareTranslators(),
     ...getAllSearchBarTranslators(),
   ];
-  const theme = await getActiveTheme();
-
   if (theme?.t && theme.manifest?.name) {
     entries.push({
       namespace: `themes/${theme.manifest.name}`,
@@ -165,16 +162,16 @@ export async function applyPagePlaceholders(
   }
 
   const clientTranslations = compileLexicons(entries, resolvedLocale);
-  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion()}"></script>`;
+  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion(theme)}"></script>`;
 
   let result = subFirst(html, "__LANG_ATTR__", resolvedLocale);
-  result = subFirst(result, "__THEME_CSS__", await themeCssLink());
+  result = subFirst(result, "__THEME_CSS__", await themeCssLink(theme));
   result = subFirst(result, "__THEME_ATTRS__", themeAttrs);
   result = subFirst(result, "__PLUGIN_ASSETS__", await pluginAssetsPlaceholder());
   result = subFirst(result, "__CUSTOM_CSS__", await customCssTag());
   result = subFirst(result, "__RTL_SUPPORT__", `dir=${textDirection(resolvedLocale)}`);
   const defaultTemplates = await getDefaultTemplatesHtml();
-  const themeTemplates = await getThemeTemplatesHtml();
+  const themeTemplates = await getThemeTemplatesHtml(theme);
   const allTemplates = [defaultTemplates, themeTemplates]
     .filter(Boolean)
     .join("\n");
@@ -183,10 +180,10 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
-  result = await layerCoreCss(result);
-  result = await fillVersions(result);
+  result = layerCoreCss(result, theme);
+  result = await fillVersions(result, theme);
 
-  const regions = await getActiveThemeRegions();
+  const regions = getThemeRegions(theme);
   if (regions) {
     result = beforeHeadEnd(result, windowGlobalScript(THEME_REGIONS_GLOBAL, regions));
   }
@@ -237,7 +234,7 @@ export async function applyPagePlaceholders(
 
   result = beforeHeadEnd(
     result,
-    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${await assetVersion()}">`,
+    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${await assetVersion(theme)}">`,
   );
 
   if (await cssCheckOn()) {
@@ -268,46 +265,46 @@ export function isFullDocument(html: string): boolean {
   return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
 }
 
-export async function getLayout(): Promise<string> {
-  const themeLayout = await getThemeHtml("layout");
+export async function getLayout(theme: LoadedTheme | null): Promise<string> {
+  const themeLayout = await getThemeHtml(theme, "layout");
   if (themeLayout) return themeLayout;
   return Bun.file(`${DEFAULT_THEME_DIR}/layout.html`).text();
 }
 
 export async function buildLayoutPage(
   pageName: string,
-  locale?: string,
+  view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout();
+  const layout = await getLayout(view.theme);
   const pageContent = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
   const html = subFirst(
     subFirst(layout, "__PAGE_CONTENT__", pageContent),
     "__BODY_CLASS__",
     bodyClass ? `class="${bodyClass}"` : "",
   );
-  const t = await getTranslator(locale);
-  return applyPagePlaceholders(html, t, locale);
+  const t = await getTranslator();
+  return applyPagePlaceholders(html, t, view);
 }
 
 export async function buildThemedLayoutPage(
   themePageHtml: string,
-  locale?: string,
+  view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout();
+  const layout = await getLayout(view.theme);
   const html = subFirst(
     subFirst(layout, "__PAGE_CONTENT__", themePageHtml),
     "__BODY_CLASS__",
     bodyClass ? `class="${bodyClass}"` : "",
   );
-  const t = await getTranslator(locale, true);
-  return applyPagePlaceholders(html, t, locale);
+  const t = await getTranslator(view.theme);
+  return applyPagePlaceholders(html, t, view);
 }
 
 export async function buildPage(
   filename: string,
-  locale?: string,
+  view: PageView,
 ): Promise<string> {
   let html = await Bun.file(`src/public/${filename}`).text();
   if (html.includes("__API_KEY_SECTION__")) {
@@ -332,6 +329,6 @@ export async function buildPage(
       buildSettingsTabSelect(PUBLIC_SETTINGS_NAV),
     );
   }
-  const t = await getTranslator(locale);
-  return applyPagePlaceholders(html, t, locale);
+  const t = await getTranslator();
+  return applyPagePlaceholders(html, t, view);
 }

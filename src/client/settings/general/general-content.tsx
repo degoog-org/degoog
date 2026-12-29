@@ -6,7 +6,7 @@ import { SyncSection } from "./sections/sync-section";
 
 export const GeneralContent = (): JSX.Element => (
   <>
-    <AppearanceSection />
+    <AppearanceSection descKey="settings-page.appearance.device-note" />
     <ResultsSection />
     <SearchingSection />
     <SyncSection />

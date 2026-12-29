@@ -29,7 +29,8 @@
     "appearance": {
       "heading": "Utseende",
       "theme-label": "Tema",
-      "language-desc": "Gäller bara den här webbläsaren. Sidan laddas om när du väljer ett språk."
+      "theme-preference-label": "Temainställning",
+      "device-note": "Ändringar på den här sidan gäller bara den här enheten, om du inte sparar dem som instansens standardvärden."
     },
     "theme": {
       "system": "Systemets standard",
@@ -479,7 +480,8 @@
     },
     "extensions": {
       "configure": "Konfigurera",
-      "active": "Aktiv",
+      "default-theme": "Standard",
+      "set-default-theme": "Ange som standard",
       "built-in-theme-name": "Inbyggd",
       "built-in-theme-desc": "Utseendet som Degoog skeppas med.",
       "builtin-badge": "Inbyggd",
@@ -595,7 +597,7 @@
     },
     "public": {
       "engines-heading": "Sökmotorer",
-      "engines-desc": "Vilka sökmotorer dina sökningar använder. Ändringar stannar i den här webbläsaren."
+      "engines-desc": "Vilka sökmotorer dina sökningar använder."
     },
     "indexer": {
       "desc": "Resultat som folk har sett, serverade tillbaka som Degoog-motorn.",
@@ -1373,6 +1375,9 @@
       "get-themes": {
         "summary": "Lista teman och det aktiva temat"
       },
+      "get-themes-id-thumbnail": {
+        "summary": "Visa förhandsbilden för ett installerat tema"
+      },
       "get-uovadipasqua-client-storage": {
         "summary": "Påskägg som sparar sitt tillstånd i webbläsaren"
       },
@@ -1627,6 +1632,7 @@
       "tab-id": "Flik-ID från listan över sökflikar",
       "tab-order": "Flik-ID:n i visningsordning",
       "theme-id": "Tema-ID, null för det inbyggda temat",
+      "installed-theme-id": "ID för ett installerat tema, så som det står i temalistan",
       "time": "Tidsintervall",
       "transport-name": "Transport-ID",
       "transport-settings": "Osparade transportinställningar att testa med",

@@ -11,6 +11,7 @@ import {
   getDefaultEngineBangConfig,
   getDefaultEngineConfig,
 } from "../extensions/engines/catalog";
+import { getPageView } from "../extensions/themes/page-view";
 import { planEngineBang } from "../search/engine-bang";
 import { build404 } from "../routes/pages/pages";
 import { handleRetry, handleSearch } from "../search/handlers";
@@ -26,7 +27,6 @@ import {
   stripTabTypePrefix,
 } from "../../shared/search-types";
 import type { SearchParams, SearchType, TimeFilter } from "../types/search";
-import { getLocale } from "../utils/net/hono";
 import { normalizeRegion, REGION_PARAM } from "../../shared/region";
 import { logger } from "../utils/logger";
 import { hasPinged, strike } from "../utils/security/link-token";
@@ -69,7 +69,7 @@ interface NojsOutcome {
 }
 
 const _notFound = async (c: Context): Promise<Response> =>
-  c.html(await build404(await getLocale(c)), 404);
+  c.html(await build404(await getPageView(c)), 404);
 
 const _disabled = async (c: Context): Promise<Response | null> =>
   (await isNojsEnabled()) ? null : _notFound(c);
@@ -78,8 +78,8 @@ const _rateLimited = async (c: Context): Promise<Response | null> => {
   const limited = await applyRateLimit(c);
   if (!limited) return null;
   const retryAfter = limited.headers.get("Retry-After");
-  const t = await getNojsTranslator();
-  const locale = await getLocale(c);
+  const { locale, theme } = await getPageView(c);
+  const t = await getNojsTranslator(theme);
   const message = String(t("nojs.rate-limited", undefined, locale));
   return c.html(
     `<!doctype html>${renderHtml(<RateLimitedPage message={message} />)}`,
@@ -220,15 +220,16 @@ router.get("/nojs", async (c) => {
   const denied = await _disabled(c);
   if (denied) return denied;
 
-  const locale = await getLocale(c);
-  const t = await getNojsTranslator();
-  const shell = await loadNojsShell("index");
+  const view = await getPageView(c);
+  const { locale, theme } = view;
+  const t = await getNojsTranslator(theme);
+  const shell = await loadNojsShell("index", theme);
   if (!shell) return _notFound(c);
 
   let content = await fillById(
     shell,
     "header",
-    (await loadNojsPartial("home-header", t, locale)) ?? "",
+    (await loadNojsPartial("home-header", t, view)) ?? "",
   );
   const dailyLogo = await nojsDailyLogo(locale);
   content = await fillById(
@@ -237,7 +238,7 @@ router.get("/nojs", async (c) => {
     dailyLogo
       ? await renderNojsDailyLogo(c, dailyLogo)
       : await addClassWhereClass(
-          (await loadNojsPartial("logo", t, locale)) ?? "",
+          (await loadNojsPartial("logo", t, view)) ?? "",
           "logo-letter",
           "nojs-logo-letter",
         ),
@@ -245,12 +246,12 @@ router.get("/nojs", async (c) => {
   content = await fillById(
     content,
     "home-search",
-    await renderNojsHomeSearch(c, t, locale),
+    await renderNojsHomeSearch(c, t, view),
   );
   const credit = dailyLogo ? renderNojsDailyLogoCredit(dailyLogo, t, locale) : "";
-  content = await fillById(content, "home-footer", `${await renderNojsFooter(t, locale)}${credit}`);
+  content = await fillById(content, "home-footer", `${await renderNojsFooter(t, view)}${credit}`);
 
-  const html = await buildNojsDocument(content, locale, HOME_BODY_CLASS);
+  const html = await buildNojsDocument(content, view, HOME_BODY_CLASS);
   if (!html) return _notFound(c);
   return c.html(html);
 });
@@ -271,8 +272,9 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
   }
   const authenticated = await gandalfAtTheGate(c);
 
-  const locale = await getLocale(c);
-  const t = await getNojsTranslator();
+  const view = await getPageView(c);
+  const { locale, theme } = view;
+  const t = await getNojsTranslator(theme);
 
   const bang = matchBangCommand(query.q);
   if (bang?.type === "command") {
@@ -287,7 +289,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
     );
     const commandPage = await buildNojsResultsPage(
       {
-        header: await renderNojsResultsHeader(c, query, t, locale),
+        header: await renderNojsResultsHeader(c, query, t, view),
         tabs: "",
         meta: "",
         list: command.html,
@@ -297,14 +299,14 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
           commandPageNumber,
           command.totalPages,
           t,
-          locale,
+          view,
         ),
         sidebar: "",
         slots: {},
         mediaMode: false,
-        footer: await renderNojsFooter(t, locale),
+        footer: await renderNojsFooter(t, view),
       },
-      locale,
+      view,
     );
     if (!commandPage) return _notFound(c);
     return c.html(commandPage);
@@ -345,15 +347,15 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
 
   const html = await buildNojsResultsPage(
     {
-      header: await renderNojsResultsHeader(c, query, t, locale),
-      tabs: await renderNojsTabRow(c, query, currentType, t, locale),
+      header: await renderNojsResultsHeader(c, query, t, view),
+      tabs: await renderNojsTabRow(c, query, currentType, t, view),
       meta,
       list: await renderNojsResults(
         outcome.results,
         isImages,
         isVideos,
         t,
-        locale,
+        view,
       ),
       pagination: await renderNojsPagination(
         c,
@@ -361,7 +363,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
         query.page ?? 1,
         pageTotal,
         t,
-        locale,
+        view,
       ),
       sidebar:
         renderNojsKnowledgePanels(slots.knowledgePanels, locale, t) +
@@ -375,9 +377,9 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
         )),
       slots: slots.byContainer,
       mediaMode: isImages,
-      footer: await renderNojsFooter(t, locale),
+      footer: await renderNojsFooter(t, view),
     },
-    locale,
+    view,
   );
   if (!html) return _notFound(c);
   return c.html(html);

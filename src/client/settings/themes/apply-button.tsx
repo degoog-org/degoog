@@ -1,7 +1,8 @@
 import { Button } from "../../../shared/ui/components/primitives/button";
+import { BUILT_IN_THEME } from "../../../shared/settings/theme-choice";
 import { getBase } from "../../utils/net/base-url";
 
-const themeT = window.scopedT("themes/degoog");
+const t = window.scopedT("core");
 
 const _applyTheme = async (id: string | null, button: HTMLButtonElement): Promise<void> => {
   button.disabled = true;
@@ -32,11 +33,11 @@ export const ApplyButton = ({
     disabled={disabled}
     onClick={(event) =>
       void _applyTheme(
-        themeId === "built-in" ? null : themeId,
+        themeId === BUILT_IN_THEME ? null : themeId,
         event.currentTarget as HTMLButtonElement,
       )
     }
   >
-    {themeT("search-templates.tabs.apply")}
+    {t("settings-page.extensions.set-default-theme")}
   </Button>
 );

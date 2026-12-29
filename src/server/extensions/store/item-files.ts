@@ -15,11 +15,14 @@ export async function readAuthorJson(dir: string): Promise<AuthorJson | null> {
   }
 }
 
+export const isScreenshotFile = (file: string): boolean =>
+  /\.(png|jpg|jpeg|gif|webp)$/i.test(file);
+
 export async function listScreenshots(dir: string): Promise<string[]> {
   const screenshotsDir = join(dir, "screenshots");
   try {
     const files = await readdir(screenshotsDir);
-    return files.filter((f) => /\.(png|jpg|jpeg|gif|webp)$/i.test(f)).sort();
+    return files.filter(isScreenshotFile).sort();
   } catch {
     return [];
   }
