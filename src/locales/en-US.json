@@ -627,6 +627,8 @@
       "fuzzy-enabled-desc": "Near misses of past searches can still bring back pages.",
       "query-limit": "Results shown per search",
       "query-limit-desc": "How many results the index can add to one search.",
+      "search-workers": "Max parallel workers",
+      "search-workers-desc": "How many index searches can run at the same time, up to your CPU cores minus one.",
       "ranking-window": "Ranking memory",
       "ranking-window-desc": "Recent sightings that count toward ranking. Lower adapts faster, higher stays steadier.",
       "favicon-store-heading": "Saved favicons",
@@ -644,6 +646,7 @@
       "export-modal-desc": "Choose the engine type to export.",
       "export-memory-warning": "This browser will not write the download straight to disk, so the whole file sits in memory until it finishes. A large index will kill the tab. Firefox and Safari have no save-file API, and some Chromium browsers switch it off.",
       "export-insecure-warning": "This page is not on HTTPS, so the browser hides the save-file API and the whole download sits in memory until it finishes. A large index will kill the tab. Serve the instance over HTTPS, or open it on localhost.",
+      "export-preparing": "Preparing the file, keep this page open",
       "export-done": "Download complete.",
       "import-btn": "Import index file",
       "import-modal-title": "Import index data",
@@ -656,6 +659,11 @@
       "import-processing": "Importing. Large files take a while.",
       "import-close": "Close",
       "import-done": "Done. {urls} URLs and {hits} links imported as type: {type}.",
+      "compress-btn": "Compress",
+      "uncompress-btn": "Uncompress",
+      "compress-progress": "Compressing in the background, {percent}% done, your users will still be able to use the normal search functions while this happens",
+      "uncompress-progress": "Uncompressing in the background, {percent}% done, your users will still be able to use the normal search functions while this happens",
+      "compress-kept-by-others": "Another degoog on this database has compression on, so the index stays compressed. Turn it off there too to uncompress it.",
       "manage-btn": "Manage index",
       "manage-title": "Manage indexed results",
       "manage-search-placeholder": "Search indexed results...",
@@ -1222,6 +1230,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "Download one chunk of a running indexer export"
+      },
+      "get-indexer-export-status": {
+        "summary": "Check if an indexer export is ready to download"
       },
       "get-indexer-rows": {
         "summary": "Browse indexed rows"

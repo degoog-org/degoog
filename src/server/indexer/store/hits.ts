@@ -1,6 +1,7 @@
 import type { DeleteItem, IndexerHitRow } from "../../../shared/indexer";
 import { getAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
+import { mutexFor } from "../queue/locks";
 import { wipeStatsCache } from "./stats";
 import { logger } from "../../utils/logger";
 
@@ -58,7 +59,7 @@ export const deleteHits = async (items: DeleteItem[]): Promise<number> => {
   await Promise.all(
     Array.from(byType.entries()).map(async ([type, ids]) => {
       try {
-        await adapter.deleteHitsForType(type, ids);
+        await mutexFor(type)(() => adapter.deleteHitsForType(type, ids));
         deleted += ids.length;
         wipeStatsCache();
       } catch (err) {

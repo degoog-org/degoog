@@ -34,7 +34,7 @@ export const initPgSchema = async (
       id BIGSERIAL PRIMARY KEY,
       query_norm TEXT NOT NULL,
       engine_type TEXT NOT NULL,
-      url_id BIGINT NOT NULL REFERENCES ${tx(schema)}.urls(id) ON DELETE CASCADE,
+      url_id BIGINT NOT NULL,
       best_position INT NOT NULL DEFAULT 9999,
       pos_sum BIGINT NOT NULL DEFAULT 9999,
       hit_count INT NOT NULL DEFAULT 1,

@@ -50,6 +50,7 @@ const runExport = async (
         bar.finish(true);
       }
     },
+    onPreparing: () => bar.label(tr("export-preparing")),
     onProgress: (done, total) => {
       bar.set(done, total);
       bar.label(`${Math.round((done / Math.max(total, 1)) * 100)}%`);

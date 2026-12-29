@@ -36,10 +36,14 @@ export const StatsBlock = (): JSX.Element => (
             {tr(`${action}-btn`)}
           </Button>
         ))}
+        <Button variant="secondary" id="indexer-compress-btn" hidden>
+          {tr("uncompress-btn")}
+        </Button>
         <Button variant="danger" id="indexer-clear-btn">
           {tr("clear-btn")}
         </Button>
       </div>
+      <p id="indexer-compress-status" class="settings-desc" role="status" hidden></p>
     </SettingGroup>
   </>
 );

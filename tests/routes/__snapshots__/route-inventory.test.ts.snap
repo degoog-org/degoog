@@ -167,6 +167,7 @@ exports[`every mounted router exposes the routes it did before indexer route lis
 [
   "GET /api/indexer/export",
   "GET /api/indexer/export/chunk",
+  "GET /api/indexer/export/status",
   "GET /api/indexer/rows",
   "GET /api/indexer/sample",
   "GET /api/indexer/stats",
@@ -427,7 +428,7 @@ exports[`the admin path is operator-defined, not hardcoded DEGOOG_SETTINGS_PATH 
 
 exports[`route shape invariants the mounted surface totals stay put 1`] = `
 {
-  "totalHandlers": 451,
-  "unique": 262,
+  "totalHandlers": 453,
+  "unique": 263,
 }
 `;

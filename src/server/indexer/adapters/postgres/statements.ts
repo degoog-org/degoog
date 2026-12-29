@@ -1,23 +1,18 @@
+import { MOST_QUERIES, type Holding } from "../../pages/scan";
 import type postgres from "postgres";
 import type { TransactionSql } from "postgres";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import type { ExportRow, UrlRow } from "../../types/adapter";
 import type { IndexRow } from "../../recorders/default";
+import { foldSource, packedPages, thawChanged } from "./page-thaw";
+import { canPack, learnFrom, nextIds, rewritePacked } from "./page-save";
+import { changesPage, newPage, refreshPage, SEEN_AGAIN_MS, type OpenPage } from "../../pages/touch";
+import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
 import { entriesOf, type WordEntry } from "../../words/page-words";
-import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike, stripAccents } from "../../shared/terms";
+import { FUZZY_CANDIDATE_CAP, SUBSTRING_SCAN_WINDOW, escapeLike } from "../../shared/terms";
 
 export type PgSql = ReturnType<typeof postgres>;
 
-const _searchWhere = (sql: PgSql, term: string) => sql`
-  WHERE lower(h.query_norm) LIKE ${term} ESCAPE '\\'
-     OR lower(u.url) LIKE ${term} ESCAPE '\\'
-     OR lower(u.title) LIKE ${term} ESCAPE '\\'
-`;
-
-export const foldSource = (row: { title: string; snippet: string; url: string }): string =>
-  stripAccents(`${row.title ?? ""} ${row.snippet ?? ""} ${row.url ?? ""}`);
-
-const SEEN_AGAIN_MS = 86_400_000;
 const PUBLISHED_AT = '"publishedAt":"[0-9-]+"';
 
 interface SavedUrl {
@@ -71,17 +66,31 @@ export const writePgRows = async (
   now: number,
   window: number,
   withFold = false,
+  isPacking = false,
 ): Promise<void> => {
+  const packs = isPacking && (await canPack(tx, schema));
   const [state] = await tx<{ generation: string; typical_length: number }[]>`
     SELECT generation, typical_length FROM ${tx(schema)}.word_state WHERE id = 1 FOR SHARE
   `;
+  const packed = packs ? await packedPages(tx, schema, rows, withFold) : await thawChanged(tx, schema, rows, now, withFold);
   const known = await _knownUrls(tx, schema, rows);
   const learnsDate = tx`(urls.extras_json LIKE '{"%'
     AND strpos(urls.extras_json, '"publishedAt":') = 0
     AND EXCLUDED.extras_json ~ ${PUBLISHED_AT})`;
   const entries: WordEntry[] = [];
+  const dictionary = packs ? await learnFrom(tx, schema, rows) : null;
+  const unseen = new Set(packs ? rows.map((r) => r.url_norm).filter((n) => !packed.has(n) && !known.has(n)) : []);
+  const ids = await nextIds(tx, schema, unseen.size);
+  const rewritten = new Map<string, OpenPage>();
   for (const row of rows) {
-    const [saved] = await tx<SavedUrl[]>`
+    const earlierPage = packed.get(row.url_norm);
+    if (packs && !known.has(row.url_norm) && (!earlierPage || changesPage(earlierPage, row, now))) {
+      const page = earlierPage ? refreshPage(earlierPage, row, now) : newPage(ids.pop()!, row, now, now);
+      packed.set(row.url_norm, page);
+      rewritten.set(row.url_norm, page);
+    }
+    const still = packed.get(row.url_norm);
+    const [saved] = still ? [] : await tx<SavedUrl[]>`
       INSERT INTO ${tx(schema)}.urls (
         url_norm, url, source_engine, title, snippet,
         thumbnail, image_url, is_gif, duration, extras_json,
@@ -115,15 +124,15 @@ export const writePgRows = async (
         OR ${learnsDate}
       RETURNING id, title, snippet, url
     `;
-    const earlier = known.get(row.url_norm);
+    const earlier = packs && still ? earlierPage : still ?? known.get(row.url_norm);
     const urlRow = saved
       ? { ...saved, id: Number(saved.id) }
-      : (earlier ?? (await _findUrl(tx, schema, row.url_norm)));
+      : (still ?? earlier ?? (await _findUrl(tx, schema, row.url_norm)));
     const before = earlier?.id === urlRow.id ? earlier : undefined;
     if (!before || before.title !== urlRow.title || before.snippet !== urlRow.snippet) {
       entries.push(...entriesOf(urlRow, state.typical_length, before));
     }
-    known.set(row.url_norm, urlRow);
+    if (!still) known.set(row.url_norm, urlRow);
     if (
       withFold &&
       saved &&
@@ -167,36 +176,51 @@ export const writePgRows = async (
         meta_json = COALESCE(query_hits.meta_json, EXCLUDED.meta_json)
     `;
   }
+  await rewritePacked(tx, schema, [...rewritten.values()], dictionary);
   await _saveFresh(tx, schema, entries, state.generation);
 };
 
-export const selectExact = (
+const _pageFields = (sql: PgSql) => sql`
+  COALESCE(u.url, '') AS url, COALESCE(u.source_engine, '') AS source_engine,
+  COALESCE(u.title, '') AS title, COALESCE(u.snippet, '') AS snippet, u.thumbnail,
+  u.image_url, u.is_gif, u.duration, u.extras_json, p.data AS packed`;
+
+const _bothPlaces = (sql: PgSql, schema: string, id: ReturnType<PgSql>) => sql`
+  LEFT JOIN ${sql(schema)}.urls u ON u.id = ${id}
+  LEFT JOIN ${sql(schema)}.pages p ON p.id = ${id}`;
+
+export const selectExact = async (
   sql: PgSql,
+  shelf: DictionaryShelf,
   schema: string,
   type: string,
   queryNorm: string,
   limit: number,
   offset: number,
-) =>
-  sql<UrlRow[]>`
-    SELECT u.url, u.source_engine, u.title, u.snippet, u.thumbnail,
-           u.image_url, u.is_gif, u.duration, u.extras_json
+): Promise<UrlRow[]> =>
+  shelf.open(await sql<(UrlRow & MaybePacked)[]>`
+    SELECT ${_pageFields(sql)}
     FROM ${sql(schema)}.query_hits h
-    JOIN ${sql(schema)}.urls u ON u.id = h.url_id
-    WHERE h.query_norm = ${queryNorm} AND h.engine_type = ${type}
+    ${_bothPlaces(sql, schema, sql`h.url_id`)}
+    WHERE h.query_norm = ${queryNorm} AND h.engine_type = ${type} AND COALESCE(u.id, p.id) IS NOT NULL
     ORDER BY (h.pos_sum::float / h.hit_count) ASC, h.hit_count DESC, h.best_position ASC
     LIMIT ${limit} OFFSET ${offset}
-  `;
+  `);
 
-export const selectByIds = async (sql: PgSql, schema: string, ids: number[]): Promise<UrlRow[]> => {
+export const selectByIds = async (
+  sql: PgSql,
+  shelf: DictionaryShelf,
+  schema: string,
+  ids: number[],
+): Promise<UrlRow[]> => {
   if (ids.length === 0) return [];
-  return sql<UrlRow[]>`
-    SELECT u.url, u.source_engine, u.title, u.snippet, u.thumbnail,
-           u.image_url, u.is_gif, u.duration, u.extras_json
+  return shelf.open(await sql<(UrlRow & MaybePacked)[]>`
+    SELECT ${_pageFields(sql)}
     FROM unnest(${ids}::bigint[]) WITH ORDINALITY AS wanted(id, place)
-    JOIN ${sql(schema)}.urls u ON u.id = wanted.id
+    ${_bothPlaces(sql, schema, sql`wanted.id`)}
+    WHERE COALESCE(u.id, p.id) IS NOT NULL
     ORDER BY wanted.place
-  `;
+  `);
 };
 
 export const selectFuzzy = (
@@ -280,7 +304,10 @@ export const countType = async (sql: PgSql, schema: string) => {
     SELECT COUNT(*) AS c FROM ${sql(schema)}.query_hits
   `;
   const [urls] = await sql<{ c: number }[]>`
-    SELECT COUNT(*) AS c FROM ${sql(schema)}.urls
+    SELECT (SELECT COUNT(*) FROM ${sql(schema)}.urls) + (SELECT COUNT(*) FROM ${sql(schema)}.pages) AS c
+  `;
+  const [packed] = await sql<{ c: number }[]>`
+    SELECT COUNT(*) AS c FROM ${sql(schema)}.pages
   `;
   const [queries] = await sql<{ c: number }[]>`
     SELECT COUNT(DISTINCT query_norm) AS c FROM ${sql(schema)}.query_hits
@@ -289,6 +316,7 @@ export const countType = async (sql: PgSql, schema: string) => {
     hits: Number(hits.c),
     urls: Number(urls.c),
     queries: Number(queries.c),
+    packed: Number(packed.c),
   };
 };
 
@@ -301,57 +329,99 @@ export const sumSchemaSize = async (sql: PgSql, schemas: string[]): Promise<numb
   return Number(row.total);
 };
 
+export const lastPageId = async (sql: PgSql, schema: string): Promise<number> => {
+  const [{ last }] = await sql<{ last: string | null }[]>`
+    SELECT GREATEST(
+      (SELECT max(id) FROM ${sql(schema)}.pages), (SELECT max(id) FROM ${sql(schema)}.urls)
+    ) AS last
+  `;
+  return Number(last ?? 0);
+};
+
+export const liveSegments = async (sql: PgSql, schema: string): Promise<number[] | null> => {
+  const rows = await sql<{ id: string | null }[]>`
+    SELECT w.id FROM ${sql(schema)}.word_state s
+    LEFT JOIN ${sql(schema)}.word_segments w ON w.retired_at IS NULL
+    WHERE s.id = 1 AND s.ready ORDER BY w.id
+  `;
+  return rows.length ? rows.flatMap(({ id }) => (id === null ? [] : [Number(id)])) : null;
+};
+
+const _holdsQuery = (sql: PgSql, q: string) =>
+  sql`lower(query_norm) LIKE ${`%${escapeLike(q)}%`} ESCAPE '\\'`;
+
+export const matchingQueries = async (sql: PgSql, schema: string, q: string): Promise<string[]> => {
+  const rows = await sql<{ query_norm: string }[]>`
+    SELECT query_norm FROM ${sql(schema)}.query_hits WHERE ${_holdsQuery(sql, q)} LIMIT ${MOST_QUERIES + 1}
+  `;
+  return rows.map((row) => row.query_norm);
+};
+
+const _matchingHits = (sql: PgSql, schema: string, q: string, { pages, queries }: Holding) => sql`
+  SELECT id FROM ${sql(schema)}.query_hits
+  WHERE ${queries ? sql`query_norm = ANY(${queries}::text[])` : _holdsQuery(sql, q)}
+  UNION
+  SELECT id FROM ${sql(schema)}.query_hits WHERE url_id = ANY(${pages}::bigint[])
+`;
+
 export const listHits = async (
   sql: PgSql,
+  shelf: DictionaryShelf,
   schema: string,
-  q: string | undefined,
+  q: string,
+  found: Holding,
   limit: number,
   offset: number,
 ): Promise<IndexerHitRow[]> => {
-  const term = q?.trim() ? `%${escapeLike(q.trim().toLowerCase())}%` : null;
-  const rows = await sql<IndexerHitRow[]>`
-    SELECT h.id, h.query_norm, h.engine_type, u.url, u.title, u.snippet, h.last_seen,
-           (h.pos_sum::float / h.hit_count) AS score
-    FROM ${sql(schema)}.query_hits h
-    JOIN ${sql(schema)}.urls u ON u.id = h.url_id
-    ${term === null ? sql`` : _searchWhere(sql, term)}
-    ORDER BY h.query_norm ASC, score ASC
-    LIMIT ${limit} OFFSET ${offset}
-  `;
-  return rows.map((r) => ({ ...r, id: Number(r.id), last_seen: Number(r.last_seen) }));
+  const rows = await shelf.open(await sql<(IndexerHitRow & MaybePacked)[]>`
+    WITH chosen AS (
+      SELECT h.id, h.query_norm, h.engine_type, h.url_id, h.last_seen, (h.pos_sum::float / h.hit_count) AS score
+      FROM ${sql(schema)}.query_hits h
+      ${q ? sql`WHERE h.id IN (${_matchingHits(sql, schema, q, found)})` : sql``}
+      ORDER BY h.query_norm ASC, score ASC
+      LIMIT ${limit} OFFSET ${offset}
+    )
+    SELECT h.id, h.query_norm, h.engine_type, COALESCE(u.url, '') AS url, COALESCE(u.title, '') AS title,
+           COALESCE(u.snippet, '') AS snippet, h.last_seen, h.score, p.data AS packed
+    FROM chosen h
+    ${_bothPlaces(sql, schema, sql`h.url_id`)}
+    ORDER BY h.query_norm ASC, h.score ASC
+  `, true);
+  return rows.map((row) => ({ ...row, id: Number(row.id), last_seen: Number(row.last_seen) }));
 };
 
-export const countHits = async (sql: PgSql, schema: string, q: string | undefined): Promise<number> => {
-  const term = q?.trim() ? `%${escapeLike(q.trim().toLowerCase())}%` : null;
+export const countHits = async (sql: PgSql, schema: string, q: string, found: Holding): Promise<number> => {
   const [row] = await sql<{ c: number }[]>`
     SELECT COUNT(*) AS c
-    FROM ${sql(schema)}.query_hits h
-    JOIN ${sql(schema)}.urls u ON u.id = h.url_id
-    ${term === null ? sql`` : _searchWhere(sql, term)}
+    FROM ${q ? sql`(${_matchingHits(sql, schema, q, found)}) AS found` : sql`${sql(schema)}.query_hits`}
   `;
   return Number(row.c);
 };
 
-export const selectSample = (sql: PgSql, schema: string, limit: number) =>
-  sql<ExportRow[]>`
-    SELECT h.query_norm, h.engine_type, u.url, u.url_norm, u.source_engine,
-           u.title, u.snippet, u.thumbnail, u.image_url, u.is_gif, u.duration,
-           u.extras_json, h.first_seen, h.last_seen, NULL AS source_instance,
-           h.best_position, h.pos_sum, h.hit_count,
-           h.sources_json, h.filters_json, h.meta_json
+const _exportFields = (sql: PgSql) => sql`
+  h.query_norm, h.engine_type, COALESCE(u.url_norm, '') AS url_norm, ${_pageFields(sql)},
+  h.first_seen, h.last_seen, NULL AS source_instance,
+  h.best_position, h.pos_sum, h.hit_count, h.sources_json, h.filters_json, h.meta_json`;
+
+export const selectSample = async (
+  sql: PgSql,
+  shelf: DictionaryShelf,
+  schema: string,
+  limit: number,
+): Promise<ExportRow[]> =>
+  shelf.open(await sql<(ExportRow & MaybePacked)[]>`
+    SELECT ${_exportFields(sql)}
     FROM ${sql(schema)}.query_hits h
-    JOIN ${sql(schema)}.urls u ON u.id = h.url_id
+    ${_bothPlaces(sql, schema, sql`h.url_id`)}
+    WHERE COALESCE(u.id, p.id) IS NOT NULL
     ORDER BY h.last_seen DESC
     LIMIT ${limit}
-  `;
+  `);
 
 export const exportCursor = (sql: PgSql, schema: string, size: number) =>
-  sql<ExportRow[]>`
-    SELECT h.query_norm, h.engine_type, u.url, u.url_norm, u.source_engine,
-           u.title, u.snippet, u.thumbnail, u.image_url, u.is_gif, u.duration,
-           u.extras_json, h.first_seen, h.last_seen, NULL AS source_instance,
-           h.best_position, h.pos_sum, h.hit_count,
-           h.sources_json, h.filters_json, h.meta_json
+  sql<(ExportRow & MaybePacked)[]>`
+    SELECT ${_exportFields(sql)}
     FROM ${sql(schema)}.query_hits h
-    JOIN ${sql(schema)}.urls u ON u.id = h.url_id
+    ${_bothPlaces(sql, schema, sql`h.url_id`)}
+    WHERE COALESCE(u.id, p.id) IS NOT NULL
   `.cursor(size);

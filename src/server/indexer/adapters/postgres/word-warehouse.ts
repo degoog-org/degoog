@@ -1,5 +1,8 @@
-import postgres from "postgres";
+import postgres, { type TransactionSql } from "postgres";
+import { logger } from "../../../utils/logger";
 import type { PgConnectionInput } from "../../db/pg-pool";
+import type { DictionaryShelf, MaybePacked } from "../../pages/shelf";
+import { pgShelf } from "./page-schema";
 import { eachEntry, readBlock, type PackedWord } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
 import {
@@ -24,6 +27,7 @@ const CONNECTIONS = 4;
 const COPY_CHECK_MS = 5_000;
 const COPY_LOST_CHECKS = 2;
 const LOCK_TIMEOUT = "5s";
+const RELEASE_WITHIN_MS = 5_000;
 
 abstract class BatchedSource<Row> implements MergeSource {
   word: Buffer = Buffer.alloc(0);
@@ -177,33 +181,41 @@ const _hex = (bytes: Uint8Array): string => `\\\\x${Buffer.from(bytes).toString(
 
 export class PgWarehouse implements WordWarehouse {
   readonly blockBytes = BLOCK_BYTES;
-  private readonly _sql: PgSql;
+  protected readonly _sql: PgSql;
+  private readonly _shelf: DictionaryShelf;
   private _born = "";
   private _lock: postgres.ReservedSql | null = null;
+  private _lockPid = 0;
 
   constructor(
     connection: PgConnectionInput,
-    private readonly _schema: string,
+    protected readonly _schema: string,
   ) {
     const options = {
       max: CONNECTIONS,
       connect_timeout: 10,
       prepare: false,
+      onnotice: () => {},
       connection: { application_name: workerName(_schema) },
     };
     this._sql =
       typeof connection === "string" ? postgres(connection, options) : postgres({ ...connection, ...options });
+    this._shelf = pgShelf(this._sql, _schema);
   }
 
   async acquire(): Promise<boolean> {
     const lock = await this._sql.reserve();
     await lock`BEGIN`;
-    const [row] = await lock<{ got: boolean }[]>`
-      SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got
+    const [row] = await lock<{ got: boolean; pid: number }[]>`
+      SELECT pg_try_advisory_xact_lock(hashtextextended(${lockName(this._schema)}, 0)) AS got, pg_backend_pid() AS pid
     `;
+    await lock.unsafe("SAVEPOINT held");
     this._lock = lock;
+    this._lockPid = row.pid;
     if (row.got) return true;
-    await this.release();
+    this._lock = null;
+    await lock`COMMIT`;
+    lock.release();
     return false;
   }
 
@@ -211,8 +223,17 @@ export class PgWarehouse implements WordWarehouse {
     const lock = this._lock;
     if (!lock) return;
     this._lock = null;
-    await lock`COMMIT`;
-    lock.release();
+    const isHeld = await this.stillLocked(this._sql).catch(() => false);
+    this._lockPid = 0;
+    if (!isHeld) return;
+    const freed = lock`COMMIT`.then(() => lock.release());
+    freed.catch((err) => logger.debug("indexer", `could not free the job lock for ${this._schema}`, err));
+    await Promise.race([freed.catch(() => {}), Bun.sleep(RELEASE_WITHIN_MS)]);
+  }
+
+  protected async stillLocked(sql: PgSql | TransactionSql): Promise<boolean> {
+    const held = await sql`SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND granted AND pid = ${this._lockPid}`;
+    return held.length > 0;
   }
 
   async close(): Promise<void> {
@@ -279,9 +300,13 @@ export class PgWarehouse implements WordWarehouse {
 
   async pagesAfter(id: number, limit: number): Promise<PageText[]> {
     const sql = this._sql;
-    const rows = await sql<PageText[]>`
-      SELECT id, title, snippet, url FROM ${sql(this._schema)}.urls WHERE id > ${id} ORDER BY id LIMIT ${limit}
-    `;
+    const rows = await this._shelf.open(await sql<(PageText & MaybePacked)[]>`
+      (SELECT id, title, snippet, url, NULL::bytea AS packed FROM ${sql(this._schema)}.urls
+        WHERE id > ${id} ORDER BY id LIMIT ${limit})
+      UNION ALL
+      (SELECT id, '', '', '', data FROM ${sql(this._schema)}.pages WHERE id > ${id} ORDER BY id LIMIT ${limit})
+      ORDER BY id LIMIT ${limit}
+    `, true);
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
   }
 

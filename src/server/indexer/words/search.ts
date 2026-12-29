@@ -6,10 +6,13 @@ import type { FoundList, FreshList, WordStore, WordView } from "./types";
 const READ_PER_WORD = 5_000;
 const MOST_WORDS_TYPED = 32;
 const MOST_WORDS_USED = 8;
-const CANDIDATES = 200;
+const FIRST_READ = 100;
+const MOST_READ = 400;
 const DEEPEST_CANDIDATE = 1_000;
+const LAST_RESORT = 4_000;
 const RANKED = 100;
 const MOST_TRIES = 3;
+const ROUNDING = 1e-9;
 const LONGER_FORMS = 3;
 const MIN_PREFIX = 3;
 const MIN_STEM = 4;
@@ -96,13 +99,24 @@ const _bestLonger = (
     .map(([w]) => w);
 };
 
+interface Collected {
+  value: number;
+  held: number;
+  terms: number;
+}
+
 const _collect = (
   terms: Term[],
   found: FoundList[],
   fresh: FreshList[],
-): Map<number, number> => {
-  const totals = new Map<number, number>();
+  docs: ReadonlyMap<string, number>,
+): Map<number, Collected> => {
+  const totals = new Map<number, Collected>();
+  let unsure = 0;
   for (const term of terms) {
+    const listed = term.forms.reduce((sum, form) => sum + (docs.get(form.word) ?? 0), 0);
+    const isWhole = listed <= READ_PER_WORD;
+    if (!isWhole) unsure += term.rarity;
     const best = new Map<number, number>();
     let left = READ_PER_WORD;
     for (const form of term.forms) {
@@ -123,8 +137,17 @@ const _collect = (
       }
       left -= read;
     }
-    for (const [page, value] of best) totals.set(page, (totals.get(page) ?? 0) + value);
+    for (const [page, value] of best) {
+      const total = totals.get(page);
+      const held = isWhole ? term.rarity : 0;
+      if (total) {
+        total.value += value;
+        total.held += held;
+        total.terms++;
+      } else totals.set(page, { value, held, terms: 1 });
+    }
   }
+  for (const total of totals.values()) total.held += unsure;
   return totals;
 };
 
@@ -206,7 +229,7 @@ const _matchIn = async (
   store: WordStore,
   query: string,
   { depth, minHeld }: MatchOptions,
-): Promise<number[] | null> => {
+): Promise<number[]> => {
   const typed = [...new Set(splitWords(query, true))].slice(0, MOST_WORDS_TYPED);
   if (typed.length === 0) return [];
 
@@ -259,12 +282,20 @@ const _matchIn = async (
     ...rarest.filter((t) => t.forms.length === 0).slice(0, MOST_WORDS_USED),
   ];
 
-  const totals = _collect(terms, found, fresh);
-  const best = [...totals]
-    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
+  const totals = _collect(terms, found, fresh, docs);
+  const leastHeld = minHeld * terms.reduce((sum, t) => sum + t.rarity, 0) - ROUNDING;
+  const hopeful = [...totals].filter(([, total]) => total.held >= leastHeld);
+  const byValue = hopeful
+    .sort((a, b) => b[1].value - a[1].value || b[0] - a[0])
     .slice(0, DEEPEST_CANDIDATE)
     .map(([page]) => page);
-  if (best.length === 0) return [];
+  const holdingMost = (): number[] =>
+    hopeful
+      .slice(DEEPEST_CANDIDATE)
+      .sort((a, b) => b[1].terms - a[1].terms || b[1].value - a[1].value || b[0] - a[0])
+      .slice(0, LAST_RESORT)
+      .map(([page]) => page);
+  if (byValue.length === 0) return [];
 
   const ctx: RankContext = {
     terms,
@@ -273,19 +304,28 @@ const _matchIn = async (
     typicalLength: view.typicalLength,
     rarityOfTitleWord: _titleRarity(view, docs, pages),
   };
-  const place = new Map(best.map((page, i) => [page, i]));
-  const rank = async (candidates: number[]): Promise<Ranked[]> =>
-    (await store.pages(candidates))
-      .map((page) => _rankPage(page, ctx))
-      .filter((r) => r.held >= minHeld)
-      .sort((a, b) => place.get(a.id)! - place.get(b.id)!);
-  const atOnce = Math.max(CANDIDATES, depth);
   const enough = Math.max(RANKED, depth);
-  const ranked: Ranked[] = [];
-  for (let at = 0; at < best.length && ranked.length < enough; at += atOnce) {
-    ranked.push(...(await rank(best.slice(at, at + atOnce))));
+  const rankFrom = async (best: number[]): Promise<{ ranked: Ranked[]; place: Map<number, number> }> => {
+    const place = new Map(best.map((page, i) => [page, i]));
+    const ranked: Ranked[] = [];
+    let size = Math.max(FIRST_READ, depth);
+    for (let at = 0; at < best.length && ranked.length < enough; ) {
+      const read = await store.pages(best.slice(at, at + size));
+      ranked.push(
+        ...read
+          .map((page) => _rankPage(page, ctx))
+          .filter((r) => r.held >= minHeld)
+          .sort((a, b) => place.get(a.id)! - place.get(b.id)!),
+      );
+      at += size;
+      size = Math.max(size, Math.min(MOST_READ, size * 2));
+    }
+    return { ranked, place };
+  };
+  let { ranked, place } = await rankFrom(byValue);
+  if (ranked.length === 0 && hopeful.length > byValue.length) {
+    ({ ranked, place } = await rankFrom(holdingMost()));
   }
-  if (ranked.length === 0 && totals.size > best.length) return null;
   const head = ranked
     .slice(0, RANKED)
     .sort((a, b) => b.tier - a.tier || b.score - a.score || place.get(a.id)! - place.get(b.id)!);

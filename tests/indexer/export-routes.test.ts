@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, readdirSync, rmSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "fs";
 import { useIndexerDir } from "../helpers/indexer-env";
 
 useIndexerDir("degoog-indexer-tests-");
@@ -13,6 +13,7 @@ import {
   closeExportSession,
   getExportSession,
 } from "../../src/server/indexer/transfer/sessions";
+import { prepareExport } from "../../src/server/indexer/transfer/prepare";
 import { indexerDbForType, indexerTmpDir } from "../../src/server/utils/paths";
 
 const TYPE = "web";
@@ -41,7 +42,7 @@ const _tmpFiles = (): string[] => {
 beforeAll(async () => {
   process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD = "true";
   delete process.env.DEGOOG_PUBLIC_INSTANCE;
-  await setInstanceSettings({ degoogIndexerEnabled: "true" });
+  await setInstanceSettings({ degoogIndexerEnabled: "true", degoogIndexerCompressed: "false" });
   await clearAll();
   await recordResults("export me", TYPE, [
     { title: "T", url: "https://example.com/export", snippet: "s", source: "E" },
@@ -121,5 +122,48 @@ describe("indexer export routes", () => {
     const other = await call("GET", `/api/indexer/export?type=${TYPE}`, "tok-other");
     expect(other.status).toBe(200);
     await other.arrayBuffer();
+  });
+
+  test("a slow export answers that it is being prepared until the file is there", async () => {
+    let finish = (): void => {};
+    const path = `${indexerTmpDir()}/slow-export.db`;
+    const { id, done } = prepareExport(TYPE, async () => {
+      await new Promise<void>((resolve) => (finish = resolve));
+      await Bun.write(path, "12345");
+      return { path, cleanup: true, type: TYPE, hold: "", size: 5 };
+    });
+    const status = async (): Promise<unknown> =>
+      (await call("GET", `/api/indexer/export/status?session=${id}`, "tok-slow")).json();
+
+    expect(await status()).toEqual({ isReady: false });
+    expect((await call("POST", "/api/indexer/export/start", "tok-slow", { type: TYPE })).status).toBe(409);
+    finish();
+    await done;
+    expect(await status()).toEqual({ isReady: true, size: 5 });
+    const chunk = await call("GET", `/api/indexer/export/chunk?session=${id}&start=0&end=5`, "tok-slow");
+    expect(await chunk.text()).toBe("12345");
+    await call("POST", "/api/indexer/export/end", "tok-slow", { session: id });
+    expect(existsSync(path)).toBe(false);
+  });
+
+  test("closing the page while an export is being prepared throws the file away", async () => {
+    const path = `${indexerTmpDir()}/dropped-export.db`;
+    const { id, done } = prepareExport(TYPE, async () => {
+      await Bun.sleep(20);
+      await Bun.write(path, "12345");
+      return { path, cleanup: true, type: TYPE, hold: "", size: 5 };
+    });
+    await call("POST", "/api/indexer/export/end", "tok-drop", { session: id });
+    await done;
+    expect(existsSync(path)).toBe(false);
+    expect(getExportSession(id)).toBeUndefined();
+  });
+
+  test("an export that breaks halfway says so once", async () => {
+    const { id, done } = prepareExport(TYPE, () => Promise.reject(new Error("no space")));
+    await done;
+    const url = `/api/indexer/export/status?session=${id}`;
+    expect((await call("GET", url, "tok-broke")).status).toBe(500);
+    expect((await call("GET", url, "tok-broke")).status).toBe(404);
   });
 });

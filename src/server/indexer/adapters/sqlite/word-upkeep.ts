@@ -11,7 +11,7 @@ const SIZE_CHECK_MS = 60 * 60_000;
 
 export function markForBuild(db: Database, everyPageListed = false): void {
   db.query(
-    `UPDATE word_state SET build_asked = build_asked + 1, ready = ready AND ? WHERE id = 1`,
+    `UPDATE word_state SET build_asked = build_asked + 1, ready = ready AND (? OR EXISTS (SELECT 1 FROM pages)) WHERE id = 1`,
   ).run(everyPageListed ? 1 : 0);
 }
 
@@ -21,18 +21,19 @@ function _dropLostLists(db: Database, file: string): void {
   logger.warn("indexer", `word lists for ${file} are missing, building them again`);
   db.exec("DELETE FROM word_segments");
   markForBuild(db);
+  db.exec("UPDATE word_state SET ready = 0 WHERE id = 1");
 }
 
 export function prepareWords(db: Database, file: string): void {
   for (const ddl of WORD_TABLES_DDL) db.exec(ddl);
   db.query(
     `INSERT OR IGNORE INTO word_state (id, ready, typical_length)
-     SELECT 1, NOT EXISTS (SELECT 1 FROM urls), ?`,
+     SELECT 1, NOT EXISTS (SELECT 1 FROM urls) AND NOT EXISTS (SELECT 1 FROM pages), ?`,
   ).run(TYPICAL_LENGTH);
   _dropLostLists(db, file);
   const { unlisted } = db
     .query(
-      `SELECT COALESCE((SELECT MAX(id) FROM urls), 0) > MAX(
+      `SELECT MAX(COALESCE((SELECT MAX(id) FROM urls), 0), COALESCE((SELECT MAX(id) FROM pages), 0)) > MAX(
          COALESCE((SELECT MAX(max_page) FROM word_segments), 0),
          COALESCE((SELECT MAX(page) FROM word_fresh WHERE word = ''), 0)
        ) AS unlisted`,
@@ -64,7 +65,7 @@ export const wordsNeedWork = (
     .query(
       `SELECT (SELECT COALESCE(SUM(pages), 0) FROM word_segments WHERE retired_at IS NULL) AS listed,
          (SELECT COUNT(*) FROM word_fresh WHERE word = '') AS fresh,
-         (SELECT COUNT(*) FROM urls) AS saved`,
+         (SELECT COUNT(*) FROM urls) + (SELECT COUNT(*) FROM pages) AS saved`,
     )
     .get() as { listed: number; fresh: number; saved: number };
   if (!isOutOfStep(counts)) return false;

@@ -1,18 +1,23 @@
-import { OWN_ROW_BYTES, readBlock } from "../../words/codec";
+import { eachEntry, eachPageIn, OWN_ROW_BYTES, readBlock } from "../../words/codec";
 import type { PageText } from "../../words/page-words";
+import { fitsPiece, isQuick, FEWEST_CHARS_CUT, type Piece } from "../../words/pieces";
 import type {
   FoundList,
   FreshList,
   LongerWord,
+  PickSpot,
   WordLookup,
   WordStore,
   WordView,
 } from "../../words/types";
 import type { PgSql } from "./statements";
+import type { MaybePacked } from "../../pages/shelf";
+import { pgShelf } from "./page-schema";
 import { blockTable, ownTable } from "./word-schema";
 
 const LONGER_PER_SEGMENT = 3;
 const MOST_BLOCKS = 64;
+const ROWS_PER_READ = 1_000;
 
 interface LookupRow {
   kind: "own" | "block" | "longer" | "longer-block";
@@ -28,6 +33,7 @@ export class PgWordStore implements WordStore {
   constructor(
     private readonly _sql: PgSql,
     private readonly _schema: string,
+    private readonly _shelf = pgShelf(_sql, _schema),
   ) {}
 
   async view(): Promise<WordView | null> {
@@ -176,9 +182,68 @@ export class PgWordStore implements WordStore {
   }
 
   async pages(ids: number[]): Promise<PageText[]> {
-    const rows = await this._sql<PageText[]>`
-      SELECT id, title, snippet, url FROM ${this._sql(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])
-    `;
+    const sql = this._sql;
+    const rows = await this._shelf.open(await sql<(PageText & MaybePacked)[]>`
+      SELECT id, title, snippet, url, NULL::bytea AS packed FROM ${sql(this._schema)}.urls WHERE id = ANY(${ids}::bigint[])
+      UNION ALL
+      SELECT id, '', '', '', data FROM ${sql(this._schema)}.pages WHERE id = ANY(${ids}::bigint[])
+    `);
     return rows.map((r) => ({ ...r, id: Number(r.id) }));
+  }
+
+  private _fits({ kind, text }: Piece) {
+    const sql = this._sql;
+    if (kind === "whole") return sql`word = ${text} COLLATE "C"`;
+    if (kind === "start") return sql`word >= ${text} COLLATE "C" AND word < (${text} || chr(1114111)) COLLATE "C"`;
+    const found =
+      kind === "end" ? sql`right(word, ${[...text].length}::int) = ${text}` : sql`strpos(word, ${text}) > 0`;
+    return sql`(${found} OR length(word) >= ${FEWEST_CHARS_CUT}::int)`;
+  }
+
+  private _blocks(id: number, piece: Piece, { lane, lanes }: PickSpot) {
+    const sql = this._sql;
+    const block = sql`${sql(this._schema)}.${sql(blockTable(id))}`;
+    if (!isQuick(piece)) {
+      return sql<{ data: Uint8Array }[]>`
+        SELECT data FROM ${block} WHERE abs(hashtext(first)::bigint) % ${lanes}::int = ${lane}::int
+      `;
+    }
+    const end = piece.kind === "whole" ? piece.text : piece.text + String.fromCodePoint(0x10ffff);
+    return sql<{ data: Uint8Array }[]>`
+      SELECT data FROM ${block}
+      WHERE first >= COALESCE(
+          (SELECT first FROM ${block} WHERE first <= ${piece.text} COLLATE "C" ORDER BY first DESC LIMIT 1),
+          ${piece.text}
+        ) COLLATE "C"
+        AND first <= ${end} COLLATE "C"
+    `;
+  }
+
+  async holders(piece: Piece, spot: PickSpot, visit: (page: number) => void): Promise<boolean> {
+    const sql = this._sql;
+    const fits = fitsPiece(piece);
+    for (const id of spot.segments) {
+      if (spot.lane === 0) {
+        const own = sql<{ word: string; docs: string; list: Uint8Array }[]>`
+          SELECT word, docs, list FROM ${sql(this._schema)}.${sql(ownTable(id))} WHERE ${this._fits(piece)}
+        `;
+        for await (const rows of own.cursor(ROWS_PER_READ)) {
+          for (const { word, docs, list } of rows) {
+            if (fits(word) && eachEntry(list, Infinity, visit) < Number(docs)) return false;
+          }
+        }
+      }
+      for await (const rows of this._blocks(id, piece, spot).cursor(ROWS_PER_READ)) {
+        for (const { data } of rows) if (!eachPageIn(data, fits, visit)) return false;
+      }
+    }
+    if (spot.lane > 0) return true;
+    const fresh = sql<{ word: string; page: string }[]>`
+      SELECT word, page FROM ${sql(this._schema)}.word_fresh WHERE ${this._fits(piece)}
+    `;
+    for await (const rows of fresh.cursor(ROWS_PER_READ)) {
+      for (const { word, page } of rows) if (fits(word)) visit(Number(page));
+    }
+    return true;
   }
 }

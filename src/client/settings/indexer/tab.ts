@@ -5,6 +5,7 @@ import { openImportModal } from "./modals/import-modal";
 import { openManageModal } from "./modals/manage-modal";
 import { renderShell } from "./shell/shell";
 import { initSectionAccordions } from "../server/accordions";
+import { renderCompression, wireCompression } from "./compression";
 import { fetchStats, renderStats } from "./stats";
 import { wireToggles } from "./toggles";
 
@@ -19,6 +20,7 @@ export const initIndexerTab = async (container: HTMLElement): Promise<void> => {
     if (stats) {
       _lastStats = stats;
       renderStats(stats);
+      renderCompression(stats);
     }
   };
 
@@ -31,6 +33,8 @@ export const initIndexerTab = async (container: HTMLElement): Promise<void> => {
     applyVisibility(masterEl.checked);
     if (masterEl.checked) void refreshStats();
   });
+
+  wireCompression(() => _lastStats, refreshStats);
 
   document
     .getElementById("indexer-manage-btn")

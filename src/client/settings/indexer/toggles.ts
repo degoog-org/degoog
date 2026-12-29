@@ -46,6 +46,7 @@ export const wireToggles = async (
   const maxHitsEl = document.getElementById("indexer-max-hits") as HTMLInputElement | null;
   const maxAgeDaysEl = document.getElementById("indexer-max-age-days") as HTMLInputElement | null;
   const queryLimitEl = document.getElementById("indexer-query-limit") as HTMLInputElement | null;
+  const searchWorkersEl = document.getElementById("indexer-search-workers") as HTMLInputElement | null;
   const rankingWindowEl = document.getElementById("indexer-ranking-window") as HTMLInputElement | null;
   const domainAllowEl = document.getElementById("indexer-domain-allowlist") as HTMLTextAreaElement | null;
   const domainBlockEl = document.getElementById("indexer-domain-blocklist") as HTMLTextAreaElement | null;
@@ -82,6 +83,7 @@ export const wireToggles = async (
       maxHitsEl,
       maxAgeDaysEl,
       queryLimitEl,
+      searchWorkersEl,
       rankingWindowEl,
       domainAllowEl,
       domainBlockEl,
@@ -99,6 +101,7 @@ export const wireToggles = async (
   if (maxHitsEl) maxHitsEl.value = str("degoogIndexerMaxHits", "0");
   if (maxAgeDaysEl) maxAgeDaysEl.value = str("degoogIndexerMaxAgeDays", "0");
   if (queryLimitEl) queryLimitEl.value = str("degoogIndexerQueryLimit", "100");
+  if (searchWorkersEl) searchWorkersEl.value = str("degoogIndexerSearchWorkers", "4");
   if (rankingWindowEl) rankingWindowEl.value = str("degoogIndexerRankingWindow", "20");
   if (faviconMaxAgeEl) faviconMaxAgeEl.value = str("degoogFaviconStoreMaxAgeDays", "30");
   const oversized = oversizedMap(settings);
@@ -129,6 +132,7 @@ export const wireToggles = async (
     [maxHitsEl, "degoogIndexerMaxHits", "0"],
     [maxAgeDaysEl, "degoogIndexerMaxAgeDays", "0"],
     [queryLimitEl, "degoogIndexerQueryLimit", "100"],
+    [searchWorkersEl, "degoogIndexerSearchWorkers", "4"],
     [rankingWindowEl, "degoogIndexerRankingWindow", "20"],
     [faviconMaxAgeEl, "degoogFaviconStoreMaxAgeDays", "30"],
   ];

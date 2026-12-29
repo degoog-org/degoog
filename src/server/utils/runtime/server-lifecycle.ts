@@ -16,6 +16,10 @@ export const registerServerHandle = (server: Server<unknown>): void => {
   _serverHandle = server;
 };
 
+export const letItTakeItsTime = (request: Request): void => {
+  _serverHandle?.timeout(request, 0);
+};
+
 export const isDockerRuntime = (): boolean =>
   envTruthy("DEGOOG_DOCKER") || existsSync("/.dockerenv");
 

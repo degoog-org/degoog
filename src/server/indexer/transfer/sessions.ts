@@ -17,7 +17,7 @@ interface ExportSession {
   expires: number;
 }
 
-interface NewExport {
+export interface NewExport {
   path: string;
   size: number;
   cleanup: boolean;
@@ -81,9 +81,8 @@ const sweep = (): void => {
   }
 };
 
-export const openExportSession = (spec: NewExport): string => {
+export const openExportSession = (spec: NewExport, id = newId()): string => {
   sweep();
-  const id = newId();
   _exports.set(id, { ...spec, expires: Date.now() + SESSION_TTL_MS });
   return id;
 };

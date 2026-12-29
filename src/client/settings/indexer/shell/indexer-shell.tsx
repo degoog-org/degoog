@@ -62,6 +62,7 @@ export const IndexerShell = (): JSX.Element => (
       </SettingGroup>
       <SettingGroup>
         <IndexerNumRow name="query-limit" min={1} max={500} />
+        <IndexerNumRow name="search-workers" min={1} max={64} />
         <SettingSwitchRow id="indexer-fuzzy-enabled" label={tr("fuzzy-enabled")} desc={tr("fuzzy-enabled-desc")} />
         <IndexerNumRow name="ranking-window" min={2} max={10000} unit={tr("ranking-window-unit")} />
       </SettingGroup>

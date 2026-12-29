@@ -1,4 +1,6 @@
 import type postgres from "postgres";
+import { dropOldestPages, dropUnusedPages } from "./drop-pages";
+import { holdPagesStill } from "./page-schema";
 import type { IndexerConfig } from "../../types/config";
 
 const BATCH_SIZE = 1000;
@@ -18,14 +20,14 @@ export const runPgPrune = async (
 
   const countUrls = async (): Promise<number> => {
     const [row] = await sql<{ c: string }[]>`
-      SELECT COUNT(*)::bigint AS c
-      FROM ${sql(schema)}.urls
+      SELECT (SELECT COUNT(*) FROM ${sql(schema)}.urls) + (SELECT COUNT(*) FROM ${sql(schema)}.pages) AS c
     `;
     return Number(row?.c ?? 0);
   };
 
   const deleteOldHitsBatch = async (cutoff: number): Promise<number> => {
     return await sql.begin(async (tx) => {
+      await holdPagesStill(tx, schema);
       const deletedHits = await tx<{ url_id: number }[]>`
         DELETE FROM ${tx(schema)}.query_hits
         WHERE id IN (
@@ -41,15 +43,7 @@ export const runPgPrune = async (
       const urlIds = [...new Set(deletedHits.map((row) => row.url_id))];
 
       if (urlIds.length > 0) {
-        await tx`
-          DELETE FROM ${tx(schema)}.urls u
-          WHERE u.id = ANY(${urlIds})
-            AND NOT EXISTS (
-              SELECT 1
-              FROM ${tx(schema)}.query_hits h
-              WHERE h.url_id = u.id
-            )
-        `;
+        await dropUnusedPages(tx, schema, urlIds);
       }
 
       return deletedHits.length;
@@ -58,6 +52,7 @@ export const runPgPrune = async (
 
   const deleteOldHitsBatchByCount = async (limit: number): Promise<number> => {
     return await sql.begin(async (tx) => {
+      await holdPagesStill(tx, schema);
       const deletedHits = await tx<{ url_id: number }[]>`
         DELETE FROM ${tx(schema)}.query_hits
         WHERE id IN (
@@ -72,43 +67,18 @@ export const runPgPrune = async (
       const urlIds = [...new Set(deletedHits.map((row) => row.url_id))];
 
       if (urlIds.length > 0) {
-        await tx`
-          DELETE FROM ${tx(schema)}.urls u
-          WHERE u.id = ANY(${urlIds})
-            AND NOT EXISTS (
-              SELECT 1
-              FROM ${tx(schema)}.query_hits h
-              WHERE h.url_id = u.id
-            )
-        `;
+        await dropUnusedPages(tx, schema, urlIds);
       }
 
       return deletedHits.length;
     });
   };
 
-  const deleteOldUrlsBatch = async (limit: number): Promise<number> => {
-    const [row] = await sql.begin(async (tx) => {
-      const rows = await tx<{ urls_deleted: number }[]>`
-        WITH doomed AS (
-          SELECT id
-          FROM ${tx(schema)}.urls
-          ORDER BY last_seen ASC, id ASC
-          LIMIT ${limit}
-        ),
-        deleted_urls AS (
-          DELETE FROM ${tx(schema)}.urls u
-          USING doomed d
-          WHERE u.id = d.id
-          RETURNING u.id
-        )
-        SELECT (SELECT COUNT(*) FROM deleted_urls)::int AS urls_deleted
-      `;
-      return rows;
-    });
-
-    return Number(row?.urls_deleted ?? 0);
-  };
+  const deleteOldUrlsBatch = async (limit: number): Promise<number> =>
+    sql.begin(async (tx) => {
+      await holdPagesStill(tx, schema);
+      return dropOldestPages(tx, schema, limit);
+    }) as Promise<number>;
 
   if (cfg.maxAgeDays > 0) {
     const cutoff = Date.now() - cfg.maxAgeDays * 86_400_000;

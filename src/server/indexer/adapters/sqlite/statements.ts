@@ -84,14 +84,31 @@ export const IMPORT_HIT = `
   ON CONFLICT(query_norm, engine_type, url_id) DO NOTHING
 `;
 
+const PAGE_FIELDS = `
+  COALESCE(u.url, '') AS url, COALESCE(u.source_engine, '') AS source_engine, COALESCE(u.title, '') AS title,
+  COALESCE(u.snippet, '') AS snippet, u.thumbnail, u.image_url, u.is_gif, u.duration, u.extras_json,
+  p.data AS packed`;
+
+const BOTH_PLACES = `
+  LEFT JOIN urls u ON u.id = h.url_id
+  LEFT JOIN pages p ON p.id = h.url_id`;
+
+const IS_SAVED = "COALESCE(u.id, p.id) IS NOT NULL";
+
 export const EXACT_SQL = `
-  SELECT u.url, u.source_engine, u.title, u.snippet, u.thumbnail,
-         u.image_url, u.is_gif, u.duration, u.extras_json
-  FROM query_hits h
-  JOIN urls u ON u.id = h.url_id
-  WHERE h.query_norm = ? AND h.engine_type = ?
+  SELECT ${PAGE_FIELDS}
+  FROM query_hits h ${BOTH_PLACES}
+  WHERE h.query_norm = ? AND h.engine_type = ? AND ${IS_SAVED}
   ORDER BY (h.pos_sum * 1.0 / h.hit_count) ASC, h.hit_count DESC, h.best_position ASC
   LIMIT ? OFFSET ?
+`;
+
+export const EXPORT_PAGES_SQL = `
+  SELECT h.query_norm, h.engine_type, COALESCE(u.url_norm, '') AS url_norm, ${PAGE_FIELDS},
+         h.first_seen, h.last_seen, NULL AS source_instance,
+         h.best_position, h.pos_sum, h.hit_count, h.sources_json, h.filters_json, h.meta_json
+  FROM query_hits h ${BOTH_PLACES}
+  WHERE ${IS_SAVED}
 `;
 
 export const FUZZY_SQL = `
@@ -136,25 +153,37 @@ export const substringSql = (needleCount: number): string => `
   LIMIT ? OFFSET ?
 `;
 
-const LIST_SELECT = `
-  SELECT h.id, h.query_norm, h.engine_type, u.url, u.title, u.snippet, h.last_seen,
-         (h.pos_sum * 1.0 / h.hit_count) AS score
-  FROM query_hits h
-  JOIN urls u ON u.id = h.url_id
+const listSql = (where: string): string => `
+  WITH chosen AS (
+    SELECT h.id, h.query_norm, h.engine_type, h.url_id, h.last_seen, (h.pos_sum * 1.0 / h.hit_count) AS score
+    FROM query_hits h ${where}
+    ORDER BY h.query_norm ASC, score ASC
+    LIMIT $limit OFFSET $offset
+  )
+  SELECT h.id, h.query_norm, h.engine_type, COALESCE(u.url, '') AS url, COALESCE(u.title, '') AS title,
+         COALESCE(u.snippet, '') AS snippet, h.last_seen, h.score, p.data AS packed
+  FROM chosen h ${BOTH_PLACES}
+  ORDER BY h.query_norm ASC, h.score ASC
 `;
 
-const LIST_ORDER_BY = "ORDER BY h.query_norm ASC, score ASC";
-
-const SEARCH_WHERE = `
-  WHERE h.query_norm LIKE $term ESCAPE '\\'
-     OR u.url LIKE $term ESCAPE '\\'
-     OR u.title LIKE $term ESCAPE '\\'
+const _matchingHits = (hasQueries: boolean): string => `
+  SELECT id FROM query_hits
+  WHERE ${hasQueries ? "query_norm IN (SELECT value FROM json_each($asked))" : "query_norm LIKE $asked ESCAPE '\\'"}
+  UNION
+  SELECT id FROM query_hits WHERE url_id IN (SELECT value FROM json_each($ids))
 `;
 
-export const LIST_SEARCH_SQL = `${LIST_SELECT} ${SEARCH_WHERE} ${LIST_ORDER_BY} LIMIT $limit OFFSET $offset`;
+export const listSearchSql = (hasQueries: boolean): string => listSql(`WHERE h.id IN (${_matchingHits(hasQueries)})`);
 
-export const LIST_ALL_SQL = `${LIST_SELECT} ${LIST_ORDER_BY} LIMIT $limit OFFSET $offset`;
+export const LIST_ALL_SQL = listSql("");
 
-export const COUNT_SEARCH_SQL = `SELECT COUNT(*) AS c FROM query_hits h JOIN urls u ON u.id = h.url_id ${SEARCH_WHERE}`;
+export const countSearchSql = (hasQueries: boolean): string => `SELECT COUNT(*) AS c FROM (${_matchingHits(hasQueries)})`;
 
-export const COUNT_ALL_SQL = "SELECT COUNT(*) AS c FROM query_hits h JOIN urls u ON u.id = h.url_id";
+export const COUNT_ALL_SQL = "SELECT COUNT(*) AS c FROM query_hits";
+
+export const TYPE_COUNTS_SQL = `
+  SELECT (SELECT COUNT(*) FROM query_hits) AS hits,
+         (SELECT COUNT(*) FROM urls) AS plain,
+         (SELECT COUNT(DISTINCT query_norm) FROM query_hits) AS queries,
+         (SELECT COUNT(*) FROM pages) AS packed
+`;
