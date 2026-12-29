@@ -171,18 +171,36 @@ export function removeSettings(id: string): Promise<void> {
   });
 }
 
+interface JoinOptions {
+  keepDisabled: boolean;
+}
+
+const _isBlank = (value: SettingValue): boolean =>
+  Array.isArray(value) ? value.length === 0 : value === "";
+
+export const joinSettings = (
+  moved: Record<string, SettingValue>,
+  current: Record<string, SettingValue> = {},
+  { keepDisabled }: JoinOptions,
+): Record<string, SettingValue> => {
+  const { disabled, ...values } = moved;
+  const filled = Object.entries(current).filter(
+    ([key, value]) => !(key in values) || !_isBlank(value),
+  );
+  const joined = { ...values, ...Object.fromEntries(filled) };
+  return keepDisabled && asBoolean(disabled) ? { ...joined, disabled } : joined;
+};
+
 export function moveSettings(
   from: string,
   to: string,
-  { keepDisabled }: { keepDisabled: boolean },
+  options: JoinOptions,
 ): Promise<boolean> {
   return writeLock(async () => {
     const key = to.toLowerCase();
     const { [from]: moved, ...store } = await load();
     if (!moved || from === key) return false;
-    const { disabled, ...values } = moved;
-    store[key] = { ...values, ...store[key] };
-    if (keepDisabled && asBoolean(disabled)) store[key].disabled = disabled;
+    store[key] = joinSettings(moved, store[key], options);
     await persist(store);
     cache = store;
     await publishInvalidate(INVALIDATE_SCOPE.PLUGIN_SETTINGS, key);

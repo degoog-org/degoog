@@ -11,7 +11,9 @@ import {
   asString,
   getSettings,
   isDisabled,
+  joinSettings,
   moveSettings,
+  type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
@@ -21,7 +23,7 @@ import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
 import type { EngineConfig } from "../../types/search";
-import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
+import { makeExtID, folderFromExtID, isSameExtID } from "../../utils/extension-support/extension-id";
 import { buildExtensionMeta, metaTranslator, translateSchema } from "../extension-meta";
 import { logger } from "../../utils/logger";
 import {
@@ -80,6 +82,23 @@ async function _joinManifest(entry: CommandEntry, id: string): Promise<void> {
     logger.warn("commands", `could not move the settings of ${entry.id} to ${id}`, err);
   }
 }
+
+export const joinCommandRows = async (
+  rows: Record<string, Record<string, SettingValue>>,
+): Promise<Record<string, Record<string, SettingValue>>> => {
+  const { getSlotPluginById } = await import("../slots/registry");
+  const out = { ...rows };
+  for (const entry of registry.items()) {
+    const from = _ownId(entry);
+    const to = entry.id.toLowerCase();
+    if (from === to || !out[from]) continue;
+    out[to] = joinSettings(out[from], out[to], {
+      keepDisabled: !getSlotPluginById(entry.id),
+    });
+    delete out[from];
+  }
+  return out;
+};
 
 async function _reapplyMoved(): Promise<void> {
   if (movedIds.size === 0) return;
@@ -180,7 +199,7 @@ export const getCommandSettingsId = (folder: string): string =>
   registry.items().find((c) => c.folder === folder)?.id ?? makeExtID(folder, "command");
 
 export function getCommandInstanceById(id: string): BangCommand | undefined {
-  return registry.items().find((c) => c.id === id)?.instance;
+  return registry.items().find((c) => isSameExtID(c.id, id))?.instance;
 }
 
 const _describes = async (instance: BangCommand): Promise<boolean> => {

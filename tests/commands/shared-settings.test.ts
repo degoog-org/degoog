@@ -6,6 +6,7 @@ import {
   getCommandInstanceById,
   initPlugins,
 } from "../../src/server/extensions/commands/registry";
+import { safeToLog } from "../../src/server/extensions/known-secrets";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { findOptionsProvider, getExtensionMetaGroups } from "../../src/server/extensions/resolve";
 import { getSlotPluginById, initSlotPlugins } from "../../src/server/extensions/slots/registry";
@@ -13,6 +14,10 @@ import {
   clearPluginSettingsCache,
   getSettings,
 } from "../../src/server/utils/settings/plugin-settings";
+import {
+  readExtensionsBackup,
+  restoreExtensions,
+} from "../../src/server/utils/settings/settings-backup-extensions";
 
 const ENV = ["DEGOOG_DATA_DIR", "DEGOOG_PLUGINS_DIR", "DEGOOG_PLUGIN_SETTINGS_FILE"] as const;
 const saved = Object.fromEntries(ENV.map((key) => [key, process.env[key]]));
@@ -138,6 +143,48 @@ describe("a command whose plugin has a manifest", () => {
 
     expect(await rows()).toEqual(["probe-command"]);
     expect(stored()).toEqual(settings);
+  });
+
+  test("a field left blank on the shared row doesn't wipe the one saved for the command", async () => {
+    await boot([MANIFEST, SLOT, COMMAND], {
+      shared: { url: "", token: "", size: "big" },
+      "probe-command": { url: "https://saved.example", token: "abc" },
+    });
+
+    expect(stored()).toEqual({ shared: { url: "https://saved.example", token: "abc", size: "big" } });
+  });
+
+  test("keeps its own settings when the manifest id is a reserved one", async () => {
+    const settings = { "probe-command": { token: "abc" } };
+    await boot([MANIFEST.replace("Shared", "__proto__"), COMMAND], settings);
+
+    expect(stored()).toEqual(settings);
+    expect(seen(getCommandInstanceById("probe-command"))).toMatchObject({ token: "abc" });
+  });
+
+  test("a backup made before the move still restores the command's settings", async () => {
+    await boot([MANIFEST, SLOT, COMMAND], { shared: { token: "now", size: "now" } });
+    await restoreExtensions(
+      readExtensionsBackup({
+        settings: { shared: { size: "big" }, "probe-command": { token: "abc", disabled: "true" } },
+      }),
+    );
+
+    expect(stored()).toEqual({ shared: { token: "abc", size: "big" } });
+  });
+
+  test("a secret only the manifest declares stays out of the logs", async () => {
+    const manifest = MANIFEST.replace("settingsSchema: [", 'settingsSchema: [{ key: "pass", secret: true },');
+    await boot([manifest, COMMAND], { shared: { pass: "a-saved-pass-1234" } });
+
+    expect(String(await safeToLog(new TypeError("failed for a-saved-pass-1234")))).not.toContain("a-saved-pass");
+  });
+
+  test("isn't called safe for the visitor's address unless both hooks say so", async () => {
+    await boot([MANIFEST, SLOT.replace("{", "{ isClientExposed: false,"), COMMAND], {});
+    const [row] = (await getExtensionMetaGroups()).slots.filter((slot) => slot.id === "Shared");
+
+    expect(row.isClientExposed).toBeUndefined();
   });
 
   test("changes nothing for plugins without one", async () => {

@@ -1,3 +1,4 @@
+import { isSameExtID } from "../utils/extension-support/extension-id";
 import { getCoreTranslator } from "../render/theme-assets";
 import { getEngineByManifestId, getEngineMap } from "./engines/catalog";
 import { getEngineExtensionMeta } from "./engines/extension-meta";
@@ -66,13 +67,16 @@ type OptionsHost = {
   pluginManifest?: { getFieldOptions?: GetFieldOptions };
 };
 
+const _exposure = (command?: boolean, slot?: boolean): boolean | undefined =>
+  command || slot || (command === slot ? slot : undefined);
+
 const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): ExtensionMeta => {
   const command = commands.find(({ id }) => id === slot.id);
   if (!command) return slot;
   return {
     ...slot,
     settings: { ...command.settings, ...slot.settings },
-    isClientExposed: command.isClientExposed || slot.isClientExposed,
+    isClientExposed: _exposure(command.isClientExposed, slot.isClientExposed),
     needsAppRestart: command.needsAppRestart || slot.needsAppRestart,
     defaultFeedUrls: command.defaultFeedUrls,
   };
@@ -130,7 +134,7 @@ export const findExtensionMeta = async (
   (await getAllExtensionMeta()).find((e) => e.id === id) ?? null;
 
 const findSlotBySettingsId = (id: string): SlotPlugin | null => {
-  const slotId = getSlotPlugins().find((s) => (s.settingsId ?? s.id) === id)?.id;
+  const slotId = getSlotPlugins().find((s) => isSameExtID(s.settingsId ?? s.id, id))?.id;
   return slotId ? getSlotPluginById(slotId) : null;
 };
 

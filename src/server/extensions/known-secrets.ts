@@ -1,4 +1,5 @@
 import type { SettingField } from "../../shared/settings/setting-field";
+import type { PluginManifest } from "../types/extension";
 import { logger } from "../utils/logger";
 import { savedProxyUrls } from "../utils/net/outgoing";
 import { proxyPassword, withoutSecrets } from "../utils/net/proxy-url";
@@ -15,11 +16,17 @@ const _listed = (schema: SettingField[] | undefined): SettingField[] => {
   throw new TypeError("settingsSchema is not a list");
 };
 
+const _manifestSchema = (target: object | null): SettingField[] | undefined =>
+  (target as { pluginManifest?: PluginManifest } | null)?.pluginManifest?.settingsSchema;
+
 const _schemaOf = (id: string): SettingField[] => {
   const { engine, ...others } = resolveExtension(id);
   return [
     ...(engine ? engineFullSchema(engine) : []),
-    ...Object.values(others).flatMap((target) => _listed(target?.settingsSchema)),
+    ...Object.values(others).flatMap((target) => [
+      ..._listed(target?.settingsSchema),
+      ..._listed(_manifestSchema(target)),
+    ]),
   ];
 };
 

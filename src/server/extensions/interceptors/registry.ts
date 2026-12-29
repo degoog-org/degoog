@@ -12,6 +12,7 @@ import {
   isDisabled,
   asString,
 } from "../../utils/settings/plugin-settings";
+import { isSameExtID } from "../../utils/extension-support/extension-id";
 import { createRegistry } from "../registry-factory";
 import { buildExtensionMeta } from "../extension-meta";
 import { isPluginManifest } from "../plugin-manifest";
@@ -72,7 +73,7 @@ export const getInterceptors = (): QueryInterceptor[] =>
   registry.items().sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
 
 export const getInterceptorBySettingsId = (id: string): QueryInterceptor | null =>
-  registry.items().find((i) => i.settingsId === id) ?? null;
+  registry.items().find((i) => isSameExtID(i.settingsId, id)) ?? null;
 
 export const getInterceptorMeta = async (): Promise<ExtensionMeta[]> => {
   const out: ExtensionMeta[] = [];
