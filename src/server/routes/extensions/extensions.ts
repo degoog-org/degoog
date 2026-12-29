@@ -194,7 +194,7 @@ router.get(
   apiDoc({ access: "public", query: EXTENSIONS_QUERY, response: "json" }),
   async (c) => {
     const [groups, installedItems] = await Promise.all([
-      getExtensionMetaGroups(getLocale(c)),
+      getLocale(c).then(getExtensionMetaGroups),
       getInstalledItems(),
     ]);
     const {

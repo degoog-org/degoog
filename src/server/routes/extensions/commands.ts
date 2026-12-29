@@ -119,7 +119,7 @@ const _runCommand = async (
 
   const t0 = performance.now();
 
-  const language = getLocale(c);
+  const language = await getLocale(c);
 
   let result: CommandResult;
   try {

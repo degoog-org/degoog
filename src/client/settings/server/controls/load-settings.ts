@@ -119,6 +119,7 @@ export async function loadServerSettings(
     setToggle("nojs-css-check", data.nojsCssCheck);
 
     setSelect("engine-origin-display", data.engineOriginDisplay);
+    setSelect("instance-language", data.instanceLanguage);
 
     setToggle("searx-compat-enabled", data.searxCompatEnabled);
     setToggle("searx-api-enabled", data.searxApiEnabled);

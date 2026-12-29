@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { getCookie } from "hono/cookie";
 import { LEAKS_ALLOWED_COOKIE } from "../shared/leak-guard";
 import { serveStatic, upgradeWebSocket, websocket } from "hono/bun";
@@ -77,6 +78,7 @@ app.use("*", async (c, next) => {
   for (const [name, value] of Object.entries(policy)) c.res.headers.set(name, value);
 });
 
+app.use(`${BASE_PATH}/public/*`, compress());
 app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
   const type = c.res.headers.get("content-type") ?? "";
@@ -98,7 +100,7 @@ app.use(
 app.route(BASE_PATH || "/", globalRouter);
 
 app.notFound(async (c) => {
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   return c.html(await build404(locale), 404);
 });
 

@@ -214,7 +214,7 @@ export const catalogueResponse = async (
   build: (locale: string) => Promise<ApiCatalogue>,
 ): Promise<Response> => {
   try {
-    return c.json(await build(getLocale(c) ?? "en"));
+    return c.json(await build(await getLocale(c)));
   } catch (err) {
     logger.error("api-playground", "catalogue build failed", err);
     return c.json({ error: "Catalogue build failed" }, 500);

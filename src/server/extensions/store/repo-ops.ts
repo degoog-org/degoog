@@ -14,10 +14,10 @@ import {
 import { normalizeRepoUrl, sameRepo } from "../../../shared/utils/url";
 import { clearItemCachesForRepo } from "./item-metadata";
 import {
-  behindCount,
   cloneRepo,
   fetchRef,
   hardReset,
+  hasNewCommit,
   isGlobalBetaStore,
   isOnBetaBranch,
   lacksBetaBranch,
@@ -273,25 +273,21 @@ interface RepoStatus {
   behind: number;
 }
 
-export function getReposStatus(): Promise<RepoStatus[]> {
-  return runStoreExclusive(async () => {
-    const data = await readReposData();
-    const storeDir = getStoreDir();
-    return _mapRepos(data.repos, async (repo) => {
-      const repoPath = join(storeDir, repo.localPath);
-      try {
-        const branch = await resolveTrackedBranch(repoPath);
-        const fetched = await fetchRef(repoPath, branch);
-        if (!fetched.ok) return { url: repo.url, behind: 0 };
-        const behind = await behindCount(repoPath, `origin/${branch}`);
-        return { url: repo.url, behind };
-      } catch (err) {
-        logger.warn("store:repo", `status check failed for ${repo.url}`, err);
-        return { url: repo.url, behind: 0 };
-      }
-    });
-  });
-}
+const _repoStatus = async (repo: RepoInfo): Promise<RepoStatus> => {
+  const repoPath = join(getStoreDir(), repo.localPath);
+  try {
+    const branch = await resolveTrackedBranch(repoPath);
+    return { url: repo.url, behind: (await hasNewCommit(repoPath, branch)) ? 1 : 0 };
+  } catch (err) {
+    logger.warn("store:repo", `status check failed for ${repo.url}`, err);
+    return { url: repo.url, behind: 0 };
+  }
+};
+
+export const getReposStatus = async (): Promise<RepoStatus[]> => {
+  const { repos } = await runStoreExclusive(readReposData);
+  return _mapRepos(repos, _repoStatus);
+};
 
 async function _migrateOfficialRepo(): Promise<void> {
   const data = await readReposData();

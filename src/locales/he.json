@@ -19,7 +19,8 @@
       "themes": "ערכות נושא",
       "store": "חנות",
       "indexer": "אינדקסר",
-      "shortcuts": "קיצורים"
+      "shortcuts": "קיצורים",
+      "api": "מגרש משחקים ל-API"
     },
     "tab-search": {
       "placeholder": "חיפוש בהגדרות...",
@@ -27,7 +28,8 @@
     },
     "appearance": {
       "heading": "מראה",
-      "theme-label": "ערכת נושא"
+      "theme-label": "ערכת נושא",
+      "language-desc": "רק בדפדפן הזה. העמוד נטען מחדש כשבוחרים שפה."
     },
     "theme": {
       "system": "ברירת מחדל של המערכת",
@@ -224,6 +226,8 @@
       "api-key-search-tooltip": "דרוש nonce חתום תקף על /api/search, /api/search/stream ו-/api/search/retry",
       "api-key-suggest-enable": "הגן על נתיבי הצעות",
       "api-key-suggest-tooltip": "דרוש nonce חתום תקף על /api/suggest ו-/api/suggest/opensearch",
+      "api-playground-enable": "מגרש משחקים ל-API",
+      "api-playground-desc": "מוסיף להגדרות לשונית API שבה אפשר לנסות כל נקודת קצה, כולל אלה שהרחבות מוסיפות. כבוי כברירת מחדל.",
       "search-options-heading": "אפשרויות חיפוש",
       "search-options-desc": "סטרימינג, שפות, ואיך מנועים שולחים תוצאות.",
       "streaming-desc": "הציגו תוצאות כשכל מנוע עונה, במקום לחכות לאיטי ביותר. ניסיוני.",
@@ -391,6 +395,11 @@
       "compat-desc": "הריצו מנועים שנכתבו לאגרגטורי חיפוש אחרים.",
       "4get-enable": "שכבת תאימות 4get",
       "4get-enable-desc": "הריצו סקרייפרים של 4get כמנועים. צריך PHP 8.1+ על השרת. מוסיף כפתור 4get בדף המנועים.",
+      "instance-language-heading": "שפה",
+      "instance-language-desc": "השפה שבה המופע הזה מדבר עד שמבקר בוחר שפה משלו.",
+      "instance-language-label": "שפת הממשק",
+      "instance-language-reload": "במצב אוטומטי נעשה שימוש ב-DEGOOG_I18N אם הוגדר, ואחרת בדפדפן של כל מבקר. טענו את העמוד מחדש כדי לראות את השינוי. האחוז מציין כמה מהממשק תורגם, והשאר מוצג באנגלית.",
+      "instance-language-browser": "אוטומטי",
       "engine-origins-label": "תגי מנוע",
       "engine-origins-desc": "הסמל ברירת המחדל לצד כל מנוע בסרגל הצד של התוצאות. מבקרים יכולים לבחור בעצמם.",
       "engine-origins-favicon": "Favicons של מנועים",
@@ -1079,5 +1088,546 @@
   },
   "daily-logo": {
     "credit-prefix": "ה-dedoodle של היום מאת:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "כל נקודות הקצה של HTTP ש-degoog {version} עונה להן, כולל אלה שההרחבות שלכם מוסיפות. הבקשות אמיתיות: הן נשלחות למופע הזה עם סשן ההגדרות שלכם, אז מחיקה באמת מוחקת.",
+      "options-heading": "אפשרויות",
+      "options-desc": "סננו את הרשימה ובחרו בשם מי הבקשות נשלחות.",
+      "filter": "סינון",
+      "filter-placeholder": "נתיב, מתודה, תיאור או הרחבה",
+      "source": "מקור",
+      "source-all": "הכל",
+      "source-core": "ליבה",
+      "source-plugin": "תוספים",
+      "source-engine": "מנועים",
+      "source-plugin-desc": "נתיבים שהתוסף {id} מצהיר עליהם.",
+      "source-engine-desc": "נתיבים שהמנוע {id} מצהיר עליהם.",
+      "source-uovadipasqua-desc": "נתיבים שביצת הפסחא {id} מצהירה עליהם.",
+      "paesant-test": "שלח כמבקר",
+      "paesant-test-desc": "שולח בלי סשן ההגדרות ובלי מפתח ה-API, כדי לראות מה מקבל מי שאין לו אותם.",
+      "use-api-key": "שלח את מפתח ה-API",
+      "use-api-key-desc": "מוסיף את מפתח ה-API כאסימון Bearer בנתיבים שמקבלים אותו.",
+      "access-public": "ציבורי",
+      "access-public-desc": "כל אחד יכול לקרוא לזה.",
+      "access-admin": "מנהל",
+      "access-admin-desc": "דורש סשן הגדרות.",
+      "access-api-key": "מפתח API",
+      "access-api-key-desc": "פתוח, אלא אם נדרש מפתח API לנתיבים מהסוג הזה.",
+      "destructive": "הרסני",
+      "destructive-title": "לשלוח את הבקשה הזאת?",
+      "destructive-confirm": "{method} {path} מוחק או דורס נתונים במופע הזה. אי אפשר לבטל.",
+      "disabled": "מושבת",
+      "undocumented": "אין סכמה",
+      "undocumented-desc": "ההרחבה הזאת עדיין לא מתארת את הנתיב הזה, מלאו את הבקשה ידנית.",
+      "extra-query": "מחרוזת שאילתה נוספת",
+      "extra-query-desc": "מצורפת כמו שהיא, לפרמטרים שלא מופיעים בטופס.",
+      "body": "גוף הבקשה",
+      "copy-curl": "העתק כ-curl",
+      "curl-copied": "פקודת curl הועתקה, סודות הוחלפו במצייני מיקום",
+      "curl-copy-failed": "לא ניתן היה להעתיק את פקודת curl",
+      "send": "שלח",
+      "stop": "עצור",
+      "no-matches": "שום דבר לא מתאים לסינון הזה.",
+      "no-content-type": "ללא סוג תוכן",
+      "truncated": "נחתך, התגובה ארוכה מזה.",
+      "stream-closed": "הסטרימינג נסגר.",
+      "stream-stopped": "הסטרימינג נעצר.",
+      "request-cancelled": "הבקשה בוטלה.",
+      "request-failed": "לא התקבלה תגובה לבקשה.",
+      "redirect-opaque": "השרת ענה בהפניה. דפדפנים מסתירים לאן היא מובילה.",
+      "empty-response": "אין תוכן.",
+      "binary-response": "{size} בתים של נתונים בינאריים.",
+      "download": "הורד",
+      "load-disabled": "מגרש המשחקים ל-API כבוי. הפעילו אותו בלשונית שרת, תחת מפתח API.",
+      "load-failed": "לא ניתן היה לטעון את קטלוג ה-API.",
+      "eggs-unlocked": "ביצי הפסחא נחשפו"
+    },
+    "groups": {
+      "search": {
+        "title": "חיפוש",
+        "desc": "חיפושים, ניסיונות חוזרים, סטרימינג, הצעות, לשוניות ולוחות slot."
+      },
+      "commands": {
+        "title": "פקודות",
+        "desc": "פקודות bang, מהסוג של !help, !ip, !uuid."
+      },
+      "extensions": {
+        "title": "הרחבות",
+        "desc": "הרחבות מותקנות, ההגדרות שלהן, ערכות נושא, קיצורים ושכבות תאימות."
+      },
+      "store": {
+        "title": "חנות",
+        "desc": "מאגרים, התקנות, עדכונים והסרות."
+      },
+      "indexer": {
+        "title": "אינדקסר",
+        "desc": "סטטיסטיקות, עיון, ייצוא, ייבוא וניקוי של האינדקס המקומי."
+      },
+      "settings": {
+        "title": "הגדרות",
+        "desc": "הגדרות שרת, אימות, גיבויים, פרוקסי, קיצורים והפעלות מחדש."
+      },
+      "media": {
+        "title": "מדיה",
+        "desc": "פרוקסי חתום לתמונות ול-favicons, ולוגואים יומיים."
+      },
+      "misc": {
+        "title": "אחר",
+        "desc": "כל מה שלא מצא את מקומו בשום קבוצה אחרת."
+      },
+      "easter-eggs": {
+        "title": "ביצי פסחא",
+        "desc": "מצאתם אותן. כל הכבוד."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "עובדה אקראית על Chuck Norris. כנראה נכונה."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "מחיקת קיצור מותאם אישית שכתבתם"
+      },
+      "delete-store-repos": {
+        "summary": "הסרת מאגר קהילה מהחנות"
+      },
+      "delete-store-untracked": {
+        "summary": "מחיקת תיקיית הרחבה שהחנות לא עוקבת אחריה"
+      },
+      "get-command": {
+        "summary": "הרצת פקודת bang"
+      },
+      "get-commands": {
+        "summary": "רשימת כל פקודות ה-bang והכינויים שלהן"
+      },
+      "get-compat-layer-engines": {
+        "summary": "רשימת המנועים ששכבת תאימות יכולה להתקין"
+      },
+      "get-docs": {
+        "summary": "תיאור כל נתיבי ה-API שזמינים למי ששולח את הבקשה"
+      },
+      "get-engines": {
+        "summary": "רשימת המנועים עם ברירות המחדל שלהם וברירות המחדל של ה-bang"
+      },
+      "get-extensions": {
+        "summary": "רשימת ההרחבות המותקנות, מקובצות לפי סוג"
+      },
+      "get-extensions-id-readme": {
+        "summary": "קריאת ה-README של הרחבה"
+      },
+      "get-indexer-export": {
+        "summary": "הורדת סוג אינדקס כקובץ מסד נתונים"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "הורדת מקטע אחד מייצוא אינדקס פעיל"
+      },
+      "get-indexer-rows": {
+        "summary": "עיון בשורות מאונדקסות"
+      },
+      "get-indexer-sample": {
+        "summary": "דגימה של כמה שורות מסוג אינדקס"
+      },
+      "get-indexer-stats": {
+        "summary": "הסיכומים של האינדקסר וגודל מסד הנתונים"
+      },
+      "get-indexer-types": {
+        "summary": "רשימת סוגי התוצאות המאונדקסים"
+      },
+      "get-logos-image-date-id": {
+        "summary": "הגשת תמונת לוגו יומי מהמטמון"
+      },
+      "get-lucky": {
+        "summary": "קפיצה ישר לתוצאה הראשונה"
+      },
+      "get-plugins-styles-css": {
+        "summary": "גיליון סגנונות משולב של כל התוספים הפעילים"
+      },
+      "get-privacy-policy": {
+        "summary": "מדיניות הפרטיות של המופע כ-markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "הגשת favicon חתום דרך הפרוקסי"
+      },
+      "get-proxy-image": {
+        "summary": "הגשת תמונה חתומה דרך הפרוקסי"
+      },
+      "get-rate-limit-test": {
+        "summary": "בדיקת המצב הנוכחי שלכם מול הגבלת הקצב (רק עם רישום debug)"
+      },
+      "get-search": {
+        "summary": "חיפוש בכל המנועים הפעילים וקבלת תוצאות ממוזגות"
+      },
+      "get-search-bar-actions": {
+        "summary": "כפתורים שהרחבות מוסיפות לשורת החיפוש"
+      },
+      "get-search-retry": {
+        "summary": "ניסיון חוזר של מנוע אחד עבור שאילתה"
+      },
+      "get-search-stream": {
+        "summary": "חיפוש עם תוצאות בסטרימינג, ככל שכל מנוע עונה"
+      },
+      "get-search-tabs": {
+        "summary": "רשימת הלשוניות שמוצגות בעמוד התוצאות"
+      },
+      "get-server-settings": {
+        "summary": "האם להציג את סיור ההגדרה"
+      },
+      "get-settings-api-key": {
+        "summary": "קריאת מפתח ה-API ומה שהוא פותח"
+      },
+      "get-settings-api-playground": {
+        "summary": "הקטלוג שממנו בנוי מגרש המשחקים הזה"
+      },
+      "get-settings-appearance": {
+        "summary": "ערכת הנושא שהיא ברירת המחדל של המופע"
+      },
+      "get-settings-auth": {
+        "summary": "האם ההגדרות דורשות סיסמה והאם אתם מחוברים"
+      },
+      "get-settings-auth-callback": {
+        "summary": "נקודת החזרה של תהליך התחברות דרך middleware"
+      },
+      "get-settings-default-engines": {
+        "summary": "קריאת מתגי המנועים שהם ברירת המחדל של המופע"
+      },
+      "get-settings-export": {
+        "summary": "הורדת גיבוי של כל ההגדרות"
+      },
+      "get-settings-general": {
+        "summary": "קריאת כל הגדרות השרת"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "כתובות IP שה-honeypot חסם"
+      },
+      "get-settings-languages": {
+        "summary": "השפות שמוצעות במסנני החיפוש"
+      },
+      "get-settings-logos": {
+        "summary": "הסטטוס של הלוגו היומי של היום"
+      },
+      "get-settings-restart-state": {
+        "summary": "האם ממתינה הפעלה מחדש ולמה"
+      },
+      "get-settings-shortcuts": {
+        "summary": "צירופי המקשים של הקיצורים והקיצורים המותאמים אישית"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "קוד התחלתי לקיצור מותאם אישית חדש"
+      },
+      "get-settings-streaming": {
+        "summary": "הגדרות סטרימינג וגלילה אינסופית"
+      },
+      "get-settings-tab-order": {
+        "summary": "סדר לשוניות התוצאות"
+      },
+      "get-settings-update-check": {
+        "summary": "הגרסה החדשה ביותר של degoog ב-GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "סטטוס החיבור ל-Valkey"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "הגשת מודול קיצור לדפדפן"
+      },
+      "get-store-installed": {
+        "summary": "הרחבות שהותקנו דרך החנות"
+      },
+      "get-store-items": {
+        "summary": "כל הפריטים מכל מאגרי החנות"
+      },
+      "get-store-items-reposlug": {
+        "summary": "הפריטים ממאגר חנות אחד"
+      },
+      "get-store-repos": {
+        "summary": "רשימת מאגרי החנות"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "רענון כל המאגרים עם התקדמות בסטרימינג"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "הגשת תמונה ממאגר חנות"
+      },
+      "get-store-repos-status": {
+        "summary": "לאילו מאגרים מחכים עדכונים"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "הגשת צילום מסך של פריט מהחנות"
+      },
+      "get-store-update-all-stream": {
+        "summary": "עדכון כל ההרחבות עם התקדמות בסטרימינג"
+      },
+      "get-suggest": {
+        "summary": "הצעות השלמה אוטומטית מכל הספקים"
+      },
+      "get-suggest-opensearch": {
+        "summary": "השלמה אוטומטית בפורמט OpenSearch שדפדפנים משתמשים בו"
+      },
+      "get-tab-search": {
+        "summary": "חיפוש בלשונית תוסף אחת"
+      },
+      "get-themes": {
+        "summary": "רשימת ערכות הנושא והערכה הפעילה"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "ביצי פסחא ששומרות מצב בדפדפן"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "אילו ביצי פסחא שאילתה מפעילה"
+      },
+      "get-version": {
+        "summary": "גרסת Degoog שהמופע הזה מריץ"
+      },
+      "get-whodis": {
+        "summary": "מי זה?"
+      },
+      "patch-server-settings": {
+        "summary": "הפעלה או כיבוי של סיור ההגדרה"
+      },
+      "post-cache-clear": {
+        "summary": "ניקוי מטמון מסוג מסוים"
+      },
+      "post-command": {
+        "summary": "הרצת פקודת bang, מגוף JSON"
+      },
+      "post-compat-layer-add": {
+        "summary": "הוספת מנוע לשכבת תאימות מקוד מקור"
+      },
+      "post-compat-layer-install": {
+        "summary": "התקנת מנוע משכבת תאימות"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "הסרת מנוע של שכבת תאימות"
+      },
+      "post-compat-layer-update": {
+        "summary": "עדכון מנוע של שכבת תאימות"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "טעינת האפשרויות של הגדרת הרחבה דינמית"
+      },
+      "post-extensions-id-settings": {
+        "summary": "שמירת ההגדרות של הרחבה"
+      },
+      "post-extensions-id-upload": {
+        "summary": "העלאת קובץ עבור הגדרה של הרחבה"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "בדיקת דרך העברה מול example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "הבאת favicon עדכני לדומיין"
+      },
+      "post-indexer-clear": {
+        "summary": "מחיקת האינדקס כולו"
+      },
+      "post-indexer-export-end": {
+        "summary": "סגירת סשן ייצוא של האינדקסר"
+      },
+      "post-indexer-export-start": {
+        "summary": "התחלת ייצוא אינדקס במקטעים"
+      },
+      "post-indexer-import": {
+        "summary": "ייבוא קובץ מסד נתונים של האינדקסר בבת אחת"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "שליחת מקטע אחד של ייבוא במקטעים"
+      },
+      "post-indexer-import-complete": {
+        "summary": "סיום ייבוא במקטעים ומיזוג שלו"
+      },
+      "post-indexer-import-start": {
+        "summary": "התחלת ייבוא אינדקס במקטעים"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "מחיקת שורות מאונדקסות מסוימות"
+      },
+      "post-lucky": {
+        "summary": "קפיצה ישר לתוצאה הראשונה, מטופס"
+      },
+      "post-search": {
+        "summary": "חיפוש בכל המנועים הפעילים, מגוף JSON או טופס"
+      },
+      "post-search-retry": {
+        "summary": "ניסיון חוזר של מנוע אחד, מגוף JSON"
+      },
+      "post-search-stream": {
+        "summary": "חיפוש בסטרימינג, מגוף JSON"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "יצירת מפתח API חדש"
+      },
+      "post-settings-auth": {
+        "summary": "התחברות להגדרות עם סיסמה"
+      },
+      "post-settings-default-engines": {
+        "summary": "שמירת מתגי המנועים כברירת המחדל של המופע"
+      },
+      "post-settings-domain-action": {
+        "summary": "חסימה, הפניה או ניקוד של דומיין"
+      },
+      "post-settings-field": {
+        "summary": "שמירת הגדרת שרת אחת"
+      },
+      "post-settings-general": {
+        "summary": "שמירת כמה הגדרות שרת בבת אחת"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "חסימת כתובת IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "הסרת חסימה של כתובת IP"
+      },
+      "post-settings-import": {
+        "summary": "שחזור הגדרות מגיבוי"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "הבאה מחדש של הלוגו היומי של היום"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "שליחת פינג לשרתי פרוקסי ודיווח על כתובות ה-IP היוצאות שלהם"
+      },
+      "post-settings-proxy-test": {
+        "summary": "בדיקת הגדרת הפרוקסי לפני השמירה"
+      },
+      "post-settings-restart": {
+        "summary": "הפעלה מחדש של השרת"
+      },
+      "post-settings-shortcuts": {
+        "summary": "שמירת צירופי המקשים של הקיצורים"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "שמירת קוד המקור של קיצור מותאם אישית"
+      },
+      "post-settings-sync": {
+        "summary": "פרסום ברירות המחדל של המופע למבקרים"
+      },
+      "post-settings-tab-order": {
+        "summary": "שמירת סדר לשוניות התוצאות"
+      },
+      "post-slots": {
+        "summary": "לוחות שתוספים מציגים סביב התוצאות"
+      },
+      "post-slots-glance": {
+        "summary": "לוח המבט המהיר שמעל התוצאות"
+      },
+      "post-store-install": {
+        "summary": "התקנת הרחבה מהחנות"
+      },
+      "post-store-repos": {
+        "summary": "הוספת מאגר קהילה לחנות"
+      },
+      "post-store-repos-beta": {
+        "summary": "מעבר לענף הבטא של מאגר או יציאה ממנו"
+      },
+      "post-store-repos-refresh": {
+        "summary": "רענון מאגר אחד או כולם"
+      },
+      "post-store-uninstall": {
+        "summary": "הסרת התקנה של הרחבה מהחנות"
+      },
+      "post-store-update": {
+        "summary": "עדכון הרחבה מהחנות"
+      },
+      "post-store-update-all": {
+        "summary": "עדכון כל ההרחבות מהחנות"
+      },
+      "post-suggest": {
+        "summary": "הצעות השלמה אוטומטית, מגוף JSON"
+      },
+      "post-tab-search": {
+        "summary": "חיפוש בלשונית תוסף אחת, מגוף JSON"
+      },
+      "post-theme-active": {
+        "summary": "החלפת ערכת הנושא הפעילה"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "אילו ביצי פסחא שאילתה מפעילה, מגוף JSON"
+      }
+    },
+    "fields": {
+      "bangs": "מזהי מנועים מופרדים בפסיקים שמותר להשתמש בהם כ-bang של מנוע",
+      "cache-scope": "איזה מטמון לנקות",
+      "chunk-end": "היסט בבתים שבו עוצרים, לא כולל",
+      "chunk-start": "היסט בבתים שממנו מתחילים",
+      "command": "הפקודה המלאה, כולל ה-bang",
+      "compat-code": "קוד המנוע מהרשימה של שכבת התאימות",
+      "compat-layer": "שכבת תאימות",
+      "compat-source": "קוד המקור של המנוע או כתובת URL",
+      "confirm": "חייב להיות true, זו נצרת ביטחון",
+      "date-from": "תחילת טווח תאריכים מותאם אישית",
+      "date-to": "סוף טווח תאריכים מותאם אישית",
+      "default-engines": "מזהה מנוע והאם הוא פעיל, או מפה של סוגי חיפוש והאם הם פעילים",
+      "domain": "שם מארח",
+      "domain-action": "מה לעשות עם הדומיין",
+      "domain-score": "הניקוד שיינתן לדומיין, עבור score",
+      "domain-target": "לאן לשלוח את הדומיין, עבור replace",
+      "engine-name": "שם או מזהה של מנוע",
+      "engine-toggle": "כל מזהה מנוע שמוגדר כ-false מכבה את המנוע הזה בבקשה הזאת",
+      "engines": "מזהי המנועים לשימוש, השמיטו כדי להשתמש בברירות המחדל של המופע",
+      "extension-id": "מזהה הרחבה קנוני, תיקייה ועוד סוג",
+      "extension-settings": "מפתחות וערכים של הגדרות, כפי שהסכמה של ההרחבה מגדירה אותם",
+      "extension-type": "החזרת הרחבות מהסוג הזה בלבד",
+      "folder-name": "שם התיקייה בתוך תיקיית הנתונים",
+      "fresh": "הגדירו 1 כדי לדלג על התשובה שבמטמון",
+      "image": "תמונה לחיפוש, כ-data URL",
+      "image-query": "תיאור טקסטואלי של התמונה, מדלג על שלב תיאור התמונה",
+      "img-color": "מסנן צבע לתמונות",
+      "img-layout": "מסנן פריסה לתמונות",
+      "img-size": "מסנן גודל לתמונות",
+      "img-type": "מסנן סוג לתמונות",
+      "index-chunk": "הבתים הגולמיים של המקטע הזה",
+      "index-file": "קובץ מסד נתונים שיוצא מאינדקסר",
+      "index-filter": "טקסט לחיפוש בשאילתות, בכתובות URL ובכותרות",
+      "index-row-id": "מזהה שורה",
+      "index-rows": "השורות למחיקה",
+      "index-session": "מזהה הסשן מקריאת ההתחלה",
+      "index-type": "סוג תוצאות מאונדקס",
+      "ip": "כתובת IPv4 או IPv6",
+      "item-folder": "שם תיקיית הפריט",
+      "item-path": "נתיב הפריט בתוך המאגר",
+      "lang": "קוד שפה",
+      "limit": "כמה שורות להחזיר",
+      "logo-date": "היום של הלוגו",
+      "logo-id": "מזהה הלוגו",
+      "page": "עמוד תוצאות",
+      "password": "אחת מסיסמאות ההגדרות",
+      "proxy-enabled": "האם הפרוקסי פעיל, כ-true או false",
+      "proxy-signature": "החתימה שהשרת הנפיק לכתובת הזאת",
+      "proxy-url": "כתובת URL להבאה דרך הפרוקסי",
+      "proxy-url-lines": "כתובות URL של פרוקסי, אחת בשורה",
+      "proxy-urls": "כתובות URL של פרוקסי לשליחת פינג",
+      "q": "שאילתת חיפוש",
+      "region": "קוד אזור",
+      "repo-asset-path": "נתיב הקובץ בתוך המאגר",
+      "repo-beta": "מעקב אחרי ענף הבטא",
+      "repo-slug": "ה-slug של המאגר, כפי שהוא מופיע ברשימת המאגרים",
+      "repo-url": "כתובת ה-git של המאגר",
+      "safe-mode": "רמת החיפוש הבטוח",
+      "screenshot-file": "שם קובץ צילום המסך",
+      "sealed-results": "תוצאות מתגובת חיפוש, עם החותמות שלהן שלמות",
+      "search-type": "סוג החיפוש, שהוא גם הלשונית",
+      "searx-format": "תשובה בפורמט ה-JSON של SearXNG, כשה-API של SearX פעיל",
+      "setting-key": "מפתח הגדרה מהסכמה של ההרחבה",
+      "setting-name": "מפתח של הגדרת שרת",
+      "setting-value": "הערך כמחרוזת",
+      "settings-backup": "קובץ גיבוי כפי שיוצא",
+      "settings-map": "מפתחות וערכים של הגדרות שרת",
+      "shortcut-bindings": "מזהה קיצור וצירוף המקשים שלו",
+      "shortcut-id": "מזהה של קיצור מותאם אישית",
+      "shortcut-module": "קובץ מודול הקיצור, מזהה ועוד .js",
+      "shortcut-name": "שם לקיצור",
+      "shortcut-source": "קוד המקור של מודול JavaScript",
+      "slots-accept": "בקשה ל-JSON או ללוחות בסטרימינג",
+      "store-type": "סוג הרחבה",
+      "synced-defaults": "מפתחות של העדפות מבקרים וברירות המחדל שלהם במופע",
+      "tab-id": "מזהה לשונית מרשימת לשוניות החיפוש",
+      "tab-order": "מזהי לשוניות לפי סדר התצוגה",
+      "theme-id": "מזהה ערכת נושא, null לערכה המובנית",
+      "time": "טווח זמן",
+      "transport-name": "מזהה דרך העברה",
+      "transport-settings": "הגדרות דרך העברה שטרם נשמרו, לשימוש בבדיקה",
+      "upload-file": "הקובץ",
+      "version": "גרסת Degoog שהמופע הזה מריץ",
+      "wizard": "הצגת סיור ההגדרה"
+    }
   }
 }

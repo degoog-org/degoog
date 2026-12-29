@@ -149,6 +149,7 @@
     },
     "status": {
       "streaming": "Circa {count} risultati (streaming...)",
+      "connection-lost": "Circa {count} risultati (connessione persa)",
       "done": "Circa {count} risultati ({time} secondi)",
       "page": "Circa {count} risultati - Pagina {page}",
       "searching": "Ricerca in corso...",

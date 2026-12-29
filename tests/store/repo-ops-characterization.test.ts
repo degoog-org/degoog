@@ -10,6 +10,7 @@ import {
   refreshRepo,
   removeRepo,
 } from "../../src/server/extensions/store/repo-ops";
+import { runStoreExclusive } from "../../src/server/extensions/store/store-lock";
 import { ExtensionStoreType } from "../../src/server/types/extension";
 
 const REPO_URL = "https://example.com/acme/ext.git";
@@ -290,6 +291,44 @@ describe("repo status", () => {
   test("a repo whose fetch fails reports zero behind", async () => {
     git(clone, "remote", "set-url", "origin", join(root, "does-not-exist.git"));
     expect(await getReposStatus()).toEqual([{ url: REPO_URL, behind: 0 }]);
+  });
+
+  test("a repo refreshed while its check is in flight is not called behind", async () => {
+    const asked = join(root, "asked");
+    const go = join(root, "go");
+    const uploadPack = join(root, "slow-upload-pack.sh");
+    writeFileSync(
+      uploadPack,
+      `#!/bin/sh\nif mkdir "${asked}.first" 2>/dev/null; then\n  git-upload-pack "$@"\n  touch "${asked}"\n  while [ ! -e "${go}" ]; do sleep 0.05; done\nelse\n  exec git-upload-pack "$@"\nfi\n`,
+      { mode: 0o755 },
+    );
+    git(clone, "config", "remote.origin.uploadpack", uploadPack);
+    const status = getReposStatus();
+    while (!existsSync(asked)) await Bun.sleep(10);
+    pushNewVersion("Acme v2");
+    await refreshRepo(REPO_URL);
+    writeFileSync(go, "");
+    expect(await status).toEqual([{ url: REPO_URL, behind: 0 }]);
+    expect(readRepos().repos[0].name).toBe("Acme v2");
+  });
+
+  test("a repo that never answers does not hold up other store work", async () => {
+    const asked = Promise.withResolvers<void>();
+    const silent = Bun.listen({
+      hostname: "127.0.0.1",
+      port: 0,
+      socket: { open: () => asked.resolve(), data() {} },
+    });
+    git(clone, "remote", "set-url", "origin", `http://127.0.0.1:${silent.port}/ext.git`);
+    const status = getReposStatus().then(() => "status");
+    try {
+      await asked.promise;
+      const other = runStoreExclusive(async () => "other work");
+      expect(await Promise.race([status, other])).toBe("other work");
+    } finally {
+      silent.stop(true);
+      await status;
+    }
   });
 });
 

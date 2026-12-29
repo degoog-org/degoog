@@ -1,6 +1,9 @@
 import { Context } from "hono";
+import { getCookie } from "hono/cookie";
 import { BlankEnv, BlankInput } from "hono/types";
 import { logger } from "../logger";
+import { getInstanceSettings } from "../settings/server-settings";
+import { LANGUAGE_COOKIE, isInstanceLanguage } from "../../../shared/settings/instance-language";
 import { isRecord } from "../../../shared/utils/is-record";
 
 export const readObjectBody = async <T extends object>(c: Context): Promise<T | null> => {
@@ -13,19 +16,18 @@ export const readObjectBody = async <T extends object>(c: Context): Promise<T | 
   return null;
 };
 
-export const getLocale = (
+export const getLocale = async (
   c: Context<BlankEnv, "/", BlankInput>,
-): string | undefined => {
-  const override = process.env.DEGOOG_I18N?.trim();
+): Promise<string> => {
+  const picked = getCookie(c, LANGUAGE_COOKIE);
+  if (isInstanceLanguage(picked)) return picked;
 
-  if (override) {
-    logger.debug(
-      "translation",
-      `Locale forced by DEGOOG_I18N: "${override}"`,
-      undefined,
-    );
-    return override;
-  }
+  const chosen = (await getInstanceSettings()).instanceLanguage;
+  if (isInstanceLanguage(chosen)) return chosen;
 
-  return c.req.header("Accept-Language")?.split(",")[0].trim() || "en";
+  return (
+    process.env.DEGOOG_I18N?.trim() ||
+    c.req.header("Accept-Language")?.split(",")[0].trim() ||
+    "en"
+  );
 };

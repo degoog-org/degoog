@@ -6,6 +6,7 @@ import { CustomCssSection } from "./sections/custom-css-section";
 import { DomainSection } from "./sections/domain-section";
 import { HoneypotSection } from "./sections/honeypot-section";
 import { IndexerSection } from "./sections/indexer-section";
+import { LanguageSection } from "./sections/language-section";
 import { LogosSection } from "./sections/logos-section";
 import { NojsSection } from "./sections/nojs-section";
 import { PrivacySection } from "./sections/privacy-section";
@@ -21,6 +22,7 @@ export const ServerContent = (): JSX.Element => (
     <ValkeyAlert />
     <ServerGroup label="settings-page.server.group-instance">
       <RestartSection />
+      <LanguageSection />
       <ConfigSection />
       <CacheSection />
       <CustomCssSection />
