@@ -116,12 +116,7 @@ export const refreshAllRepos = async (ctx: StoreContext): Promise<void> => {
 };
 
 export const refreshStaleRepos = async (ctx: StoreContext): Promise<void> => {
-  const res = await sendStore<{ results?: unknown[] }>(
-    "/api/store/repos/refresh",
-    { staleOnly: true },
-    ctx.getToken,
-  );
-  if (res.ok && res.data?.results?.length === 0) return;
+  const res = await sendStore("/api/store/repos/refresh", { staleOnly: true }, ctx.getToken);
   await ctx.reload();
   ctx.render();
   if (!res.ok || ctx.state.repos.some((r) => r.error)) await loadBehind(ctx);

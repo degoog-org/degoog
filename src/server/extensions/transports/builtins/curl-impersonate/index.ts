@@ -56,6 +56,16 @@ let _binary: string | null = null;
 
 const _knownBinary = (): string | null => (_binary ??= _resolveBinary());
 
+const _spawnCurl = (binary: string, args: string[]) => {
+  try {
+    return Bun.spawn([binary, ...args], { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+  } catch (err) {
+    logger.warn("transport:curl-impersonate", `${binary} could not start, the next request looks for another binary`, err);
+    if (_binary === binary) _binary = null;
+    throw err;
+  }
+};
+
 function _buildCurlArgs(
   url: string,
   options: TransportFetchOptions,
@@ -102,11 +112,7 @@ async function _run(
   proxyUrl: string | undefined,
 ): Promise<CurlRunResult> {
   signal?.throwIfAborted();
-  const proc = Bun.spawn([binary, ...args], {
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const proc = _spawnCurl(binary, args);
   const release = killOnAbort(proc, signal);
 
   const stdin = proc.stdin;

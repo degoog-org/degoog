@@ -1601,7 +1601,7 @@
       "repo-asset-path": "File path inside the repo",
       "repo-beta": "Follow the beta branch",
       "repo-slug": "Repo slug, as the repo list shows it",
-      "repo-stale-only": "Without a URL, skip repos fetched in the last 10 minutes",
+      "repo-stale-only": "Without a URL, skip error-free repos fetched in the last 10 minutes",
       "repo-url": "Git URL of the repo",
       "safe-mode": "Safe search level",
       "screenshot-file": "Screenshot file name",

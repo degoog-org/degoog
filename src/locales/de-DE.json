@@ -1596,7 +1596,7 @@
       "repo-asset-path": "Dateipfad im Repo",
       "repo-beta": "Dem Beta-Branch folgen",
       "repo-slug": "Repo-Slug, wie in der Repo-Liste angezeigt",
-      "repo-stale-only": "Ohne URL: Repos überspringen, die in den letzten 10 Minuten abgerufen wurden",
+      "repo-stale-only": "Ohne URL: fehlerfreie Repos überspringen, die in den letzten 10 Minuten abgerufen wurden",
       "repo-url": "Git-URL des Repos",
       "safe-mode": "Safe-Search-Stufe",
       "screenshot-file": "Dateiname des Screenshots",
