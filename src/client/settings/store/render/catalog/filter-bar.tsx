@@ -1,6 +1,5 @@
-import { FilterSearch } from "../../../shared/filter/filter-search";
+import { FilterBar } from "../../../shared/filter/filter-bar";
 import { FilterSelect } from "../../../shared/filter/filter-select";
-import { FilterToggle } from "../../../shared/filter/filter-toggle";
 import { KindTabs } from "./kind-tabs";
 import { RepoFilter } from "./repo-filter";
 import { Substatus } from "./substatus";
@@ -40,7 +39,7 @@ const _SubSelect = ({
   );
 };
 
-export const FilterBar = ({
+export const StoreFilterBar = ({
   state,
   count,
   actions,
@@ -52,25 +51,23 @@ export const FilterBar = ({
   const active = [state.sub, state.status !== "all", state.repoSel.length].filter(Boolean).length;
   const scoped = scopeItems(state).filter((item) => inRepoSelection(state, item));
   return (
-    <div class="filter-bar-wrap">
-      <div class={state.filtersOpen ? "filter-bar filter-bar--open" : "filter-bar"}>
-        <div class="filter-bar-top">
-          <FilterSearch
-            id={SEARCH_ID}
-            placeholder={st("search-placeholder")}
-            clearLabel={st("search-clear-aria")}
-            value={state.q}
-            onInput={actions.setQuery}
-            onClear={actions.clearQuery}
-          />
-          <FilterToggle
-            label={st("filters")}
-            active={active}
-            open={state.filtersOpen}
-            controls={SELECTS_ID}
-            onToggle={actions.toggleFilters}
-          />
-          <div class="filter-selects" id={SELECTS_ID}>
+    <FilterBar
+      search={{
+        id: SEARCH_ID,
+        placeholder: st("search-placeholder"),
+        clearLabel: st("search-clear-aria"),
+        value: state.q,
+        onInput: actions.setQuery,
+        onClear: actions.clearQuery,
+      }}
+      selects={{
+        id: SELECTS_ID,
+        label: st("filters"),
+        active,
+        open: state.filtersOpen,
+        onToggle: actions.toggleFilters,
+        content: (
+          <>
             <_SubSelect state={state} actions={actions} />
             <FilterSelect
               label={st("status-aria")}
@@ -80,11 +77,11 @@ export const FilterBar = ({
               options={statusOptions(state, scoped)}
             />
             <RepoFilter state={state} actions={actions} />
-          </div>
-        </div>
-        <KindTabs state={state} actions={actions} />
-        <Substatus state={state} count={count} actions={actions} />
-      </div>
-    </div>
+          </>
+        ),
+      }}
+      tabs={<KindTabs state={state} actions={actions} />}
+      summary={<Substatus state={state} count={count} actions={actions} />}
+    />
   );
 };

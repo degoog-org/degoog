@@ -3,7 +3,7 @@ import type { EngineOrigin } from "../../shared/engines/engine-origins";
 import type { ExtensionMeta } from "../../shared/extension-meta";
 import type { EngineInput } from "../../shared/engines/engine-input";
 
-export type { ExtensionMeta, SearchBarAction } from "../../shared/extension-meta";
+export type { ExtensionMeta, PluginType, SearchBarAction } from "../../shared/extension-meta";
 
 export interface AllExtensions {
   engines: ExtensionMeta[];

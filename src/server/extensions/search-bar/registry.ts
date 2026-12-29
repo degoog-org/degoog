@@ -105,7 +105,11 @@ export async function getSearchBarActionExtensionMeta(): Promise<
         schema,
         rawSettings: await getSettings(id),
         checkDocs: false,
-        extra: { source: "plugin", isClientExposed: action.isClientExposed },
+        extra: {
+          pluginType: "searchBarAction",
+          source: "plugin",
+          isClientExposed: action.isClientExposed,
+        },
       }),
     );
   }

@@ -1,6 +1,6 @@
 import { AttentionPanel } from "./attention/attention-panel";
 import { UpdatesMenu } from "./attention/updates-menu";
-import { FilterBar } from "./catalog/filter-bar";
+import { StoreFilterBar } from "./catalog/filter-bar";
 import { Results } from "./catalog/results";
 import { Lightbox } from "./lightbox";
 import { ReposView } from "./repos/repos-view";
@@ -35,7 +35,7 @@ export const StoreRoot = ({
         <ReposView state={state} actions={actions} />
       ) : (
         <div id={CATALOG_VIEW_ID}>
-          <FilterBar state={state} count={list.length} actions={actions} />
+          <StoreFilterBar state={state} count={list.length} actions={actions} />
           <Results list={list} state={state} actions={actions} />
         </div>
       )}

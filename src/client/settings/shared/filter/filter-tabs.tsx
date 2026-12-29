@@ -5,6 +5,8 @@ export interface FilterTab {
   icon?: string;
 }
 
+export const ALL_ICON = "fa-layer-group";
+
 const TAB_SCROLL_GAP = 8;
 
 const _step = (

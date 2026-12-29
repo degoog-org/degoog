@@ -11,6 +11,7 @@ import { REPO_GRID_ID } from "./render/repos/repo-grid";
 import { syncClampedDescs } from "./render/card/card-desc";
 import { KIND_TABS_ID } from "./render/catalog/kind-tabs";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import { REPO_FILTER_CLASS } from "./render/catalog/repo-filter";
 import { UPDATES_MENU_CLASS } from "./render/attention/updates-menu";
 import { maybeShowRestartNotice } from "./overlays/restart-notice";
@@ -104,6 +105,7 @@ export async function initStoreTab(
   function paint(): void {
     renderNodes(<StoreRoot state={state} actions={actions} />, container);
     revealActiveTab(KIND_TABS_ID);
+    watchStuckBar(KIND_TABS_ID);
     const cols = _gridCols();
     if (cols && cols !== state.repoCols) {
       state.repoCols = cols;

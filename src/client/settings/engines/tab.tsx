@@ -16,6 +16,7 @@ import {
   filterExtGroups,
 } from "../shared/filter/ext-filter";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import { paintEngineBang } from "./engine-bang";
 import { engineTypes } from "./engine-types";
 import { primaryType } from "../../../shared/search-types";
@@ -324,6 +325,7 @@ export async function initEnginesTab(
       container,
     );
     revealActiveTab(filterIds.tabs);
+    watchStuckBar(filterIds.tabs);
   }
 
   paint();

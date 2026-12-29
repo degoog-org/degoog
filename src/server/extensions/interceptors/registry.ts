@@ -90,6 +90,7 @@ export const getInterceptorMeta = async (): Promise<ExtensionMeta[]> => {
         schema,
         rawSettings: await getSettings(settingsId),
         extra: {
+          pluginType: "interceptor",
           source: "plugin",
           isClientExposed: interceptor.isClientExposed,
           needsAppRestart: isExtensionRestartFlagVisible(

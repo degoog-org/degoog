@@ -84,6 +84,7 @@ export const getSearchResultTabExtensionMeta = async (): Promise<
         schema,
         rawSettings: await getSettings(settingsId),
         extra: {
+          pluginType: "search-result-tab",
           source: "plugin",
           isClientExposed: tab.isClientExposed,
           needsAppRestart: isExtensionRestartFlagVisible(tab.needsAppRestart),
