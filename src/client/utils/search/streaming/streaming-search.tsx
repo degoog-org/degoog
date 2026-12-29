@@ -189,6 +189,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
 
   let firstResult = true;
   let currentResults: ScoredResult[] = [];
+  let engineRows: StreamingTiming[] = [];
   const renderedUrls = new Set<string>();
 
   _endLinkWatch();
@@ -265,6 +266,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
   };
 
   const showTimings = (rows: StreamingTiming[]): void => {
+    engineRows = rows;
     if (isImageType) renderImgEngines(rows);
     else updateEngineTimings(sidebar, rows);
   };
@@ -374,6 +376,18 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
         return;
       }
       console.error("[streaming-search] stream error", e);
+      if (currentResults.length > 0) {
+        finish({
+          totalTime: 0,
+          engineTimings: engineRows.filter((row) => !row.emitting && row.resultCount >= 0),
+          relatedSearches: [],
+          imageQuery: currentSearchImage()?.query,
+        });
+        setResultsMeta(
+          t("search-templates.status.connection-lost", { count: String(currentResults.length) }),
+        );
+        return;
+      }
       releaseStream(source);
       announceSettled(seq);
       showSearchFailure(searchFailureMessage(_streamErrorStatus(e)));

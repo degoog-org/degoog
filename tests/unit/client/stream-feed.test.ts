@@ -104,6 +104,17 @@ describe("feedSearchStream", () => {
     expect(log).toEqual(["results:b1,v1", "timings:Bing,Brave", "done"]);
   });
 
+  test("streaming off shows what already arrived when the stream drops", () => {
+    const { source, fire } = fakeSource();
+    const { log, view } = recorder();
+    feedSearchStream(source, { progressive: false, live: () => true }, view);
+
+    fire("engine-result", { engine: "Bing", timing: timing("Bing", 1), results: [result("b1")] });
+    fire("error");
+
+    expect(log).toEqual(["results:b1", "timings:Bing", "failed"]);
+  });
+
   test("frames for a search that is no longer current are ignored", () => {
     const { source, fire } = fakeSource();
     const { log, view } = recorder();
