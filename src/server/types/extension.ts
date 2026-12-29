@@ -260,6 +260,7 @@ export interface BangCommand {
   getFieldOptions?: GetFieldOptions;
   isConfigured?(): Promise<boolean>;
   hideWhenUnconfigured?: boolean;
+  pluginManifest?: PluginManifest;
   supportsNojs?: boolean;
   respectRateLimiting?: boolean;
   searchType?: string;

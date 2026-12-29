@@ -1,3 +1,4 @@
+import { isSameExtID } from "../utils/extension-support/extension-id";
 import { getCoreTranslator } from "../render/theme-assets";
 import { getEngineByManifestId, getEngineMap } from "./engines/catalog";
 import { getEngineExtensionMeta } from "./engines/extension-meta";
@@ -66,6 +67,21 @@ type OptionsHost = {
   pluginManifest?: { getFieldOptions?: GetFieldOptions };
 };
 
+const _exposure = (command?: boolean, slot?: boolean): boolean | undefined =>
+  command || slot || (command === slot ? slot : undefined);
+
+const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): ExtensionMeta => {
+  const command = commands.find(({ id }) => id === slot.id);
+  if (!command) return slot;
+  return {
+    ...slot,
+    settings: { ...command.settings, ...slot.settings },
+    isClientExposed: _exposure(command.isClientExposed, slot.isClientExposed),
+    needsAppRestart: command.needsAppRestart || slot.needsAppRestart,
+    defaultFeedUrls: command.defaultFeedUrls,
+  };
+};
+
 export const getExtensionMetaGroups = async (locale?: string) => {
   const coreT = await getCoreTranslator();
   const [
@@ -93,10 +109,11 @@ export const getExtensionMetaGroups = async (locale?: string) => {
     getShortcutExtensionMeta(),
     getFaviconProviderMetas(),
   ]);
+  const slotIds = new Set(slots.map((slot) => slot.id));
   return {
     engines,
-    plugins,
-    slots,
+    plugins: plugins.filter((plugin) => !slotIds.has(plugin.id)),
+    slots: slots.map((slot) => _withCommand(slot, plugins)),
     interceptors,
     searchBar,
     tabs,
@@ -117,7 +134,7 @@ export const findExtensionMeta = async (
   (await getAllExtensionMeta()).find((e) => e.id === id) ?? null;
 
 const findSlotBySettingsId = (id: string): SlotPlugin | null => {
-  const slotId = getSlotPlugins().find((s) => (s.settingsId ?? s.id) === id)?.id;
+  const slotId = getSlotPlugins().find((s) => isSameExtID(s.settingsId ?? s.id, id))?.id;
   return slotId ? getSlotPluginById(slotId) : null;
 };
 
@@ -145,9 +162,9 @@ export const resolveExtension = (id: string): ResolvedExtension => ({
 const liveTargets = (resolved: ResolvedExtension): LiveTarget[] => {
   const entries: Array<LiveTarget | null> = [
     resolved.engine,
-    resolved.command,
     resolved.slot,
     resolved.interceptor,
+    resolved.command,
     resolved.tab,
     resolved.transport,
     resolved.autocomplete,
@@ -168,9 +185,13 @@ const bindOptionsProvider = (
   return null;
 };
 
-export const findOptionsProvider = (id: string): GetFieldOptions | null => {
-  const resolved = resolveExtension(id);
-  for (const target of liveTargets(resolved)) {
+const _declares = (target: LiveTarget, key: string): boolean =>
+  "settingsSchema" in target && !!target.settingsSchema?.some((field) => field.key === key);
+
+export const findOptionsProvider = (id: string, key: string): GetFieldOptions | null => {
+  const targets = liveTargets(resolveExtension(id));
+  const owners = targets.filter((target) => _declares(target, key));
+  for (const target of [...owners, ...targets]) {
     const provider = bindOptionsProvider(target);
     if (provider) return provider;
   }

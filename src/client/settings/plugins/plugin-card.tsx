@@ -22,7 +22,7 @@ const t = window.scopedT("core");
 const _canDisable = (plugin: ExtensionMeta): boolean =>
   plugin.configurable ||
   plugin.id.endsWith("-slot") ||
-  (plugin.id.endsWith("-command") && plugin.source !== "builtin");
+  (plugin.pluginType === "command" && plugin.source !== "builtin");
 
 export const PluginCard = ({
   plugin,

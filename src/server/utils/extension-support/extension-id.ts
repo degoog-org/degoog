@@ -27,6 +27,9 @@ export const makeExtID = (
   return lower.endsWith(suffix) ? lower : `${lower}${suffix}`;
 };
 
+export const isSameExtID = (a: string | undefined, b: string): boolean =>
+  a?.toLowerCase() === b.toLowerCase();
+
 export const folderFromExtID = (id: string, kind: ExtensionKind): string => {
   const suffix = `-${kind}`;
   return id.endsWith(suffix) ? id.slice(0, -suffix.length) : id;

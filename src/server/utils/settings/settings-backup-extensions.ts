@@ -4,6 +4,7 @@ import { addRepo } from "../../extensions/store/repo-ops";
 import { installItem } from "../../extensions/store/item-lifecycle";
 import { readReposData } from "../../extensions/store/persistence";
 import { normalizeRepoUrl } from "../../../shared/utils/url";
+import { joinCommandRows } from "../../extensions/commands/registry";
 import { syncExtSettings } from "../../extensions/settings-sync";
 import {
   getAllSettings,
@@ -195,7 +196,7 @@ const _restoreDefaultEngines = async (
 const _restoreSettings = async (
   settings: Record<string, Record<string, SettingValue>>,
 ): Promise<void> => {
-  for (const [id, values] of Object.entries(settings)) {
+  for (const [id, values] of Object.entries(await joinCommandRows(settings))) {
     await setSettings(id, values);
     await syncExtSettings(id, values);
   }

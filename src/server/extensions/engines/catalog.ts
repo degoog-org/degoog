@@ -8,6 +8,7 @@ import {
   asBoolean,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
+import { isSameExtID } from "../../utils/extension-support/extension-id";
 import { defaultEnginesFile } from "../../utils/paths";
 import { readFileSync } from "fs";
 import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
@@ -66,7 +67,7 @@ export const reconfigureManifestEngines = async (
 export const getEngineByManifestId = (
   manifestId: string,
 ): SearchEngine | null =>
-  allEngineEntries().find((e) => manifestOf(e)?.id === manifestId)?.instance ??
+  allEngineEntries().find((e) => isSameExtID(manifestOf(e)?.id, manifestId))?.instance ??
   null;
 
 export const manifestEngineSchema = (manifestId: string): SettingField[] => {
