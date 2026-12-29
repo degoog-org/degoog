@@ -190,6 +190,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
   let firstResult = true;
   let currentResults: ScoredResult[] = [];
   let engineRows: StreamingTiming[] = [];
+  const startedAt = performance.now();
   const renderedUrls = new Set<string>();
 
   _endLinkWatch();
@@ -378,7 +379,7 @@ function _streamInto(plan: StreamPlan, source: SearchEventSource): void {
       console.error("[streaming-search] stream error", e);
       if (currentResults.length > 0) {
         finish({
-          totalTime: 0,
+          totalTime: Math.round(performance.now() - startedAt),
           engineTimings: engineRows.filter((row) => !row.emitting && row.resultCount >= 0),
           relatedSearches: [],
           imageQuery: currentSearchImage()?.query,
