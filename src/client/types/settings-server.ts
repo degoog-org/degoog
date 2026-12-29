@@ -56,6 +56,7 @@ export type ServerSettingsData = {
   searxApiEnabled?: BoolSetting;
   fourgetCompatEnabled?: BoolSetting;
   engineOriginDisplay?: string;
+  instanceLanguage?: string;
 };
 
 export type ButtonStateHandler = (

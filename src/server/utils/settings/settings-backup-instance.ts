@@ -1,5 +1,6 @@
 import { getInstanceSettings, updateInstanceSettings } from "./server-settings";
 import {
+  DEFAULTS_KEY,
   readSyncedDefaults,
   writeSyncedDefaults,
   type SyncedDefaults,
@@ -7,6 +8,8 @@ import {
 import { isRecord } from "../../../shared/utils/is-record";
 
 const TAB_ORDER_KEY = "engineTabsOrder";
+
+export const INSTANCE_BACKUP_KEYS: readonly string[] = [DEFAULTS_KEY, TAB_ORDER_KEY];
 
 export type InstanceBackup = {
   syncedDefaults: SyncedDefaults | null;

@@ -69,7 +69,7 @@ interface NojsOutcome {
 }
 
 const _notFound = async (c: Context): Promise<Response> =>
-  c.html(await build404(getLocale(c)), 404);
+  c.html(await build404(await getLocale(c)), 404);
 
 const _disabled = async (c: Context): Promise<Response | null> =>
   (await isNojsEnabled()) ? null : _notFound(c);
@@ -79,7 +79,7 @@ const _rateLimited = async (c: Context): Promise<Response | null> => {
   if (!limited) return null;
   const retryAfter = limited.headers.get("Retry-After");
   const t = await getNojsTranslator();
-  const locale = getLocale(c) ?? "";
+  const locale = await getLocale(c);
   const message = String(t("nojs.rate-limited", undefined, locale));
   return c.html(
     `<!doctype html>${renderHtml(<RateLimitedPage message={message} />)}`,
@@ -220,7 +220,7 @@ router.get("/nojs", async (c) => {
   const denied = await _disabled(c);
   if (denied) return denied;
 
-  const locale = getLocale(c) ?? "";
+  const locale = await getLocale(c);
   const t = await getNojsTranslator();
   const shell = await loadNojsShell("index");
   if (!shell) return _notFound(c);
@@ -271,7 +271,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
   }
   const authenticated = await gandalfAtTheGate(c);
 
-  const locale = getLocale(c) ?? "";
+  const locale = await getLocale(c);
   const t = await getNojsTranslator();
 
   const bang = matchBangCommand(query.q);

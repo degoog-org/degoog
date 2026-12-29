@@ -31,7 +31,7 @@ router.get(
   settingsAuth("GET /api/settings/logos"),
   async (c) => {
     if (!(await enabledOrForgetLogos())) return c.json(DISABLED);
-    return c.json(_describe(await readLogoDay(), getLocale(c)));
+    return c.json(_describe(await readLogoDay(), await getLocale(c)));
   },
 );
 
@@ -41,7 +41,7 @@ router.post(
   settingsAuth("POST /api/settings/logos/refresh"),
   async (c) => {
     if (!(await enabledOrForgetLogos())) return c.json(DISABLED);
-    return c.json(_describe(await refreshTodaysLogo(), getLocale(c)));
+    return c.json(_describe(await refreshTodaysLogo(), await getLocale(c)));
   },
 );
 

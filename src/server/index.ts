@@ -100,7 +100,7 @@ app.use(
 app.route(BASE_PATH || "/", globalRouter);
 
 app.notFound(async (c) => {
-  const locale = getLocale(c);
+  const locale = await getLocale(c);
   return c.html(await build404(locale), 404);
 });
 
