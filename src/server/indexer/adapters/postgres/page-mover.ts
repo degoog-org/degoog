@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import type { PageMover } from "../../pages/job";
 import { makeDictionary, newDictionaryId, packPage, urlKey, type Dictionary, type SavedPage } from "../../pages/pack";
-import { ensureFoldColumn, ensureFoldIndex, foldIndexName } from "./maintenance";
+import { ensureFoldColumn, ensureFoldIndex, foldIndexName, isBuildingIndex } from "./maintenance";
 import { insertPlain, mergeTwins, openPages, type OpenPage, type PackedRow } from "./page-thaw";
 import { PgWarehouse } from "./word-warehouse";
 
@@ -10,13 +10,17 @@ const BIG_TABLE_BYTES = 64 * 1024 * 1024;
 const LAST_ROWS = 5_000;
 const LOCK_TIMEOUT = "2s";
 const LOCK_NOT_AVAILABLE = "55P03";
-const LOCK_TRIES = 30;
-const LOCK_WAIT_MS = 5_000;
+const LOCK_TRIES = 60;
+const LOCK_WAIT_MS = 500;
 
 export class PgPageMover extends PgWarehouse implements PageMover {
   private _dictionary: Dictionary | null = null;
   private _withFold = false;
   private _isBig = false;
+
+  async acquire(): Promise<boolean> {
+    return !(await isBuildingIndex(this._sql, this._schema)) && super.acquire();
+  }
 
   private async _sample(): Promise<SavedPage[]> {
     const sql = this._sql;

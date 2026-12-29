@@ -55,6 +55,16 @@ const ensureConcurrentIndex = async (
   return (await readValid()) === true;
 };
 
+export const isBuildingIndex = async (sql: PgSql, schema: string): Promise<boolean> => {
+  const rows = await sql`
+    SELECT 1 FROM pg_stat_progress_create_index p
+    JOIN pg_class c ON c.oid = p.relid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schema}
+  `;
+  return rows.length > 0;
+};
+
 export const ensureHitsIndex = async (sql: PgSql, schema: string): Promise<void> => {
   const indexName = indexNameFor(schema, "_hits_url_id");
   await ensureConcurrentIndex(sql, schema, indexName, () => sql`

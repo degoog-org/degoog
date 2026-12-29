@@ -110,11 +110,15 @@ for (const setup of SETUPS) {
         await warehouse.close();
       }
     };
-    const move = async (isPacking: boolean): Promise<number | undefined> => {
+    const move = async (isPacking: boolean): Promise<number> => {
       await adapter.pageJob(TYPE, isPacking);
       const mover = setup.mover();
       try {
-        return (await runPageJob(mover, isPacking, 0, (run) => run()))?.pages;
+        for (;;) {
+          const report = await runPageJob(mover, isPacking, 0, (run) => run());
+          if (report) return report.pages;
+          await Bun.sleep(50);
+        }
       } finally {
         await mover.close();
       }
@@ -122,7 +126,7 @@ for (const setup of SETUPS) {
     const crash = async (isPacking: boolean): Promise<void> => {
       await adapter.pageJob(TYPE, isPacking);
       const mover = setup.mover();
-      await mover.acquire();
+      while (!(await mover.acquire())) await Bun.sleep(50);
       await mover.start(isPacking);
       await mover.move(isPacking, 0, 500);
       await mover.release();
@@ -312,10 +316,13 @@ for (const setup of SETUPS) {
     test("runs in a worker, which waits until saves are held", async () => {
       const target = await adapter.pageJob(TYPE, true);
       let held = 0;
-      const report = await runInWorker(target!, TMP, 0, "compress", async (fn) => {
-        held++;
-        return fn();
-      });
+      const inWorker = () =>
+        runInWorker(target!, TMP, 0, "compress", async (fn) => {
+          held++;
+          return fn();
+        });
+      let report = await inWorker();
+      while (!report) report = await inWorker();
       expect(report).toMatchObject({ task: "compress", pages: PAGES });
       expect(held).toBe(2);
       await stopWordUpkeep();
@@ -336,7 +343,7 @@ describe.skipIf(!PG_URL)("a postgres mover that lost its lock", () => {
     await adapter.boot();
     await adapter.writeBatch(TYPE, Array.from({ length: 2_000 }, (_, i) => page(i)), Date.now(), 10);
     const mover = new PgPageMover(PG_URL!, TYPE);
-    await mover.acquire();
+    while (!(await mover.acquire())) await Bun.sleep(50);
     await mover.start(true);
     await mover.move(true, 0, 500);
     const sql = postgres(PG_URL!, { max: 1 });
