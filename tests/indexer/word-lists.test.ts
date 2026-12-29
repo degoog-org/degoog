@@ -11,7 +11,7 @@ import { SqliteAdapter } from "../../src/server/indexer/adapters/sqlite/adapter"
 import { SqliteWarehouse } from "../../src/server/indexer/adapters/sqlite/word-warehouse";
 import type { IndexRow } from "../../src/server/indexer/recorders/default";
 import type { ExportRow, IndexerAdapter } from "../../src/server/indexer/types/adapter";
-import { runInWorker } from "../../src/server/indexer/words/upkeep";
+import { runInWorker, stopWordUpkeep } from "../../src/server/indexer/words/upkeep";
 import { FRESH_PAGES_LIMIT, runWordJob, segmentsToMerge } from "../../src/server/indexer/words/job";
 import type { WordWarehouse } from "../../src/server/indexer/words/types";
 import { indexerDbForType } from "../../src/server/utils/paths";
@@ -39,6 +39,9 @@ const page = (n: number, title: string, snippet = "nothing special here"): Index
   filters_json: null,
   meta_json: null,
 });
+
+const padding = (seed: number): string =>
+  Array.from({ length: 100 }, (_, i) => `w${(seed * 31 + i * 17) % 9_973}`).join(" ");
 
 const asImport = (row: IndexRow): ExportRow => ({
   ...row,
@@ -187,6 +190,34 @@ for (const setup of SETUPS) {
       await expectShelf();
     });
 
+    test("a build stopped by force halfway can simply run again", async () => {
+      const crowd = Array.from({ length: 3_000 }, (_, i) =>
+        asImport(page(i + 20_000, `Crowded shelf ${i}`, `filler${i} ${padding(i)}`)),
+      );
+      await adapter.importRows(TYPE, [...SHELF.map(asImport), ...crowd]);
+      const target = await adapter.wordJob(TYPE);
+      const stopped = runInWorker(target!, TMP, 1_000);
+      setTimeout(() => void stopWordUpkeep(), 400);
+      await expect(stopped).rejects.toThrow("stopping");
+      expect(await adapter.queryWords(TYPE, "bicycle", 10, 0.5)).toBeNull();
+      for (let i = 0; i < 100 && (await adapter.wordJob(TYPE)); i++) {
+        if (!(await job())) await Bun.sleep(100);
+      }
+      expect(readdirSync(TMP)).toEqual([]);
+      await expectShelf();
+      expect(await find("filler2999")).toEqual(["site22999.test"]);
+    }, 60_000);
+
+    test("clearing the index forgets the lists", async () => {
+      await save(SHELF);
+      await build();
+      await adapter.clearType(TYPE);
+      await adapter.open(TYPE);
+      expect(await find("bread guide")).toEqual([]);
+      await save([page(1, "Starting over")]);
+      expect(await find("starting over")).toEqual(["site1.test"]);
+    });
+
     test("deleted pages disappear from results", async () => {
       await save(SHELF);
       await build();
@@ -221,6 +252,23 @@ for (const setup of SETUPS) {
     }, 30_000);
   });
 }
+
+describe.skipIf(!PG_URL)("two degoogs on one postgres", () => {
+  test("only one of them builds at a time", async () => {
+    const one = new PgWarehouse(PG_URL!, TYPE);
+    const two = new PgWarehouse(PG_URL!, TYPE);
+    try {
+      expect(await one.acquire()).toBe(true);
+      expect(await two.acquire()).toBe(false);
+      await one.release();
+      expect(await two.acquire()).toBe(true);
+      await two.release();
+    } finally {
+      await one.close();
+      await two.close();
+    }
+  });
+});
 
 describe("merging lists", () => {
   test("small lists are merged first and a big one is left alone until it is worth it", () => {

@@ -53,7 +53,9 @@ export const ensureWordTables = async (sql: PgSql, schema: string): Promise<void
       ON CONFLICT (id) DO NOTHING
     `;
     await tx`
-      UPDATE ${tx(schema)}.word_state SET needs_build = true
+      UPDATE ${tx(schema)}.word_state
+      SET needs_build = true,
+        ready = EXISTS (SELECT 1 FROM ${tx(schema)}.word_segments WHERE retired_at IS NULL)
       WHERE id = 1 AND ready AND NOT needs_build
         AND COALESCE((SELECT max(id) FROM ${tx(schema)}.urls), 0) > GREATEST(
           COALESCE((SELECT max(max_page) FROM ${tx(schema)}.word_segments), 0),

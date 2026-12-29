@@ -6,7 +6,11 @@ import { WORD_TABLES_DDL } from "./word-schema";
 const SIZE_CHECK_MS = 60 * 60_000;
 
 export function markForBuild(db: Database): void {
-  db.exec("UPDATE word_state SET needs_build = 1 WHERE id = 1");
+  db.exec(
+    `UPDATE word_state SET needs_build = 1,
+       ready = ready AND EXISTS (SELECT 1 FROM word_segments WHERE retired_at IS NULL)
+     WHERE id = 1`,
+  );
 }
 
 export function prepareWords(db: Database): void {

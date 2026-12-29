@@ -4,7 +4,12 @@ import type { PgSql } from "./statements";
 const SIZE_CHECK_MS = 60 * 60_000;
 
 export const markForBuild = async (sql: PgSql, schema: string): Promise<void> => {
-  await sql`UPDATE ${sql(schema)}.word_state SET needs_build = true WHERE id = 1 AND NOT needs_build`;
+  await sql`
+    UPDATE ${sql(schema)}.word_state
+    SET needs_build = true,
+      ready = ready AND EXISTS (SELECT 1 FROM ${sql(schema)}.word_segments WHERE retired_at IS NULL)
+    WHERE id = 1 AND NOT needs_build
+  `;
 };
 
 export const wordsNeedWork = async (
