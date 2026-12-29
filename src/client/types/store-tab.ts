@@ -85,6 +85,7 @@ export interface StoreActions {
   delete: (item: StoreItem) => void;
   restart: () => void;
   refreshRepo: (url: string) => void;
+  retryFailed: () => void;
   refreshBehind: () => void;
   refreshAll: () => void;
   setRepoBeta: (url: string, beta: boolean) => void;

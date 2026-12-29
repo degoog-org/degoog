@@ -53,6 +53,15 @@ export const refreshRepo = async (
   ctx.render();
 };
 
+export const retryFailedRepos = async (ctx: StoreContext): Promise<void> => {
+  const urls = ctx.state.repos.filter((repo) => repo.error).map((repo) => repo.url);
+  if (urls.length === 1) return refreshRepo(ctx, urls[0]);
+  await Promise.all(urls.map((url) => refreshRepo(ctx, url, true)));
+  const left = urls.filter((url) => findRepo(ctx.state, url)?.error).length;
+  if (left) flashError(counted("repos-failed-flash", left));
+  else flashSuccess(st("all-refreshed"));
+};
+
 export const setRepoBeta = async (
   ctx: StoreContext,
   url: string,
