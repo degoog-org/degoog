@@ -111,4 +111,34 @@ describe("sqlite query_hits migration", () => {
     await second.close();
     expect(posSum()).toBe(42);
   });
+
+  test("replaces the old trigger, so seeing a page again leaves the search entry alone", async () => {
+    seed();
+    const old = new Database(DB_FILE);
+    old.exec("CREATE VIRTUAL TABLE urls_fts USING fts5(title, snippet, url, content='urls', content_rowid='id')");
+    old.exec("INSERT INTO urls_fts(urls_fts) VALUES('rebuild')");
+    old.exec(`CREATE TRIGGER urls_au AFTER UPDATE ON urls BEGIN
+      INSERT INTO urls_fts(urls_fts, rowid, title, snippet, url)
+      VALUES('delete', old.id, old.title, old.snippet, old.url);
+      INSERT INTO urls_fts(rowid, title, snippet, url)
+      VALUES (new.id, new.title, new.snippet, new.url);
+    END`);
+    old.exec("PRAGMA user_version = 1");
+    old.close();
+
+    const adapter = new SqliteAdapter();
+    await adapter.open(TYPE);
+    await adapter.close();
+
+    const db = new Database(DB_FILE);
+    const segments = (): string =>
+      JSON.stringify(db.query("SELECT id, length(block) AS size FROM urls_fts_data").all());
+    const matches = (word: string): number => db.query("SELECT rowid FROM urls_fts WHERE urls_fts MATCH ?").all(word).length;
+    const before = segments();
+    db.exec("UPDATE urls SET last_seen = last_seen + 1");
+    expect(segments()).toBe(before);
+    db.exec("UPDATE urls SET title = 'walrus'");
+    expect(matches("walrus")).toBe(1);
+    db.close();
+  });
 });

@@ -1,13 +1,10 @@
 import type { Database } from "bun:sqlite";
+import { URLS_UPDATE_TRIGGER } from "./schema";
 
-const HITS_SCHEMA_VERSION = 1;
+const RANK_COLUMNS_VERSION = 1;
+const QUIET_TRIGGER_VERSION = 2;
 
-export const migrateHits = (db: Database): void => {
-  const { user_version: version } = db
-    .prepare("PRAGMA user_version")
-    .get() as { user_version: number };
-  if (version >= HITS_SCHEMA_VERSION) return;
-
+function _addRankColumns(db: Database): void {
   const existing = new Set(
     (db.prepare("PRAGMA table_info(query_hits)").all() as { name: string }[]).map(
       (col) => col.name,
@@ -25,5 +22,20 @@ export const migrateHits = (db: Database): void => {
   if (needsBackfill) {
     db.exec("UPDATE query_hits SET pos_sum = best_position * hit_count");
   }
-  db.exec(`PRAGMA user_version = ${HITS_SCHEMA_VERSION}`);
+}
+
+function _quietUpdateTrigger(db: Database): void {
+  db.exec("DROP TRIGGER IF EXISTS urls_au");
+  db.exec(URLS_UPDATE_TRIGGER);
+}
+
+export const migrateHits = (db: Database): void => {
+  const { user_version: version } = db
+    .prepare("PRAGMA user_version")
+    .get() as { user_version: number };
+  if (version < RANK_COLUMNS_VERSION) _addRankColumns(db);
+  if (version < QUIET_TRIGGER_VERSION) {
+    _quietUpdateTrigger(db);
+    db.exec(`PRAGMA user_version = ${QUIET_TRIGGER_VERSION}`);
+  }
 };
