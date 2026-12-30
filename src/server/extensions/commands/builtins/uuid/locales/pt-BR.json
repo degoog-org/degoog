@@ -1,0 +1,9 @@
+{
+  "uuid": {
+    "name": "Gerador de UUID",
+    "title": "UUIDs gerados",
+    "description": "Gera identificadores únicos aleatórios (UUID versão 4). São gerados 10 por padrão, ou a quantidade informada.",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  }
+}

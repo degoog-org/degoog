@@ -1,0 +1,1652 @@
+{
+  "settings-page": {
+    "meta": {
+      "title": "Configurações - Degoog",
+      "description": "Configurações de busca do Degoog."
+    },
+    "back": "Voltar",
+    "page-title": "Configurações",
+    "nav": {
+      "aria-section": "Seção das configurações",
+      "aria-sections": "Seções das configurações",
+      "general": "Geral",
+      "server": "Servidor",
+      "engines": "Motores de busca",
+      "plugins": "Plugins",
+      "transports": "Transportes",
+      "autocomplete": "Sugestões de busca",
+      "favicon": "Ícones dos sites",
+      "themes": "Temas",
+      "store": "Loja",
+      "indexer": "Indexador",
+      "shortcuts": "Atalhos",
+      "api": "Teste da API"
+    },
+    "tab-search": {
+      "placeholder": "Buscar opções...",
+      "no-results": "Nenhum resultado"
+    },
+    "appearance": {
+      "heading": "Aparência",
+      "theme-label": "Tema",
+      "theme-preference-label": "Preferência de tema",
+      "device-note": "As alterações desta página valem somente neste dispositivo, exceto quando salvas como padrão do servidor."
+    },
+    "theme": {
+      "system": "Padrão do sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "search-options": {
+      "open-new-tab": "Abrir os resultados em uma nova guia",
+      "engine-performance": "Exibir o desempenho dos motores de busca",
+      "related-queries": "Exibir buscas relacionadas",
+      "inline-gif-playback": "Desativar a animação de GIFs nos resultados de imagens",
+      "jpeg-xl-images": "Solicitar imagens em JPEG XL",
+      "jpeg-xl-images-desc": "O JPEG XL é um formato que gera imagens menores, usadas quando o site as oferece. Os sites podem identificar que o seu navegador aceita esse formato, mas o seu endereço IP continua oculto.",
+      "post-method": "Usar o método POST nas buscas",
+      "sticky-sidebar": "Manter a barra lateral dos resultados fixa ao rolar a página",
+      "show-logos": "Exibir os dedoodles",
+      "show-logos-desc": "Em datas comemorativas, substitui o logotipo do Degoog por uma versão desenhada pela comunidade.",
+      "centered-mode": "Centralizar os resultados da busca",
+      "hide-url-params": "Ocultar os parâmetros nos endereços dos resultados",
+      "show-result-dates": "Exibir as datas de publicação",
+      "engine-origins": "Ícone dos motores de busca",
+      "engine-origins-instance-default": "Padrão do servidor",
+      "engine-origins-favicon": "Ícone do site",
+      "engine-origins-provenance": "Origem do motor de busca",
+      "engine-origins-off": "Ocultar",
+      "region": "Região",
+      "region-none": "Sem região",
+      "results-heading": "Resultados",
+      "searching-heading": "Busca",
+      "engine-origins-desc": "O ícone exibido ao lado de cada motor de busca na barra lateral dos resultados.",
+      "region-desc": "Os motores de busca compatíveis priorizam os resultados da região selecionada.",
+      "show-result-dates-desc": "A data só é exibida quando o motor de busca a informa.",
+      "post-method-desc": "O texto da busca é enviado no corpo da requisição e deixa de aparecer no endereço da página. Ao ser ativada, esta opção desativa a exibição gradual dos resultados, porque as duas não funcionam em conjunto."
+    },
+    "sync": {
+      "heading": "Padrões do servidor",
+      "desc": "Define as configurações deste navegador como as configurações iniciais do Degoog para todos os visitantes. O que cada visitante alterar no próprio navegador tem prioridade.",
+      "save-button": "Salvar as configurações atuais como padrão",
+      "saved": "Padrões salvos",
+      "reset-button": "Restaurar os padrões do servidor",
+      "reset-confirm": "Esta ação apaga as configurações armazenadas neste navegador e restaura os padrões do servidor. Deseja continuar?",
+      "reset-heading": "Redefinir as configurações",
+      "reset-desc": "Restaura os padrões do servidor neste navegador. As alterações feitas neste navegador serão substituídas.",
+      "label": "Padrões para novos visitantes",
+      "reset-label": "Restaurar as configurações do Degoog neste navegador"
+    },
+    "install": {
+      "heading": "Instalar o aplicativo",
+      "desc": "Adiciona o Degoog à tela inicial do dispositivo. Exige conexão HTTPS e um navegador compatível.",
+      "prompt-button": "Instalar neste dispositivo"
+    },
+    "update-check": {
+      "new-desc": "Há uma versão mais recente disponível.",
+      "check-now-button": "Verificar agora",
+      "open-link-button": "Ver a página da nova versão",
+      "last-checked": "Última verificação:",
+      "unknown": "Desconhecida",
+      "never": "Nunca",
+      "version": "Versão {version}",
+      "newest": "Versão mais recente:"
+    },
+    "server": {
+      "config": {
+        "heading": "Predefinições e cópia de segurança",
+        "desc": "Aplica um conjunto de configurações predefinido ou transfere as configurações para outro servidor."
+      },
+      "backup": {
+        "desc": "O arquivo inclui todas as configurações do servidor, os padrões dos visitantes, os nomes alternativos dos comandos, os atalhos, os repositórios e as extensões da Loja. Por conter dados sigilosos, deve ser protegido com o mesmo cuidado de uma senha.",
+        "export-button": "Baixar a cópia de segurança",
+        "exporting": "Preparando...",
+        "exported": "Cópia de segurança baixada",
+        "export-failed": "Falha ao exportar",
+        "export-too-large": "As configurações excedem o tamanho permitido para um único arquivo de cópia de segurança. O registro do servidor (mensagens gravadas pelo Degoog; no Docker, comando docker logs seguido do nome do contêiner) informa em quanto o limite foi excedido.",
+        "import-choose": "Selecionar a cópia de segurança",
+        "import-drop": "ou solte um arquivo .json aqui",
+        "import-button": "Restaurar",
+        "import-confirm": "Esta ação substitui as configurações do servidor que constam na cópia de segurança, baixa os repositórios indicados nela, instala as extensões da lista e restaura o código dos atalhos, que passa a ser executado neste servidor. Em seguida, a página é recarregada. O download dos repositórios pode demorar. A operação não pode ser desfeita.",
+        "importing": "Restaurando...",
+        "imported": "{count} configurações restauradas",
+        "imported-extensions": "Restaurados: {count} configurações, {repos} repositórios e {extensions} extensões",
+        "imported-partial": "{count} configurações restauradas, com falha em {failed} itens. O registro do servidor (no Docker, comando docker logs seguido do nome do contêiner) informa quais.",
+        "imported-reloading": "Configurações restauradas, recarregando...",
+        "import-invalid": "O arquivo selecionado não é uma cópia de segurança das configurações do Degoog",
+        "import-empty": "A cópia de segurança não contém nenhuma configuração reconhecida por esta versão",
+        "import-too-large": "A cópia de segurança excede o tamanho máximo aceito por este servidor",
+        "import-failed": "Falha ao importar",
+        "export-label": "Baixar a cópia de segurança",
+        "import-label": "Restaurar a cópia de segurança",
+        "import-desc": "Substitui as configurações que constam no arquivo e instala as extensões relacionadas nele. A operação não pode ser desfeita. As extensões copiadas manualmente para a pasta data/ não são incluídas."
+      },
+      "presets": {
+        "desc": "Substitui as configurações relacionadas na predefinição. As variáveis de ambiente (valores definidos na inicialização do servidor) e as listas não são alteradas.",
+        "select-label": "Predefinição",
+        "select-placeholder": "Selecione uma predefinição",
+        "warnings-heading": "Antes de aplicar",
+        "changes-heading": "Configurações que esta predefinição altera",
+        "apply": "Aplicar a predefinição",
+        "applying": "Aplicando...",
+        "applied": "Predefinição aplicada",
+        "apply-failed": "Falha ao aplicar a predefinição",
+        "no-changes": "As configurações atuais já correspondem a esta predefinição. Nenhuma alteração é necessária.",
+        "value-on": "Ativado",
+        "value-off": "Desativado",
+        "value-empty": "Vazio",
+        "change-row": "{field}: {current} -> {next}",
+        "personal-local": {
+          "label": "Uso pessoal, somente na rede local",
+          "desc": "Um único usuário em rede local (LAN) ou servidor doméstico. Aplica menos restrições, porque pressupõe uma rede confiável."
+        },
+        "private-team": {
+          "label": "Uso familiar, com restrições moderadas",
+          "desc": "Grupo pequeno de usuários conhecidos, com acesso protegido por senha, VPN ou proxy reverso privado (servidor intermediário que recebe as conexões antes do Degoog)."
+        },
+        "public-web": {
+          "label": "Servidor aberto ao público na internet",
+          "desc": "Servidor aberto ao público, com exibição gradual dos resultados, armadilhas para robôs e limites de requisições dimensionados para o uso comum."
+        },
+        "hardened-public": {
+          "label": "Servidor aberto ao público, com proteção reforçada",
+          "desc": "Servidor exposto à internet e sujeito a uso abusivo. Aplica limites mais rígidos e exige a chave da API."
+        },
+        "indexer-discovery": {
+          "label": "Com indexador (armazena os resultados para buscas futuras)",
+          "desc": "Ativa o indexador, que registra os resultados neste servidor, e mantém as proteções usuais de um servidor aberto ao público."
+        },
+        "compat-low-resource": {
+          "label": "Compatibilidade / poucos recursos",
+          "desc": "Desativa a exibição gradual dos resultados. Indicado para navegadores antigos, para proxies que retêm a resposta até o fim e para servidores virtuais (VPS) com pouca memória."
+        },
+        "warnings": {
+          "local-only": "Somente para rede local confiável. Não exponha o servidor à internet com esta configuração.",
+          "private-team": "Proteja o acesso com senha, VPN ou proxy reverso. Não mantenha a administração e as configurações acessíveis ao público.",
+          "public-password": "Defina a senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, nas variáveis de ambiente do contêiner, por exemplo na seção environment do arquivo docker-compose.yml). Ela não pode ser definida nesta tela.",
+          "public-https": "Se o servidor estiver acessível pela internet, use HTTPS e um proxy reverso configurado corretamente.",
+          "public-monitor": "Monitore o uso abusivo. Mantenha a administração e as configurações fora do endereço público.",
+          "api-key": "As chaves da API só oferecem proteção quando os programas enviam requisições assinadas válidas e a chave não é conhecida por terceiros.",
+          "hardened": "Se houver tráfego malicioso, reforce a segurança do proxy, do contêiner e do servidor. Um firewall de aplicações web (WAF), que filtra as requisições recebidas, aumenta a proteção.",
+          "indexer-storage": "O indexador ocupa espaço considerável em disco. Dimensione o armazenamento antes de ativá-lo.",
+          "compat": "Sem a exibição gradual, os resultados são apresentados de uma só vez, após a resposta de todos os motores de busca. O tempo até a exibição é maior, mas a identificação de falhas é mais simples, e alguns proxies são mais compatíveis com esse modo."
+        },
+        "fields": {
+          "streamingEnabled": "Exibição gradual dos resultados",
+          "streamingAutoRetry": "Nova tentativa automática nos motores de busca que falharem",
+          "streamingMaxRetries": "Máximo de novas tentativas",
+          "rateLimitEnabled": "Limite de buscas",
+          "rateLimitBurstWindow": "Limite de buscas: duração do intervalo curto",
+          "rateLimitBurstMax": "Limite de buscas: máximo no intervalo curto",
+          "rateLimitLongWindow": "Limite de buscas: duração do intervalo longo",
+          "rateLimitLongMax": "Limite de buscas: máximo no intervalo longo",
+          "rateLimitSuggestEnabled": "Limite de sugestões de busca",
+          "rateLimitSuggestBurstWindow": "Limite de sugestões: duração do intervalo curto",
+          "rateLimitSuggestBurstMax": "Limite de sugestões: máximo no intervalo curto",
+          "rateLimitSuggestLongWindow": "Limite de sugestões: duração do intervalo longo",
+          "rateLimitSuggestLongMax": "Limite de sugestões: máximo no intervalo longo",
+          "acDebounceMs": "Intervalo antes das sugestões de busca",
+          "requestBodyMaxKb": "Tamanho máximo da requisição",
+          "imageProxyAllowLocal": "Permitir imagens da rede local",
+          "honeypotEnabled": "Armadilhas para robôs",
+          "honeypotCssCheck": "Verificação do navegador",
+          "honeypotBanDuration": "Duração do bloqueio aplicado pelas armadilhas",
+          "apiKeySearchEnabled": "Exigência da chave da API nas buscas",
+          "apiKeySuggestEnabled": "Exigência da chave da API nas sugestões",
+          "degoogIndexerEnabled": "Indexador do Degoog",
+          "domainBlockUiEnabled": "Bloqueio de domínios nos resultados",
+          "domainReplaceUiEnabled": "Substituição de domínios nos resultados",
+          "domainScoreUiEnabled": "Pontuação de domínios nos resultados"
+        }
+      },
+      "valkey-unreachable-title": "O servidor Valkey não responde",
+      "valkey-unreachable-body": "O Degoog não consegue acessar o servidor Valkey indicado em DEGOOG_VALKEY_URL. O Valkey é um banco de dados em memória que sincroniza vários servidores do Degoog. Se a conexão foi perdida após a inicialização, o Degoog continua tentando restabelecê-la, e as alterações feitas em outros servidores só chegam a este depois da reconexão. Se nunca houve conexão, as alterações de configurações e de cache são sincronizadas pela pasta de dados. Esse modo é suficiente para um único servidor. Vários servidores sem uma pasta de dados compartilhada passam a ter configurações diferentes entre si. Verifique o endereço e se o Valkey está na mesma rede do Docker. Se o Valkey estava inativo quando o Degoog foi iniciado, reinicie o Degoog depois que o Valkey voltar a funcionar.",
+      "restart-heading": "Reiniciar o servidor",
+      "restart-desc": "Encerra e inicia novamente o processo do Degoog.",
+      "restart-button": "Reiniciar o servidor",
+      "restart-confirm": "Esta ação reinicia o Degoog. As buscas em andamento serão interrompidas por alguns segundos. Deseja continuar?",
+      "restarting": "Reiniciando...",
+      "cache-heading": "Cache",
+      "cache-desc": "Apaga os dados do cache, que armazena temporariamente as respostas recentes para reduzir o tempo das próximas consultas. As buscas, as sugestões e as extensões têm caches separados.",
+      "cache-clear": "Limpar o cache de buscas",
+      "cache-clear-search": "Limpar o cache de buscas",
+      "cache-clear-autocomplete": "Limpar o cache de sugestões",
+      "cache-clear-extensions": "Limpar o cache das extensões",
+      "cache-clear-all": "Limpar todos os caches",
+      "cache-cleared": "Cache apagado",
+      "cache-failed": "Falha ao limpar o cache",
+      "api-key-heading": "Chave da API",
+      "api-key-no-password": "Para exibir e gerenciar a chave da API, defina uma senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, nas variáveis de ambiente do contêiner, por exemplo na seção environment do arquivo docker-compose.yml).",
+      "api-key-desc": "Os programas autorizados usam esta chave para assinar um código de uso único enviado em cada requisição. Selecione abaixo em quais rotas (endereços da API) a chave será exigida.",
+      "api-key-reveal": "Exibir",
+      "api-key-hide": "Ocultar",
+      "api-key-copy": "Copiar",
+      "api-key-copied": "Copiado",
+      "api-key-regenerate": "Gerar nova chave",
+      "api-key-regenerated": "Nova chave gerada",
+      "api-key-regenerate-failed": "Falhou",
+      "api-key-search-enable": "Proteger as rotas de busca",
+      "api-key-search-tooltip": "/api/search, /api/search/stream e /api/search/retry",
+      "api-key-suggest-enable": "Proteger as rotas de sugestões",
+      "api-key-suggest-tooltip": "/api/suggest e /api/suggest/opensearch",
+      "api-playground-enable": "Teste da API",
+      "api-playground-desc": "Acrescenta às configurações uma guia para testar todas as rotas da API, inclusive as criadas por extensões. Desativada por padrão.",
+      "search-options-heading": "Opções de busca",
+      "search-options-desc": "Exibição gradual, idiomas e divisão dos resultados em páginas.",
+      "streaming-desc": "Exibe os resultados à medida que cada motor de busca responde, sem aguardar o mais lento. Não funciona em conjunto com as buscas pelo método POST.",
+      "streaming-enable": "Exibir os resultados gradualmente",
+      "streaming-auto-retry": "Tentar novamente nos motores de busca que falharem",
+      "streaming-max-retries-label": "Novas tentativas por motor de busca",
+      "streaming-panels-max-wait-label": "Tempo máximo de espera dos painéis de resultados",
+      "streaming-panels-max-wait-desc": "Os painéis que dependem dos resultados da busca são carregados após este tempo com os dados já recebidos, mesmo que alguns motores de busca ainda não tenham respondido. Mil milissegundos (ms) equivalem a 1 segundo. Com 0, aguardam a resposta de todos.",
+      "languages-desc": "Se a opção estiver desativada, a lista exibe todos os idiomas disponíveis (cerca de 90).",
+      "languages-toggle": "Limitar os idiomas da busca",
+      "languages-codes-label": "Códigos dos idiomas, como pt (português), en (inglês) e es (espanhol)",
+      "proxy-heading": "Proxies",
+      "proxy-desc": "Envia as buscas deste servidor por proxies (servidores intermediários que ocultam o endereço IP deste servidor), em alternância entre os endereços da lista.",
+      "proxy-enable": "Usar proxies nas buscas",
+      "proxy-store-enable": "Usar proxies na Loja",
+      "proxy-store-desc": "Usa estes proxies também para instalar e atualizar as extensões da Loja e os motores de busca do SearXNG e do 4get. Se a opção estiver desativada, esses downloads são feitos por conexão direta.",
+      "proxy-urls-label": "Endereços dos proxies",
+      "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "O uso de proxies está ativado, mas a lista não contém nenhum proxy válido. Os motores de busca só funcionarão depois que um proxy válido for adicionado.",
+      "proxy-remove-aria": "Remover o proxy",
+      "proxy-add-row": "+ Adicionar proxy",
+      "proxy-bulk-add": "Adicionar vários",
+      "proxy-bulk-title": "Adicionar vários proxies",
+      "proxy-bulk-desc": "Insira um endereço de proxy por linha. Os que já constam na lista são ignorados.",
+      "proxy-bulk-confirm": "Adicionar os proxies",
+      "proxy-status-idle": "Ainda não verificado",
+      "proxy-status-pending": "Verificando…",
+      "proxy-status-ok": "Os sites veem o endereço {ip}. Resposta em {ms} ms",
+      "proxy-status-leak": "O IP de saída {ip} é o do próprio servidor; portanto, este proxy não oculta o endereço",
+      "proxy-status-fail": "Sem resposta",
+      "proxy-cooldown-minutes-label": "Pausa após bloqueio",
+      "proxy-cooldown-minutes-desc": "Quando um site bloqueia um proxy, o Degoog deixa de usar esse proxy naquele site durante o tempo definido. Com 0, apenas as sessões do proxy são encerradas. Use 0 se houver um único proxy que troca de endereço IP automaticamente.",
+      "proxy-cooldown-triggers-label": "Falhas que iniciam a pausa",
+      "proxy-cooldown-triggers-desc": "Insira um código por linha: rate_limited (limite de requisições atingido), captcha (verificação humana exigida), blocked (acesso bloqueado), interstitial (página intermediária de verificação), timeout (tempo esgotado), network (falha de rede), parse_error (resposta que não pôde ser interpretada) e connect (falha de conexão com o proxy). Em branco, nenhuma pausa é aplicada.",
+      "proxy-host-groups-label": "Endereços que compartilham a mesma pausa",
+      "proxy-host-groups-desc": "Insira um grupo por linha, com os endereços separados por espaço. Os subdomínios são incluídos.",
+      "image-proxy-allow-local": "Permitir imagens da rede local",
+      "image-proxy-jpeg-xl": "Solicitar imagens em JPEG XL",
+      "image-proxy-jpeg-xl-desc": "Permite que os sites enviem imagens menores, mas informa a eles que o navegador do visitante aceita esse formato. Cada visitante pode desativar a opção para si; se ela for desativada aqui, a alteração vale para todos.",
+      "image-proxy-allow-list-label": "Endereços locais permitidos",
+      "image-proxy-allow-list-desc": "Insira uma expressão regular (padrão que descreve um conjunto de textos) por linha, por exemplo para um servidor Jellyfin próprio. Em branco, todos os endereços locais são permitidos.",
+      "block-client-leaks": "Bloquear conteúdos que revelem o endereço IP dos visitantes",
+      "block-client-leaks-desc": "Impede que as páginas carreguem imagens, scripts ou fontes diretamente de outros sites. Os comandos !ip e !speedtest e algumas extensões deixam de funcionar.",
+      "privacy-policy-label": "Política de privacidade",
+      "privacy-policy-desc": "Texto em Markdown (marcação simples de formatação), acessível por um link na página inicial. Em branco, o link não é exibido.",
+      "privacy-policy-placeholder": "## Dados armazenados por este servidor\n\nNenhum dado sobre o visitante é armazenado. As buscas são enviadas aos motores de busca por este servidor, e não pelo navegador do visitante.",
+      "proxy-test": "Testar a conexão dos proxies",
+      "proxy-testing": "Testando…",
+      "rate-limit-heading": "Limite de requisições",
+      "rate-limit-desc": "Limita o número de requisições (pedidos enviados ao servidor) por endereço IP, para evitar a sobrecarga deste servidor e dos motores de busca.",
+      "rate-limit-enable": "Limitar as buscas",
+      "rate-limit-defaults": "Os campos em branco usam o padrão: 15 a cada 20 segundos e 150 a cada 10 minutos.",
+      "rate-limit-suggest-enable": "Limitar as sugestões de busca",
+      "rate-limit-suggest-defaults": "Os campos em branco usam o padrão: 60 a cada 20 segundos e 120 por minuto.",
+      "ac-debounce": "Intervalo antes das sugestões de busca",
+      "request-body-max": "Tamanho máximo da requisição",
+      "request-body-max-desc": "Aplica-se às requisições públicas de busca, de sugestões e de painéis. Em branco, é usado o valor de DEGOOG_BODY_SIZE ou 3 MB.",
+      "domain-management-heading": "Gerenciamento de domínios",
+      "domain-management-desc": "Bloqueia, substitui ou pontua domínios em todas as listas de resultados.",
+      "domain-block-desc": "Oculta os resultados desses domínios e dos seus subdomínios.",
+      "domain-block-enable": "Bloquear domínios",
+      "domain-block-list-label": "Domínios bloqueados",
+      "domain-block-regex-help": "Exemplo: /(^|\\.)instagram\\.com$/ bloqueia instagram.com e todos os subdomínios. O formato é o de expressões regulares do JavaScript (RegExp), sem os indicadores finais, como g ou i.",
+      "domain-block-ui-enable": "Permitir bloquear domínios na página de resultados",
+      "domain-block-ui-desc": "Quem entrou com a senha das configurações vê a opção Bloquear no menu de cada resultado. A opção não é exibida em servidores abertos ao público.",
+      "domain-replace-desc": "Substitui os links de um site nos resultados, por exemplo por uma interface alternativa com mais proteção à privacidade.",
+      "domain-replace-enable": "Substituir domínios",
+      "domain-replace-ui-enable": "Permitir substituir domínios na página de resultados",
+      "domain-replace-ui-desc": "Quem entrou com a senha das configurações vê a opção Substituir no menu de cada resultado. A opção não é exibida em servidores abertos ao público.",
+      "redirect-gen-show": "Exibir o gerador de expressões regulares (beta)",
+      "redirect-gen-hide": "Ocultar o gerador de expressões regulares",
+      "redirect-gen-before-label": "Link original:",
+      "redirect-gen-after-label": "Link desejado:",
+      "redirect-gen-bad-link": "Insira dois links completos, como https://www.exemplo.com.br/pagina",
+      "redirect-gen-all-subdomains": "Aplicar também aos outros subdomínios do site",
+      "redirect-gen-keep-rest": "Manter o restante do endereço (o que vem depois do domínio)",
+      "redirect-gen-left": "Endereço procurado:",
+      "redirect-gen-right": "Endereço de destino:",
+      "redirect-gen-also-works": "Também se aplica a:",
+      "redirect-gen-no-change": "Este link não seria alterado",
+      "redirect-gen-mismatch": "Não foi possível criar uma regra que transforme o primeiro link exatamente no segundo. Verifique os dois links.",
+      "redirect-gen-use": "Usar esta regra",
+      "redirect-preview-before": "Antes",
+      "redirect-preview-after": "Depois",
+      "redirect-rules-label": "Regras",
+      "redirect-rules-desc": "No primeiro campo, informe o endereço procurado; no segundo, o endereço de destino. Um domínio simples vale para ele e para os subdomínios; qualquer outro texto é interpretado como expressão regular. As regras são aplicadas de cima para baixo, e vale a primeira que corresponder. Arraste para alterar a ordem.",
+      "redirect-match-placeholder": "exemplo.com.br",
+      "redirect-replace-placeholder": "outrosite.com.br",
+      "redirect-match-aria": "Regra {n}, endereço procurado",
+      "redirect-replace-aria": "Regra {n}, endereço de destino",
+      "redirect-remove-aria": "Remover a regra",
+      "redirect-kind-domain": "Domínio",
+      "redirect-kind-regex": "Expressão regular",
+      "redirect-kind-domain-tip": "Aplica-se a este domínio e a todos os seus subdomínios",
+      "redirect-kind-regex-tip": "Expressão regular comparada com o nome do site",
+      "redirect-add-empty": "+ Adicionar regra",
+      "redirect-empty": "Nenhuma regra cadastrada. Use o gerador acima ou adicione uma regra manualmente.",
+      "redirect-legacy-note": "{count} regra(s) estavam armazenadas no formato antigo \"a -> b\". Elas continuam em funcionamento e são exibidas aqui como endereço procurado e endereço de destino. Salve para armazená-las no novo formato.",
+      "redirect-unreadable-note": "As linhas a seguir não puderam ser interpretadas e serão descartadas ao salvar:",
+      "redirect-fix-before-save": "Corrija as regras destacadas antes de salvar.",
+      "redirect-test-label": "Testar um link com todas as regras",
+      "redirect-test-hit": "A regra {n} corresponde",
+      "redirect-test-miss": "Nenhuma regra corresponde; o link permanece inalterado",
+      "redirect-test-invalid": "Insira um link completo, iniciado por https://",
+      "redirect-problem-missing-match": "Informe o endereço procurado.",
+      "redirect-problem-missing-replace": "Informe o endereço de destino.",
+      "redirect-problem-invalid-regex": "Esta expressão regular contém um erro de sintaxe: {detail}",
+      "redirect-problem-slow-regex": "Esta expressão regular repete um grupo que já contém repetição, como (a+)+, e pode interromper o funcionamento das buscas. Simplifique-a.",
+      "redirect-problem-too-long": "O padrão deve ter menos de 300 caracteres.",
+      "redirect-problem-bad-target": "Endereço inválido. Use um domínio, como exemplo.com.br, ou um link completo iniciado por https://.",
+      "domain-score-desc": "Aumenta ou reduz a posição dos domínios na classificação dos resultados. Aplica-se também aos subdomínios.",
+      "domain-score-enable": "Pontuar domínios",
+      "domain-score-list-label": "Pontuações",
+      "domain-score-domain-placeholder": "exemplo.com.br",
+      "domain-score-value-placeholder": "pontos",
+      "domain-score-add-row": "+ Adicionar domínio",
+      "domain-score-remove-aria": "Remover a regra",
+      "domain-score-ui-enable": "Permitir pontuar domínios na página de resultados",
+      "domain-score-ui-desc": "Quem entrou com a senha das configurações vê a opção Pontuar no menu de cada resultado. A opção não é exibida em servidores abertos ao público.",
+      "oversized": "<lista muito extensa para exibição> {lines} itens ({size}). Edite esta lista diretamente em data/search/search-lists.json.",
+      "custom-css-heading": "CSS personalizado",
+      "custom-css-desc": "Folha de estilo que altera a aparência das páginas. É aplicada depois dos estilos do tema e dos plugins e, por isso, prevalece sobre eles.",
+      "custom-css-label": "CSS personalizado",
+      "logos-heading": "Dedoodles",
+      "logos-desc": "Logotipos para datas comemorativas, desenhados pela comunidade. Este servidor consulta o repositório dos dedoodles uma vez por dia e fornece diretamente o logotipo do dia; assim, o navegador dos visitantes não acessa o GitHub.",
+      "logos-enable": "Ativar os dedoodles",
+      "logos-today-label": "Hoje",
+      "logos-status-none": "Nenhum dedoodle hoje",
+      "logos-status-failed": "Não foi possível acessar o repositório dos dedoodles",
+      "logos-status-loading": "Verificando...",
+      "logos-status-unchecked": "Ainda não verificado. A verificação ocorrerá no próximo carregamento da página",
+      "logos-status-disabled": "Desativado",
+      "honeypot-heading": "Controle de robôs",
+      "honeypot-desc": "Identifica robôs (programas que acessam as páginas automaticamente) por meio de armadilhas e bloqueia os respectivos endereços IP.",
+      "honeypot-enable": "Armadilhas para robôs",
+      "honeypot-css-check-enable": "Verificação do navegador",
+      "honeypot-ban-duration-label": "Duração do bloqueio",
+      "honeypot-ban-duration-desc": "Com 0, o bloqueio é permanente.",
+      "honeypot-blocklist-label": "IPs bloqueados",
+      "honeypot-ban-add": "Bloquear IP",
+      "honeypot-ban-since": "bloqueado em",
+      "honeypot-ban-expires": "fim do bloqueio:",
+      "honeypot-ban-permanent": "nunca",
+      "nojs-heading": "Página sem JavaScript",
+      "nojs-desc": "Página de busca simplificada, que funciona sem JavaScript, disponível em /nojs.",
+      "nojs-enable": "Ativar a página sem JavaScript",
+      "nojs-css-check-enable": "Aplicar a verificação de robôs por folha de estilo (CSS)",
+      "nojs-css-check-desc": "Navegadores de texto, como lynx e w3m, são bloqueados. Mantenha a opção desativada, exceto se houver uso abusivo.",
+      "honeypot-unban": "Desbloquear",
+      "honeypot-blocklist-empty": "Nenhum IP bloqueado no momento.",
+      "indexer-heading": "Indexador do Degoog",
+      "indexer-desc": "Armazena os resultados exibidos aos usuários e os reapresenta em buscas futuras, como um motor de busca próprio do Degoog.",
+      "indexer-enable": "Ativar o indexador",
+      "indexer-enable-desc": "Armazena os resultados em disco e acrescenta a guia Indexador a estas configurações.",
+      "searx-enable": "Camada de compatibilidade com o SearXNG",
+      "searx-enable-desc": "Permite instalar motores de busca do repositório do SearXNG na guia Motores de busca.",
+      "searx-api-enable": "Formato da API do SearXNG",
+      "searx-api-enable-desc": "Responde às requisições /api/search?format=json no formato esperado por programas compatíveis com o SearXNG, como o Open WebUI. As demais requisições não são alteradas.",
+      "saved": "Salvo",
+      "save-failed-network": "Falha ao salvar. Tente novamente.",
+      "infinite-scroll-enable": "Substituir a divisão em páginas pela rolagem contínua",
+      "infinite-scroll-enable-desc": "Carrega a página seguinte automaticamente quando o fim da lista é alcançado.",
+      "group-instance": "Este servidor",
+      "group-search": "Busca",
+      "group-network": "Rede e privacidade",
+      "group-security": "Segurança",
+      "compat-heading": "Camadas de compatibilidade",
+      "compat-desc": "Permite usar motores de busca desenvolvidos para outros agregadores de busca.",
+      "4get-enable": "Camada de compatibilidade com o 4get",
+      "4get-enable-desc": "Permite usar os módulos de coleta do 4get como motores de busca. Exige PHP 8.1 ou superior no servidor.",
+      "instance-language-heading": "Idioma",
+      "instance-language-desc": "Idioma exibido por este servidor até que o visitante escolha outro.",
+      "instance-language-label": "Idioma da interface",
+      "instance-language-reload": "No modo automático, o Degoog usa o idioma indicado em DEGOOG_I18N; se essa variável não estiver definida, usa o idioma do navegador de cada visitante. Recarregue a página para ver a alteração. A porcentagem indica quanto da interface está traduzido; o restante aparece em inglês.",
+      "instance-language-browser": "Automático",
+      "engine-origins-label": "Ícone dos motores de busca",
+      "engine-origins-desc": "Ícone padrão exibido ao lado de cada motor de busca na barra lateral dos resultados. Cada visitante pode selecionar outro.",
+      "engine-origins-favicon": "Ícone do site",
+      "engine-origins-provenance": "Origem do motor de busca",
+      "engine-origins-off": "Ocultar",
+      "restart-now": "Reiniciar agora",
+      "restart-now-desc": "As buscas em andamento serão interrompidas por alguns segundos.",
+      "cache-search-label": "Resultados de busca",
+      "cache-autocomplete-label": "Sugestões de busca",
+      "cache-extensions-label": "Caches das extensões",
+      "cache-extensions-desc": "Dados temporários registrados pelas extensões, como wiki ou ai-summary.",
+      "cache-all-label": "Tudo",
+      "one-per-line": "Um por linha.",
+      "streaming-types-label": "Tipos de busca com exibição gradual",
+      "streaming-types-count": "{on} de {total} tipos com exibição gradual.",
+      "streaming-types-filter": "Filtrar os tipos de busca",
+      "domain-block-list-desc": "Insira um item por linha. Coloque a linha entre /barras/ para aplicar uma expressão regular ao nome do site. As listas do uBlock Origin podem ser inseridas sem adaptação.",
+      "domain-block-regex-example": "Exemplo",
+      "domain-score-list-desc": "Valores positivos elevam a posição do domínio nos resultados; valores negativos a reduzem.",
+      "entry-count": "{count} itens",
+      "proxy-count": "{count} proxies",
+      "privacy-heading": "Privacidade",
+      "privacy-desc": "Define o conteúdo que os navegadores dos visitantes podem carregar e a política de privacidade exibida a eles.",
+      "image-proxy-allow-local-desc": "O proxy de imagens bloqueia os endereços da rede privada, exceto quando esta opção está ativada.",
+      "rate-limit-burst": "Limite para intervalos curtos",
+      "rate-limit-long": "Limite para intervalos longos",
+      "rate-limit-per": "requisições a cada",
+      "rate-limit-requests": "requisições",
+      "ac-debounce-desc": "Tempo de espera, em milissegundos (ms), entre a digitação e o pedido de sugestões. Mil milissegundos equivalem a 1 segundo.",
+      "unit-seconds": "seg.",
+      "unit-minutes": "minutos",
+      "unit-hours": "horas",
+      "unit-days": "dias",
+      "show-all": "Exibir todos os {count}",
+      "api-key-label": "Chave",
+      "honeypot-enable-desc": "Links ocultos que apenas robôs acessam. O endereço IP que acessa um deles é bloqueado.",
+      "honeypot-css-check-desc": "Cada página carrega uma folha de estilo (CSS) com um código assinado. Os programas que não a carregam são identificados como robôs.",
+      "honeypot-ban-count": "Bloqueados: {count}",
+      "honeypot-ban-placeholder": "Buscar ou bloquear IP"
+    },
+    "proxy-test": {
+      "not-enabled": "O proxy não está ativado. Ative-o e salve antes de testar.",
+      "ip-unreachable": "Não foi possível acessar o serviço de verificação de IP. Verifique a conexão de rede.",
+      "summary": "{ok} de {total} proxies funcionando",
+      "direct": "IP do servidor sem proxy: {ip}",
+      "row-ok": "Em funcionamento: endereço {ip}, resposta em {ms} ms",
+      "row-leak": "{ip}, igual ao do servidor. Este proxy não oculta o endereço IP.",
+      "row-fail": "Sem resposta",
+      "server-error": "O servidor respondeu com o código {status}. Verifique se a senha das configurações foi informada.",
+      "request-failed": "A requisição falhou. Verifique a conexão."
+    },
+    "actions": {
+      "save": "Salvar"
+    },
+    "modal": {
+      "close-aria": "Fechar",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Salvo",
+      "save-failed": "Falha ao salvar. Tente novamente.",
+      "configure-title": "Configurar {name}",
+      "advanced": "Avançado",
+      "test-connection": "Testar a conexão",
+      "test-testing": "Testando…",
+      "test-request-failed": "A requisição falhou",
+      "field-remove-aria": "Remover",
+      "field-edit-aria": "Editar",
+      "field-add": "Adicionar",
+      "field-choose-file": "Selecionar arquivo",
+      "field-drop-hint": "ou arraste o arquivo até aqui",
+      "field-uploading": "Enviando…",
+      "field-upload-failed": "Falha no envio",
+      "field-fetch": "Buscar as opções",
+      "field-fetching": "Buscando as opções…",
+      "field-fetch-failed": "Não foi possível carregar as opções",
+      "field-fetch-empty": "Nenhuma opção recebida"
+    },
+    "extensions": {
+      "configure": "Configurar",
+      "default-theme": "Padrão",
+      "set-default-theme": "Definir como padrão",
+      "built-in-theme-name": "Tema original",
+      "built-in-theme-desc": "Aparência original do Degoog.",
+      "builtin-badge": "Incluído",
+      "group-transports": "Transportes",
+      "group-builtin-transports": "Transportes incluídos",
+      "group-autocomplete": "Provedores de sugestões de busca",
+      "group-favicon": "Provedores de ícones dos sites",
+      "favicon-order-desc": "O Degoog consulta os provedores de cima para baixo e usa o primeiro ícone encontrado. Arraste para alterar a ordem.",
+      "favicon-degoog-name": "Degoog",
+      "favicon-degoog-desc": "Ícones já armazenados por este servidor. São consultados antes dos provedores.",
+      "favicon-shape-label": "Formato dos ícones dos sites",
+      "favicon-shape-note": "Temas personalizados podem ignorar esta opção.",
+      "favicon-shape-circle": "Círculo",
+      "favicon-shape-rounded": "Quadrado arredondado",
+      "favicon-shape-square": "Quadrado",
+      "favicon-shape-squircle": "Quadrado com curvas suaves",
+      "favicon-shape-hexagon": "Hexágono",
+      "favicon-shape-star": "Estrela",
+      "favicon-shape-flower": "Flor",
+      "group-themes": "Temas",
+      "save-defaults": "Salvar como padrão do servidor",
+      "reset-defaults": "Voltar aos padrões do servidor",
+      "reset-confirm": "Esta ação substitui a seleção de motores de busca deste navegador pelos padrões do servidor. Deseja continuar?",
+      "tabs-heading": "Guias da busca",
+      "tabs-desc": "Define quais motores de busca são ativados inicialmente e a ordem das guias de resultados.",
+      "order-tabs": "Ordenar as guias",
+      "drag-to-reorder": "Arraste para alterar a ordem",
+      "exposure-exposed": "O navegador pode acessar serviços externos diretamente",
+      "exposure-safe": "As requisições do navegador passam pelo servidor",
+      "exposure-unknown": "Uso da rede não informado pela extensão",
+      "status-configured": "Configurado",
+      "status-needs-config": "Configuração pendente",
+      "extra-types": "Outros tipos:",
+      "bang-on-title": "{bang} busca somente neste motor de busca. Clique para desativar.",
+      "bang-off-title": "{bang} está desativado. Clique para ativar.",
+      "bang-only": "Desativado nas buscas comuns, mas disponível por meio de {bang}.",
+      "requires-newer-version": "Exige uma versão mais recente do Degoog",
+      "no-engines": "Nenhum motor de busca instalado. Para instalar, acesse a guia {store}.",
+      "no-engines-store": "Loja",
+      "no-autocomplete": "Nenhum provedor de sugestões de busca instalado. Para instalar, acesse a guia {store}.",
+      "no-autocomplete-store": "Loja",
+      "no-favicon": "Nenhum provedor de ícones instalado; por isso, os resultados exibem um ícone genérico. Para instalar, acesse a guia {store}.",
+      "no-favicon-store": "Loja",
+      "restart-required": "Reinicie o servidor. Sem a reinicialização, esta extensão não será carregada corretamente.",
+      "compat-search": "Buscar entre os motores de busca do {layer}…",
+      "compat-install": "Instalar",
+      "compat-installed": "Instalado",
+      "compat-uninstall": "Desinstalar",
+      "compat-uninstall-title": "Desinstalar {engine}?",
+      "compat-uninstall-message": "Esta ação remove o motor de busca do servidor e apaga todas as configurações dele. A operação não pode ser desfeita.",
+      "compat-update": "Baixar o código mais recente do {layer}",
+      "compat-installing": "Baixando o motor de busca…",
+      "compat-updating": "Baixando o código mais recente do motor de busca…",
+      "compat-uninstalling": "Removendo o motor de busca…",
+      "compat-restart": "Concluído. A lista de motores de busca foi atualizada.",
+      "compat-add": "Adicionar um motor de busca que não está nesta lista",
+      "compat-add-placeholder": "Nome do motor de busca (ex.: seekninja) ou link de um arquivo .py",
+      "compat-adding": "Baixando e verificando o motor de busca…",
+      "compat-added": "Adicionado. O motor de busca é exibido abaixo e na lista de motores de busca.",
+      "compat-updated": "Concluído. O motor de busca usa o código mais recente do {layer}.",
+      "compat-updated-icon": "Atualizado com o código mais recente do {layer}",
+      "compat-empty": "Nenhum motor de busca do {layer} corresponde a essa busca.",
+      "compat-types-label": "outros tipos",
+      "compat-types-hint": "Outros tipos de busca atendidos por este motor de busca.",
+      "compat-missing": "Ausente neste servidor",
+      "compat-shared-label": "também instala",
+      "compat-shared-hint": "Arquivos compartilhados do {layer} instalados em conjunto",
+      "compat-deps-title": "São necessários arquivos adicionais",
+      "compat-deps-body": "{engine} usa código de outros motores de busca do {layer}; por isso, o Degoog também baixará \"{deps}\". Esses arquivos são mantidos como código compartilhado e não aparecem como motores de busca. Deseja instalar?",
+      "compat-runtime-label": "requisitos no servidor",
+      "compat-runtime-hint": "Programas que este motor de busca exige no servidor",
+      "compat-runtime-title": "Ausente neste servidor",
+      "compat-runtime-body": "{engine} exige um componente que não está instalado neste servidor: \"{packages}\". Instale-o e reinicie o Degoog; caso contrário, o motor de busca não será carregado. Deseja instalar?",
+      "compat-experimental": "Experimental",
+      "compat-heading": "Camadas de compatibilidade",
+      "compat-desc": "Permite usar motores de busca desenvolvidos por terceiros para outros agregadores.",
+      "compat-open": "Exibir os motores de busca do {layer}",
+      "compat-title": "Motores de busca do {layer}",
+      "compat-intro-searx": "{link} é um metabuscador gratuito, que reúne resultados de vários serviços de busca e bancos de dados. Os usuários não são rastreados e não há criação de perfis.",
+      "compat-intro-4get": "{link} é um buscador que funciona como proxy de outros buscadores.",
+      "compat-intro-link-searx": "SearXNG",
+      "compat-intro-link-4get": "4get",
+      "compat-notes-label": "Atenção",
+      "compat-notes-hint": "Informações importantes antes da instalação.",
+      "compat-note-needs-api-key": "exige uma chave de API",
+      "compat-note-custom": "adicionado manualmente, fora da lista testada",
+      "compat-note-wants-impersonation": "exige um transporte que imite um navegador, como o Curl Impersonate",
+      "compat-note-native": "Após a instalação, funcionam como os demais motores de busca: a pontuação, a busca segura, os comandos com !, os proxies e os transportes se aplicam a eles.",
+      "compat-note-upstream": "O motor de busca foi desenvolvido pelo projeto original, e não pelo Degoog. Pode deixar de funcionar se o site consultado for alterado.",
+      "compat-note-updates": "Os arquivos são baixados quando necessário. A atualização obtém o código mais recente do projeto original.",
+      "compat-note-needs": "Alguns motores de busca exigem uma chave de API ou outros programas no servidor. A lista informa quais.",
+      "docs-button": "Documentação",
+      "docs-loading": "Carregando…",
+      "docs-empty": "(arquivo README vazio)",
+      "docs-error": "Falha ao carregar a documentação."
+    },
+    "errors": {
+      "load-extensions": "Falha ao carregar as extensões.",
+      "load-transports": "Falha ao carregar os transportes.",
+      "load-autocomplete": "Falha ao carregar os provedores de sugestões de busca.",
+      "load-favicon": "Falha ao carregar os provedores de ícones dos sites.",
+      "load-themes": "Falha ao carregar os temas.",
+      "load-engines": "Falha ao carregar os motores de busca."
+    },
+    "gate": {
+      "desc": "As configurações estão protegidas. Digite a senha.",
+      "password-placeholder": "Senha",
+      "unlock": "Desbloquear",
+      "incorrect-password": "Senha incorreta.",
+      "network-error": "Ocorreu um erro. Tente novamente.",
+      "misconfigured": "A extensão escolhida para proteger o acesso às configurações não foi carregada. Reinicie o servidor, corrija essa escolha ou defina uma senha em DEGOOG_SETTINGS_PASSWORDS.",
+      "generated-password-note": "A variável de ambiente DEGOOG_SETTINGS_PASSWORDS não está definida; por isso, o Degoog gerou uma senha temporária, válida até a próxima reinicialização. A senha aparece no registro do servidor, isto é, nas mensagens que o Degoog grava ao iniciar (no Docker, comando docker logs seguido do nome do contêiner, que o comando docker ps exibe). Para desativar esta proteção intencionalmente, defina DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
+    },
+    "public": {
+      "engines-heading": "Motores de busca",
+      "engines-desc": "Define os motores de busca usados nas suas buscas."
+    },
+    "indexer": {
+      "desc": "Resultados já exibidos aos usuários, reapresentados pelo motor de busca Degoog.",
+      "filters-heading": "Filtros do índice",
+      "domain-allowlist": "Domínios permitidos",
+      "domain-allowlist-desc": "Insira um domínio por linha. Se a lista estiver preenchida, somente esses domínios são incluídos no índice.",
+      "domain-blocklist": "Domínios bloqueados",
+      "domain-blocklist-desc": "Insira um domínio por linha. Esses domínios nunca são incluídos no índice.",
+      "word-blocklist": "Palavras bloqueadas",
+      "word-blocklist-desc": "Insira uma palavra por linha. Os resultados que contiverem a palavra no título, no resumo ou no endereço não são incluídos no índice.",
+      "oversized": "<lista muito extensa para exibição> {lines} itens ({size}). Edite esta lista diretamente em data/indexer/indexer-config.json.",
+      "storage-heading": "Armazenamento e limites",
+      "max-per-search": "Resultados armazenados por busca",
+      "max-per-search-desc": "Somente os primeiros resultados de cada busca. Com 0, não há limite.",
+      "max-urls": "Máximo de páginas diferentes",
+      "max-urls-desc": "Com 0, não há limite.",
+      "max-hits": "Máximo de resultados armazenados",
+      "max-hits-desc": "Com 0, não há limite.",
+      "max-age-days": "Idade máxima dos resultados",
+      "max-age-days-desc": "Remove os resultados que não são exibidos há mais tempo do que o definido. Com 0, são mantidos por tempo indeterminado.",
+      "prune-enabled": "Remover registros ao atingir os limites",
+      "prune-enabled-desc": "Apaga os registros mais antigos quando o limite de páginas ou de resultados é atingido.",
+      "fuzzy-enabled": "Correspondência aproximada",
+      "fuzzy-enabled-desc": "Buscas semelhantes às anteriores também podem recuperar páginas do índice.",
+      "query-limit": "Resultados exibidos por busca",
+      "query-limit-desc": "Quantidade de resultados que o índice pode acrescentar a cada busca.",
+      "search-workers": "Máximo de buscas simultâneas no índice",
+      "search-workers-desc": "Quantidade de buscas no índice que podem ser executadas ao mesmo tempo. O limite é o número de núcleos do processador menos um.",
+      "ranking-window": "Histórico usado na classificação",
+      "ranking-window-desc": "Quantidade de exibições recentes consideradas na ordem dos resultados. Um valor menor acompanha as alterações com mais rapidez; um valor maior mantém a ordem mais estável.",
+      "favicon-store-heading": "Ícones armazenados",
+      "favicon-store-desc": "Ícones mantidos no índice para que as buscas repetidas não consultem o provedor. A opção pode ser desativada na guia Ícones dos sites.",
+      "favicon-store-max-age-days": "Idade máxima dos ícones",
+      "favicon-store-max-age-days-desc": "Os ícones mais antigos são baixados novamente. Os sites sem ícone são consultados novamente após um dia.",
+      "stats-heading": "Índice",
+      "total-hits": "Resultados armazenados",
+      "total-urls": "Páginas diferentes",
+      "total-queries": "Buscas registradas",
+      "db-size": "Tamanho do banco de dados",
+      "by-type": "Por tipo de motor de busca",
+      "export-btn": "Baixar o índice (.db)",
+      "export-modal-title": "Baixar o índice",
+      "export-modal-desc": "Selecione o tipo de motor de busca a exportar.",
+      "export-memory-warning": "Este navegador não grava o arquivo diretamente em disco; por isso, todo o conteúdo permanece na memória até o fim do download. Um índice extenso pode encerrar a guia por falta de memória. O Firefox e o Safari não oferecem o recurso de gravação direta, e alguns navegadores baseados no Chromium o desativam.",
+      "export-insecure-warning": "Esta página não usa HTTPS; por isso, o navegador não disponibiliza a gravação direta em disco, e todo o conteúdo permanece na memória até o fim do download. Um índice extenso pode encerrar a guia por falta de memória. Acesse o Degoog por HTTPS ou por localhost.",
+      "export-preparing": "Preparando o arquivo. Mantenha esta página aberta.",
+      "export-done": "Download concluído.",
+      "import-btn": "Importar um arquivo de índice",
+      "import-modal-title": "Importar dados do índice",
+      "import-modal-desc": "Importa um arquivo .db (banco de dados SQLite) ou .sql para o índice atual. Selecione o tipo de motor de busca e o arquivo.",
+      "import-type-custom": "Tipo personalizado...",
+      "import-choose-file": "Selecionar arquivo",
+      "import-drop-hint": "ou arraste o arquivo até aqui",
+      "import-missing": "Selecione um tipo e um arquivo.",
+      "import-progress": "Importando...",
+      "import-processing": "Importação em andamento. Arquivos grandes exigem mais tempo.",
+      "import-close": "Fechar",
+      "import-done": "Concluído. {urls} páginas e {hits} resultados importados com o tipo {type}.",
+      "compress-btn": "Compactar",
+      "uncompress-btn": "Descompactar",
+      "compress-progress": "Compactação em segundo plano: {percent}% concluído. As buscas continuam disponíveis para os usuários durante o processo.",
+      "uncompress-progress": "Descompactação em segundo plano: {percent}% concluído. As buscas continuam disponíveis para os usuários durante o processo.",
+      "compress-kept-by-others": "Outro servidor do Degoog que usa este banco de dados está com a compactação ativada; por isso, o índice continua compactado. Para descompactá-lo, desative a compactação também naquele servidor.",
+      "manage-btn": "Gerenciar o índice",
+      "manage-title": "Gerenciar os resultados do índice",
+      "manage-search-placeholder": "Buscar nos resultados do índice...",
+      "manage-type-all": "Todos os tipos",
+      "manage-col-query": "Busca",
+      "manage-col-type": "Tipo",
+      "manage-col-title": "Resultado",
+      "manage-col-score": "Pontos",
+      "manage-delete": "Excluir",
+      "manage-delete-selected": "Excluir os selecionados",
+      "manage-select-all-aria": "Selecionar todos os resultados do índice desta página",
+      "manage-select-row-aria": "Selecionar este resultado do índice",
+      "manage-empty": "Nenhum resultado no índice.",
+      "manage-prev": "Anterior",
+      "manage-next": "Próxima",
+      "manage-page": "Página {page} de {pages}",
+      "clear-btn": "Limpar o índice",
+      "clear-modal-title": "Limpar o índice?",
+      "clear-modal-desc": "Esta ação exclui permanentemente todos os registros do índice deste servidor. Para confirmar, digite a palavra CLEAR (\"limpar\", em inglês), em letras maiúsculas.",
+      "clear-confirm": "Limpar",
+      "clear-failed": "Não foi possível limpar o índice",
+      "disabled": "O indexador está desativado. Ative-o na guia Servidor.",
+      "filters-desc": "Define quais resultados podem ser incluídos no índice.",
+      "storage-desc": "Define a quantidade de dados armazenada no índice e quantos resultados ele acrescenta a cada busca.",
+      "ranking-window-unit": "exibições"
+    },
+    "store": {
+      "repos-heading": "Repositórios",
+      "repos-desc": "As extensões são obtidas de repositórios Git (locais em que o código dos projetos é publicado). Os repositórios da comunidade não são revisados, e a instalação de uma extensão executa o código dela no seu servidor.",
+      "attention-aria": "Requer atenção",
+      "views-aria": "Seções da Loja",
+      "view-browse": "Explorar",
+      "view-installed": "Instaladas",
+      "view-repos": "Repositórios",
+      "view-repos-short": "Repositórios",
+      "repo-error-aria": "Um repositório não foi atualizado",
+      "updates-one": "1 atualização disponível",
+      "updates-many": "{count} atualizações disponíveis",
+      "updating": "Atualizando",
+      "update-all": "Atualizar tudo",
+      "update-failed-message": "Falha ao atualizar: {message}",
+      "show-all": "Ver tudo ({count})",
+      "restart-desc-one": "{names} só funcionará após a reinicialização do servidor.",
+      "restart-desc-many": "{names} só funcionarão após a reinicialização do servidor.",
+      "restart-failed": "O servidor não voltou a responder. Consulte o registro do servidor (no Docker, comando docker logs seguido do nome do contêiner).",
+      "restarted-flash": "Servidor reiniciado. Todos os itens foram carregados.",
+      "repo-failed": "O repositório {name} não foi atualizado",
+      "repo-failed-desc": "Exibindo os últimos dados obtidos com sucesso, {ago}.",
+      "repos-failed-desc": "{names}. São exibidos os dados da última atualização bem-sucedida.",
+      "manage": "Gerenciar",
+      "retry": "Tentar novamente",
+      "retrying": "Tentando novamente…",
+      "behind-title-one": "{name} tem 1 novidade",
+      "behind-title-many": "{name} tem {count} novidades",
+      "behind-repos": "{count} repositórios têm novidades",
+      "behind-desc-one": "Atualize a lista para exibir as novas versões.",
+      "behind-desc-many": "{names}. Atualize a lista para exibir as novas versões.",
+      "refresh": "Atualizar a lista",
+      "refreshing": "Atualizando a lista…",
+      "refreshing-lower": "atualizando a lista…",
+      "refresh-all": "Atualizar todas as listas",
+      "search-placeholder": "Buscar extensões",
+      "search-clear-aria": "Limpar a busca",
+      "filters": "Filtros",
+      "kind-aria": "Tipo de extensão",
+      "status-aria": "Situação",
+      "status-any": "Sem filtro",
+      "status-installed": "Instaladas ({count})",
+      "status-available": "Não instaladas ({count})",
+      "status-updates": "Com atualização ({count})",
+      "status-orphaned": "Sem repositório ({count})",
+      "engine-type-aria": "Tipo de motor de busca",
+      "plugin-type-aria": "Tipo de plugin",
+      "all-engine-types": "Todos os tipos de motor de busca",
+      "all-plugin-types": "Todos os tipos",
+      "all-repos": "Repositórios",
+      "n-repos": "{count} repositórios",
+      "repos-aria": "Repositórios: {label}",
+      "repo-pop-aria": "Exibir extensões de",
+      "find-repo": "Localizar um repositório",
+      "repo-no-match": "Nenhum repositório corresponde a “{q}”.",
+      "n-selected": "{count} selecionados",
+      "every-repo": "Exibindo todos os repositórios",
+      "clear": "Limpar",
+      "extensions-one": "1 extensão",
+      "extensions-many": "{count} extensões",
+      "sub-matching": "com o termo “{q}”",
+      "sub-of-type": "do tipo {type}",
+      "sub-from": "de",
+      "sub-installed": "entre as instaladas",
+      "sub-available": "entre as não instaladas",
+      "sub-updates": "com atualização",
+      "sub-orphaned": "sem repositório",
+      "and": "e",
+      "and-more": "e mais {count}",
+      "list-and": "{list} e {last}",
+      "list-more": "{list} e mais {count}",
+      "n-installed": "{count} instaladas",
+      "nothing-installed": "Nenhuma extensão instalada.",
+      "no-match-query": "Nenhuma extensão corresponde a “{q}”.",
+      "no-match-filters": "Nenhuma extensão corresponde a esses filtros.",
+      "clear-filters": "Limpar os filtros",
+      "filter-all": "Tudo",
+      "filter-plugins": "Plugins",
+      "filter-themes": "Temas",
+      "filter-engines": "Motores de busca",
+      "filter-transports": "Transportes",
+      "filter-autocomplete": "Sugestões",
+      "filter-favicon": "Ícones",
+      "filter-shortcuts": "Atalhos",
+      "type-plugin": "Plugin",
+      "type-engine": "Motor de busca",
+      "type-transport": "Transporte",
+      "type-theme": "Tema",
+      "type-autocomplete": "Sugestões de busca",
+      "type-favicon": "Ícones dos sites",
+      "type-shortcut": "Atalho",
+      "plugin-type-bang": "Comando com !",
+      "plugin-type-slot": "Painel",
+      "plugin-type-search-tab": "Guia da busca",
+      "plugin-type-search-bar": "Barra de busca",
+      "view-shot": "Ver a captura de tela de {name}",
+      "view-shots-one": "Ver 1 captura de tela de {name}",
+      "view-shots-many": "Ver {count} capturas de tela de {name}",
+      "busy-installing": "Instalando…",
+      "busy-updating": "Atualizando…",
+      "busy-deleting": "Excluindo…",
+      "busy-waiting": "Aguardando…",
+      "install-failed": "Falha ao instalar",
+      "update-failed": "Falha ao atualizar",
+      "delete-failed": "Falha ao excluir",
+      "installed": "Instalado",
+      "loads-after-restart": "será carregado após a reinicialização",
+      "by-author": "por {author}",
+      "show-more": "Exibir mais",
+      "show-less": "Exibir menos",
+      "show-more-named": "Exibir mais sobre {name}",
+      "show-less-named": "Exibir menos sobre {name}",
+      "not-in-repo": "Fora dos repositórios",
+      "needs-newer": "Exige o Degoog {min} ou superior. A versão em uso é a {current}; por isso, alguns recursos podem não funcionar.",
+      "untracked-note": "Localizada na pasta de {kind}. A Loja não pode atualizá-la.",
+      "orphaned-note": "O repositório de origem não relaciona mais esta extensão; por isso, ela não pode ser atualizada.",
+      "install": "Instalar",
+      "update": "Atualizar",
+      "install-aria": "Instalar {name}",
+      "update-aria": "Atualizar {name}",
+      "delete-aria": "Excluir {name}",
+      "delete": "Excluir",
+      "install-plugin-title": "Instalar o plugin?",
+      "install-plugin-message": "Este plugin executará código no seu servidor. Instale somente a partir de fontes confiáveis.",
+      "delete-title": "Excluir?",
+      "delete-message": "Excluir {name} permanentemente do servidor e apagar todas as configurações? A operação não pode ser desfeita.",
+      "installed-flash": "Instalação concluída: {name}",
+      "updated-flash": "Atualização concluída: {name}, v{version}",
+      "deleted-flash": "Exclusão concluída: {name}",
+      "updated-all-flash-one": "1 extensão atualizada",
+      "updated-all-flash-many": "{count} extensões atualizadas",
+      "update-all-failed-one": "1 atualização falhou",
+      "update-all-failed-many": "{count} atualizações falharam",
+      "add-label": "Adicionar um repositório",
+      "placeholder-url": "https://github.com/usuario/repositorio.git",
+      "add-repo": "Adicionar o repositório",
+      "adding": "Adicionando…",
+      "add-invalid": "O endereço informado não é um endereço Git válido. Use https://... ou ssh://...",
+      "add-duplicate": "Esse repositório já foi adicionado.",
+      "failed-add-repo": "Falha ao adicionar o repositório",
+      "repo-image-before": "Para autores de repositórios: defina ",
+      "repo-image-after": " no arquivo package.json para exibir uma imagem aqui.",
+      "repositories-one": "1 repositório",
+      "repositories-many": "{count} repositórios",
+      "n-did-not-refresh": "{count} não foram atualizados",
+      "n-behind": "{count} com novidades",
+      "did-not-refresh": "Não foi atualizado",
+      "new-commits-one": "1 novidade",
+      "new-commits-many": "{count} novidades",
+      "beta-aria": "Ativar ou desativar a versão de desenvolvimento de {name}",
+      "beta-label": "Usar a versão de desenvolvimento",
+      "beta-global-note": "A versão de desenvolvimento está ativada para todos os repositórios (DEGOOG_BETA_STORE)",
+      "beta-on-note": "A versão de desenvolvimento passou a ser usada.",
+      "beta-off-note": "A versão padrão voltou a ser usada.",
+      "beta-failed": "Não foi possível trocar de versão.",
+      "official": "Oficial",
+      "repo-details-aria": "Detalhes de {name}",
+      "fetched-ago": "lista baixada {ago}",
+      "last-refresh-failed": "A última atualização falhou:",
+      "showing-last-fetch": "Exibindo os últimos dados obtidos com sucesso.",
+      "upstream-commits-one": "1 novidade no repositório de origem. Atualize a lista para obtê-la.",
+      "upstream-commits-many": "{count} novidades no repositório de origem. Atualize a lista para obtê-las.",
+      "browse-extensions-one": "Exibir 1 extensão",
+      "browse-extensions-many": "Exibir {count} extensões",
+      "refresh-aria": "Atualizar a lista de {name}",
+      "remove": "Remover",
+      "remove-aria": "Remover {name}",
+      "remove-repo-title": "Remover {name}?",
+      "remove-repo-message": "As extensões deste repositório deixarão de aparecer no catálogo. Exclua antes as que foram instaladas a partir dele.",
+      "failed-remove-repo": "Falha ao remover o repositório",
+      "still-failing": "A falha persiste. Verifique o endereço ou remova o repositório.",
+      "up-to-date": "Lista atualizada.",
+      "up-to-date-updates-one": "Lista atualizada. 1 atualização disponível.",
+      "up-to-date-updates-many": "Lista atualizada. {count} atualizações disponíveis.",
+      "cant-remove-one": "Ainda não é possível remover o repositório. Exclua antes a extensão instalada a partir dele.",
+      "cant-remove-many": "Ainda não é possível remover o repositório. Exclua antes as {count} extensões instaladas a partir dele.",
+      "show-them": "Exibir as extensões",
+      "added-note-one": "Adicionado. 1 extensão encontrada.",
+      "added-note-many": "Adicionado. {count} extensões encontradas.",
+      "added-flash": "Repositório adicionado: {name}",
+      "removed-flash": "Repositório removido: {name}",
+      "did-not-refresh-flash": "O repositório {name} não foi atualizado",
+      "up-to-date-flash": "O repositório {name} está atualizado",
+      "repos-failed-flash-one": "1 repositório não foi atualizado",
+      "repos-failed-flash-many": "{count} repositórios não foram atualizados",
+      "all-refreshed": "Todas as listas foram atualizadas",
+      "time-just-now": "agora mesmo",
+      "time-min-ago": "há {n} min",
+      "time-hours-ago-one": "há 1 hora",
+      "time-hours-ago-many": "há {count} horas",
+      "time-days-ago-one": "há 1 dia",
+      "time-days-ago-many": "há {count} dias",
+      "lightbox-aria": "Galeria de capturas de tela",
+      "close-aria": "Fechar",
+      "prev-aria": "Anterior",
+      "next-aria": "Próxima",
+      "shot-alt": "{name}, captura de tela {n}",
+      "shot-counter": "{name} - {n} de {total}",
+      "failed-load-store": "Falha ao carregar a Loja."
+    },
+    "wizard": {
+      "next": "Avançar",
+      "back": "Voltar",
+      "done": "Concluir",
+      "skip": "Pular a apresentação",
+      "progress": "{current} / {total}",
+      "welcome-title": "Bem-vindo ao Degoog",
+      "welcome-body": "Apresentação das etapas de configuração. É possível encerrá-la a qualquer momento.",
+      "search-title": "Barra de busca",
+      "search-body": "Digite o texto da busca e pressione Enter. Os resultados são exibidos após a instalação dos motores de busca.",
+      "goto-settings-title": "Acesso às configurações",
+      "goto-settings-body": "As configurações são acessadas por este ícone. A próxima etapa abre a Loja, para a instalação de um motor de busca.",
+      "store-repos-title": "1. Adicione um repositório",
+      "store-repos-body": "Um repositório é um endereço Git que reúne motores de busca, sugestões de busca, temas, plugins e transportes. Adicione um repositório aqui, e as extensões dele serão exibidas em Explorar. Outros repositórios podem ser adicionados depois.",
+      "store-repos-link": "Consultar a lista de extensões da comunidade",
+      "store-engines-title": "2. Instale os primeiros motores de busca",
+      "store-engines-body": "O Degoog é fornecido sem motores de busca. As buscas só retornam resultados após a instalação de pelo menos um. O catálogo abaixo exibe somente os motores de busca. Selecione os desejados.",
+      "store-engines-hint": "{count} motor(es) de busca instalado(s). É necessário pelo menos um para continuar.",
+      "store-autocomplete-title": "3. Instale um provedor de sugestões de busca",
+      "store-autocomplete-body": "As sugestões exibidas abaixo da barra de busca são fornecidas por um provedor. O Degoog é fornecido sem nenhum. O catálogo exibe somente esses provedores. Instale um para receber sugestões durante a digitação.",
+      "store-autocomplete-hint": "{count} provedor(es) de sugestões de busca instalado(s).",
+      "store-themes-title": "4. Temas (opcional)",
+      "store-themes-body": "Os temas alteram a aparência de toda a interface. Sem a instalação de um tema, a aparência original é mantida.",
+      "store-plugins-title": "5. Plugins (opcional)",
+      "store-plugins-body": "Os plugins acrescentam comandos, painéis, módulos que processam as requisições e novas rotas (endereços de acesso). Eles executam código no servidor; por isso, instale somente os de fontes confiáveis.",
+      "store-transports-title": "6. Transportes (opcional)",
+      "store-transports-body": "Os transportes definem como o Degoog acessa os sites consultados: conexão direta, proxy ou outro programa de acesso. Instale um se o transporte padrão não for suficiente.",
+      "engines-title": "7. Ative e configure os motores de busca",
+      "engines-body": "Ative os motores de busca instalados, agrupe-os e ajuste as opções. Todos os motores de busca ativados aqui são consultados em cada busca.",
+      "autocomplete-title": "8. Selecione as sugestões de busca",
+      "autocomplete-body": "Selecione o provedor que preenche a caixa de sugestões. As sugestões detalhadas incluem miniaturas e descrições.",
+      "server-title": "9. Configurações do servidor",
+      "server-body": "Limites de requisições, idiomas, armadilhas para robôs, proxy e chave da API. Os valores padrão são adequados para uso particular. Revise esta etapa se o servidor for disponibilizado na internet.",
+      "security-title": "Segurança do servidor",
+      "security-body": "Se outras pessoas puderem acessar este servidor, proteja-o. Defina DEGOOG_SETTINGS_PASSWORDS ou DEGOOG_PUBLIC_INSTANCE=true. Sem nenhuma das duas, qualquer pessoa que abrir a página poderá instalar extensões, que executam código no servidor.",
+      "security-link": "Como definir DEGOOG_SETTINGS_PASSWORDS",
+      "done-title": "Configuração concluída",
+      "done-body": "A apresentação foi concluída. Ela pode ser exibida novamente pela guia Geral.",
+      "restart-heading": "Apresentação da configuração",
+      "restart-desc": "Exibe novamente as etapas sobre a busca, as configurações, a Loja e os motores de busca.",
+      "restart-button": "Exibir a apresentação novamente"
+    },
+    "schema": {
+      "natural-language": {
+        "label": "Linguagem natural",
+        "description": "Permite executar o comando ao digitar a palavra ou a frase correspondente sem o sinal !. Os resultados da busca são exibidos abaixo."
+      },
+      "score": {
+        "label": "Peso na classificação",
+        "description": "Multiplicador aplicado aos resultados deste motor de busca. Com 1, a posição não se altera; valores maiores elevam a posição dos resultados."
+      },
+      "outgoing-transport": {
+        "label": "Transporte usado por este motor de busca",
+        "description": "Forma de acesso aos sites consultados. As opções são os transportes ativados, descritos na guia Transportes."
+      },
+      "timeout": {
+        "label": "Tempo limite (ms)",
+        "description": "Tempo máximo, em milissegundos, de espera pela resposta deste motor de busca. Mil milissegundos equivalem a 1 segundo. Em branco, é usado o valor padrão."
+      },
+      "slot-position": {
+        "label": "Posição",
+        "description": "Local da página em que este painel é exibido."
+      },
+      "slot-search-types": {
+        "label": "Tipos de busca",
+        "description": "Guias de resultados em que este painel é exibido. A guia de imagens não é compatível."
+      }
+    },
+    "shortcuts": {
+      "heading": "Atalhos de teclado",
+      "desc": "Clique em um atalho para gravar uma nova combinação de teclas. Para cancelar a gravação, pressione Esc.",
+      "reset": "Restaurar o padrão",
+      "reset-all": "Restaurar todos os padrões",
+      "add": "Adicionar atalho",
+      "delete": "Excluir atalho",
+      "file-name": "Nome do arquivo",
+      "source": "Código em JavaScript",
+      "recording": "Pressione as teclas...",
+      "recording-numeric": "Pressione Ctrl, Alt ou Shift e outra tecla...",
+      "enable-aria": "Ativar ou desativar este atalho",
+      "actions": {
+        "focus-search": {
+          "label": "Acessar a caixa de busca",
+          "desc": "Posiciona o cursor na caixa de busca."
+        },
+        "next-tab": {
+          "label": "Próxima guia",
+          "desc": "Acessa a guia de resultados seguinte."
+        },
+        "prev-tab": {
+          "label": "Guia anterior",
+          "desc": "Acessa a guia de resultados anterior."
+        },
+        "tab-by-number": {
+          "label": "Trocar de guia pelo número",
+          "desc": "Mantenha pressionada a tecla gravada (por exemplo, Ctrl, Alt ou Shift) e pressione um número de 1 a 9 para acessar a guia correspondente."
+        },
+        "go-home": {
+          "label": "Acessar a página inicial",
+          "desc": "Retorna à página inicial do Degoog."
+        },
+        "go-settings": {
+          "label": "Acessar as configurações",
+          "desc": "Abre a página de configurações."
+        },
+        "result-down": {
+          "label": "Destacar o próximo resultado",
+          "desc": "Move a seleção para o link do resultado seguinte."
+        },
+        "result-up": {
+          "label": "Destacar o resultado anterior",
+          "desc": "Move a seleção para o link do resultado anterior."
+        },
+        "result-open": {
+          "label": "Abrir o resultado destacado",
+          "desc": "Abre o resultado selecionado."
+        }
+      }
+    },
+    "restart": {
+      "heading": "Reinicialização necessária",
+      "modal-intro": "As extensões a seguir só funcionarão após a reinicialização do servidor:",
+      "modal-note": "O Degoog ficará indisponível por alguns segundos. A reinicialização também pode ser feita depois, por este aviso ou pela guia Servidor.",
+      "later": "Reiniciar depois",
+      "button": "Reiniciar o servidor",
+      "restarting": "Reiniciando…"
+    },
+    "about": {
+      "heading": "Sobre"
+    },
+    "ext-filter": {
+      "search-engines": "Buscar por nome",
+      "search-plugins": "Buscar plugins",
+      "search-transports": "Buscar transportes",
+      "search-clear-aria": "Limpar a busca",
+      "filters": "Filtros",
+      "status-aria": "Situação",
+      "status-any": "Sem filtro",
+      "status-on": "Ativados ({count})",
+      "status-off": "Desativados ({count})",
+      "types-aria": "Tipo",
+      "all": "Todos",
+      "engines-one": "1 motor de busca",
+      "engines-many": "{count} motores de busca",
+      "sub-matching": "com “{q}”",
+      "sub-on": "entre os ativados",
+      "sub-off": "entre os desativados",
+      "clear": "Limpar",
+      "clear-filters": "Limpar os filtros",
+      "plugins-one": "1 plugin",
+      "plugins-many": "{count} plugins",
+      "transports-one": "1 transporte",
+      "transports-many": "{count} transportes",
+      "no-match-query": "Nenhum item corresponde a “{q}”.",
+      "no-match-filters": "Nenhum item corresponde a esses filtros."
+    }
+  },
+  "leak-guard": {
+    "title": "Conteúdo bloqueado para proteger o seu endereço IP",
+    "intro": "Este servidor não permite que o navegador acesse outros sites diretamente. As requisições a seguir foram bloqueadas:",
+    "kind-img-src": "Imagem",
+    "kind-media-src": "Mídia",
+    "kind-font-src": "Fonte",
+    "kind-script-src": "Script",
+    "kind-script-src-elem": "Script",
+    "kind-style-src": "Folha de estilo",
+    "kind-style-src-elem": "Folha de estilo",
+    "kind-connect-src": "Conexão",
+    "kind-frame-src": "Página incorporada",
+    "kind-child-src": "Página incorporada",
+    "kind-worker-src": "Processo em segundo plano",
+    "kind-default-src": "Requisição",
+    "from": "solicitado por {source}",
+    "from-page": "solicitado pela página",
+    "outro": "Se a requisição foi feita por uma extensão, desative-a ou contate o desenvolvedor. Se foi feita pelo próprio Degoog, informe o problema ao projeto.",
+    "report": "Informar o problema",
+    "close": "Fechar o aviso",
+    "console-reported": "[degoog] {url} ({kind}) foi carregado diretamente de {host}, o que revela o seu endereço IP a esse servidor. Se a requisição foi feita por uma extensão, desative-a ou contate o desenvolvedor. Se foi feita pelo próprio Degoog, informe o problema em {reportUrl}.",
+    "console-blocked": "[degoog] {url} ({kind}), de {host}, foi bloqueado para que esse servidor não obtivesse o seu endereço IP.",
+    "continue": "Continuar sem o bloqueio",
+    "continue-hint": "A opção de continuar sem o bloqueio libera essas requisições até o fim da sessão do navegador e recarrega a página.",
+    "kind-webrtc": "Conexão direta entre dispositivos (WebRTC)",
+    "webrtc-no-servers": "uma conexão direta que pode revelar o seu endereço IP"
+  },
+  "privacy-policy": {
+    "title": "Política de privacidade",
+    "loading": "Carregando…",
+    "error": "Não foi possível carregar a política de privacidade."
+  },
+  "search-image": {
+    "title": "Busca por imagem",
+    "pick": "Buscar com uma imagem",
+    "remove": "Remover a imagem",
+    "refine": "Adicione palavras para restringir a busca",
+    "drop-title": "Arraste uma imagem até aqui para usá-la na busca",
+    "drop-hint": "Também é possível colar uma imagem ou usar o botão da lente",
+    "not-image": "O arquivo selecionado não é uma imagem",
+    "read-failed": "Não foi possível ler a imagem. Selecione outra",
+    "crop": "Recortar a imagem",
+    "crop-title": "Buscar com parte da imagem",
+    "crop-hint": "Arraste os cantos, mova a área ou desenhe outra. As setas do teclado movem a área; a tecla Shift combinada com as setas altera o tamanho.",
+    "crop-area": "Área do recorte",
+    "crop-reset": "Imagem inteira",
+    "crop-cancel": "Cancelar",
+    "crop-search": "Buscar"
+  },
+  "daily-logo": {
+    "credit-prefix": "Dedoodle de hoje, por:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Relação de todas as rotas HTTP (endereços de acesso por programas) atendidas pelo Degoog {version}, inclusive as acrescentadas por extensões. As requisições enviadas aqui são reais e usam a sua sessão das configurações; portanto, uma requisição de exclusão apaga os dados de fato.",
+      "options-heading": "Opções",
+      "options-desc": "Filtra a lista e define a identidade usada no envio das requisições.",
+      "filter": "Filtro",
+      "filter-placeholder": "Caminho, método, resumo ou extensão",
+      "source": "Origem",
+      "source-all": "Tudo",
+      "source-core": "Núcleo",
+      "source-plugin": "Plugins",
+      "source-engine": "Motores de busca",
+      "source-plugin-desc": "Rotas criadas pelo plugin {id}.",
+      "source-engine-desc": "Rotas criadas pelo motor de busca {id}.",
+      "source-uovadipasqua-desc": "Rotas criadas pelo recurso oculto {id}.",
+      "paesant-test": "Enviar como visitante",
+      "paesant-test-desc": "Envia a requisição sem a senha das configurações e sem a chave da API, para exibir a resposta obtida por quem não tem essas credenciais.",
+      "use-api-key": "Enviar a chave da API",
+      "use-api-key-desc": "Acrescenta a chave da API como token Bearer (credencial enviada no cabeçalho da requisição) nas rotas que a aceitam.",
+      "access-public": "Pública",
+      "access-public-desc": "Acesso permitido a qualquer pessoa.",
+      "access-admin": "Restrita",
+      "access-admin-desc": "Exige a senha das configurações.",
+      "access-api-key": "Chave da API",
+      "access-api-key-desc": "Aberta, exceto se este tipo de rota exigir a chave da API.",
+      "destructive": "Exclui ou substitui dados",
+      "destructive-title": "Enviar esta requisição?",
+      "destructive-confirm": "{method} {path} exclui ou substitui dados deste servidor. A operação não pode ser desfeita.",
+      "disabled": "Desativada",
+      "undocumented": "Sem descrição dos campos",
+      "undocumented-desc": "Esta extensão ainda não descreve os campos desta rota; preencha a requisição manualmente.",
+      "extra-query": "Parâmetros adicionais do endereço",
+      "extra-query-desc": "Acrescentados sem alteração, para os parâmetros que não constam no formulário.",
+      "body": "Corpo da requisição",
+      "copy-curl": "Copiar como curl",
+      "curl-copied": "Comando curl copiado, com os dados sigilosos substituídos por marcadores",
+      "curl-copy-failed": "Não foi possível copiar o comando curl",
+      "send": "Enviar",
+      "stop": "Parar",
+      "no-matches": "Nenhum item corresponde a esse filtro.",
+      "no-content-type": "sem tipo de conteúdo",
+      "truncated": "Exibição parcial: a resposta é maior do que o trecho exibido.",
+      "stream-closed": "Transmissão encerrada.",
+      "stream-stopped": "Transmissão interrompida.",
+      "request-cancelled": "Requisição cancelada.",
+      "request-failed": "A requisição não obteve resposta.",
+      "redirect-opaque": "O servidor respondeu com um redirecionamento. Os navegadores não informam o destino.",
+      "empty-response": "Sem conteúdo.",
+      "binary-response": "{size} bytes de dados binários.",
+      "download": "Baixar",
+      "load-disabled": "O Teste da API está desativado. Ative-o na guia Servidor, na seção Chave da API.",
+      "load-failed": "Não foi possível carregar o catálogo da API.",
+      "eggs-unlocked": "Recursos ocultos liberados"
+    },
+    "groups": {
+      "search": {
+        "title": "Busca",
+        "desc": "Buscas, repetições, exibição gradual, sugestões, guias e painéis."
+      },
+      "commands": {
+        "title": "Comandos",
+        "desc": "Comandos com !, como !help, !ip e !uuid."
+      },
+      "extensions": {
+        "title": "Extensões",
+        "desc": "Extensões instaladas, configurações, temas, atalhos e camadas de compatibilidade."
+      },
+      "store": {
+        "title": "Loja",
+        "desc": "Repositórios, instalações, atualizações e desinstalações."
+      },
+      "indexer": {
+        "title": "Indexador",
+        "desc": "Estatísticas, consulta, exportação, importação e limpeza do índice."
+      },
+      "settings": {
+        "title": "Configurações",
+        "desc": "Configurações do servidor, autenticação, cópias de segurança, proxies, atalhos e reinicialização."
+      },
+      "media": {
+        "title": "Mídia",
+        "desc": "Intermediação de imagens e de ícones por endereços assinados, e logotipos do dia."
+      },
+      "misc": {
+        "title": "Outras",
+        "desc": "Rotas que não pertencem aos demais grupos."
+      },
+      "easter-eggs": {
+        "title": "Recursos ocultos",
+        "desc": "Funções não documentadas do Degoog."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Retorna um texto humorístico aleatório sobre Chuck Norris."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Exclui um atalho personalizado criado pelo usuário"
+      },
+      "delete-store-repos": {
+        "summary": "Remove da Loja um repositório da comunidade"
+      },
+      "delete-store-untracked": {
+        "summary": "Exclui uma pasta de extensão que não é gerenciada pela Loja"
+      },
+      "get-command": {
+        "summary": "Executa um comando com !"
+      },
+      "get-commands": {
+        "summary": "Lista os comandos com ! e os respectivos nomes alternativos"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Lista os motores de busca que uma camada de compatibilidade pode instalar"
+      },
+      "get-docs": {
+        "summary": "Descreve as rotas da API disponíveis para o solicitante"
+      },
+      "get-engines": {
+        "summary": "Lista os motores de busca com os valores padrão, inclusive os dos comandos com !"
+      },
+      "get-extensions": {
+        "summary": "Lista as extensões instaladas, agrupadas por tipo"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Lê o README de uma extensão"
+      },
+      "get-indexer-export": {
+        "summary": "Baixa um tipo do índice como arquivo de banco de dados"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Baixa uma parte de uma exportação do índice em andamento"
+      },
+      "get-indexer-export-status": {
+        "summary": "Verifica se uma exportação do índice está pronta para download"
+      },
+      "get-indexer-rows": {
+        "summary": "Consulta os registros do índice"
+      },
+      "get-indexer-sample": {
+        "summary": "Retorna alguns registros de exemplo de um tipo do índice"
+      },
+      "get-indexer-stats": {
+        "summary": "Totais do índice e tamanho do banco de dados"
+      },
+      "get-indexer-types": {
+        "summary": "Lista os tipos de resultado do índice"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Fornece a imagem armazenada de um logotipo do dia"
+      },
+      "get-lucky": {
+        "summary": "Abre diretamente o primeiro resultado"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Folha de estilo única, com os estilos de todos os plugins ativados"
+      },
+      "get-privacy-policy": {
+        "summary": "Política de privacidade do servidor, em Markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Fornece um ícone de site assinado por meio do proxy"
+      },
+      "get-proxy-image": {
+        "summary": "Fornece uma imagem assinada por meio do proxy"
+      },
+      "get-rate-limit-test": {
+        "summary": "Exibe a situação atual no limite de requisições (somente com o registro de depuração ativado)"
+      },
+      "get-search": {
+        "summary": "Consulta todos os motores de busca ativados e reúne os resultados"
+      },
+      "get-search-bar-actions": {
+        "summary": "Botões que as extensões acrescentam à barra de busca"
+      },
+      "get-search-retry": {
+        "summary": "Repete uma busca em um único motor de busca"
+      },
+      "get-search-stream": {
+        "summary": "Executa a busca e envia os resultados à medida que cada motor de busca responde"
+      },
+      "get-search-tabs": {
+        "summary": "Lista as guias da página de resultados"
+      },
+      "get-server-settings": {
+        "summary": "Informa se a apresentação da configuração deve ser exibida"
+      },
+      "get-settings-api-key": {
+        "summary": "Lê a chave da API e as rotas que a exigem"
+      },
+      "get-settings-api-playground": {
+        "summary": "Catálogo que origina esta página de teste"
+      },
+      "get-settings-appearance": {
+        "summary": "O tema padrão do servidor"
+      },
+      "get-settings-auth": {
+        "summary": "Informa se as configurações exigem senha e se ela já foi informada"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Endereço de retorno da autenticação feita por um módulo intermediário"
+      },
+      "get-settings-default-engines": {
+        "summary": "Lê quais motores de busca são ativados por padrão no servidor"
+      },
+      "get-settings-export": {
+        "summary": "Baixa uma cópia de segurança de todas as configurações"
+      },
+      "get-settings-general": {
+        "summary": "Lê todas as configurações do servidor"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IPs que as armadilhas bloquearam"
+      },
+      "get-settings-languages": {
+        "summary": "Idiomas oferecidos nos filtros da busca"
+      },
+      "get-settings-logos": {
+        "summary": "Situação do logotipo de hoje"
+      },
+      "get-settings-restart-state": {
+        "summary": "Informa se é preciso reiniciar e por quê"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Teclas dos atalhos e atalhos personalizados"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Código inicial para um novo atalho personalizado"
+      },
+      "get-settings-streaming": {
+        "summary": "Configurações da exibição gradual e da rolagem infinita"
+      },
+      "get-settings-tab-order": {
+        "summary": "Ordem das guias de resultados"
+      },
+      "get-settings-update-check": {
+        "summary": "Versão mais recente do Degoog no GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Situação da conexão com o Valkey"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Fornece ao navegador o código de um atalho"
+      },
+      "get-store-installed": {
+        "summary": "Extensões instaladas pela Loja"
+      },
+      "get-store-items": {
+        "summary": "Todos os itens de todos os repositórios da Loja"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Itens de um repositório da Loja"
+      },
+      "get-store-repos": {
+        "summary": "Lista os repositórios da Loja"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Atualiza a lista de todos os repositórios e informa o andamento"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Fornece uma imagem de um repositório da Loja"
+      },
+      "get-store-repos-status": {
+        "summary": "Informa quais repositórios têm atualizações"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Fornece a captura de tela de um item da Loja"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Atualiza todas as extensões e informa o andamento"
+      },
+      "get-suggest": {
+        "summary": "Sugestões de busca de todos os provedores"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Sugestões de busca no formato OpenSearch, usado pelos navegadores"
+      },
+      "get-tab-search": {
+        "summary": "Busca em uma única guia de plugin"
+      },
+      "get-themes": {
+        "summary": "Lista os temas e informa o padrão do servidor"
+      },
+      "get-themes-id-thumbnail": {
+        "summary": "Fornece a imagem de prévia de um tema instalado"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Recursos ocultos que armazenam dados no navegador"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Informa quais recursos ocultos uma busca aciona"
+      },
+      "get-version": {
+        "summary": "A versão do Degoog instalada neste servidor"
+      },
+      "get-whodis": {
+        "summary": "Identifica o responsável pela requisição"
+      },
+      "patch-server-settings": {
+        "summary": "Ativa ou desativa a apresentação da configuração"
+      },
+      "post-cache-clear": {
+        "summary": "Limpa um tipo de cache"
+      },
+      "post-command": {
+        "summary": "Executa um comando com !, a partir de um corpo JSON"
+      },
+      "post-compat-layer-add": {
+        "summary": "Adiciona um motor de busca a uma camada de compatibilidade a partir do código"
+      },
+      "post-compat-layer-install": {
+        "summary": "Instala um motor de busca de uma camada de compatibilidade"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Desinstala um motor de busca de uma camada de compatibilidade"
+      },
+      "post-compat-layer-update": {
+        "summary": "Atualiza um motor de busca de uma camada de compatibilidade"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Carrega as opções de uma configuração dinâmica de extensão"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Salva as configurações de uma extensão"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Envia um arquivo para uma configuração de extensão"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Testa um transporte com o site example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "Baixa novamente o ícone de um domínio"
+      },
+      "post-indexer-clear": {
+        "summary": "Apaga todo o índice"
+      },
+      "post-indexer-export-end": {
+        "summary": "Encerra uma sessão de exportação do índice"
+      },
+      "post-indexer-export-start": {
+        "summary": "Inicia uma exportação do índice em partes"
+      },
+      "post-indexer-import": {
+        "summary": "Importa integralmente um arquivo de banco de dados do índice"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Envia uma parte de uma importação em partes"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Conclui uma importação em partes e reúne os dados"
+      },
+      "post-indexer-import-start": {
+        "summary": "Inicia uma importação do índice em partes"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Exclui registros específicos do índice"
+      },
+      "post-lucky": {
+        "summary": "Abre diretamente o primeiro resultado, a partir de um formulário"
+      },
+      "post-search": {
+        "summary": "Consulta todos os motores de busca ativados, a partir de um corpo JSON ou de um formulário"
+      },
+      "post-search-retry": {
+        "summary": "Repete a busca em um único motor de busca, a partir de um corpo JSON"
+      },
+      "post-search-stream": {
+        "summary": "Busca com exibição gradual, a partir de um corpo JSON"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Gera uma nova chave da API"
+      },
+      "post-settings-auth": {
+        "summary": "Autentica o acesso às configurações com uma senha"
+      },
+      "post-settings-default-engines": {
+        "summary": "Salva quais motores de busca são ativados por padrão no servidor"
+      },
+      "post-settings-domain-action": {
+        "summary": "Bloqueia, redireciona ou pontua um domínio"
+      },
+      "post-settings-field": {
+        "summary": "Salva uma configuração do servidor"
+      },
+      "post-settings-general": {
+        "summary": "Salva várias configurações do servidor em uma única requisição"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Bloqueia um IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Desbloqueia um IP"
+      },
+      "post-settings-import": {
+        "summary": "Restaura as configurações de uma cópia de segurança"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Baixa novamente o logotipo do dia"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Verifica os proxies e informa os IPs de saída"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Testa a configuração de proxy antes de salvar"
+      },
+      "post-settings-restart": {
+        "summary": "Reinicia o servidor"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Salva as teclas dos atalhos"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Salva o código de um atalho personalizado"
+      },
+      "post-settings-sync": {
+        "summary": "Publica os padrões do servidor para os visitantes"
+      },
+      "post-settings-tab-order": {
+        "summary": "Salva a ordem das guias de resultados"
+      },
+      "post-slots": {
+        "summary": "Painéis exibidos pelos plugins ao redor dos resultados"
+      },
+      "post-slots-glance": {
+        "summary": "Painel de resumo exibido acima dos resultados"
+      },
+      "post-store-install": {
+        "summary": "Instala uma extensão da Loja"
+      },
+      "post-store-repos": {
+        "summary": "Adiciona à Loja um repositório da comunidade"
+      },
+      "post-store-repos-beta": {
+        "summary": "Ativa ou desativa a versão de desenvolvimento de um repositório"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Atualiza a lista de um repositório ou de todos"
+      },
+      "post-store-uninstall": {
+        "summary": "Desinstala uma extensão da Loja"
+      },
+      "post-store-update": {
+        "summary": "Atualiza uma extensão da Loja"
+      },
+      "post-store-update-all": {
+        "summary": "Atualiza todas as extensões da Loja"
+      },
+      "post-suggest": {
+        "summary": "Sugestões de busca, a partir de um corpo JSON"
+      },
+      "post-tab-search": {
+        "summary": "Busca em uma única guia de plugin, a partir de um corpo JSON"
+      },
+      "post-theme-active": {
+        "summary": "Troca o tema padrão do servidor"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Informa quais recursos ocultos uma busca aciona, a partir de um corpo JSON"
+      }
+    },
+    "fields": {
+      "bangs": "Identificadores (IDs) dos motores de busca que podem ser acionados com !, separados por vírgula",
+      "cache-scope": "Qual cache limpar",
+      "chunk-end": "Posição, em bytes, em que a parte termina, sem incluí-la",
+      "chunk-start": "Posição, em bytes, em que a parte começa",
+      "command": "Comando completo, incluído o sinal !",
+      "compat-code": "Código do motor de busca na lista da camada de compatibilidade",
+      "compat-layer": "Camada de compatibilidade",
+      "compat-source": "Código-fonte ou endereço do motor de busca",
+      "confirm": "Deve ser true; é uma confirmação de segurança",
+      "date-from": "Início de um período personalizado",
+      "date-to": "Fim de um período personalizado",
+      "default-engines": "ID do motor de busca e se ele está ativado, ou os tipos de busca e se cada um está ativado",
+      "domain": "Nome de domínio",
+      "domain-action": "Ação a aplicar ao domínio",
+      "domain-score": "Pontuação atribuída ao domínio, para a ação score",
+      "domain-target": "Destino do domínio, para a ação replace",
+      "engine-name": "Nome ou ID do motor de busca",
+      "engine-toggle": "O motor de busca cujo ID recebe o valor false é desativado nesta requisição",
+      "engines": "IDs dos motores de busca a consultar; se omitidos, são usados os padrões do servidor",
+      "extension-id": "ID oficial da extensão: pasta e tipo",
+      "extension-settings": "Nomes e valores das configurações, como a extensão os define",
+      "extension-type": "Retorna somente este tipo de extensão",
+      "folder-name": "Nome da pasta dentro da pasta de dados",
+      "fresh": "Informe 1 para ignorar a resposta armazenada em cache",
+      "image": "Imagem usada na busca, como endereço de dados (data URL)",
+      "image-query": "Descrição da imagem em texto; dispensa a descrição automática",
+      "img-color": "Filtro de cor da imagem",
+      "img-layout": "Filtro de formato da imagem",
+      "img-size": "Filtro de tamanho da imagem",
+      "img-type": "Filtro de tipo de imagem",
+      "index-chunk": "Bytes desta parte",
+      "index-file": "Arquivo de banco de dados exportado de um indexador",
+      "index-filter": "Texto a procurar nas buscas, nos endereços e nos títulos",
+      "index-row-id": "ID do registro",
+      "index-rows": "Registros a excluir",
+      "index-session": "ID da sessão, recebido no início",
+      "index-type": "Tipo de resultado do índice",
+      "ip": "Endereço IPv4 ou IPv6",
+      "item-folder": "Nome da pasta do item",
+      "item-path": "Caminho do item no repositório",
+      "lang": "Código do idioma",
+      "limit": "Quantidade de registros a retornar",
+      "logo-date": "Dia do logotipo",
+      "logo-id": "ID do logotipo",
+      "page": "Página de resultados",
+      "password": "Uma das senhas das configurações",
+      "proxy-enabled": "Informa se o proxy está ativado: true ou false",
+      "proxy-signature": "Assinatura gerada pelo servidor para este endereço",
+      "proxy-url": "Endereço a acessar pelo proxy",
+      "proxy-url-lines": "Endereços dos proxies, um por linha",
+      "proxy-urls": "Endereços dos proxies a verificar",
+      "q": "Texto da busca",
+      "region": "Código da região",
+      "repo-asset-path": "Caminho do arquivo no repositório",
+      "repo-beta": "Usar a versão de desenvolvimento",
+      "repo-slug": "Identificador do repositório, como aparece na lista de repositórios",
+      "repo-url": "Endereço Git do repositório",
+      "safe-mode": "Nível da busca segura",
+      "screenshot-file": "Nome do arquivo da captura de tela",
+      "sealed-results": "Resultados de uma resposta de busca, com as assinaturas preservadas",
+      "search-type": "Tipo de busca, que corresponde também à guia",
+      "searx-format": "Responde no formato JSON do SearXNG, quando essa opção está ativada",
+      "setting-key": "Nome da configuração, como a extensão a define",
+      "setting-name": "Nome da configuração do servidor",
+      "setting-value": "Valor em texto",
+      "settings-backup": "Um arquivo de cópia de segurança, como foi exportado",
+      "settings-map": "Nomes e valores das configurações do servidor",
+      "shortcut-bindings": "ID do atalho e as respectivas teclas",
+      "shortcut-id": "ID do atalho personalizado",
+      "shortcut-module": "Arquivo do atalho: o ID seguido de .js",
+      "shortcut-name": "Nome do atalho",
+      "shortcut-source": "Código do módulo em JavaScript",
+      "slots-accept": "Solicita a resposta em JSON ou o envio dos painéis à medida que são concluídos",
+      "store-type": "Tipo de extensão",
+      "synced-defaults": "Preferências dos visitantes e os seus padrões no servidor",
+      "tab-id": "ID da guia, na lista de guias da busca",
+      "tab-order": "IDs das guias, na ordem de exibição",
+      "theme-id": "ID do tema; null para o tema original",
+      "installed-theme-id": "ID de um tema instalado, conforme a lista de temas",
+      "time": "Período",
+      "transport-name": "ID do transporte",
+      "transport-settings": "Configurações do transporte ainda não salvas, para o teste",
+      "upload-file": "Arquivo a enviar",
+      "version": "A versão do Degoog instalada neste servidor",
+      "wizard": "Exibir a apresentação da configuração"
+    }
+  }
+}

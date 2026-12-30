@@ -1,0 +1,7 @@
+{
+  "at-a-glance": {
+    "found-on": "Encontrado em: {sources_text}",
+    "description": "Exibe em destaque um trecho de um dos resultados da busca",
+    "title": "Resumo em destaque"
+  }
+}
