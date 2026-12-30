@@ -1,0 +1,16 @@
+{
+  "help": {
+    "description": "Lista todos os comandos disponíveis iniciados por !",
+    "name": "Ajuda",
+    "category-builtin": "Comandos do Degoog",
+    "category-plugins": "Plugins",
+    "category-engines": "Atalhos de motores de busca",
+    "engine-name": "Somente {engine}",
+    "engine-description": "Busca somente em {engine}",
+    "title": "Comandos disponíveis",
+    "search-placeholder": "Buscar comandos...",
+    "aliases": "Nomes alternativos: {aliases}",
+    "prefix-hint": "Para buscar em um tipo específico, digite o tipo antes do texto: {types}",
+    "category-other": "Outros"
+  }
+}

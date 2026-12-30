@@ -5,6 +5,7 @@ export const INSTANCE_LANGUAGE_NAMES: Readonly<Record<string, string>> = Object.
   "fr-FR": "Français",
   he: "עברית",
   it: "Italiano",
+  "pt-BR": "Português (Brasil)",
   "sv-SE": "Svenska",
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",

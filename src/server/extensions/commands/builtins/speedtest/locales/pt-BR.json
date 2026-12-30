@@ -1,0 +1,16 @@
+{
+  "speedtest": {
+    "name": "Teste de velocidade",
+    "title": "Teste de velocidade",
+    "description": "Mede a velocidade de download e de upload e a latência da conexão com a internet",
+    "download": "Download (Mbps)",
+    "upload": "Upload (Mbps)",
+    "latency": "Tempo de resposta (ms)",
+    "starting": "Iniciando...",
+    "testing-latency": "Medindo a latência...",
+    "testing-download": "Medindo a velocidade de download...",
+    "testing-upload": "Medindo a velocidade de upload...",
+    "complete": "Concluído",
+    "error": "Erro"
+  }
+}

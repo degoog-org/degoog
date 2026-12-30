@@ -1,0 +1,7 @@
+{
+  "wikipedia": {
+    "name": "Wikipédia",
+    "description": "Exibe na barra lateral um resumo da Wikipédia quando a busca corresponde a um artigo.",
+    "view-on-wikipedia": "Wikipédia ↗"
+  }
+}
