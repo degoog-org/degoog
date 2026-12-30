@@ -79,7 +79,7 @@
     },
     "install": {
       "heading": "Instalar o aplicativo",
-      "desc": "Adiciona o Degoog à tela inicial do dispositivo. O navegador pede uma confirmação antes de instalar. Exige conexão HTTPS e um navegador compatível.",
+      "desc": "Adiciona o Degoog à tela inicial do dispositivo. Exige conexão HTTPS e um navegador compatível.",
       "prompt-button": "Instalar neste dispositivo"
     },
     "update-check": {
@@ -90,7 +90,7 @@
       "unknown": "Desconhecida",
       "never": "Nunca",
       "version": "Versão {version}",
-      "newest": "A mais recente é a"
+      "newest": "Versão mais recente:"
     },
     "server": {
       "config": {
@@ -103,7 +103,7 @@
         "exporting": "Preparando...",
         "exported": "Cópia de segurança baixada",
         "export-failed": "Falha ao exportar",
-        "export-too-large": "As configurações excedem o tamanho permitido para um único arquivo de cópia de segurança. O registro do servidor (mensagens gravadas pelo Degoog; no Docker, comando docker logs degoog) informa em quanto o limite foi excedido.",
+        "export-too-large": "As configurações excedem o tamanho permitido para um único arquivo de cópia de segurança. O registro do servidor (mensagens gravadas pelo Degoog; no Docker, comando docker logs seguido do nome do contêiner) informa em quanto o limite foi excedido.",
         "import-choose": "Selecionar a cópia de segurança",
         "import-drop": "ou solte um arquivo .json aqui",
         "import-button": "Restaurar",
@@ -111,7 +111,7 @@
         "importing": "Restaurando...",
         "imported": "{count} configurações restauradas",
         "imported-extensions": "Restaurados: {count} configurações, {repos} repositórios e {extensions} extensões",
-        "imported-partial": "{count} configurações restauradas, com falha em {failed} itens. O registro do servidor (no Docker, comando docker logs degoog) informa quais.",
+        "imported-partial": "{count} configurações restauradas, com falha em {failed} itens. O registro do servidor (no Docker, comando docker logs seguido do nome do contêiner) informa quais.",
         "imported-reloading": "Configurações restauradas, recarregando...",
         "import-invalid": "O arquivo selecionado não é uma cópia de segurança das configurações do Degoog",
         "import-empty": "A cópia de segurança não contém nenhuma configuração reconhecida por esta versão",
@@ -163,7 +163,7 @@
         "warnings": {
           "local-only": "Somente para rede local confiável. Não exponha o servidor à internet com esta configuração.",
           "private-team": "Proteja o acesso com senha, VPN ou proxy reverso. Não mantenha a administração e as configurações acessíveis ao público.",
-          "public-password": "Defina a senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, o arquivo .env ou docker-compose.yml). Ela não pode ser definida nesta tela.",
+          "public-password": "Defina a senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, nas variáveis de ambiente do contêiner, por exemplo na seção environment do arquivo docker-compose.yml). Ela não pode ser definida nesta tela.",
           "public-https": "Se o servidor estiver acessível pela internet, use HTTPS e um proxy reverso configurado corretamente.",
           "public-monitor": "Monitore o uso abusivo. Mantenha a administração e as configurações fora do endereço público.",
           "api-key": "As chaves da API só oferecem proteção quando os programas enviam requisições assinadas válidas e a chave não é conhecida por terceiros.",
@@ -216,7 +216,7 @@
       "cache-cleared": "Cache apagado",
       "cache-failed": "Falha ao limpar o cache",
       "api-key-heading": "Chave da API",
-      "api-key-no-password": "Para exibir e gerenciar a chave da API, defina uma senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, o arquivo .env ou docker-compose.yml).",
+      "api-key-no-password": "Para exibir e gerenciar a chave da API, defina uma senha na variável de ambiente DEGOOG_SETTINGS_PASSWORDS, no arquivo de configuração do servidor (no Docker, nas variáveis de ambiente do contêiner, por exemplo na seção environment do arquivo docker-compose.yml).",
       "api-key-desc": "Os programas autorizados usam esta chave para assinar um código de uso único enviado em cada requisição. Selecione abaixo em quais rotas (endereços da API) a chave será exigida.",
       "api-key-reveal": "Exibir",
       "api-key-hide": "Ocultar",
@@ -372,8 +372,8 @@
       "honeypot-blocklist-label": "IPs bloqueados",
       "honeypot-ban-add": "Bloquear IP",
       "honeypot-ban-since": "bloqueado em",
-      "honeypot-ban-expires": "bloqueado até:",
-      "honeypot-ban-permanent": "permanente",
+      "honeypot-ban-expires": "fim do bloqueio:",
+      "honeypot-ban-permanent": "nunca",
       "nojs-heading": "Página sem JavaScript",
       "nojs-desc": "Página de busca simplificada, que funciona sem JavaScript, disponível em /nojs.",
       "nojs-enable": "Ativar a página sem JavaScript",
@@ -435,7 +435,7 @@
       "rate-limit-per": "requisições a cada",
       "rate-limit-requests": "requisições",
       "ac-debounce-desc": "Tempo de espera, em milissegundos (ms), entre a digitação e o pedido de sugestões. Mil milissegundos equivalem a 1 segundo.",
-      "unit-seconds": "segundos",
+      "unit-seconds": "seg.",
       "unit-minutes": "minutos",
       "unit-hours": "horas",
       "unit-days": "dias",
@@ -443,8 +443,8 @@
       "api-key-label": "Chave",
       "honeypot-enable-desc": "Links ocultos que apenas robôs acessam. O endereço IP que acessa um deles é bloqueado.",
       "honeypot-css-check-desc": "Cada página carrega uma folha de estilo (CSS) com um código assinado. Os programas que não a carregam são identificados como robôs.",
-      "honeypot-ban-count": "{count} bloqueados",
-      "honeypot-ban-placeholder": "Localizar ou bloquear um IP"
+      "honeypot-ban-count": "Bloqueados: {count}",
+      "honeypot-ban-placeholder": "Buscar ou bloquear IP"
     },
     "proxy-test": {
       "not-enabled": "O proxy não está ativado. Ative-o e salve antes de testar.",
@@ -598,7 +598,7 @@
       "incorrect-password": "Senha incorreta.",
       "network-error": "Ocorreu um erro. Tente novamente.",
       "misconfigured": "A extensão escolhida para proteger o acesso às configurações não foi carregada. Reinicie o servidor, corrija essa escolha ou defina uma senha em DEGOOG_SETTINGS_PASSWORDS.",
-      "generated-password-note": "A variável de ambiente DEGOOG_SETTINGS_PASSWORDS não está definida; por isso, o Degoog gerou uma senha temporária, válida até a próxima reinicialização. A senha aparece no registro do servidor, isto é, nas mensagens que o Degoog grava ao iniciar (no Docker, comando docker logs degoog). Para desativar esta proteção intencionalmente, defina DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
+      "generated-password-note": "A variável de ambiente DEGOOG_SETTINGS_PASSWORDS não está definida; por isso, o Degoog gerou uma senha temporária, válida até a próxima reinicialização. A senha aparece no registro do servidor, isto é, nas mensagens que o Degoog grava ao iniciar (no Docker, comando docker logs seguido do nome do contêiner, que o comando docker ps exibe). Para desativar esta proteção intencionalmente, defina DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
     "public": {
       "engines-heading": "Motores de busca",
@@ -690,7 +690,7 @@
       "disabled": "O indexador está desativado. Ative-o na guia Servidor.",
       "filters-desc": "Define quais resultados podem ser incluídos no índice.",
       "storage-desc": "Define a quantidade de dados armazenada no índice e quantos resultados ele acrescenta a cada busca.",
-      "ranking-window-unit": "vezes exibido"
+      "ranking-window-unit": "exibições"
     },
     "store": {
       "repos-heading": "Repositórios",
@@ -710,7 +710,7 @@
       "show-all": "Ver tudo ({count})",
       "restart-desc-one": "{names} só funcionará após a reinicialização do servidor.",
       "restart-desc-many": "{names} só funcionarão após a reinicialização do servidor.",
-      "restart-failed": "O servidor não voltou a responder. Consulte o registro do servidor (no Docker, comando docker logs degoog).",
+      "restart-failed": "O servidor não voltou a responder. Consulte o registro do servidor (no Docker, comando docker logs seguido do nome do contêiner).",
       "restarted-flash": "Servidor reiniciado. Todos os itens foram carregados.",
       "repo-failed": "O repositório {name} não foi atualizado",
       "repo-failed-desc": "Exibindo os últimos dados obtidos com sucesso, {ago}.",
@@ -914,7 +914,7 @@
       "store-autocomplete-body": "As sugestões exibidas abaixo da barra de busca são fornecidas por um provedor. O Degoog é fornecido sem nenhum. O catálogo exibe somente esses provedores. Instale um para receber sugestões durante a digitação.",
       "store-autocomplete-hint": "{count} provedor(es) de sugestões de busca instalado(s).",
       "store-themes-title": "4. Temas (opcional)",
-      "store-themes-body": "Os temas alteram a aparência de toda a interface. Esta etapa é opcional; sem ela, a aparência original é mantida.",
+      "store-themes-body": "Os temas alteram a aparência de toda a interface. Sem a instalação de um tema, a aparência original é mantida.",
       "store-plugins-title": "5. Plugins (opcional)",
       "store-plugins-body": "Os plugins acrescentam comandos, painéis, módulos que processam as requisições e novas rotas (endereços de acesso). Eles executam código no servidor; por isso, instale somente os de fontes confiáveis.",
       "store-transports-title": "6. Transportes (opcional)",
@@ -987,7 +987,7 @@
         },
         "tab-by-number": {
           "label": "Trocar de guia pelo número",
-          "desc": "Mantenha pressionada a tecla gravada (Ctrl, Alt ou Shift) e pressione um número de 1 a 9 para acessar a guia correspondente."
+          "desc": "Mantenha pressionada a tecla gravada (por exemplo, Ctrl, Alt ou Shift) e pressione um número de 1 a 9 para acessar a guia correspondente."
         },
         "go-home": {
           "label": "Acessar a página inicial",
@@ -1023,7 +1023,7 @@
       "heading": "Sobre"
     },
     "ext-filter": {
-      "search-engines": "Buscar motores de busca",
+      "search-engines": "Buscar por nome",
       "search-plugins": "Buscar plugins",
       "search-transports": "Buscar transportes",
       "search-clear-aria": "Limpar a busca",
@@ -1125,7 +1125,7 @@
       "access-admin": "Restrita",
       "access-admin-desc": "Exige a senha das configurações.",
       "access-api-key": "Chave da API",
-      "access-api-key-desc": "Acesso aberto, exceto quando a chave da API é exigida para este tipo de rota.",
+      "access-api-key-desc": "Aberta, exceto se este tipo de rota exigir a chave da API.",
       "destructive": "Exclui ou substitui dados",
       "destructive-title": "Enviar esta requisição?",
       "destructive-confirm": "{method} {path} exclui ou substitui dados deste servidor. A operação não pode ser desfeita.",
