@@ -116,6 +116,23 @@
       "theme": "Gruvbox",
       "country": "SE",
       "cloudflare": true
+    },
+    {
+      "id": "go-chocolatemoo53-com",
+      "name": "go.chocolatemoo53.com",
+      "clearnet": [
+        "https://go.chocolatemoo53.com"
+      ],
+      "tor": [
+        "https://kicdhnpfwnuosykjzopfr2apshitdigmuiotq2aabs2fswfh4fz3qaad.onion"
+      ],
+      "i2p": [
+        "http://atq3hhq3j5i73xjav2myoerxlhk2wpvvpkwmrwz7wl2lnllvbn6a.b32.i2p"
+      ],
+      "appearance": "custom",
+      "theme": "chocolatemoo53",
+      "country": "US",
+      "cloudflare": false
     }
   ]
 }
