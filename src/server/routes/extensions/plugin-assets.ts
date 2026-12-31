@@ -35,6 +35,9 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+const isEntryFile = (rest: string): boolean =>
+  rest.toLowerCase().startsWith("index.");
+
 const revalidated = etag({ retainedHeaders: [...RETAINED_304_HEADERS, CSP_HEADER] });
 
 const router = new Hono();
@@ -42,7 +45,7 @@ const router = new Hono();
 router.get("/plugins/:folder/*", revalidated, async (c) => {
   const folder = c.req.param("folder");
   const rest = routeSuffix(c.req.path, `/plugins/${folder}`).replace(/^\//, "");
-  if (!rest || rest.includes("..") || rest.startsWith("index.")) {
+  if (!rest || rest.includes("..") || isEntryFile(rest)) {
     return c.notFound();
   }
   const ext = rest.substring(rest.lastIndexOf("."));
@@ -90,8 +93,8 @@ router.get("/themes/:folder/*", async (c) => {
   if (
     !rest ||
     rest.includes("..") ||
-    rest.startsWith("index.") ||
-    rest === "theme.json"
+    isEntryFile(rest) ||
+    rest.toLowerCase() === "theme.json"
   ) {
     return c.notFound();
   }
