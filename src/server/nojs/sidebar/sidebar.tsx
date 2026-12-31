@@ -19,7 +19,15 @@ import type { Translate } from "../../types/extension";
 import { logger } from "../../utils/logger";
 import { asString } from "../../utils/settings/plugin-settings";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
-import { retryHref, type NojsQuery } from "../links";
+import {
+  nojsPostsSearches,
+  nojsSearchAction,
+  RETRY_PARAM,
+  retryHref,
+  searchParams,
+  type NojsQuery,
+} from "../links";
+import { PostForm } from "../post-form";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
 import { EngineOriginSlot } from "./engine-origin-slot";
@@ -130,6 +138,8 @@ export const renderNojsKnowledgePanels = (
     )
     .join("");
 
+const RETRY_FORM_ID = "nojs-retry-form";
+
 export const renderNojsSidebar = async (
   c: Context,
   query: NojsQuery,
@@ -146,6 +156,9 @@ export const renderNojsSidebar = async (
       ? emptyOriginLookup()
       : await _lookupOrigins();
 
+  const post = canRetry && (await nojsPostsSearches());
+  const retryLabel = String(t("search-templates.sidebar.retry", undefined, locale));
+
   const rows = [...timings].sort(compareEngineTimings).map((timing) => {
     const isDegoog = timing.name === DEGOOG_ENGINE_NAME;
     const failed = !!timing.status && timing.status !== "ok";
@@ -158,10 +171,7 @@ export const renderNojsSidebar = async (
           locale,
           t,
         );
-    const href =
-      isDegoog || !canRetry
-        ? undefined
-        : retryHref(c, query, timing.id ?? timing.name);
+    const engine = isDegoog || !canRetry ? undefined : (timing.id ?? timing.name);
     return (
       <EngineStatRow
         statusClass={!isDegoog && failed ? "engine-failed" : ""}
@@ -174,9 +184,20 @@ export const renderNojsSidebar = async (
           </>
         }
       >
-        {href ? (
-          <a class="engine-retry-link degoog-link" href={href}>
-            {String(t("search-templates.sidebar.retry", undefined, locale))}
+        {engine && post ? (
+          <button
+            type="submit"
+            class="engine-retry-link degoog-link"
+            form={RETRY_FORM_ID}
+            name={RETRY_PARAM}
+            value={engine}
+          >
+            {retryLabel}
+          </button>
+        ) : null}
+        {engine && !post ? (
+          <a class="engine-retry-link degoog-link" href={retryHref(c, query, engine)}>
+            {retryLabel}
           </a>
         ) : null}
       </EngineStatRow>
@@ -191,6 +212,13 @@ export const renderNojsSidebar = async (
       )}
     >
       {rows}
+      {post ? (
+        <PostForm
+          id={RETRY_FORM_ID}
+          action={nojsSearchAction(c)}
+          fields={[...searchParams(query)]}
+        />
+      ) : null}
     </NojsAccordion>,
   );
 };

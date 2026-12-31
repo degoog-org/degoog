@@ -105,12 +105,15 @@ export const buildTabsContext = (
   query: NojsQuery,
   currentType: string,
   toolsOpen: boolean,
+  postForm: string,
 ): Record<string, unknown> => ({
   tools_open: toolsOpen,
   tabs: tabs.map((tab) => {
     const type = nojsTabType(tab.id);
     return {
       name: tab.name,
+      type,
+      post_form: postForm,
       href: searchHref(c, { ...query, type, page: 1 }),
       active_class: type === currentType ? "active" : "",
     };
@@ -183,6 +186,7 @@ export const buildPaginationContext = (
   query: NojsQuery,
   activePage: number,
   totalPages: number,
+  postForm: string,
 ): Record<string, unknown> => {
   let startPage = Math.max(1, activePage - Math.floor(MAX_VISIBLE_PAGES / 2));
   const endPage = Math.min(totalPages, startPage + MAX_VISIBLE_PAGES - 1);
@@ -194,11 +198,15 @@ export const buildPaginationContext = (
     pages.push({
       number: i,
       current: i === activePage,
+      post_form: postForm,
       href: searchHref(c, { ...query, page: i }),
     });
   }
   return {
     pages,
+    post_form: postForm,
+    prev_page: activePage - 1,
+    next_page: activePage + 1,
     prev_href:
       activePage > 1 ? searchHref(c, { ...query, page: activePage - 1 }) : "",
     next_href:

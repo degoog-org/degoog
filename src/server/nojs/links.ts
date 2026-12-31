@@ -79,7 +79,8 @@ export const retryHref = (
 
 export const fullAppHref = (): string => `${BASE_PATH}/` || "/";
 
-export const nojsFormMethod = async (): Promise<string> => {
-  const settings = await getInstanceSettings();
-  return asBoolean(settings.postMethodEnabled) ? "post" : "get";
-};
+export const nojsPostsSearches = async (): Promise<boolean> =>
+  asBoolean((await getInstanceSettings()).postMethodEnabled);
+
+export const nojsFormMethod = async (): Promise<string> =>
+  (await nojsPostsSearches()) ? "post" : "get";
