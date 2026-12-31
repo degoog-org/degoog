@@ -44,7 +44,7 @@
       "inline-gif-playback": "Disabilita l'animazione GIF nei risultati immagini",
       "jpeg-xl-images": "Chiedi ai siti immagini JPEG XL",
       "jpeg-xl-images-desc": "Immagini più leggere quando il sito le ha. Il sito sa che il tuo browser supporta il formato, il tuo IP resta nascosto.",
-      "post-method": "Usa POST per le ricerche. Rompe lo streaming.",
+      "post-method": "Usa POST per le ricerche",
       "sticky-sidebar": "Fissa la barra laterale dei risultati durante lo scorrimento",
       "show-logos": "Mostra i dedoodle",
       "show-logos-desc": "Nei giorni speciali, sostituisce il logo di degoog con uno disegnato dalla community.",
@@ -63,7 +63,7 @@
       "engine-origins-desc": "L'icona accanto a ogni motore nella barra laterale dei risultati.",
       "region-desc": "I motori che lo supportano favoriscono i risultati locali.",
       "show-result-dates-desc": "Solo quando il motore la fornisce.",
-      "post-method-desc": "Disattiva lo streaming, non possono funzionare insieme."
+      "post-method-desc": "Invia la ricerca dentro la richiesta e non nell'indirizzo, così non finisce nei log del proxy."
     },
     "sync": {
       "heading": "Impostazioni predefinite dell'istanza",

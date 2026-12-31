@@ -63,7 +63,7 @@
       "engine-origins-desc": "O ícone exibido ao lado de cada motor de busca na barra lateral dos resultados.",
       "region-desc": "Os motores de busca compatíveis priorizam os resultados da região selecionada.",
       "show-result-dates-desc": "A data só é exibida quando o motor de busca a informa.",
-      "post-method-desc": "O texto da busca é enviado no corpo da requisição e deixa de aparecer no endereço da página. Ao ser ativada, esta opção desativa a exibição gradual dos resultados, porque as duas não funcionam em conjunto."
+      "post-method-desc": "O texto da busca é enviado no corpo da requisição e não no endereço, por isso não aparece nos logs do proxy."
     },
     "sync": {
       "heading": "Padrões do servidor",
@@ -233,7 +233,7 @@
       "api-playground-desc": "Acrescenta às configurações uma guia para testar todas as rotas da API, inclusive as criadas por extensões. Desativada por padrão.",
       "search-options-heading": "Opções de busca",
       "search-options-desc": "Exibição gradual, idiomas e divisão dos resultados em páginas.",
-      "streaming-desc": "Exibe os resultados à medida que cada motor de busca responde, sem aguardar o mais lento. Não funciona em conjunto com as buscas pelo método POST.",
+      "streaming-desc": "Exibe os resultados à medida que cada motor de busca responde, sem aguardar o mais lento.",
       "streaming-enable": "Exibir os resultados gradualmente",
       "streaming-auto-retry": "Tentar novamente nos motores de busca que falharem",
       "streaming-max-retries-label": "Novas tentativas por motor de busca",
