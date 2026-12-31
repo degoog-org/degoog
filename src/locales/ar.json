@@ -42,6 +42,8 @@
       "engine-performance": "إظهار أداء المحركات",
       "related-queries": "إظهار عمليات البحث ذات الصلة",
       "inline-gif-playback": "تعطيل حركة صور GIF في نتائج الصور",
+      "jpeg-xl-images": "طلب صور JPEG XL من المواقع",
+      "jpeg-xl-images-desc": "صور أصغر حجمًا عندما يوفّرها الموقع. يمكن للموقع أن يعرف أن متصفحك يدعم هذه الصيغة، ويبقى عنوان IP الخاص بك مخفيًا.",
       "post-method": "استخدام POST لعمليات البحث",
       "sticky-sidebar": "تثبيت الشريط الجانبي للنتائج أثناء التمرير",
       "show-logos": "إظهار شعارات المناسبات",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "عدد المحاولات لكل محرك",
       "streaming-panels-max-wait-label": "الحد الأقصى لانتظار لوحات النتائج",
       "streaming-panels-max-wait-desc": "اللوحات التي تحتاج نتائج البحث تبدأ بعد هذه المدة بما وصل، حتى لو كانت بعض المحركات لا تزال تعمل. القيمة 0 تنتظر كل المحركات.",
+      "result-compression-label": "ضغط النتائج",
+      "result-compression-desc": "يرسل بيانات أقل بكثير مع كل عملية بحث. المتصفحات التي لا تدعم الطريقة المختارة تحصل تلقائيًا على طريقة تدعمها.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "معطّل",
       "languages-desc": "عند التعطيل تظهر كل اللغات المدمجة (نحو 90 لغة) في القائمة المنسدلة.",
       "languages-toggle": "تقييد لغات البحث",
       "languages-codes-label": "رموز اللغات",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "ثبّت إضافات المتجر وحدّثها عبر هؤلاء الوكلاء أيضًا. عند التعطيل، يتصل المتجر مباشرة.",
       "proxy-urls-label": "روابط الوكلاء",
       "proxy-url-aria": "الوكيل {n}",
+      "proxy-none-valid": "الوكلاء مفعّلون، لكن القائمة لا تحتوي على أي وكيل صالح. لن تعمل المحركات حتى تضيف واحدًا.",
       "proxy-remove-aria": "إزالة الوكيل",
       "proxy-add-row": "+ إضافة وكيل",
       "proxy-bulk-add": "إضافة دفعة واحدة",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "المضيفون الذين يتشاركون فترة التهدئة",
       "proxy-host-groups-desc": "مجموعة واحدة في كل سطر، والمضيفون مفصولون بمسافات. تشمل النطاقات الفرعية.",
       "image-proxy-allow-local": "السماح بصور الشبكة المحلية",
+      "image-proxy-jpeg-xl": "طلب صور JPEG XL",
+      "image-proxy-jpeg-xl-desc": "يتيح لمواقع الصور إرسال ملفات أصغر، لكنه يكشف لها أن متصفح الزائر يدعم هذه الصيغة. يمكن لكل زائر تعطيله لنفسه، وتعطيله هنا يسري على الجميع.",
       "image-proxy-allow-list-label": "المضيفون المحليون المسموح بهم",
       "image-proxy-allow-list-desc": "تعبير نمطي واحد في كل سطر، مثل خادم Jellyfin مستضاف ذاتيًا. تركه فارغًا يسمح بكل العناوين المحلية.",
       "block-client-leaks": "حظر أي شيء قد يكشف عناوين IP الخاصة بالزوار",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "تنزيل جزء واحد من تصدير جارٍ للمفهرس"
+      },
+      "get-indexer-export-status": {
+        "summary": "التحقق من جاهزية تصدير المفهرس للتنزيل"
       },
       "get-indexer-rows": {
         "summary": "تصفّح الصفوف المفهرسة"

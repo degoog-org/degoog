@@ -42,6 +42,8 @@
       "engine-performance": "顯示引擎效能",
       "related-queries": "顯示相關搜尋",
       "inline-gif-playback": "在圖片結果中禁用 GIF 動畫",
+      "jpeg-xl-images": "向站點請求 JPEG XL 圖片",
+      "jpeg-xl-images-desc": "站點提供時，圖片會更小。站點能看出你的瀏覽器支援該格式，但你的 IP 仍會隱藏。",
       "post-method": "搜尋使用 POST 方法",
       "sticky-sidebar": "滾動時固定結果側邊欄",
       "show-logos": "顯示 Dedoodle 塗鴉",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "每個引擎的重試次數",
       "streaming-panels-max-wait-label": "結果面板的最大等待時間",
       "streaming-panels-max-wait-desc": "需要搜尋結果的面板會在等這麼久之後，用已經到達的內容開始，即使還有引擎在跑。0 表示等所有引擎。",
+      "result-compression-label": "壓縮搜尋結果",
+      "result-compression-desc": "每次搜尋傳輸的資料會少很多。瀏覽器不支援所選方式時，會自動改用它支援的方式。",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "關",
       "languages-desc": "關閉時，下拉選單裡會顯示全部約 90 種內建語言。",
       "languages-toggle": "限制搜尋語言",
       "languages-codes-label": "語言程式碼",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "安裝和更新商店擴充套件時也走這些代理。關閉時，商店直接連線。",
       "proxy-urls-label": "代理 URL",
       "proxy-url-aria": "代理 {n}",
+      "proxy-none-valid": "代理已啟用，但列表中沒有有效的代理。新增有效代理之前，引擎無法運作。",
       "proxy-remove-aria": "移除代理",
       "proxy-add-row": "+ 新增代理",
       "proxy-bulk-add": "批次新增",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "共享冷卻的主機",
       "proxy-host-groups-desc": "每行一組，主機之間用空格分隔。子域名也算在內。",
       "image-proxy-allow-local": "允許本地網路圖片",
+      "image-proxy-jpeg-xl": "請求 JPEG XL 圖片",
+      "image-proxy-jpeg-xl-desc": "圖片站點可以傳送更小的檔案，但會得知訪客的瀏覽器支援該格式。訪客可以為自己關閉，在這裡關閉則對所有人生效。",
       "image-proxy-allow-list-label": "允許的本地主機",
       "image-proxy-allow-list-desc": "每行一個正則，例如自託管的 Jellyfin。留空則允許所有本地地址。",
       "block-client-leaks": "攔截任何會洩露訪客 IP 的內容",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "下載進行中的索引器匯出的一個分塊"
+      },
+      "get-indexer-export-status": {
+        "summary": "檢查索引器匯出是否可以下載"
       },
       "get-indexer-rows": {
         "summary": "瀏覽已索引的行"

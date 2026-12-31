@@ -42,6 +42,8 @@
       "engine-performance": "הצג ביצועי מנוע",
       "related-queries": "הצג שאילתות חיפוש קשורות",
       "inline-gif-playback": "השבת אנימציית GIF בתוצאות התמונות",
+      "jpeg-xl-images": "בקשת תמונות JPEG XL מאתרים",
+      "jpeg-xl-images-desc": "תמונות קטנות יותר כשיש לאתר כאלה. האתר יכול לדעת שהדפדפן שלכם תומך בפורמט, אבל כתובת ה-IP שלכם נשארת מוסתרת.",
       "post-method": "השתמשו ב-POST לחיפושים. שובר סטרימינג.",
       "sticky-sidebar": "הצמידו את סרגל התוצאות בזמן גלילה",
       "show-logos": "הצג dedoodles",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "מקסימום ניסיונות חוזרים לכל מנוע",
       "streaming-panels-max-wait-label": "זמן המתנה מרבי ללוחות תוצאות",
       "streaming-panels-max-wait-desc": "לוחות שצריכים תוצאות חיפוש מתחילים אחרי הזמן הזה עם מה שכבר הגיע, גם אם חלק מהמנועים עדיין רצים. 0 ממתין לכל המנועים.",
+      "result-compression-label": "דחיסת תוצאות",
+      "result-compression-desc": "שולח הרבה פחות נתונים בכל חיפוש. דפדפנים שלא תומכים בשיטה שבחרתם מקבלים אוטומטית שיטה שהם תומכים בה.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "כבוי",
       "languages-desc": "הגבילו את השפות בתפריט החיפוש. כבוי מציג את כל ~90 המובנות.",
       "languages-toggle": "שנה שפות חיפוש",
       "languages-codes-label": "קודי שפה (אחד בשורה)",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "התקנה ועדכון של הרחבות מהחנות עוברים גם דרך הפרוקסי האלה. כשהאפשרות כבויה, החנות מתחברת ישירות.",
       "proxy-urls-label": "כתובות URL של פרוקסי (אחת בשורה)",
       "proxy-url-aria": "פרוקסי {n}",
+      "proxy-none-valid": "הפרוקסי מופעל, אבל אין ברשימה אף פרוקסי תקין. המנועים לא יעבדו עד שתוסיפו אחד.",
       "proxy-remove-aria": "הסר פרוקסי",
       "proxy-add-row": "+ הוסף פרוקסי",
       "proxy-bulk-add": "הוספה מרובה",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "מארחים עם צינון משותף",
       "proxy-host-groups-desc": "קבוצה אחת בשורה, מארחים מופרדים ברווחים. כולל תתי-דומיינים.",
       "image-proxy-allow-local": "אפשר תמונות מהרשת המקומית",
+      "image-proxy-jpeg-xl": "בקשת תמונות JPEG XL",
+      "image-proxy-jpeg-xl-desc": "מאפשר לאתרי תמונות לשלוח קבצים קטנים יותר, אבל מגלה להם שהדפדפן של המבקר תומך בפורמט. מבקרים יכולים לכבות את זה לעצמם, וכיבוי כאן חל על כולם.",
       "image-proxy-allow-list-label": "מארחים מקומיים מותרים",
       "image-proxy-allow-list-desc": "regex אחד בשורה, כמו Jellyfin באירוח עצמי. ריק מתיר כל כתובת מקומית.",
       "block-client-leaks": "חסום כל דבר שיחשוף כתובות IP של מבקרים",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "הורדת מקטע אחד מייצוא אינדקס פעיל"
+      },
+      "get-indexer-export-status": {
+        "summary": "בדיקה אם ייצוא אינדקס מוכן להורדה"
       },
       "get-indexer-rows": {
         "summary": "עיון בשורות מאונדקסות"

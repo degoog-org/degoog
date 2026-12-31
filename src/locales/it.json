@@ -239,6 +239,12 @@
       "streaming-max-retries-label": "Tentativi massimi per motore",
       "streaming-panels-max-wait-label": "Attesa massima per i pannelli dei risultati",
       "streaming-panels-max-wait-desc": "I pannelli che hanno bisogno dei risultati partono dopo questo tempo con quello che è già arrivato, anche se alcuni motori sono ancora in esecuzione. 0 aspetta tutti i motori.",
+      "result-compression-label": "Comprimi i risultati",
+      "result-compression-desc": "Invia molti meno dati a ogni ricerca. I browser che non supportano il formato scelto ne ricevono automaticamente uno che supportano.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Disattivo",
       "languages-desc": "Limita le lingue nel menu di ricerca. Spento mostra tutte le ~90 integrate.",
       "languages-toggle": "Modifica lingue di ricerca",
       "languages-codes-label": "Codici lingua (uno per riga)",
@@ -249,6 +255,7 @@
       "proxy-store-desc": "Installa e aggiorna anche le estensioni del negozio attraverso questi proxy. Se disattivato, il negozio si collega direttamente.",
       "proxy-urls-label": "URL proxy (uno per riga)",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "I proxy sono attivi, ma la lista non contiene nessun proxy valido. I motori non funzioneranno finché non ne aggiungi uno.",
       "proxy-remove-aria": "Rimuovi proxy",
       "proxy-add-row": "+ Aggiungi proxy",
       "proxy-bulk-add": "Aggiungi in blocco",
@@ -1231,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "Scarica un blocco di un'esportazione dell'indicizzatore in corso"
+      },
+      "get-indexer-export-status": {
+        "summary": "Controlla se un'esportazione dell'indicizzatore è pronta da scaricare"
       },
       "get-indexer-rows": {
         "summary": "Sfoglia le righe indicizzate"

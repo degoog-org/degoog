@@ -42,6 +42,8 @@
       "engine-performance": "Afficher les perfs des moteurs",
       "related-queries": "Afficher les requêtes de recherche connexes",
       "inline-gif-playback": "Désactiver l'animation GIF dans les résultats d'images",
+      "jpeg-xl-images": "Demander des images JPEG XL aux sites",
+      "jpeg-xl-images-desc": "Des images plus légères quand le site en propose. Le site peut savoir que votre navigateur prend en charge ce format, votre IP reste masquée.",
       "post-method": "Utiliser POST pour les recherches. Casse le streaming.",
       "sticky-sidebar": "Épingler la barre latérale des résultats pendant le défilement",
       "show-logos": "Afficher les dedoodles",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "Nombre max. de tentatives par moteur",
       "streaming-panels-max-wait-label": "Attente maximale des panneaux de résultats",
       "streaming-panels-max-wait-desc": "Les panneaux qui ont besoin des résultats démarrent après ce délai avec ce qui est déjà arrivé, même si des moteurs tournent encore. 0 attend tous les moteurs.",
+      "result-compression-label": "Compresser les résultats",
+      "result-compression-desc": "Envoie beaucoup moins de données à chaque recherche. Les navigateurs qui ne lisent pas le format choisi en reçoivent automatiquement un autre qu'ils savent lire.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Désactivé",
       "languages-desc": "Limitez les langues du menu de recherche. Désactivé, ça montre les ~90 intégrées.",
       "languages-toggle": "Modifier les langues de recherche",
       "languages-codes-label": "Codes langue (un par ligne)",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "Installe et met à jour les extensions de la boutique via ces proxys aussi. Désactivé, la boutique se connecte directement.",
       "proxy-urls-label": "URLs de proxy (une par ligne)",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Les proxys sont activés, mais la liste ne contient aucun proxy valide. Les moteurs ne fonctionneront pas tant que vous n'en aurez pas ajouté un.",
       "proxy-remove-aria": "Retirer le proxy",
       "proxy-add-row": "+ Ajouter un proxy",
       "proxy-bulk-add": "Ajout groupé",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "Hôtes qui partagent une pause",
       "proxy-host-groups-desc": "Un groupe par ligne, hôtes séparés par des espaces. Sous-domaines inclus.",
       "image-proxy-allow-local": "Autoriser les images du réseau local",
+      "image-proxy-jpeg-xl": "Demander des images JPEG XL",
+      "image-proxy-jpeg-xl-desc": "Les sites d'images peuvent envoyer des fichiers plus légers, mais ils savent alors que le navigateur du visiteur prend en charge ce format. Chaque visiteur peut le désactiver pour lui-même, le désactiver ici vaut pour tout le monde.",
       "image-proxy-allow-list-label": "Hôtes locaux autorisés",
       "image-proxy-allow-list-desc": "Une regex par ligne, par exemple pour un Jellyfin auto-hébergé. Vide autorise toutes les adresses locales.",
       "block-client-leaks": "Bloquer tout ce qui exposerait l'IP des visiteurs",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "Télécharger un morceau d'un export d'indexeur en cours"
+      },
+      "get-indexer-export-status": {
+        "summary": "Vérifier si un export de l'indexeur est prêt à être téléchargé"
       },
       "get-indexer-rows": {
         "summary": "Parcourir les lignes indexées"

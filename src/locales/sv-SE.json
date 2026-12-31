@@ -42,6 +42,8 @@
       "engine-performance": "Visa sökmotorernas prestanda",
       "related-queries": "Visa relaterade sökningar",
       "inline-gif-playback": "Inaktivera GIF-animation i bildresultat",
+      "jpeg-xl-images": "Be sajter om JPEG XL-bilder",
+      "jpeg-xl-images-desc": "Mindre bilder när sajten har dem. Sajten kan se att din webbläsare stöder formatet, men din IP förblir dold.",
       "post-method": "Använd POST för sökningar",
       "sticky-sidebar": "Fäst resultatpanelen vid skrollning",
       "show-logos": "Visa dedoodles",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "Omförsök per sökmotor",
       "streaming-panels-max-wait-label": "Max väntetid för resultatpaneler",
       "streaming-panels-max-wait-desc": "Paneler som behöver sökresultat startar efter så här lång tid med det som hunnit komma, även om vissa motorer fortfarande körs. 0 väntar på alla motorer.",
+      "result-compression-label": "Komprimera resultat",
+      "result-compression-desc": "Skickar mycket mindre data per sökning. Webbläsare som inte stöder metoden du valt får automatiskt en som de stöder.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Av",
       "languages-desc": "Avstängt visar alla ~90 inbyggda språk i rullmenyn.",
       "languages-toggle": "Begränsa sökspråk",
       "languages-codes-label": "Språkkoder",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "Installera och uppdatera tillägg från butiken via dessa proxyer också. När det är av ansluter butiken direkt.",
       "proxy-urls-label": "Proxy-URL:er",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Proxyer är på, men listan har ingen giltig proxy. Sökmotorerna fungerar inte förrän du lägger till en.",
       "proxy-remove-aria": "Ta bort proxy",
       "proxy-add-row": "+ Lägg till proxy",
       "proxy-bulk-add": "Lägg till flera",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "Värdar som delar cooldown",
       "proxy-host-groups-desc": "En grupp per rad, värdar separerade med mellanslag. Subdomäner inkluderas.",
       "image-proxy-allow-local": "Tillåt bilder på lokalt nätverk",
+      "image-proxy-jpeg-xl": "Be om JPEG XL-bilder",
+      "image-proxy-jpeg-xl-desc": "Låter bildsajter skicka mindre filer, men visar dem att besökarens webbläsare stöder formatet. Besökare kan stänga av det för egen del. Stänger du av det här gäller det för alla.",
       "image-proxy-allow-list-label": "Tillåtna lokala värdar",
       "image-proxy-allow-list-desc": "Ett regex per rad, som en egen Jellyfin. Tomt tillåter alla lokala adresser.",
       "block-client-leaks": "Blockera allt som skulle läcka besökares IP-adresser",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "Ladda ner en del av en pågående indexexport"
+      },
+      "get-indexer-export-status": {
+        "summary": "Kontrollera om en indexexport är klar att ladda ner"
       },
       "get-indexer-rows": {
         "summary": "Bläddra bland indexerade rader"

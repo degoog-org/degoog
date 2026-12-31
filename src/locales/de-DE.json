@@ -42,6 +42,8 @@
       "engine-performance": "Leistung der Suchmaschinen anzeigen",
       "related-queries": "Verwandte Suchanfragen anzeigen",
       "inline-gif-playback": "GIF-Animationen in Bildergebnissen deaktivieren",
+      "jpeg-xl-images": "JPEG-XL-Bilder von Websites anfordern",
+      "jpeg-xl-images-desc": "Kleinere Bilder, wenn die Website sie anbietet. Sie kann erkennen, dass dein Browser das Format unterstützt, deine IP bleibt verborgen.",
       "post-method": "POST-Methode für Suchanfragen verwenden (funktioniert nicht mit gestreamten Ergebnissen)",
       "sticky-sidebar": "Seitenleiste der Ergebnisse beim Scrollen mitlaufen lassen",
       "show-logos": "Dedoodles anzeigen",
@@ -237,6 +239,12 @@
       "streaming-max-retries-label": "Maximale Wiederholungen pro Suchmaschine",
       "streaming-panels-max-wait-label": "Maximale Wartezeit für Ergebnis-Panels",
       "streaming-panels-max-wait-desc": "Panels, die Suchergebnisse brauchen, starten nach dieser Zeit mit allem, was bis dahin angekommen ist, auch wenn noch Suchmaschinen laufen. 0 wartet auf alle Suchmaschinen.",
+      "result-compression-label": "Ergebnisse komprimieren",
+      "result-compression-desc": "Pro Suche werden deutlich weniger Daten übertragen. Browser, die das gewählte Verfahren nicht unterstützen, bekommen automatisch ein passendes.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Aus",
       "languages-desc": "Ändere die Suchsprachen im Dropdown der Suchoptionen. Wenn deaktiviert, werden alle rund 90 eingebauten Sprachen angezeigt.",
       "languages-toggle": "Suchsprachen ändern",
       "languages-codes-label": "Sprachcodes (einer pro Zeile)",
@@ -247,6 +255,7 @@
       "proxy-store-desc": "Store-Erweiterungen ebenfalls über diese Proxys installieren und aktualisieren. Wenn das aus ist, verbindet sich der Store direkt.",
       "proxy-urls-label": "Proxy-URLs (eine pro Zeile)",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Proxys sind aktiviert, aber die Liste enthält keinen gültigen Proxy. Suchmaschinen funktionieren erst, wenn du einen hinzufügst.",
       "proxy-remove-aria": "Proxy entfernen",
       "proxy-add-row": "+ Proxy hinzufügen",
       "proxy-bulk-add": "Mehrere hinzufügen",
@@ -265,6 +274,8 @@
       "proxy-host-groups-label": "Hosts mit gemeinsamer Pause",
       "proxy-host-groups-desc": "Eine Gruppe pro Zeile, Hosts durch Leerzeichen getrennt. Subdomains sind eingeschlossen.",
       "image-proxy-allow-local": "Bilder aus dem lokalen Netzwerk erlauben",
+      "image-proxy-jpeg-xl": "JPEG-XL-Bilder anfordern",
+      "image-proxy-jpeg-xl-desc": "Bilder-Websites können kleinere Dateien senden, erfahren aber, dass der Browser des Besuchers das Format unterstützt. Besucher können das für sich ausschalten. Wenn du es hier ausschaltest, gilt das für alle.",
       "image-proxy-allow-list-label": "Erlaubte lokale Hosts (ein Regex pro Zeile)",
       "image-proxy-allow-list-desc": "Standardmäßig blockiert der Bild-Proxy private und lokale Adressen. Füge Regex-Muster hinzu, die auf die Hosts oder IPs passen, denen du vertraust (z. B. selbst gehostetes Jellyfin oder Meilisearch). Leer lassen, um jede lokale Adresse auf eigenes Risiko zu erlauben.",
       "block-client-leaks": "Weitergabe von Besucher-IPs blockieren",
@@ -1227,6 +1238,9 @@
       },
       "get-indexer-export-chunk": {
         "summary": "Einen Chunk eines laufenden Indexer-Exports herunterladen"
+      },
+      "get-indexer-export-status": {
+        "summary": "Prüfen, ob ein Indexer-Export zum Herunterladen bereit ist"
       },
       "get-indexer-rows": {
         "summary": "Indexierte Zeilen durchsuchen"
