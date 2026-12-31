@@ -908,6 +908,31 @@ describe("nojs with POST search on", () => {
     expect(retryParamsSeen.at(-1)).toMatchObject({ query: SECRET, engineName: "fake" });
   });
 
+  const methodFor = async (
+    settings: Record<string, unknown>,
+    cookie?: string,
+  ): Promise<string | undefined> => {
+    harness({ settings: { ...enabled(), ...settings }, results: [makeResult()] });
+    const res = await call("/nojs", cookie ? { headers: { cookie } } : undefined);
+    return /<form[^>]*id="search-form-home"[^>]*>/.exec(await res.text())?.[0].match(/method="(\w+)"/)?.[1];
+  };
+  const sharedDefault = (on: boolean): Record<string, string> => ({
+    syncedDefaults: JSON.stringify({ post_method_enabled: on }),
+  });
+
+  test("follows the visitor's own switch over the instance default", async () => {
+    expect(await methodFor({}, "degoog-post-search=1")).toBe("post");
+    expect(await methodFor(sharedDefault(true), "degoog-post-search=0")).toBe("get");
+    expect(await methodFor(sharedDefault(false), "degoog-post-search=1")).toBe("post");
+  });
+
+  test("follows the instance default for visitors who never picked", async () => {
+    expect(await methodFor({})).toBe("get");
+    expect(await methodFor(sharedDefault(true))).toBe("post");
+    expect(await methodFor(sharedDefault(false))).toBe("get");
+    expect(await methodFor(sharedDefault(true), "degoog-post-search=junk")).toBe("post");
+  });
+
   test("with POST off they stay plain links", async () => {
     harness({ settings: enabled(), results: [makeResult()], totalPages: 3 });
     const html = await text("/nojs/search?q=hello");

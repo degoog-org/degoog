@@ -156,7 +156,7 @@ export const renderNojsSidebar = async (
       ? emptyOriginLookup()
       : await _lookupOrigins();
 
-  const post = canRetry && (await nojsPostsSearches());
+  const post = canRetry && (await nojsPostsSearches(c));
   const retryLabel = String(t("search-templates.sidebar.retry", undefined, locale));
 
   const rows = [...timings].sort(compareEngineTimings).map((timing) => {

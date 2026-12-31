@@ -98,7 +98,7 @@ export const renderNojsHomeSearch = async (
   let html = await removeElementById(template, "btn-lucky");
   html = await setAttributesById(html, "search-form-home", {
     action: escapeAttribute(nojsSearchAction(c)),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
     role: "search",
   });
   return await setAttributesById(html, "search-input", {
@@ -137,7 +137,7 @@ export const renderNojsResultsHeader = async (
   const form = renderHtml(
     <ResultsForm
       action={nojsSearchAction(c)}
-      method={await nojsFormMethod()}
+      method={await nojsFormMethod(c)}
       hidden={_carriedFilters(query)}
     >
       {RESULTS_FORM_SLOT}
@@ -208,12 +208,12 @@ export const renderNojsTabRow = async (
   const tabs = await listNojsTabs(
     String(t("search-templates.tabs.web", undefined, view.locale)),
   );
-  const post = await nojsPostsSearches();
+  const post = await nojsPostsSearches(c);
   const html = renderTemplateString(template, {
     ...tools,
     ...buildTabsContext(c, tabs, query, currentType, !!tools.open, post ? TABS_FORM_ID : ""),
     search_action: nojsSearchAction(c),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
   });
   return post ? html + _postForm(c, TABS_FORM_ID, query, ["type", "page"]) : html;
 };
@@ -229,7 +229,7 @@ export const renderNojsPagination = async (
   if (totalPages <= 1) return "";
   const template = await loadNojsPartial("pagination", t, view);
   if (!template) return "";
-  const post = await nojsPostsSearches();
+  const post = await nojsPostsSearches(c);
   const html = renderTemplateString(
     template,
     buildPaginationContext(c, query, activePage, totalPages, post ? PAGES_FORM_ID : ""),

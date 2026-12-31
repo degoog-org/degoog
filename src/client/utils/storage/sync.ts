@@ -1,6 +1,7 @@
 import { idbDel, idbGet, idbGetOrThrow, idbSet } from "./db";
 import { syncJpegXlCookie } from "../app/jpeg-xl";
 import { syncLanguageCookie } from "../app/language";
+import { syncPostCookie } from "../app/post-cookie";
 import { syncThemeCookie } from "../app/theme-choice";
 import { saveSyncedDefaults } from "../settings/settings-api";
 import { getStoredToken } from "../settings/settings-token";
@@ -39,6 +40,7 @@ export const applyDefaults = async (): Promise<void> => {
   await syncJpegXlCookie();
   await syncLanguageCookie();
   await syncThemeCookie();
+  await syncPostCookie();
 };
 
 export const resetDefaults = async (
@@ -54,6 +56,7 @@ export const resetDefaults = async (
     }
   }
   await syncJpegXlCookie();
+  await syncPostCookie();
 };
 
 export const saveDefaults = async (): Promise<boolean> => {
