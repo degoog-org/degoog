@@ -12,7 +12,7 @@ import { getInstanceSettings } from "../settings/server-settings";
 
 const BROTLI_QUALITY = 3;
 const BROTLI_WINDOW_BITS = 21;
-const ZSTD_LEVEL = 3;
+const ZSTD_LEVEL = 9;
 const MOST_PADDING_BYTES = 96;
 const MOST_JSON_PADDING = 384;
 const JSON_BLANKS = Buffer.from(" \t\n\r");
