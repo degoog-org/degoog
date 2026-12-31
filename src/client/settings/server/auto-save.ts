@@ -57,7 +57,7 @@ const TOGGLE_KEYS = [
   "logos-enabled",
 ] as const;
 
-const SELECT_IDS = ["engine-origin-display", "instance-language"] as const;
+const SELECT_IDS = ["engine-origin-display", "instance-language", "result-compression"] as const;
 
 const RL_SEARCH_KEYS = [
   "rateLimitBurstWindow",

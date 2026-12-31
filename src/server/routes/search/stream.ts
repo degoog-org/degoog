@@ -25,7 +25,7 @@ import type {
 } from "../../../shared/streams/search-stream";
 import { hasSearchInput, INVALID_IMAGE, rejectsImage } from "../../search/search-image";
 import type { SearchBody, SearchImage, SearchParams } from "../../types/search";
-import { compressEvents } from "../../utils/net/compress-events";
+import { compressEvents } from "../../utils/net/compress-results";
 import { readObjectBody } from "../../utils/net/hono";
 import { publicBodyLimit } from "../_guards";
 import { agreedPageTotal } from "../../search/page-counter";

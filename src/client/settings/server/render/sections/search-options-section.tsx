@@ -1,4 +1,5 @@
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engine-origins";
+import { RESULT_COMPRESSION_VALUES } from "../../../../../shared/result-compression";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
@@ -111,6 +112,19 @@ export const SearchOptionsSection = (): JSX.Element => (
           max={60000}
           placeholder="4000"
         />
+      </SettingRow>
+    </SettingGroup>
+    <SettingGroup>
+      <SettingRow
+        label={t("settings-page.server.result-compression-label")}
+        desc={t("settings-page.server.result-compression-desc")}
+        forId="settings-result-compression"
+      >
+        <SettingSelect id="settings-result-compression">
+          {RESULT_COMPRESSION_VALUES.map((value) => (
+            <option value={value}>{t(`settings-page.server.result-compression-${value}`)}</option>
+          ))}
+        </SettingSelect>
       </SettingRow>
     </SettingGroup>
   </ServerSection>

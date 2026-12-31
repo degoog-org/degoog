@@ -10,6 +10,10 @@ import {
   BROWSER_LANGUAGE,
   INSTANCE_LANGUAGE_VALUES,
 } from "../../../shared/settings/instance-language";
+import {
+  DEFAULT_RESULT_COMPRESSION,
+  RESULT_COMPRESSION_VALUES,
+} from "../../../shared/result-compression";
 import { asBoolean, asString, type SettingValue } from "./plugin-settings";
 
 type SettingKind = "string" | "boolean" | "number" | "lines";
@@ -54,6 +58,7 @@ export const SETTINGS_SCHEMA = {
   streamingMaxRetries:          { kind: "number",  default: "2" },
   streamingDisabledTypes:       { kind: "lines",   default: "" },
   streamingPanelsMaxWaitMs:     { kind: "number",  default: "4000", min: 0, max: 60000 },
+  resultCompression:            { kind: "string",  default: DEFAULT_RESULT_COMPRESSION, values: RESULT_COMPRESSION_VALUES },
   postMethodEnabled:            { kind: "boolean", default: false },
   defaultTheme:                 { kind: "string",  default: "system" },
   domainBlockEnabled:           { kind: "boolean", default: false },

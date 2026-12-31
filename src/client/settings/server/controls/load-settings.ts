@@ -120,6 +120,7 @@ export async function loadServerSettings(
 
     setSelect("engine-origin-display", data.engineOriginDisplay);
     setSelect("instance-language", data.instanceLanguage);
+    setSelect("result-compression", data.resultCompression);
 
     setToggle("searx-compat-enabled", data.searxCompatEnabled);
     setToggle("searx-api-enabled", data.searxApiEnabled);

@@ -167,6 +167,24 @@ const overlapping = (): EngineEntry[] => [
 ];
 
 describe("page one over SSE and later pages over JSON agree", () => {
+  test("both compress for degoog's own pages and neither does for another site", async () => {
+    harness(overlapping());
+    const stream = (await import("../../src/server/routes/search/stream")).default;
+    const json = (await import("../../src/server/routes/search/index")).default;
+    const qs = `q=${uniqueQuery("compressed")}`;
+    const encodings = async (site: string): Promise<(string | null)[]> => {
+      const headers = { "Accept-Encoding": "gzip, br", "Sec-Fetch-Site": site };
+      const answers = [
+        await stream.request(new Request(`http://localhost/api/search/stream?${qs}`, { headers })),
+        await json.request(new Request(`http://localhost/api/search?${qs}`, { headers })),
+      ];
+      await Promise.all(answers.map((res) => res.arrayBuffer()));
+      return answers.map((res) => res.headers.get("Content-Encoding"));
+    };
+    expect(await encodings("same-origin")).toEqual(["br", "br"]);
+    expect(await encodings("cross-site")).toEqual([null, null]);
+  });
+
   test("same engine set, result order, scores, page total and signed thumbnails", async () => {
     harness(overlapping());
     const qs = `q=${encodeURIComponent(uniqueQuery("page1"))}`;

@@ -31,6 +31,7 @@ export type ServerSettingsData = {
   streamingAutoRetry?: BoolSetting;
   streamingMaxRetries?: string;
   streamingPanelsMaxWaitMs?: string;
+  resultCompression?: string;
   streamingDisabledTypes?: string;
   domainBlockEnabled?: BoolSetting;
   domainBlockList?: string;
