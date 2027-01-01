@@ -90,6 +90,12 @@ button:where([data-ext]) > i {
   }
 }
 
+:where([data-ext]) :is(.degoog-icon-btn, .degoog-link-btn):focus-visible {
+  border-radius: $radius-sm;
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+}
+
 :where([data-ext]) .degoog-btn--danger {
   background: color-mix(in srgb, currentcolor 10%, transparent);
 
