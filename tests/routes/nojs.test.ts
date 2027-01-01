@@ -824,6 +824,124 @@ describe("nojs pagination", () => {
   });
 });
 
+describe("nojs with POST search on", () => {
+  const SECRET = "embarrassing rash";
+  const post = (fields: Record<string, string>): Promise<Response> =>
+    call("/nojs/search", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(fields).toString(),
+    });
+  const posting = (): void =>
+    harness({
+      settings: { ...enabled(), postMethodEnabled: "true" },
+      results: [makeResult()],
+      totalPages: 3,
+      engineTimings: [{ name: "Fake", id: "fake", time: 5, resultCount: 1 }],
+    });
+
+  const press = async (html: string, selector: string): Promise<Record<string, string>> => {
+    let formId = "";
+    const fields: [string, string][] = [];
+    await new HTMLRewriter()
+      .on(selector, {
+        element(el) {
+          if (formId) return;
+          formId = el.getAttribute("form") ?? "";
+          fields.push([el.getAttribute("name") ?? "", el.getAttribute("value") ?? ""]);
+        },
+      })
+      .transform(new Response(html))
+      .text();
+    expect(formId).not.toBe("");
+    await new HTMLRewriter()
+      .on(`form[id="${formId}"]`, {
+        element(el) {
+          expect(el.getAttribute("method")).toBe("post");
+          expect(el.getAttribute("action")).toBe("/nojs/search");
+        },
+      })
+      .on(`form[id="${formId}"] input`, {
+        element(el) {
+          fields.push([el.getAttribute("name") ?? "", el.getAttribute("value") ?? ""]);
+        },
+      })
+      .transform(new Response(html))
+      .text();
+    expect(new Set(fields.map(([name]) => name)).size).toBe(fields.length);
+    return Object.fromEntries(fields);
+  };
+
+  test("no link on the page carries the search", async () => {
+    posting();
+    const html = await (await post({ q: SECRET, page: "2" })).text();
+    const links: string[] = [];
+    await new HTMLRewriter()
+      .on("a[href]", { element: (el) => void links.push(el.getAttribute("href") ?? "") })
+      .transform(new Response(html))
+      .text();
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.filter((href) => /[?&]q=|rash/.test(href))).toEqual([]);
+  });
+
+  test("changing page keeps the search and its filters", async () => {
+    posting();
+    const html = await (await post({ q: SECRET, page: "2", time: "week" })).text();
+    const fields = await press(html, '.pagination-link[value="3"]');
+    expect(fields).toMatchObject({ q: SECRET, page: "3", time: "week" });
+    await post(fields);
+    expect(searchParamsSeen.at(-1)).toMatchObject({ query: SECRET, page: 3, timeFilter: "week" });
+  });
+
+  test("changing tab goes back to the first page", async () => {
+    posting();
+    const html = await (await post({ q: SECRET, page: "2", time: "week" })).text();
+    const fields = await press(html, ".results-tab");
+    expect(fields).toMatchObject({ q: SECRET, type: "web", time: "week" });
+    expect(fields.page).toBeUndefined();
+  });
+
+  test("retrying an engine works from the form", async () => {
+    posting();
+    const html = await (await post({ q: SECRET })).text();
+    await post(await press(html, ".engine-retry-link"));
+    expect(retryParamsSeen.at(-1)).toMatchObject({ query: SECRET, engineName: "fake" });
+  });
+
+  const methodFor = async (
+    settings: Record<string, unknown>,
+    cookie?: string,
+  ): Promise<string | undefined> => {
+    harness({ settings: { ...enabled(), ...settings }, results: [makeResult()] });
+    const res = await call("/nojs", cookie ? { headers: { cookie } } : undefined);
+    return /<form[^>]*id="search-form-home"[^>]*>/.exec(await res.text())?.[0].match(/method="(\w+)"/)?.[1];
+  };
+  const sharedDefault = (on: boolean): Record<string, string> => ({
+    syncedDefaults: JSON.stringify({ post_method_enabled: on }),
+  });
+
+  test("follows the visitor's own switch over the instance default", async () => {
+    expect(await methodFor({}, "degoog-post-search=1")).toBe("post");
+    expect(await methodFor(sharedDefault(true), "degoog-post-search=0")).toBe("get");
+    expect(await methodFor(sharedDefault(false), "degoog-post-search=1")).toBe("post");
+  });
+
+  test("follows the instance default for visitors who never picked", async () => {
+    expect(await methodFor({})).toBe("get");
+    expect(await methodFor(sharedDefault(true))).toBe("post");
+    expect(await methodFor(sharedDefault(false))).toBe("get");
+    expect(await methodFor(sharedDefault(true), "degoog-post-search=junk")).toBe("post");
+  });
+
+  test("with POST off they stay plain links", async () => {
+    harness({ settings: enabled(), results: [makeResult()], totalPages: 3 });
+    const html = await text("/nojs/search?q=hello");
+    expect(html).not.toContain("nojs-pages-form");
+    expect(html).not.toContain("nojs-tabs-form");
+    expect(html).toContain('href="/nojs/search?q=hello&amp;page=2"');
+  });
+});
+
 const SLOTS_MOD = "../../src/server/extensions/slots/registry";
 const PLUGIN_SETTINGS_MOD = "../../src/server/utils/settings/plugin-settings";
 

@@ -44,7 +44,7 @@
       "inline-gif-playback": "Désactiver l'animation GIF dans les résultats d'images",
       "jpeg-xl-images": "Demander des images JPEG XL aux sites",
       "jpeg-xl-images-desc": "Des images plus légères quand le site en propose. Le site peut savoir que votre navigateur prend en charge ce format, votre IP reste masquée.",
-      "post-method": "Utiliser POST pour les recherches. Casse le streaming.",
+      "post-method": "Utiliser POST pour les recherches",
       "sticky-sidebar": "Épingler la barre latérale des résultats pendant le défilement",
       "show-logos": "Afficher les dedoodles",
       "show-logos-desc": "Les jours spéciaux, remplace le logo de degoog par un logo dessiné par la communauté.",
@@ -63,7 +63,7 @@
       "engine-origins-desc": "L'icône à côté de chaque moteur dans la barre latérale des résultats.",
       "region-desc": "Les moteurs qui le gèrent privilégient les résultats locaux.",
       "show-result-dates-desc": "Uniquement quand le moteur en fournit une.",
-      "post-method-desc": "Désactive le streaming, les deux ne peuvent pas fonctionner ensemble."
+      "post-method-desc": "Envoie la recherche dans la requête et non dans l'adresse, elle n'apparaît donc pas dans les logs du proxy."
     },
     "sync": {
       "heading": "Paramètres par défaut de l'instance",

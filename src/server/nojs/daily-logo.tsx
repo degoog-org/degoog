@@ -16,7 +16,7 @@ export const nojsDailyLogo = async (locale: string): Promise<DailyLogo | null> =
 
 export const renderNojsDailyLogo = async (c: Context, logo: DailyLogo): Promise<string> =>
   renderHtml(
-    <DailyLogoBanner logo={logo} action={nojsSearchAction(c)} method={await nojsFormMethod()} />,
+    <DailyLogoBanner logo={logo} action={nojsSearchAction(c)} method={await nojsFormMethod(c)} />,
   );
 
 export const renderNojsDailyLogoCredit = (logo: DailyLogo, t: Translate, locale: string): string =>

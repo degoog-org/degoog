@@ -12,7 +12,13 @@ import {
   LANGUAGE_SELECT_ID,
   PREF_TOGGLES,
 } from "./toggles";
-import { ENGINE_ORIGIN_DISPLAY, JPEG_XL_IMAGES, REGION_KEY, THEME_KEY } from "../../constants";
+import {
+  ENGINE_ORIGIN_DISPLAY,
+  JPEG_XL_IMAGES,
+  POST_METHOD_ENABLED,
+  REGION_KEY,
+  THEME_KEY,
+} from "../../constants";
 import { idbGet, idbSet } from "../../utils/storage/db";
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../shared/engines/engine-origins";
 import { resetDefaults, saveDefaults } from "../../utils/storage/sync";
@@ -20,6 +26,7 @@ import { BROWSER_LANGUAGE } from "../../../shared/settings/instance-language";
 import { SYNC_KEYS } from "../../../shared/settings/sync";
 import { INSTANCE_THEME } from "../../../shared/settings/theme-choice";
 import { syncJpegXlCookie } from "../../utils/app/jpeg-xl";
+import { syncPostCookie } from "../../utils/app/post-cookie";
 import { readLanguage, saveLanguage } from "../../utils/app/language";
 import { applyTheme } from "../../utils/app/theme";
 import { applyThemeChoice, readThemeChoice, saveThemeChoice } from "../../utils/app/theme-choice";
@@ -137,6 +144,7 @@ export async function initAppearanceSettings(): Promise<void> {
     _bindOnce(el, "change", async () => {
       await idbSet(pref.key, pref.invert ? !el.checked : el.checked);
       if (pref.key === JPEG_XL_IMAGES) await syncJpegXlCookie();
+      if (pref.key === POST_METHOD_ENABLED) await syncPostCookie();
     });
   }
 }

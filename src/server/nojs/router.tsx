@@ -115,13 +115,11 @@ const _readQuery = async (
     logger.debug("nojs", "invalid form data", err);
     form = new FormData();
   }
-  return {
-    query: _toQuery((name) => {
-      const value = form.get(name);
-      return typeof value === "string" ? value : "";
-    }),
-    retry: "",
+  const field = (name: string): string => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
   };
+  return { query: _toQuery(field), retry: field(RETRY_PARAM) };
 };
 
 const _searchParams = (

@@ -1,4 +1,4 @@
-import { stat } from "fs/promises";
+import { realpath, stat } from "fs/promises";
 import { resolve } from "path";
 import { logger } from "../logger";
 
@@ -29,12 +29,22 @@ const isInScope = (key: string, scope: string, isDir: boolean): boolean => {
   return normalized === scope || normalized.startsWith(`${scope}${QUERY_MARK}`);
 };
 
-const obliviate = (scopePath: string, isDir: boolean): number => {
-  const scope = normalizeKey(resolve(scopePath));
+const scopesOf = async (scopePath: string): Promise<string[]> => {
+  const given = resolve(scopePath);
+  try {
+    return [...new Set([given, await realpath(given)].map(normalizeKey))];
+  } catch (err) {
+    logger.debug(NS, `cannot find the real path of ${given}`, err);
+    return [normalizeKey(given)];
+  }
+};
+
+const obliviate = async (scopePath: string, isDir: boolean): Promise<number> => {
+  const scopes = await scopesOf(scopePath);
   let removed = 0;
   try {
     for (const key of Object.keys(require.cache)) {
-      if (!isInScope(key, scope, isDir)) continue;
+      if (!scopes.some((scope) => isInScope(key, scope, isDir))) continue;
       delete require.cache[key];
       removed++;
     }
@@ -62,7 +72,7 @@ export const refreshModules = async (
   if (!evict || previous === current) return;
 
   const isDir = resolve(scopePath) !== resolve(entryFile);
-  const removed = obliviate(scopePath, isDir);
+  const removed = await obliviate(scopePath, isDir);
   _fingerprints.set(key, current);
   logger.debug(NS, `evicted ${removed} cached modules for ${scopePath}`);
 };

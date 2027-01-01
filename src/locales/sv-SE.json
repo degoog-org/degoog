@@ -63,7 +63,7 @@
       "engine-origins-desc": "Ikonen bredvid varje sökmotor i resultatpanelen.",
       "region-desc": "Sökmotorer som stöder det favoriserar lokala resultat.",
       "show-result-dates-desc": "Bara när sökmotorn rapporterar ett.",
-      "post-method-desc": "Stänger av strömning, de kan inte köras tillsammans."
+      "post-method-desc": "Skickar sökningen i själva anropet i stället för i adressen, så att den inte hamnar i proxyloggar."
     },
     "sync": {
       "heading": "Instansens standardvärden",
@@ -233,7 +233,7 @@
       "api-playground-desc": "Lägger till en API-flik i inställningarna där du kan testa alla endpoints, även de som tillägg lägger till. Av som standard.",
       "search-options-heading": "Sökalternativ",
       "search-options-desc": "Strömning, språk och hur resultaten pagineras.",
-      "streaming-desc": "Visa resultat allt eftersom varje sökmotor svarar, i stället för att vänta på den långsammaste. Fungerar inte med POST-sökning.",
+      "streaming-desc": "Visa resultat allt eftersom varje sökmotor svarar, i stället för att vänta på den långsammaste.",
       "streaming-enable": "Strömma resultat",
       "streaming-auto-retry": "Försök automatiskt igen med misslyckade sökmotorer",
       "streaming-max-retries-label": "Omförsök per sökmotor",

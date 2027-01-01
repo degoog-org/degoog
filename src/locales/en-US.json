@@ -63,7 +63,7 @@
       "engine-origins-desc": "The icon next to each engine in the results sidebar.",
       "region-desc": "Engines that support it favour local results.",
       "show-result-dates-desc": "Only when the engine reports one.",
-      "post-method-desc": "Turns streaming off, they cannot run together."
+      "post-method-desc": "Sends the search inside the request instead of the address, so it stays out of proxy logs."
     },
     "sync": {
       "heading": "Instance defaults",
@@ -233,7 +233,7 @@
       "api-playground-desc": "Adds an API tab to settings where you can try every endpoint, the ones extensions add included. Off by default.",
       "search-options-heading": "Search options",
       "search-options-desc": "Streaming, languages and how results are paged.",
-      "streaming-desc": "Show results as each engine answers instead of waiting for the slowest. Does not work with POST search.",
+      "streaming-desc": "Show results as each engine answers instead of waiting for the slowest.",
       "streaming-enable": "Stream results",
       "streaming-auto-retry": "Auto-retry failed engines",
       "streaming-max-retries-label": "Retries per engine",
