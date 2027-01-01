@@ -971,6 +971,10 @@
       "slot-search-types": {
         "label": "Types de recherche",
         "description": "Les onglets de résultats sur lesquels ce slot s'affiche. Les images ne sont pas prises en charge."
+      },
+      "ignore-proxy": {
+        "label": "Ignorer le proxy",
+        "description": "Se connecte directement au serveur. Activez cette option s'il se trouve sur votre propre réseau."
       }
     },
     "shortcuts": {

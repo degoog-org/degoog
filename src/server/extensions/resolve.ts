@@ -16,6 +16,7 @@ import {
   getInterceptorBySettingsId,
 } from "./interceptors/registry";
 import { fieldOptionsIn, isToolkitPart } from "./toolkit/parts";
+import { withProxySwitch } from "./toolkit/ignore-proxy";
 import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
@@ -95,7 +96,17 @@ const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): Extension
   };
 };
 
-export const getExtensionMetaGroups = async (locale?: string) => {
+const _isToolkitCard = (id: string): boolean => {
+  const { command, slot, interceptor, tab, partless } = resolveExtension(id);
+  return [command, slot, interceptor, tab, partless].some(
+    (part) => part !== null && isToolkitPart(part),
+  );
+};
+
+export const getExtensionMetaGroups = async (
+  locale?: string,
+  isOwner = false,
+) => {
   const coreT = await getCoreTranslator();
   const [
     engines,
@@ -124,8 +135,15 @@ export const getExtensionMetaGroups = async (locale?: string) => {
     getShortcutExtensionMeta(),
     getFaviconProviderMetas(),
   ]);
-  const withGates = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
-    Promise.all(metas.map((meta) => withGateSwitch(meta, locale)));
+  const withSwitches = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
+    Promise.all(
+      metas.map(async (meta) => {
+        const gated = await withGateSwitch(meta, locale);
+        return isOwner && _isToolkitCard(meta.id)
+          ? withProxySwitch(gated, locale)
+          : gated;
+      }),
+    );
   const slotIds = new Set(slots.map((slot) => slot.id));
   const merged = slots.map((slot) => _withCommand(slot, plugins));
   const bangs = new Map(
@@ -135,16 +153,16 @@ export const getExtensionMetaGroups = async (locale?: string) => {
   );
   return {
     engines,
-    plugins: await withGates(
+    plugins: await withSwitches(
       plugins
         .filter((plugin) => bangs.has(plugin.id) || !slotIds.has(plugin.id))
         .map((plugin) => bangs.get(plugin.id) ?? plugin),
     ),
-    slots: await withGates(merged.filter((slot) => !bangs.has(slot.id))),
-    interceptors: await withGates(interceptors),
+    slots: await withSwitches(merged.filter((slot) => !bangs.has(slot.id))),
+    interceptors: await withSwitches(interceptors),
     searchBar,
-    tabs: await withGates(tabs),
-    partless: await withGates(partless),
+    tabs: await withSwitches(tabs),
+    partless: await withSwitches(partless),
     themes,
     transports,
     autocomplete,
@@ -154,7 +172,7 @@ export const getExtensionMetaGroups = async (locale?: string) => {
 };
 
 const getAllExtensionMeta = async (): Promise<ExtensionMeta[]> =>
-  Object.values(await getExtensionMetaGroups()).flat();
+  Object.values(await getExtensionMetaGroups(undefined, true)).flat();
 
 export const findExtensionMeta = async (
   id: string,

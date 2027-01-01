@@ -213,8 +213,11 @@ router.get(
   "/api/extensions",
   apiDoc({ access: "public", query: EXTENSIONS_QUERY, response: "json" }),
   async (c) => {
+    const authenticated = await gandalf(canBalrogPass(c));
     const [groups, installedItems] = await Promise.all([
-      getLocale(c).then(getExtensionMetaGroups),
+      getLocale(c).then((locale) =>
+        getExtensionMetaGroups(locale, authenticated),
+      ),
       getInstalledItems(),
     ]);
     const {
@@ -264,7 +267,6 @@ router.get(
       }
     }
 
-    const authenticated = await gandalf(canBalrogPass(c));
     const redact = (items: ExtensionMeta[]): ExtensionMeta[] =>
       authenticated ? items : items.map((m) => ({ ...m, settings: {} }));
 

@@ -971,6 +971,10 @@
       "slot-search-types": {
         "label": "Tipi di ricerca",
         "description": "Su quali schede di risultati viene mostrato questo slot. Le immagini non sono supportate."
+      },
+      "ignore-proxy": {
+        "label": "Ignora il proxy",
+        "description": "Si collega direttamente al server. Attivalo se il server è nella tua rete."
       }
     },
     "shortcuts": {

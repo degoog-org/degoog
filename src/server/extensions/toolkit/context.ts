@@ -12,9 +12,15 @@ import {
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { toolkitFetch } from "./fetch";
+import { ignoresProxy } from "./ignore-proxy";
 import { toolkitFile, toolkitRoutes } from "./route-address";
 import { keepSecrets } from "./secrets";
-import type { ToolkitCache, ToolkitContext, ToolkitSetting } from "./types";
+import type {
+  ToolkitCache,
+  ToolkitContext,
+  ToolkitFetch,
+  ToolkitSetting,
+} from "./types";
 
 interface ContextSource {
   folder: string;
@@ -83,6 +89,14 @@ const _ownCache =
   (namespace, ttlMs, { shared = false } = {}) =>
     useCache(shared ? namespace : `${cachePrefix(folder)}${namespace}`, ttlMs);
 
+const _ownFetch =
+  (settingsId: string, schema: SettingField[]): ToolkitFetch =>
+  async (url, { proxy = true, ...options } = {}) =>
+    toolkitFetch(url, {
+      ...options,
+      proxy: proxy && !(await ignoresProxy(settingsId, schema)),
+    });
+
 export const buildContext = async <T extends object>(
   { folder, dir, t, schema, settingsId }: ContextSource,
   given: Given<T>,
@@ -100,7 +114,7 @@ export const buildContext = async <T extends object>(
     apiBase,
     routeUrl: (path = "") => `${apiBase}/${path.replace(/^\/+/, "")}`,
     file: (name) => toolkitFile(folder, name),
-    fetch: toolkitFetch,
+    fetch: _ownFetch(settingsId, schema),
     useCache: _ownCache(folder),
     readFile: (name) => Bun.file(join(dir, name)).text(),
     settings: _typeSettings(schema, stored),

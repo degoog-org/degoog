@@ -971,6 +971,10 @@
       "slot-search-types": {
         "label": "搜尋型別",
         "description": "該插槽在哪些結果標籤頁上渲染。不支援圖片。"
+      },
+      "ignore-proxy": {
+        "label": "忽略代理",
+        "description": "直接連線到伺服器。如果伺服器在你自己的網路中，請開啟此項。"
       }
     },
     "shortcuts": {

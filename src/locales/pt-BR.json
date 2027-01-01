@@ -971,6 +971,10 @@
       "slot-search-types": {
         "label": "Tipos de busca",
         "description": "Guias de resultados em que este painel é exibido. A guia de imagens não é compatível."
+      },
+      "ignore-proxy": {
+        "label": "Ignorar proxy",
+        "description": "Conecta diretamente ao servidor. Ative se ele estiver na sua própria rede."
       }
     },
     "shortcuts": {

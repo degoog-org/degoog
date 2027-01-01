@@ -971,6 +971,10 @@
       "slot-search-types": {
         "label": "Söktyper",
         "description": "Vilka resultatflikar den här panelen renderas på. Bilder stöds inte."
+      },
+      "ignore-proxy": {
+        "label": "Ignorera proxyn",
+        "description": "Ansluter direkt till servern. Slå på det här om den finns i ditt eget nätverk."
       }
     },
     "shortcuts": {
