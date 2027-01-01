@@ -8,6 +8,9 @@ const COGS_ON_THEIR_OWN = ["#results-header > #nav-settings-results", "template 
 const BUTTONS = ["[data-ext] > .degoog-icon-btn", "[data-ext] > degoog-part > .degoog-icon-btn"];
 const CLOSE = "</div>";
 
+/** @deprecated old extension system */
+const OLD_NAMES = "apps-pocket-wrapper theme-picker-wrapper";
+
 const _dress = (buttons: string, look: string[]): string => {
   if (!look.length) return buttons;
   const rewriter = new HTMLRewriter();
@@ -25,7 +28,7 @@ const _dress = (buttons: string, look: string[]): string => {
 const _openTools = (buttons: string, classes: string | null): string => {
   const look = cogLook(classes);
   const attribute = look.length ? ` ${COG_LOOK_ATTR}="${escapeAttribute(look.join(" "))}"` : "";
-  return `<div class="${HEADER_TOOLS}"${attribute}>${_dress(buttons, look)}`;
+  return `<div class="${HEADER_TOOLS} ${OLD_NAMES}"${attribute}>${_dress(buttons, look)}`;
 };
 
 export const placeHeaderSlots = async (html: string, visitor: PageVisitor): Promise<string> => {

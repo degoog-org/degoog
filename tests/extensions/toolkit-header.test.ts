@@ -49,12 +49,12 @@ afterAll(async () => {
 });
 
 test("buttons come before a cog that shares its row", async () => {
-  const tools = `<div class="degoog-header-tools">${box("first")}${box("second")}</div>`;
+  const tools = `<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper">${box("first")}${box("second")}</div>`;
   expect(await place(IN_A_ROW)).toBe(IN_A_ROW.replace(COG, `${tools}${COG}`));
 });
 
 test("a cog on its own above the results goes in the row, as the last one", async () => {
-  const tools = `<div class="degoog-header-tools">${box("first")}${box("second")}${RESULTS_COG}</div>`;
+  const tools = `<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper">${box("first")}${box("second")}${RESULTS_COG}</div>`;
   expect(await place(ON_ITS_OWN)).toBe(ON_ITS_OWN.replace(RESULTS_COG, tools));
 });
 
@@ -63,8 +63,8 @@ test("both headers a page keeps in a template get them", async () => {
   const buttons = `${box("first")}${box("second")}`;
   expect(await place(page)).toBe(
     page
-      .replace(COG, `<div class="degoog-header-tools">${buttons}</div>${COG}`)
-      .replace(RESULTS_COG, `<div class="degoog-header-tools">${buttons}${RESULTS_COG}</div>`),
+      .replace(COG, `<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper">${buttons}</div>${COG}`)
+      .replace(RESULTS_COG, `<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper">${buttons}${RESULTS_COG}</div>`),
   );
 });
 
@@ -77,7 +77,7 @@ test("one that throws or takes too long is left out and told", async () => {
 
 test("a page without scripts only gets the ones made for it", async () => {
   expect(await place(IN_A_ROW, true)).toBe(
-    IN_A_ROW.replace(COG, `<div class="degoog-header-tools">${box("second")}</div>${COG}`),
+    IN_A_ROW.replace(COG, `<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper">${box("second")}</div>${COG}`),
   );
 });
 
@@ -135,5 +135,5 @@ export default extension({ name: "buttons", slot: { position: "header", execute:
     "degoog-icon-btn header-link theme-tool",
     "degoog-icon-btn",
   ]);
-  expect(dressed).toContain('<div class="degoog-header-tools" data-cog-look="header-link theme-tool">');
+  expect(dressed).toContain('<div class="degoog-header-tools apps-pocket-wrapper theme-picker-wrapper" data-cog-look="header-link theme-tool">');
 });

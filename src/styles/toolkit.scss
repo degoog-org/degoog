@@ -1140,6 +1140,7 @@ dialog.ext-modal {
   display: flex;
   align-items: center;
   gap: $space-3;
+  min-width: max-content;
 
   > [data-ext],
   > [data-ext] > degoog-part {
