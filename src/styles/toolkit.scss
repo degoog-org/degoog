@@ -198,9 +198,10 @@ button:where([data-ext]) > i {
 }
 
 .degoog-columns {
+  --column-min: 8rem;
   --column: calc((100% - (var(--columns) - 1) * var(--degoog-gap)) / var(--columns));
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(8rem, 100%), var(--column)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(var(--column-min), 100%), var(--column)), 1fr));
   gap: var(--degoog-gap);
 }
 
@@ -421,6 +422,24 @@ dialog.ext-modal {
   }
 }
 
+.degoog-popover {
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: calc(100vw - #{$space-4});
+  max-height: min(70vh, 30rem);
+  margin-block: $space-2;
+  padding: $space-3;
+  overflow: auto;
+  color: var(--text-primary);
+
+  @supports (position-area: block-end) {
+    inset: auto;
+    margin-inline: 0;
+  }
+}
+
 .degoog-header-tools {
   display: flex;
   align-items: center;
@@ -433,6 +452,7 @@ dialog.ext-modal {
   }
 
   :where([data-ext], degoog-part) > .degoog-icon-btn {
+    display: flex;
     font-size: $font-size-small;
 
     > i {

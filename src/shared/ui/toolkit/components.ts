@@ -2,6 +2,7 @@ export { Accordion } from "../components/layout/accordion";
 export { Grid } from "../components/layout/grid";
 export { List } from "../components/layout/list";
 export { Dialog } from "../components/overlay/dialog";
+export { Popover } from "../components/overlay/popover";
 export { Badge } from "../components/primitives/badge";
 export { Button } from "../components/primitives/button";
 export { Card } from "../components/primitives/card";

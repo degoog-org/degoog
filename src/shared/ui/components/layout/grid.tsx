@@ -3,6 +3,7 @@ import type { Child } from "../../tribute/types";
 
 export interface GridProps {
   columns?: number;
+  min?: string;
   scroll?: boolean | "desktop";
   waiting?: number;
   label?: string;
@@ -22,6 +23,7 @@ const WaitingCard = (): JSX.Element => (
 
 export const Grid = ({
   columns = DEFAULT_COLUMNS,
+  min,
   scroll = false,
   waiting = 0,
   label,
@@ -38,6 +40,6 @@ export const Grid = ({
       <div>{content}</div>
     </div>
   ) : (
-    <div class={classes("degoog-columns")} style={`--columns: ${columns}`} aria-busy={busy}>{content}</div>
+    <div class={classes("degoog-columns")} style={`--columns: ${columns}${min ? `; --column-min: ${min}` : ""}`} aria-busy={busy}>{content}</div>
   );
 };
