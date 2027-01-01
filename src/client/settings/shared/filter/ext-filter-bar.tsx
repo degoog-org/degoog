@@ -1,7 +1,8 @@
 import { FilterBar } from "./filter-bar";
 import { FilterSelect } from "./filter-select";
 import { FilterSummary } from "./filter-summary";
-import { ALL_ICON, FilterTabs } from "./filter-tabs";
+import { Tabs } from "../../../../shared/ui/components/navigation/tabs";
+import { ALL_ICON } from "./filter-tabs";
 import { extMatches, isFiltered, type IsOn } from "./ext-filter";
 import type {
   ExtFilter,
@@ -93,7 +94,7 @@ export const ExtFilterBar = ({
         ),
       }}
       tabs={
-        <FilterTabs
+        <Tabs
           id={ids.tabs}
           label={ft("types-aria")}
           value={filter.type}

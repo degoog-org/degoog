@@ -1,4 +1,5 @@
-import { ALL_ICON, FilterTabs } from "../../../shared/filter/filter-tabs";
+import { Tabs } from "../../../../../shared/ui/components/navigation/tabs";
+import { ALL_ICON } from "../../../shared/filter/filter-tabs";
 import { STORE_KINDS, passes, scopeItems } from "../../model";
 import { KIND_ICONS, itemSubLabel, kindsLabel } from "../labels";
 import { st } from "../../format";
@@ -17,7 +18,7 @@ export const KindTabs = ({
     passes(state, item, itemSubLabel(item), false),
   );
   return (
-    <FilterTabs
+    <Tabs
       id={KIND_TABS_ID}
       label={st("kind-aria")}
       value={state.kind}
