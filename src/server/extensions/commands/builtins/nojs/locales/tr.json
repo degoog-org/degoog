@@ -1,0 +1,11 @@
+{
+  "nojs": {
+    "name": "JS'siz Sayfa",
+    "title": "JS'siz Sayfa",
+    "description": "JavaScript içermeyen sayfayı açar, sorgu eklerseniz orada arar",
+    "disabled": "JS'siz sayfa bu sunucuda kapalı.",
+    "redirecting": "JS'siz sayfaya yönlendiriliyorsunuz...",
+    "open-link": "JS'siz sayfayı aç",
+    "search-link": "\"{query}\" sorgusunu JavaScript olmadan ara"
+  }
+}

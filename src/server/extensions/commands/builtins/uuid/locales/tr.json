@@ -1,0 +1,9 @@
+{
+  "uuid": {
+    "name": "UUID Oluşturucu",
+    "title": "Oluşturulan UUID'ler",
+    "description": "Rastgele UUID v4 oluşturur (varsayılan 10, isterseniz sayı belirtin)",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı!"
+  }
+}

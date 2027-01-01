@@ -1,0 +1,16 @@
+{
+  "speedtest": {
+    "name": "Hız Testi",
+    "title": "Hız Testi",
+    "description": "İnternet hız testi yapar",
+    "download": "İndirme (Mbps)",
+    "upload": "Yükleme (Mbps)",
+    "latency": "Gecikme (ms)",
+    "starting": "Başlatılıyor...",
+    "testing-latency": "Gecikme ölçülüyor...",
+    "testing-download": "İndirme hızı ölçülüyor...",
+    "testing-upload": "Yükleme hızı ölçülüyor...",
+    "complete": "Tamamlandı",
+    "error": "Hata"
+  }
+}
