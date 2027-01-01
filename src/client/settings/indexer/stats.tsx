@@ -38,5 +38,12 @@ export const renderStats = (stats: IndexerStats): void => {
   const byTypeEl = document.getElementById("indexer-by-type");
   if (!byTypeEl) return;
   const byType = Object.entries(stats.byType).sort((a, b) => b[1] - a[1]);
-  render(<>{byType.map(([type, count]) => <FactRow label={type} value={count.toLocaleString()} />)}</>, byTypeEl);
+  render(
+    <>
+      {byType.map(([type, count]) => (
+        <FactRow label={type} value={count.toLocaleString()} />
+      ))}
+    </>,
+    byTypeEl,
+  );
 };

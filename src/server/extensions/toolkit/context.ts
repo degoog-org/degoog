@@ -38,7 +38,10 @@ const _inRange = (
 ): number | undefined => {
   const number = _asNumber(value) ?? _asNumber(usual);
   if (number === undefined) return undefined;
-  return Math.max(_asNumber(min) ?? -Infinity, Math.min(_asNumber(max) ?? Infinity, number));
+  return Math.max(
+    _asNumber(min) ?? -Infinity,
+    Math.min(_asNumber(max) ?? Infinity, number),
+  );
 };
 
 const _asList = (value: SettingValue | undefined): string[] => {
@@ -47,7 +50,10 @@ const _asList = (value: SettingValue | undefined): string[] => {
   return text ? [text] : [];
 };
 
-const _typed = (field: SettingField, value: SettingValue | undefined): ToolkitSetting => {
+const _typed = (
+  field: SettingField,
+  value: SettingValue | undefined,
+): ToolkitSetting => {
   switch (field.type) {
     case "toggle":
       return asBoolean(value);
@@ -66,7 +72,9 @@ const _typeSettings = (
   schema: SettingField[],
   stored: Record<string, SettingValue>,
 ): Record<string, ToolkitSetting> =>
-  Object.fromEntries(schema.map((field) => [field.key, _typed(field, stored[field.key])]));
+  Object.fromEntries(
+    schema.map((field) => [field.key, _typed(field, stored[field.key])]),
+  );
 
 export const cachePrefix = (folder: string): string => `toolkit:${folder}:`;
 
@@ -79,7 +87,11 @@ export const buildContext = async <T extends object>(
   { folder, dir, t, schema, settingsId }: ContextSource,
   given: Given<T>,
 ): Promise<ToolkitContext & T> => {
-  const { createCache: _createCache, template: _template, ...core } = buildPluginContext(folder, dir);
+  const {
+    createCache: _createCache,
+    template: _template,
+    ...core
+  } = buildPluginContext(folder, dir);
   const apiBase = toolkitRoutes(folder);
   const stored = mergeDefaults(await getSettings(settingsId), schema);
   const ctx = {

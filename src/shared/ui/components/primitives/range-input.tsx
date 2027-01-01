@@ -1,6 +1,11 @@
 import { Field } from "../forms/field";
 import type { FieldTexts } from "../forms/field-text";
-import { FILLED, filledPart, NUMBER_ATTR, RANGE_ATTR } from "./field-attributes";
+import {
+  FILLED,
+  filledPart,
+  NUMBER_ATTR,
+  RANGE_ATTR,
+} from "./field-attributes";
 import type { InputProps } from "./input";
 
 const RANGE_CLASS = "degoog-range";

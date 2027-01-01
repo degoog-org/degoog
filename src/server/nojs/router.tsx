@@ -253,9 +253,16 @@ router.get("/nojs", async (c) => {
   const credit = dailyLogo ? renderNojsDailyLogoCredit(dailyLogo, t, locale) : "";
   content = await fillById(content, "home-footer", `${await renderNojsFooter(t, view)}${credit}`);
 
-  const visitor = { ...pageVisitor(c, locale, await gandalfAtTheGate(c)), nojs: true };
+  const visitor = {
+    ...pageVisitor(c, locale, await gandalfAtTheGate(c)),
+    nojs: true,
+  };
   const withCards = await placeHomeSlots(content, visitor);
-  const html = await buildNojsDocument(await placeHeaderSlots(withCards, visitor), view, HOME_BODY_CLASS);
+  const html = await buildNojsDocument(
+    await placeHeaderSlots(withCards, visitor),
+    view,
+    HOME_BODY_CLASS,
+  );
   if (!html) return _notFound(c);
   return c.html(withCards === content ? html : showHomeCards(html));
 });
@@ -281,7 +288,10 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
   const t = await getNojsTranslator(theme);
 
   const withHeader = (page: string): Promise<string> =>
-    placeHeaderSlots(page, { ...pageVisitor(c, locale, authenticated), nojs: true });
+    placeHeaderSlots(page, {
+      ...pageVisitor(c, locale, authenticated),
+      nojs: true,
+    });
 
   const bang = matchBangCommand(query.q);
   if (bang?.type === "command") {

@@ -32,10 +32,8 @@ export const ProxyTestReport = ({ directIp, rows, results }: ProxyTestReportProp
     <ul class="proxy-test-list">
       {rows.map((row, i) => (
         <li key={row.id}>
-          <code>{row.url.replace(USERINFO_RE, "//***@")}</code>
-          {" "}
-          <Icon name="fa-solid fa-arrow-right" hidden={true} />
-          {" "}
+          <code>{row.url.replace(USERINFO_RE, "//***@")}</code>{" "}
+          <Icon name="fa-solid fa-arrow-right" hidden={true} />{" "}
           {_outcome(results[i], directIp)}
         </li>
       ))}

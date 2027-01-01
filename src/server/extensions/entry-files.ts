@@ -13,7 +13,10 @@ const _scanners = {
 const _isFile = async (path: string): Promise<boolean> =>
   (await stat(path).catch(() => null))?.isFile() ?? false;
 
-export const firstFile = async (dir: string, names: string[]): Promise<string | null> => {
+export const firstFile = async (
+  dir: string,
+  names: string[],
+): Promise<string | null> => {
   for (const name of names) {
     const path = join(dir, name);
     if (await _isFile(path)) return path;

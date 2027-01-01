@@ -1,11 +1,18 @@
 import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
-import type { ExtensionSource, PageContext } from "../../src/client/toolkit/context";
+import type {
+  ExtensionSource,
+  PageContext,
+} from "../../src/client/toolkit/context";
 import type { PartContext } from "../../src/client/toolkit/run-part";
 import { FakeElement, innerHtmlOf, installFakeDom } from "../helpers/fake-dom";
 
 type Toolkit = typeof import("../../src/client/toolkit/degoog");
 
-const SOURCE: ExtensionSource = { base: "", folder: "voice", namespace: "voice" };
+const SOURCE: ExtensionSource = {
+  base: "",
+  folder: "voice",
+  namespace: "voice",
+};
 const elements = new Map<string, unknown>();
 const body = new FakeElement("body");
 const said: string[] = [];
@@ -30,7 +37,10 @@ class FakeHtmlElement extends FakeElement {
   }
 }
 
-const saved = { HTMLElement: globals.HTMLElement, customElements: globals.customElements };
+const saved = {
+  HTMLElement: globals.HTMLElement,
+  customElements: globals.customElements,
+};
 let restoreDom: () => void;
 let toolkit: Toolkit;
 let ctx: PageContext;
@@ -38,13 +48,20 @@ let ctx: PageContext;
 const Panel = ({ word }: { word: string }, { state }: PartContext): unknown =>
   toolkit.jsx("p", { children: [word, " ", String(state.said ?? "nothing")] });
 
-const append = (to: FakeElement): FakeElement => Object.assign(to, { append: (node: FakeElement) => to.appendChild(node) });
-const shownIn = (el: HTMLElement): string => innerHtmlOf(el as unknown as FakeElement);
-const place = (): Element => append(new FakeElement("div")) as unknown as Element;
+const append = (to: FakeElement): FakeElement =>
+  Object.assign(to, { append: (node: FakeElement) => to.appendChild(node) });
+const shownIn = (el: HTMLElement): string =>
+  innerHtmlOf(el as unknown as FakeElement);
+const place = (): Element =>
+  append(new FakeElement("div")) as unknown as Element;
 
 beforeAll(async () => {
   restoreDom = installFakeDom();
-  Object.assign(globals.document as object, { body: append(body), documentElement: { lang: "en" }, querySelector: () => null });
+  Object.assign(globals.document as object, {
+    body: append(body),
+    documentElement: { lang: "en" },
+    querySelector: () => null,
+  });
   globals.HTMLElement = FakeHtmlElement;
   globals.customElements = {
     define: (tag: string, element: unknown) => elements.set(tag, element),
@@ -52,7 +69,9 @@ beforeAll(async () => {
   };
   const { browserContext } = await import("../../src/client/toolkit/context");
   ctx = browserContext(SOURCE);
-  expect(() => ctx.show("text")).toThrow("show() takes a component, such as show(<Panel />)");
+  expect(() => ctx.show("text")).toThrow(
+    "show() takes a component, such as show(<Panel />)",
+  );
   toolkit = await import("../../src/client/toolkit/degoog");
   toolkit.keepPart({
     default: Panel as never,
@@ -90,9 +109,13 @@ test("shows a component at the end of the page, and redraws it when its state ch
 });
 
 test("takes the place it gets, and a component written in the same file", () => {
-  const Toast = ({ word }: { word: string }): unknown => toolkit.jsx("b", { children: word });
+  const Toast = ({ word }: { word: string }): unknown =>
+    toolkit.jsx("b", { children: word });
   const bar = place();
-  const { el } = ctx.show(toolkit.jsx(Toast as never, { word: "Blocked" }), bar);
+  const { el } = ctx.show(
+    toolkit.jsx(Toast as never, { word: "Blocked" }),
+    bar,
+  );
   expect(el.parentNode).toBe(bar as never);
   expect(shownIn(el)).toBe("<b>Blocked</b>");
 });
@@ -101,7 +124,10 @@ test("goes away with the component that showed it", async () => {
   const { browserContext } = await import("../../src/client/toolkit/context");
   const running = new AbortController();
   const bar = place();
-  browserContext(SOURCE, running.signal).show(toolkit.jsx(Panel as never, { word: "Inside" }), bar);
+  browserContext(SOURCE, running.signal).show(
+    toolkit.jsx(Panel as never, { word: "Inside" }),
+    bar,
+  );
   running.abort();
   expect(bar.children).toHaveLength(0);
   expect(said).toContain("signal");

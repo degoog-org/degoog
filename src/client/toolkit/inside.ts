@@ -18,7 +18,8 @@ const _waiting = new Map<string, Inside>();
 let _count = 0;
 
 export const keepPart = (module: PartModule): void => {
-  if (typeof module.default === "function") _modules.set(module.default, module);
+  if (typeof module.default === "function")
+    _modules.set(module.default, module);
 };
 
 export const boxesIn =
@@ -28,7 +29,10 @@ export const boxesIn =
     if (!module) return undefined;
     const id = String(++_count);
     _waiting.set(id, { module, props, source });
-    return jsx(PART_TAG, { [INSIDE]: id, children: jsx("div", { static: true }) });
+    return jsx(PART_TAG, {
+      [INSIDE]: id,
+      children: jsx("div", { static: true }),
+    });
   };
 
 export const insideOf = (shown: unknown, source: ExtensionSource): Inside => {

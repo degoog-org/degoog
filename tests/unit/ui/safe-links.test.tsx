@@ -5,7 +5,10 @@ import { renderHtml } from "../../../src/shared/ui/tribute/html";
 
 const CODE = "javascript:alert(1)";
 
-const clean = (tag: string, props: Record<string, unknown>): { html: string; told: string[] } => {
+const clean = (
+  tag: string,
+  props: Record<string, unknown>,
+): { html: string; told: string[] } => {
   const node = jsx("p", { children: jsx(tag, props as never) });
   const told: string[] = [];
   dropUnsafeLinks([node], (text) => told.push(text));
@@ -32,7 +35,9 @@ test.each([
 ])("<%s %s> leaves out %p", (tag, name, address) => {
   const { html, told } = clean(tag, { class: "b", [name]: address });
   expect(html).toStartWith(`<p><${tag} class="b">`);
-  expect(told).toEqual([`the ${name.toLowerCase()} of a <${tag.toLowerCase()}> is left out, because it runs code or opens a file`]);
+  expect(told).toEqual([
+    `the ${name.toLowerCase()} of a <${tag.toLowerCase()}> is left out, because it runs code or opens a file`,
+  ]);
 });
 
 test.each([
@@ -51,11 +56,17 @@ test.each([
   ["form", { action: "/save" }],
 ])("<%s> keeps %p", (tag, props) => {
   const { html, told } = clean(tag, props);
-  expect(html).toBe(renderHtml(jsx("p", { children: jsx(tag, props as never) })));
+  expect(html).toBe(
+    renderHtml(jsx("p", { children: jsx(tag, props as never) })),
+  );
   expect(told).toEqual([]);
 });
 
 test("a download can't run code either", () => {
-  expect(clean("a", { href: CODE, download: "a" }).html).toBe(`<p><a download="a"></a></p>`);
-  expect(clean("a", { href: "data:text/html,a", download: false }).html).toBe("<p><a></a></p>");
+  expect(clean("a", { href: CODE, download: "a" }).html).toBe(
+    `<p><a download="a"></a></p>`,
+  );
+  expect(clean("a", { href: "data:text/html,a", download: false }).html).toBe(
+    "<p><a></a></p>",
+  );
 });

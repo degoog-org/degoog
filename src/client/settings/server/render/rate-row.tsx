@@ -15,8 +15,17 @@ export interface RateRowProps {
 export const RateRow = ({ label, maxId, windowId, maxPlaceholder, windowPlaceholder, dep }: RateRowProps): JSX.Element => (
   <SettingRow label={label} dep={dep}>
     <span class="settings-rate">
-      <Input type="number" id={maxId} min={1} max={1000} placeholder={maxPlaceholder} aria-label={`${label}, ${t("settings-page.server.rate-limit-requests")}`} />
-      <span class="settings-unit">{t("settings-page.server.rate-limit-per")}</span>
+      <Input
+        type="number"
+        id={maxId}
+        min={1}
+        max={1000}
+        placeholder={maxPlaceholder}
+        aria-label={`${label}, ${t("settings-page.server.rate-limit-requests")}`}
+      />
+      <span class="settings-unit">
+        {t("settings-page.server.rate-limit-per")}
+      </span>
       <Input
         type="number"
         id={windowId}

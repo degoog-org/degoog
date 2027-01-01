@@ -50,8 +50,10 @@ export interface CoreButtonProps extends SharedButtonProps {
   variant?: CoreButtonVariant;
 }
 
-export const buttonClass = (variant: CoreButtonVariant, extra?: string): string =>
-  extra ? `${CORE_LOOKS[variant]} ${extra}` : CORE_LOOKS[variant];
+export const buttonClass = (
+  variant: CoreButtonVariant,
+  extra?: string,
+): string => (extra ? `${CORE_LOOKS[variant]} ${extra}` : CORE_LOOKS[variant]);
 
 const _defaults = ({ type, href }: CoreButtonProps): Props => {
   if (type !== undefined) return {};
@@ -65,10 +67,18 @@ const _extras = ({ copy, busy }: CoreButtonProps): Props => ({
 
 const _attributes = (props: CoreButtonProps): Props => ({
   ..._defaults(props),
-  ...attributesWithClass(props, buttonClass(props.variant ?? "secondary", props.class), ["variant", "class"]),
+  ...attributesWithClass(
+    props,
+    buttonClass(props.variant ?? "secondary", props.class),
+    ["variant", "class"],
+  ),
 });
 
-export const Button = ({ copy, busy, ...props }: CoreButtonProps): JSX.Element => {
+export const Button = ({
+  copy,
+  busy,
+  ...props
+}: CoreButtonProps): JSX.Element => {
   const attributes = { ..._attributes(props), ..._extras({ copy, busy }) };
   if (props.href !== undefined) return <a {...attributes}>{props.children}</a>;
   return (

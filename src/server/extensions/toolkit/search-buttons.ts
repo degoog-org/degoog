@@ -6,7 +6,12 @@ import { hasClientFiles } from "./client-script";
 import { hidingAddresses } from "./errors";
 import { tellingFailure } from "./failed-part";
 import type { ExtensionHome } from "./home";
-import type { SearchButtonList, ToolkitContext, ToolkitSearchButton, ToolkitSearchButtons } from "./types";
+import type {
+  SearchButtonList,
+  ToolkitContext,
+  ToolkitSearchButton,
+  ToolkitSearchButtons,
+} from "./types";
 import { warnOnce } from "./warn-once";
 
 const READY_ADDRESS = /^(?:data:image\/|\/)/i;
@@ -15,11 +20,20 @@ const FILE = /\.\w+$/;
 
 export type ShowSearchButtons = (locale?: string) => Promise<SearchBarAction[]>;
 
-const _problemIn = (button: ToolkitSearchButton, at: number, all: ToolkitSearchButton[]): string | false => {
+const _problemIn = (
+  button: ToolkitSearchButton,
+  at: number,
+  all: ToolkitSearchButton[],
+): string | false => {
   const { id, bang, url } = button;
-  if (typeof id !== "string" || !id.trim()) return 'a search button needs an id, such as "mic"';
-  if (all.findIndex((each) => each.id === id) < at) return `two search buttons have the id "${id}"`;
-  return Boolean(bang && url) && `the search button "${id}" needs a bang or a url, not both`;
+  if (typeof id !== "string" || !id.trim())
+    return 'a search button needs an id, such as "mic"';
+  if (all.findIndex((each) => each.id === id) < at)
+    return `two search buttons have the id "${id}"`;
+  return (
+    Boolean(bang && url) &&
+    `the search button "${id}" needs a bang or a url, not both`
+  );
 };
 
 const _usable = (
@@ -27,7 +41,9 @@ const _usable = (
   given: SearchButtonList,
   hasScript: boolean,
 ): ToolkitSearchButton[] => {
-  const buttons = given.filter((button): button is ToolkitSearchButton => Boolean(button));
+  const buttons = given.filter((button): button is ToolkitSearchButton =>
+    Boolean(button),
+  );
   return buttons.filter((button, at) => {
     const problem = _problemIn(button, at, buttons);
     if (problem) warnOnce(`${folder}: ${problem}, so it isn't there`);
@@ -40,13 +56,19 @@ const _usable = (
   });
 };
 
-const _icon = (icon: string, ctx: ToolkitContext): Pick<SearchBarAction, "icon" | "iconName"> => {
+const _icon = (
+  icon: string,
+  ctx: ToolkitContext,
+): Pick<SearchBarAction, "icon" | "iconName"> => {
   if (READY_ADDRESS.test(icon)) return { icon };
   if (OTHER_SITE.test(icon)) return { icon: ctx.signProxyUrl(icon) };
   return FILE.test(icon) ? { icon: ctx.file(icon) } : { iconName: icon };
 };
 
-const _click = ({ bang, url }: ToolkitSearchButton): Pick<SearchBarAction, "type" | "trigger" | "url"> => {
+const _click = ({
+  bang,
+  url,
+}: ToolkitSearchButton): Pick<SearchBarAction, "type" | "trigger" | "url"> => {
   if (bang) return { type: "bang", trigger: bang.replace(/^!/, "") };
   return url ? { type: "navigate", url: linkHref(url) } : { type: "custom" };
 };
@@ -58,11 +80,16 @@ const _toAction = (
   locale?: string,
 ): SearchBarAction => {
   const { id, icon } = button;
-  const name = home.sayIn(locale)(`searchButtons.${id}.label`, button.label || home.nameIn(locale));
+  const name = home.sayIn(locale)(
+    `searchButtons.${id}.label`,
+    button.label || home.nameIn(locale),
+  );
   return {
     id: searchButtonId(home.folder, id),
     extension: home.folder,
-    ...(icon ? { label: "", title: name, ..._icon(icon, ctx) } : { label: name }),
+    ...(icon
+      ? { label: "", title: name, ..._icon(icon, ctx) }
+      : { label: name }),
     ..._click(button),
   };
 };
@@ -82,8 +109,11 @@ export const toSearchButtons = async (
     "there are none",
     hidingAddresses(async (locale?: string) => {
       const ctx = await home.context({ locale });
-      return _usable(folder, await listIn(ctx), hasScript).map((button) => _toAction(home, button, ctx, locale));
+      return _usable(folder, await listIn(ctx), hasScript).map((button) =>
+        _toAction(home, button, ctx, locale),
+      );
     }),
   );
-  return async (locale) => ((await isDisabled(home.settingsId())) ? [] : show(locale).catch(() => []));
+  return async (locale) =>
+    (await isDisabled(home.settingsId())) ? [] : show(locale).catch(() => []);
 };

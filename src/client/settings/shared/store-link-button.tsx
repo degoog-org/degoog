@@ -7,7 +7,12 @@ const _openStoreTab = (): void => {
 };
 
 export const StoreLinkButton = ({ label }: { label: string }): JSX.Element => (
-  <Button variant="link" type="button" data-switch-tab={STORE_TAB} onClick={_openStoreTab}>
+  <Button
+    variant="link"
+    type="button"
+    data-switch-tab={STORE_TAB}
+    onClick={_openStoreTab}
+  >
     {label}
   </Button>
 );

@@ -9,8 +9,15 @@ import {
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { toolkitScript } from "../../extensions/toolkit/browser-toolkit";
-import { CLIENT_SCRIPT_PATH, findClientScript, TOOLKIT_SCRIPT_PATH } from "../../render/toolkit-scripts";
-import { TOOLKIT_PAGE_STYLES_PATH, TOOLKIT_STYLES_PATH } from "../../render/toolkit-styles";
+import {
+  CLIENT_SCRIPT_PATH,
+  findClientScript,
+  TOOLKIT_SCRIPT_PATH,
+} from "../../render/toolkit-scripts";
+import {
+  TOOLKIT_PAGE_STYLES_PATH,
+  TOOLKIT_STYLES_PATH,
+} from "../../render/toolkit-styles";
 import {
   getEnabledPluginCss,
   getPluginSettingsIds,
@@ -29,7 +36,10 @@ import { reloadAfterAction } from "../../extensions/store/item-specs";
 import { makeExtID } from "../../utils/extension-support/extension-id";
 import { getCommandFolder } from "../../extensions/commands/registry";
 import { getLoginByCard } from "../../extensions/middleware/registry";
-import { GATE_SWITCH, switchSettingsGate } from "../../extensions/middleware/settings-gate";
+import {
+  GATE_SWITCH,
+  switchSettingsGate,
+} from "../../extensions/middleware/settings-gate";
 import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
@@ -260,7 +270,14 @@ router.get(
 
     const full = {
       engines: redact(engines),
-      plugins: redact([...plugins, ...slots, ...interceptors, ...searchBar, ...tabs, ...partless]),
+      plugins: redact([
+        ...plugins,
+        ...slots,
+        ...interceptors,
+        ...searchBar,
+        ...tabs,
+        ...partless,
+      ]),
       themes: redact(themes),
       transports: redact(transports),
       autocomplete: redact(autocomplete),
@@ -542,7 +559,10 @@ router.get(
 
 const _sendCss = (c: Context, css: string): Response => {
   c.header("Content-Type", "text/css");
-  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), cssVersion(css)));
+  c.header(
+    "Cache-Control",
+    versionedCacheControl(c.req.query("v"), cssVersion(css)),
+  );
   return c.body(css);
 };
 
@@ -554,20 +574,32 @@ router.get(
   },
 );
 
-router.get(TOOLKIT_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.own ?? ""));
+router.get(TOOLKIT_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.own ?? ""),
+);
 
-router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.page ?? ""));
+router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.page ?? ""),
+);
 
-const _sendScript = (c: Context, { code, version }: { code: string; version: string }): Response => {
+const _sendScript = (
+  c: Context,
+  { code, version }: { code: string; version: string },
+): Response => {
   c.header("Content-Type", "application/javascript");
   c.header("Cache-Control", versionedCacheControl(c.req.query("v"), version));
   return c.body(code);
 };
 
-router.get(TOOLKIT_SCRIPT_PATH, async (c) => _sendScript(c, await toolkitScript()));
+router.get(TOOLKIT_SCRIPT_PATH, async (c) =>
+  _sendScript(c, await toolkitScript()),
+);
 
 router.get(CLIENT_SCRIPT_PATH, async (c) => {
-  const script = await findClientScript(c.req.param("folder"), c.req.param("name"));
+  const script = await findClientScript(
+    c.req.param("folder"),
+    c.req.param("name"),
+  );
   return script ? _sendScript(c, script) : c.notFound();
 });
 

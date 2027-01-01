@@ -26,7 +26,8 @@ const _readStamps = async (): Promise<Stamps> => {
   const stamps: Stamps = new Map();
   for (const folder of await readdir(pluginsDir()).catch(() => [])) {
     const dir = join(pluginsDir(), folder);
-    if (await firstFile(dir, TOOLKIT_INDEX_FILES)) stamps.set(folder, await _stampOf(dir));
+    if (await firstFile(dir, TOOLKIT_INDEX_FILES))
+      stamps.set(folder, await _stampOf(dir));
   }
   return stamps;
 };
@@ -42,7 +43,9 @@ async function _reload(folders: string[]): Promise<void> {
   const saved = folders.filter((_, index) => loaded[index]);
   if (saved.length === 0) return;
   const dirs = saved.map((folder) => join(pluginsDir(), folder));
-  await reloadToolkitFolders(dirs, () => STORE_TYPE_SPECS[ExtensionStoreType.Plugin].reload(false));
+  await reloadToolkitFolders(dirs, () =>
+    STORE_TYPE_SPECS[ExtensionStoreType.Plugin].reload(false),
+  );
   await Promise.all(saved.map(buildForBrowser));
 }
 
@@ -57,7 +60,9 @@ export async function watchSaves(
   const look = async (): Promise<void> => {
     const now = await _readStamps();
     const settled = [...new Set([...running.keys(), ...now.keys()])].filter(
-      (folder) => now.get(folder) !== running.get(folder) && now.get(folder) === before.get(folder),
+      (folder) =>
+        now.get(folder) !== running.get(folder) &&
+        now.get(folder) === before.get(folder),
     );
     before = now;
     for (const folder of settled) {
@@ -71,7 +76,9 @@ export async function watchSaves(
   const lookAgain = (): void => {
     setTimeout(() => {
       look()
-        .catch((err: unknown) => logger.warn("extensions", "could not reload what was saved", err))
+        .catch((err: unknown) =>
+          logger.warn("extensions", "could not reload what was saved", err),
+        )
         .finally(lookAgain);
     }, lookEveryMs).unref();
   };

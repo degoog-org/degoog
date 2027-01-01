@@ -10,7 +10,12 @@ import { PART_MODULE, TOOLKIT_NAME } from "./name";
 
 const JSX_SOURCE = `/** @jsxImportSource ${TOOLKIT_NAME} */ `;
 
-const JSX_RUNTIME = { jsx, jsxs: jsx, jsxDEV: jsx, Fragment: COMPONENTS.Fragment };
+const JSX_RUNTIME = {
+  jsx,
+  jsxs: jsx,
+  jsxDEV: jsx,
+  Fragment: COMPONENTS.Fragment,
+};
 
 export const TOOLKIT = { ...COMPONENTS, extension };
 
@@ -37,13 +42,16 @@ function _offerModules(): void {
   });
 }
 
-const _escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const _escape = (text: string): string =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const _jsxIn = (folders: string[]): RegExp =>
   new RegExp(`^(?:${folders.map(_escape).join("|")})[\\\\/].*\\.[jt]sx$`);
 
 const _keepPart = (path: string, dir: string, root: string): string => {
-  const name = relative(root, path).replace(/\\/g, "/").replace(/\.[jt]sx$/, ".js");
+  const name = relative(root, path)
+    .replace(/\\/g, "/")
+    .replace(/\.[jt]sx$/, ".js");
   const place = JSON.stringify({ folder: basename(dir), dir, name });
   return `
 import * as degoogPart from ${JSON.stringify(path)};
@@ -62,7 +70,9 @@ export async function openToolkitFolder(dir: string): Promise<void> {
     setup(build) {
       build.onLoad({ filter: _jsxIn(folders) }, async ({ path }) => {
         const root = folders.find((each) => path.startsWith(each)) ?? folder;
-        const keeps = CLIENT_PART.test(path) ? _keepPart(path, folder, root) : "";
+        const keeps = CLIENT_PART.test(path)
+          ? _keepPart(path, folder, root)
+          : "";
         return {
           contents: JSX_SOURCE + (await Bun.file(path).text()) + keeps,
           loader: extname(path) === ".tsx" ? "tsx" : "jsx",

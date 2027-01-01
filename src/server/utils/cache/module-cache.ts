@@ -59,7 +59,8 @@ export async function evictFolder(dir: string, files: string[]): Promise<void> {
   const real = await realpath(dir);
   await obliviate(dir, true);
   for (const root of new Set([linked, real])) {
-    for (const file of files) delete require.cache[join(root, relative(linked, file))];
+    for (const file of files)
+      delete require.cache[join(root, relative(linked, file))];
   }
 }
 

@@ -1,6 +1,7 @@
 const NESTING_RULE = /^@(media|supports|container|layer|starting-style)\b/i;
 const COMMENT = /\/\*[\s\S]*?\*\//g;
-const PSEUDO_ELEMENT = /^::|^:(?:before|after|first-line|first-letter)(?![\w-])/i;
+const PSEUDO_ELEMENT =
+  /^::|^:(?:before|after|first-line|first-letter)(?![\w-])/i;
 
 const NO_SUBJECT = /(?:^|[\s>+~])$/;
 
@@ -20,7 +21,8 @@ const _afterSkipped = (css: string, at: number): number => {
   const quote = css[at];
   if (quote !== '"' && quote !== "'") return at;
   let end = at + 1;
-  while (end < css.length && css[end] !== quote) end += css[end] === "\\" ? 2 : 1;
+  while (end < css.length && css[end] !== quote)
+    end += css[end] === "\\" ? 2 : 1;
   return end + 1;
 };
 
@@ -33,7 +35,8 @@ function* _plainCharacters(css: string, from = 0): Generator<[number, string]> {
   }
 }
 
-const _lineOf = (css: string, at: number): number => css.slice(0, at).split("\n").length;
+const _lineOf = (css: string, at: number): number =>
+  css.slice(0, at).split("\n").length;
 
 const _closingBrace = (css: string, open: number): number => {
   let depth = 0;
@@ -50,7 +53,8 @@ export const mapSelectors = (css: string, change: ChangeSelector): string => {
   let inside = -1;
   for (const [at, character] of _plainCharacters(css)) {
     if (at <= inside) continue;
-    if (character === "}") throw new SyntaxError(`line ${_lineOf(css, at)}: this } closes nothing`);
+    if (character === "}")
+      throw new SyntaxError(`line ${_lineOf(css, at)}: this } closes nothing`);
     if (character === ";") {
       out += css.slice(start, at + 1);
       start = at + 1;
@@ -72,7 +76,10 @@ const _splitSelectors = (list: string): SplitSelector[] => {
   let start = 0;
   let pseudoAt = -1;
   const close = (end: number): void => {
-    found.push({ selector: list.slice(start, end), pseudoAt: pseudoAt < 0 ? end - start : pseudoAt - start });
+    found.push({
+      selector: list.slice(start, end),
+      pseudoAt: pseudoAt < 0 ? end - start : pseudoAt - start,
+    });
     start = end + 1;
     pseudoAt = -1;
   };
@@ -81,7 +88,8 @@ const _splitSelectors = (list: string): SplitSelector[] => {
     if (character === ")" || character === "]") depth -= 1;
     if (depth > 0) continue;
     if (character === ",") close(at);
-    if (pseudoAt < 0 && PSEUDO_ELEMENT.test(list.slice(at, at + 14))) pseudoAt = at;
+    if (pseudoAt < 0 && PSEUDO_ELEMENT.test(list.slice(at, at + 14)))
+      pseudoAt = at;
   }
   close(list.length);
   return found;
@@ -96,5 +104,7 @@ export const scopeCss = (css: string, box: string): string => {
       ? `${element}*${guard}${pseudo}`
       : `${element.trimEnd()}${guard}${pseudo}`;
   };
-  return mapSelectors(css, (list) => _splitSelectors(list).map(scope).join(", "));
+  return mapSelectors(css, (list) =>
+    _splitSelectors(list).map(scope).join(", "),
+  );
 };

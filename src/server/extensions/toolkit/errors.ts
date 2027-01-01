@@ -5,8 +5,14 @@ const ADDRESS = /\b[a-z][a-z\d+.-]*:\/+[^\n]+/gi;
 const HIDDEN = "<address>";
 
 const _named = (err: unknown, message: string): Error => {
-  const { name, code } = isRecord(err) ? err : { name: "Error", code: undefined };
-  return Object.assign(new Error(message), { name: String(name) }, typeof code === "string" && { code });
+  const { name, code } = isRecord(err)
+    ? err
+    : { name: "Error", code: undefined };
+  return Object.assign(
+    new Error(message),
+    { name: String(name) },
+    typeof code === "string" && { code },
+  );
 };
 
 const _hide = (text: string): string => text.replace(ADDRESS, HIDDEN);

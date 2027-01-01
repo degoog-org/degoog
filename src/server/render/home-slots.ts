@@ -7,12 +7,20 @@ import { toolkitScriptTag } from "./toolkit-scripts";
 const HOME = "#main-home";
 const ROW = /class="degoog-strip\b/;
 
-export const placeHomeSlots = async (html: string, visitor: PageVisitor): Promise<string> => {
+export const placeHomeSlots = async (
+  html: string,
+  visitor: PageVisitor,
+): Promise<string> => {
   const shown = await showPageSlots(HOME_POSITION, visitor);
   if (!shown) return html;
-  const script = !visitor.nojs && ROW.test(shown) ? await toolkitScriptTag() : "";
+  const script =
+    !visitor.nojs && ROW.test(shown) ? await toolkitScriptTag() : "";
   const placed = new HTMLRewriter()
-    .on(HOME, { element: (home) => void home.append(shown + script, { html: true }) })
+    .on(HOME, {
+      element: (home) => void home.append(shown + script, { html: true }),
+    })
     .transform(html);
-  return visitor.nojs || placed.includes(`<html ${HOME_CARDS_ATTR}=`) ? placed : expectHomeCards(placed);
+  return visitor.nojs || placed.includes(`<html ${HOME_CARDS_ATTR}=`)
+    ? placed
+    : expectHomeCards(placed);
 };

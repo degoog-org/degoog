@@ -8,13 +8,26 @@ interface Split<P> {
   control: P;
 }
 
-export const splitTexts = <P extends object>(props: P & FieldTexts): Split<P> => {
+export const splitTexts = <P extends object>(
+  props: P & FieldTexts,
+): Split<P> => {
   const { label, hint, error, ...rest } = props;
-  const control = (error ? { ...rest, "aria-invalid": "true" } : rest) as unknown as P;
-  return { texts: TEXTS.some((name) => name in props) ? { label, hint, error } : null, control };
+  const control = (error
+    ? { ...rest, "aria-invalid": "true" }
+    : rest) as unknown as P;
+  return {
+    texts: TEXTS.some((name) => name in props) ? { label, hint, error } : null,
+    control,
+  };
 };
 
-export const Field = ({ texts, children }: { texts: FieldTexts; children?: Child }): JSX.Element => (
+export const Field = ({
+  texts,
+  children,
+}: {
+  texts: FieldTexts;
+  children?: Child;
+}): JSX.Element => (
   <label class="degoog-field">
     <FieldText label={texts.label} hint={texts.hint} />
     {children}

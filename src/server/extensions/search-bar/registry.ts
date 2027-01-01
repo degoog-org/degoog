@@ -42,7 +42,11 @@ const registry = createRegistry<PluginActions>({
   dirs: () => [{ dir: pluginsDir() }],
   match: (mod) => {
     if (mod.searchButtons) {
-      return { pluginId: "", actions: [], show: mod.searchButtons as ShowSearchButtons };
+      return {
+        pluginId: "",
+        actions: [],
+        show: mod.searchButtons as ShowSearchButtons,
+      };
     }
     const actions =
       mod.searchBarActions ??
@@ -66,7 +70,9 @@ export async function initSearchBarActions(): Promise<void> {
   await registry.init();
 }
 
-export async function getSearchBarActions(locale?: string): Promise<SearchBarAction[]> {
+export async function getSearchBarActions(
+  locale?: string,
+): Promise<SearchBarAction[]> {
   const out: SearchBarAction[] = [];
   for (const { pluginId, actions, show } of registry.items()) {
     if (show) {

@@ -25,7 +25,8 @@ class DialogElement extends HTMLElement {
   private _followSoon(): void {
     queueMicrotask(() => {
       const dialog = this.firstElementChild;
-      if (this.isConnected && dialog instanceof HTMLDialogElement) this._follow(dialog);
+      if (this.isConnected && dialog instanceof HTMLDialogElement)
+        this._follow(dialog);
     });
   }
 
@@ -41,7 +42,10 @@ class DialogElement extends HTMLElement {
   private _prepare(dialog: HTMLDialogElement): void {
     this._ready = dialog;
     const close = dialog.querySelector<HTMLButtonElement>(CLOSE_BUTTON);
-    if (close) close.ariaLabel = window.scopedT("core")("settings-page.modal.close-aria");
+    if (close)
+      close.ariaLabel = window.scopedT("core")(
+        "settings-page.modal.close-aria",
+      );
     close?.addEventListener("click", () => dialog.close());
     onBackdropClick(dialog, () => dialog.close());
   }

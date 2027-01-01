@@ -9,8 +9,23 @@ export interface IndexerNumRowProps {
   unit?: string;
 }
 
-export const IndexerNumRow = ({ name, min, max, unit }: IndexerNumRowProps): JSX.Element => (
-  <SettingRow label={tr(name)} desc={tr(`${name}-desc`)} forId={`indexer-${name}`}>
-    <Input type="number" id={`indexer-${name}`} min={min} max={max} unit={unit} />
+export const IndexerNumRow = ({
+  name,
+  min,
+  max,
+  unit,
+}: IndexerNumRowProps): JSX.Element => (
+  <SettingRow
+    label={tr(name)}
+    desc={tr(`${name}-desc`)}
+    forId={`indexer-${name}`}
+  >
+    <Input
+      type="number"
+      id={`indexer-${name}`}
+      min={min}
+      max={max}
+      unit={unit}
+    />
   </SettingRow>
 );

@@ -66,18 +66,27 @@ const _signed: Change = (address) => {
 };
 
 const _signedSet: Change = (set) =>
-  set.replace(SET_ADDRESS, (_, address: string, size: string) => `${_signed(address)}${size}`);
+  set.replace(
+    SET_ADDRESS,
+    (_, address: string, size: string) => `${_signed(address)}${size}`,
+  );
 
 const _signedCss: Change = (css) =>
-  css.replace(CSS_ADDRESS, (found, bare?: string, _quote?: string, quoted?: string) => {
-    const address = bare ?? quoted ?? "";
-    if (!_outside(address)) return found;
-    return bare ? `url("${_signed(address)}")` : `"${_signed(address)}"`;
-  });
+  css.replace(
+    CSS_ADDRESS,
+    (found, bare?: string, _quote?: string, quoted?: string) => {
+      const address = bare ?? quoted ?? "";
+      if (!_outside(address)) return found;
+      return bare ? `url("${_signed(address)}")` : `"${_signed(address)}"`;
+    },
+  );
 
 const _withoutEscapes: Change = (css) =>
   css.replace(CSS_ESCAPE, (_, code?: string, letter?: string) =>
-    code ? String.fromCodePoint(Math.min(parseInt(code, 16), LAST_CODE_POINT)) : (letter ?? ""));
+    code
+      ? String.fromCodePoint(Math.min(parseInt(code, 16), LAST_CODE_POINT))
+      : (letter ?? ""),
+  );
 
 const _privateCss: Change = (css) => {
   const signed = _signedCss(css);
@@ -89,12 +98,19 @@ const _privateCss: Change = (css) => {
 
 const _read: Change = (value) =>
   value.includes("&")
-    ? (load(`<i title="${value.replaceAll('"', "&quot;")}"></i>`)("i").attr("title") ?? "")
+    ? (load(`<i title="${value.replaceAll('"', "&quot;")}"></i>`)("i").attr(
+        "title",
+      ) ?? "")
     : value;
 
-const _write: Change = (value) => escapeAttribute(value).replace(DOUBLE_BRACE, "&#123;");
+const _write: Change = (value) =>
+  escapeAttribute(value).replace(DOUBLE_BRACE, "&#123;");
 
-function _change(element: HTMLRewriterTypes.Element, name: string, change: Change): void {
+function _change(
+  element: HTMLRewriterTypes.Element,
+  name: string,
+  change: Change,
+): void {
   const value = element.getAttribute(name);
   if (!value) return;
   const before = _read(value);
@@ -102,7 +118,9 @@ function _change(element: HTMLRewriterTypes.Element, name: string, change: Chang
   if (after !== before) element.setAttribute(name, _write(after));
 }
 
-const _insideOf = (change: Change): HTMLRewriterTypes.HTMLRewriterElementContentHandlers => {
+const _insideOf = (
+  change: Change,
+): HTMLRewriterTypes.HTMLRewriterElementContentHandlers => {
   let inside = "";
   return {
     text(chunk) {
@@ -114,9 +132,14 @@ const _insideOf = (change: Change): HTMLRewriterTypes.HTMLRewriterElementContent
   };
 };
 
-const _loadsOutside = (element: HTMLRewriterTypes.Element, name: string): boolean => {
+const _loadsOutside = (
+  element: HTMLRewriterTypes.Element,
+  name: string,
+): boolean => {
   const value = _read(element.getAttribute(name) ?? "");
-  return name === "srcdoc" ? value.includes("//") : _outside(value) !== undefined;
+  return name === "srcdoc"
+    ? value.includes("//")
+    : _outside(value) !== undefined;
 };
 
 export const privatePictures = (html: string, folder: string): string => {
@@ -125,15 +148,20 @@ export const privatePictures = (html: string, folder: string): string => {
     .on("*", {
       element(element) {
         const tag = element.tagName.toLowerCase();
-        for (const name of PICTURE_ATTRIBUTES[tag] ?? []) _change(element, name, _signed);
+        for (const name of PICTURE_ATTRIBUTES[tag] ?? [])
+          _change(element, name, _signed);
         if (SET_TAGS.includes(tag)) _change(element, "srcset", _signedSet);
         for (const name of CSS_ATTRIBUTES) _change(element, name, _privateCss);
         _change(element, "background", _signed);
-        if (OTHER_LOADS[tag]?.some((name) => _loadsOutside(element, name))) _tellOtherLoad(folder, tag);
+        if (OTHER_LOADS[tag]?.some((name) => _loadsOutside(element, name)))
+          _tellOtherLoad(folder, tag);
       },
     })
     .on("style", _insideOf(_privateCss))
-    .on("noscript", _insideOf((inside) => privatePictures(inside, folder)))
+    .on(
+      "noscript",
+      _insideOf((inside) => privatePictures(inside, folder)),
+    )
     .transform(html)
     .replace(UNFINISHED_TAG, "");
 };

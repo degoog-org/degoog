@@ -25,18 +25,33 @@ const WRAP_CLASSES: Record<SelectVariant, string> = {
 };
 
 const _selectClass = (variant: SelectVariant, extra?: string): string => {
-  if (variant === "filter") return extra ? `degoog-select ${extra}` : "degoog-select";
-  if (variant === "dialog") return fieldClass(variant, extra ? `${extra} ext-field-select` : "ext-field-select");
+  if (variant === "filter")
+    return extra ? `degoog-select ${extra}` : "degoog-select";
+  if (variant === "dialog")
+    return fieldClass(
+      variant,
+      extra ? `${extra} ext-field-select` : "ext-field-select",
+    );
   return fieldClass("settings", extra);
 };
 
-export const Select = (props: SelectProps & { variant?: SelectVariant }): JSX.Element => {
+export const Select = (
+  props: SelectProps & { variant?: SelectVariant },
+): JSX.Element => {
   const { texts, control } = splitTexts(props);
   const { wrapClass, ...field } = control;
   const variant = field.variant ?? "settings";
-  const wrap = wrapClass ? `${WRAP_CLASSES[variant]} ${wrapClass}` : WRAP_CLASSES[variant];
+  const wrap = wrapClass
+    ? `${WRAP_CLASSES[variant]} ${wrapClass}`
+    : WRAP_CLASSES[variant];
   const select = (
-    <select {...attributesWithClass(field, _selectClass(variant, field.class), FIELD_LOOKS)}>
+    <select
+      {...attributesWithClass(
+        field,
+        _selectClass(variant, field.class),
+        FIELD_LOOKS,
+      )}
+    >
       {field.children}
     </select>
   );

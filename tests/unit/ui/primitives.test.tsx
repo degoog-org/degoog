@@ -26,10 +26,13 @@ describe("Icon", () => {
 });
 
 describe("Switch", () => {
-  const CONTROL = '<input type="checkbox" id="x" checked><span class="toggle-slider degoog-toggle"></span>';
+  const CONTROL =
+    '<input type="checkbox" id="x" checked><span class="toggle-slider degoog-toggle"></span>';
 
   test("is a label around the checkbox, with the caller's attributes in order", () => {
-    expect(renderHtml(<Switch class="a" id="b" data-id="c" checked={false} />)).toBe(
+    expect(
+      renderHtml(<Switch class="a" id="b" data-id="c" checked={false} />),
+    ).toBe(
       '<label class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">' +
         '<input type="checkbox" class="a" id="b" data-id="c"><span class="toggle-slider degoog-toggle"></span></label>',
     );
@@ -50,13 +53,19 @@ describe("Checkbox", () => {
     '<input type="checkbox" class="a" checked><span class="degoog-checkbox"><i class="fa-solid fa-check"></i></span>';
 
   test("is a label around the box and whatever the caller puts next to it", () => {
-    expect(renderHtml(<Checkbox class="a" checked={true}>All</Checkbox>)).toBe(
-      `<label class="degoog-checkbox-wrap">${CONTROL}All</label>`,
-    );
+    expect(
+      renderHtml(
+        <Checkbox class="a" checked={true}>
+          All
+        </Checkbox>,
+      ),
+    ).toBe(`<label class="degoog-checkbox-wrap">${CONTROL}All</label>`);
   });
 
   test("prints only the box inside a row, because the row is the label", () => {
-    expect(renderHtml(<Checkbox variant="row" class="a" checked={true} />)).toBe(CONTROL);
+    expect(
+      renderHtml(<Checkbox variant="row" class="a" checked={true} />),
+    ).toBe(CONTROL);
   });
 });
 
@@ -68,7 +77,9 @@ describe("Button", () => {
   });
 
   test("keeps the caller's order when type comes before variant", () => {
-    expect(renderHtml(<Button type="button" id="x" variant="icon" class="mine" />)).toBe(
+    expect(
+      renderHtml(<Button type="button" id="x" variant="icon" class="mine" />),
+    ).toBe(
       '<button type="button" id="x" class="degoog-icon-btn mine"></button>',
     );
   });
@@ -80,7 +91,13 @@ describe("Button", () => {
   });
 
   test("is a link when it has somewhere to go", () => {
-    expect(renderHtml(<Button variant="primary" href="/x">Go</Button>)).toBe(
+    expect(
+      renderHtml(
+        <Button variant="primary" href="/x">
+          Go
+        </Button>,
+      ),
+    ).toBe(
       '<a class="btn btn--primary degoog-btn degoog-btn--primary" href="/x">Go</a>',
     );
   });

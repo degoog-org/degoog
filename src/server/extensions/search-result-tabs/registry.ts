@@ -67,9 +67,9 @@ export function getSearchResultTabById(tabId: string): SearchResultTab | null {
   return registry.items().find((t) => t.id === tabId) ?? null;
 }
 
-export const getSearchResultTabExtensionMeta = async (locale?: string): Promise<
-  ExtensionMeta[]
-> => {
+export const getSearchResultTabExtensionMeta = async (
+  locale?: string,
+): Promise<ExtensionMeta[]> => {
   const out: ExtensionMeta[] = [];
   for (const tab of getSearchResultTabs()) {
     const settingsId = tab.settingsId ?? tab.id;

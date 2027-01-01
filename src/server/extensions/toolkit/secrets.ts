@@ -17,15 +17,22 @@ export function keepSecrets(
 ): void {
   const secrets = schema
     .filter(({ secret, type }) => secret || type === "password")
-    .flatMap(({ key }) => [stored[key]].flat().map((value) => ({ key, value })));
+    .flatMap(({ key }) =>
+      [stored[key]].flat().map((value) => ({ key, value })),
+    );
   _secrets.set(
     ctx,
-    secrets.filter((each): each is Secret => typeof each.value === "string" && each.value !== ""),
+    secrets.filter(
+      (each): each is Secret =>
+        typeof each.value === "string" && each.value !== "",
+    ),
   );
 }
 
 export const secretIn = (json: string, ctx: object): string | undefined =>
   _secrets.get(ctx)?.find(({ value }) => {
     const quoted = JSON.stringify(value);
-    return json.includes(value.length < LONG_ENOUGH ? quoted : quoted.slice(1, -1));
+    return json.includes(
+      value.length < LONG_ENOUGH ? quoted : quoted.slice(1, -1),
+    );
   })?.key;

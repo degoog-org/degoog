@@ -6,9 +6,19 @@ import extensionRoutes from "../../src/server/routes/extensions/extensions";
 import { applyPagePlaceholders } from "../../src/server/routes/pages/render";
 import type { Translate } from "../../src/server/types/extension";
 import { logger } from "../../src/server/utils/logger";
-import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
-import { SEARCH_START_EVENT, type SearchStart } from "../../src/shared/search-start";
-import { oldCommand, openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
+import {
+  SEARCH_START_EVENT,
+  type SearchStart,
+} from "../../src/shared/search-start";
+import {
+  oldCommand,
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const PAGE = "<html><head>__PLUGIN_ASSETS__</head></html>";
 const LISTENS = `
@@ -27,9 +37,12 @@ export default ({ onSearch, routeUrl, t }) => {
 const app = new Hono().route("/", extensionRoutes);
 const t = ((key: string) => key) as Translate;
 const view = { locale: "en", theme: null };
-const page = (side: Side): Promise<string> => onSide(side, () => applyPagePlaceholders(PAGE, t, view));
+const page = (side: Side): Promise<string> =>
+  onSide(side, () => applyPagePlaceholders(PAGE, t, view));
 const scripts = (html: string): string[] =>
-  [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map(([, src]) => src);
+  [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map(
+    ([, src]) => src,
+  );
 
 const newPlugin = (name: string): string =>
   `import { extension } from "degoog";\nexport default extension({ name: "${name}", command: { trigger: "${name}", execute: () => "a" } });`;
@@ -41,7 +54,9 @@ interface FakePage {
 }
 
 const open = (code: string): FakePage => {
-  const window = Object.assign(new EventTarget(), { scopedT: () => (key: string) => ` ${key}` });
+  const window = Object.assign(new EventTarget(), {
+    scopedT: () => (key: string) => ` ${key}`,
+  });
   const visited: string[] = [];
   const heard: string[] = [];
   const location = {
@@ -89,20 +104,29 @@ afterAll(async () => {
   await folders.close();
 });
 
-const codeOf = async (src: string): Promise<string> => (await app.request(src)).text();
+const codeOf = async (src: string): Promise<string> =>
+  (await app.request(src)).text();
 
 describe("page.client.jsx", () => {
   test("is on every page of a theme for the new plugin, and the old script.js on the others", async () => {
-    expect(scripts(await page("new"))).toEqual([expect.stringMatching(/^\/extensions\/both\/page\.client\.js\?v=\w+$/)]);
-    expect(scripts(await page("old"))).toEqual([expect.stringMatching(/^\/plugins\/both\/script\.js\?v=\w+$/)]);
+    expect(scripts(await page("new"))).toEqual([
+      expect.stringMatching(/^\/extensions\/both\/page\.client\.js\?v=\w+$/),
+    ]);
+    expect(scripts(await page("old"))).toEqual([
+      expect.stringMatching(/^\/plugins\/both\/script\.js\?v=\w+$/),
+    ]);
   });
 
   test("is cached for good, until something in it changes", async () => {
     const [src] = scripts(await page("new"));
     const response = await app.request(src);
-    expect(response.headers.get("content-type")).toContain("application/javascript");
+    expect(response.headers.get("content-type")).toContain(
+      "application/javascript",
+    );
     expect(response.headers.get("cache-control")).toContain("immutable");
-    await folders.write({ "both/lib/words.client.js": `export const isBang = (q) => q.startsWith("!!") && q.length > 2;` });
+    await folders.write({
+      "both/lib/words.client.js": `export const isBang = (q) => q.startsWith("!!") && q.length > 2;`,
+    });
     const [changed] = scripts(await page("new"));
     expect(changed).not.toBe(src);
     expect(await codeOf(changed)).toContain("length>2");
@@ -137,13 +161,19 @@ describe("page.client.jsx", () => {
 
   test("can't import what stays on the server", async () => {
     await page("new");
-    const line = warn.mock.calls.find((args) => String(args[1]).includes("secret/page.client.js"));
+    const line = warn.mock.calls.find((args) =>
+      String(args[1]).includes("secret/page.client.js"),
+    );
     expect(Bun.inspect(line?.[2])).toContain("./key.js stays on the server");
-    expect((await app.request("/extensions/secret/page.client.js")).status).toBe(404);
+    expect(
+      (await app.request("/extensions/secret/page.client.js")).status,
+    ).toBe(404);
   });
 
   test("with a mistake in it is left out, and the log says where", async () => {
-    const line = warn.mock.calls.find((args) => String(args[1]).includes("typo/page.client.js"));
+    const line = warn.mock.calls.find((args) =>
+      String(args[1]).includes("typo/page.client.js"),
+    );
     expect(Bun.inspect(line?.[2])).toContain("typo/page.client.js:1");
   });
 });

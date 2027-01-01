@@ -180,7 +180,8 @@ export const getSlotExtensionMeta = async (
       fullSchema.push({
         key: SLOT_SEARCH_TYPES_KEY,
         label: coreT
-          ? coreT("settings-page.schema.slot-search-types.label") || "Search types"
+          ? coreT("settings-page.schema.slot-search-types.label") ||
+            "Search types"
           : "Search types",
         type: "multiselect",
         options: typeOptions,
@@ -219,10 +220,15 @@ export const getSlotExtensionMeta = async (
 
     const shown = {
       displayName: manifest?.name ?? say("name", slot.name),
-      description: manifest?.description ?? say("description", slot.description),
+      description:
+        manifest?.description ?? say("description", slot.description),
       schema: fullSchema,
     };
-    const { displayName, description, schema } = metaInWords(slot, shown, locale);
+    const { displayName, description, schema } = metaInWords(
+      slot,
+      shown,
+      locale,
+    );
 
     out.push({
       id,

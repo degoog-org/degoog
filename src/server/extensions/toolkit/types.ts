@@ -1,4 +1,8 @@
-import type { SearchResult, ScoredResult, SlotPanelPosition } from "../../../shared/search-types";
+import type {
+  SearchResult,
+  ScoredResult,
+  SlotPanelPosition,
+} from "../../../shared/search-types";
 import type { Moment } from "../../../shared/utils/ago";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import type { AsyncTtlCache } from "../../utils/cache/cache";
@@ -24,7 +28,10 @@ export type PagePlace = typeof HOME_POSITION | typeof HEADER_POSITION;
 
 export type ToolkitSetting = string | number | boolean | string[] | undefined;
 
-export type ToolkitField = Omit<SettingField, "default" | "min" | "max" | "step"> & {
+export type ToolkitField = Omit<
+  SettingField,
+  "default" | "min" | "max" | "step"
+> & {
   default?: string | number | boolean;
   min?: string | number;
   max?: string | number;
@@ -42,8 +49,10 @@ export type ToolkitCache = <T>(
   options?: { shared?: boolean },
 ) => AsyncTtlCache<T>;
 
-export interface ToolkitContext
-  extends Omit<PluginContext, "createCache" | "template" | "fetch" | "useCache"> {
+export interface ToolkitContext extends Omit<
+  PluginContext,
+  "createCache" | "template" | "fetch" | "useCache"
+> {
   fetch: ToolkitFetch;
   useCache: ToolkitCache;
   file: (name: string) => string;
@@ -87,7 +96,12 @@ export interface ToolkitResult extends Partial<Omit<CommandResult, "html">> {
   html?: unknown;
 }
 
-type OwnedByExtension = "settingsSchema" | "getFieldOptions" | "init" | "pluginManifest" | "t";
+type OwnedByExtension =
+  | "settingsSchema"
+  | "getFieldOptions"
+  | "init"
+  | "pluginManifest"
+  | "t";
 
 export type ToolkitFieldOptions = (
   key: string,
@@ -102,31 +116,47 @@ interface PartHooks {
   init?(ctx: ToolkitContext): void | Promise<void>;
 }
 
-export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | OwnedByExtension>> & PartHooks & {
-  trigger: string;
-  wide?: boolean;
-  execute(args: string, ctx: CommandToolkitContext): unknown;
-};
+export type ToolkitCommand = Partial<
+  Omit<BangCommand, "execute" | "trigger" | OwnedByExtension>
+> &
+  PartHooks & {
+    trigger: string;
+    wide?: boolean;
+    execute(args: string, ctx: CommandToolkitContext): unknown;
+  };
 
 type SlotPlace =
   | { position: typeof HOME_POSITION; trigger?: undefined; wide?: boolean }
   | { position: typeof HEADER_POSITION; trigger?: undefined }
   | { position: `${SlotPanelPosition}`; trigger: SlotPlugin["trigger"] };
 
-export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & SlotPlace & {
-  execute(query: string, ctx: SlotToolkitContext): unknown;
-};
+export type ToolkitSlot = Partial<
+  Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>
+> &
+  PartHooks &
+  SlotPlace & {
+    execute(query: string, ctx: SlotToolkitContext): unknown;
+  };
 
-export type ToolkitTab = Partial<Omit<SearchResultTab, "executeSearch" | OwnedByExtension>> & PartHooks & {
-  executeSearch?(
-    query: string,
-    ctx: TabToolkitContext,
-  ): Promise<{ results: SearchResult[]; totalPages?: number }>;
-};
+export type ToolkitTab = Partial<
+  Omit<SearchResultTab, "executeSearch" | OwnedByExtension>
+> &
+  PartHooks & {
+    executeSearch?(
+      query: string,
+      ctx: TabToolkitContext,
+    ): Promise<{ results: SearchResult[]; totalPages?: number }>;
+  };
 
-export type ToolkitInterceptor = Partial<Omit<QueryInterceptor, "intercept" | OwnedByExtension>> & PartHooks & {
-  intercept(query: string, ctx: InterceptorToolkitContext): Promise<InterceptorResult>;
-};
+export type ToolkitInterceptor = Partial<
+  Omit<QueryInterceptor, "intercept" | OwnedByExtension>
+> &
+  PartHooks & {
+    intercept(
+      query: string,
+      ctx: InterceptorToolkitContext,
+    ): Promise<InterceptorResult>;
+  };
 
 type SearchButtonClick =
   | { bang?: undefined; url?: undefined }
@@ -139,7 +169,13 @@ export type ToolkitSearchButton = SearchButtonClick & {
   icon?: string;
 };
 
-export type SearchButtonList = (ToolkitSearchButton | false | null | undefined | "")[];
+export type SearchButtonList = (
+  | ToolkitSearchButton
+  | false
+  | null
+  | undefined
+  | ""
+)[];
 
 export type ToolkitSearchButtons =
   | SearchButtonList
@@ -150,8 +186,14 @@ export interface LoginToolkitContext extends ToolkitContext {
 }
 
 export interface ToolkitSettingsLogin {
-  url(request: Request, ctx: LoginToolkitContext): string | Response | Promise<string | Response>;
-  check(request: Request, ctx: LoginToolkitContext): boolean | Response | Promise<boolean | Response>;
+  url(
+    request: Request,
+    ctx: LoginToolkitContext,
+  ): string | Response | Promise<string | Response>;
+  check(
+    request: Request,
+    ctx: LoginToolkitContext,
+  ): boolean | Response | Promise<boolean | Response>;
 }
 
 export type ToolkitRoute = Omit<PluginRoute, "handler" | "t"> & {

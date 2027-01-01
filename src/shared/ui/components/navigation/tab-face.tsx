@@ -16,7 +16,8 @@ export interface PageTabsProps {
   value?: string;
 }
 
-export const tabClass = (isOpen: boolean): string => (isOpen ? "degoog-tab active" : "degoog-tab");
+export const tabClass = (isOpen: boolean): string =>
+  isOpen ? "degoog-tab active" : "degoog-tab";
 
 export const TabFace = ({ icon, label, count }: PageTab): JSX.Element => (
   <>

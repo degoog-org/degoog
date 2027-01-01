@@ -15,9 +15,13 @@ export interface TableColumn {
 }
 
 export const asColumn = (given: Child | TableColumn): TableColumn =>
-  isRecord(given) && !isNode(given) ? (given as TableColumn) : { label: given as Child };
+  isRecord(given) && !isNode(given)
+    ? (given as TableColumn)
+    : { label: given as Child };
 
-export const cellClass = ({ align, class: extra }: TableColumn = {}): string | undefined => {
+export const cellClass = ({ align, class: extra }: TableColumn = {}):
+  | string
+  | undefined => {
   const aligned = align && align !== "start" ? ALIGNED[align] : undefined;
   return [aligned, extra].filter(Boolean).join(" ") || undefined;
 };

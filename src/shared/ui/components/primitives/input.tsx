@@ -41,7 +41,10 @@ const _NumberInput = ({
       type="number"
       inputmode="numeric"
       id={id}
-      class={fieldClass("settings", extra ? `settings-num-input ${extra}` : "settings-num-input")}
+      class={fieldClass(
+        "settings",
+        extra ? `settings-num-input ${extra}` : "settings-num-input",
+      )}
       data-save-key={saveKey as string | undefined}
       min={min}
       max={max}
@@ -53,20 +56,40 @@ const _NumberInput = ({
   </span>
 );
 
-const _Control = (props: InputProps & { variant?: FieldVariant }): JSX.Element => {
+const _Control = (
+  props: InputProps & { variant?: FieldVariant },
+): JSX.Element => {
   const { variant, ...field } = props;
-  if (field.type === "number" && variant !== "dialog") return <_NumberInput {...field} />;
+  if (field.type === "number" && variant !== "dialog")
+    return <_NumberInput {...field} />;
   const shown = field.type === "file" ? { ...props, value: undefined } : props;
-  return <input {...attributesWithClass(shown, fieldClass(variant, field.class), FIELD_LOOKS)} />;
+  return (
+    <input
+      {...attributesWithClass(
+        shown,
+        fieldClass(variant, field.class),
+        FIELD_LOOKS,
+      )}
+    />
+  );
 };
 
 const _ClearButton = (): JSX.Element => (
-  <button type="button" class="degoog-search-clear" tabindex="-1" aria-hidden="true" {...{ [CLEAR_ATTR]: true }}>
+  <button
+    type="button"
+    class="degoog-search-clear"
+    tabindex="-1"
+    aria-hidden="true"
+    {...{ [CLEAR_ATTR]: true }}
+  >
     <Icon name="xmark" hidden={true} />
   </button>
 );
 
-const _dressed = ({ icon, ...field }: InputProps & { variant?: FieldVariant }): JSX.Element => {
+const _dressed = ({
+  icon,
+  ...field
+}: InputProps & { variant?: FieldVariant }): JSX.Element => {
   const isSearch = field.type === "search" && !field.variant;
   const shownIcon = icon ?? (isSearch ? "magnifying-glass" : undefined);
   if (!shownIcon) return <_Control {...field} />;
@@ -79,9 +102,12 @@ const _dressed = ({ icon, ...field }: InputProps & { variant?: FieldVariant }): 
   );
 };
 
-export const Input = (props: InputProps & { variant?: FieldVariant }): JSX.Element => {
+export const Input = (
+  props: InputProps & { variant?: FieldVariant },
+): JSX.Element => {
   const { texts, control } = splitTexts(props);
-  if (control.type === "range") return <RangeInput texts={texts} {...control} />;
+  if (control.type === "range")
+    return <RangeInput texts={texts} {...control} />;
   const input = _dressed(control);
   return texts ? <Field texts={texts}>{input}</Field> : input;
 };

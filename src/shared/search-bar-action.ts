@@ -7,4 +7,5 @@ export interface SearchBarActionClick {
   button: HTMLButtonElement;
 }
 
-export const searchButtonId = (folder: string, id: string): string => `${folder}-${id}`;
+export const searchButtonId = (folder: string, id: string): string =>
+  `${folder}-${id}`;

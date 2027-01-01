@@ -5,7 +5,9 @@ export const attributesWithClass = (
   className: string,
   looks: readonly string[],
 ): Props => {
-  const out: Props = looks.some((name) => props[name] !== undefined) ? {} : { class: "" };
+  const out: Props = looks.some((name) => props[name] !== undefined)
+    ? {}
+    : { class: "" };
   for (const [name, value] of Object.entries(props)) {
     if (name === "children" || value === undefined) continue;
     out[looks.includes(name) ? "class" : name] = value as Props[string];

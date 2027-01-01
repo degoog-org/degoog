@@ -7,7 +7,8 @@ const MOVED_INDEX_FILES = ["index.ts", ...INDEX_FILES];
 
 /** @deprecated old extension system */
 export const oldEntry = async (folder: string): Promise<string | null> =>
-  (await firstFile(join(folder, DEPRECATED_DIR), MOVED_INDEX_FILES)) ?? firstFile(folder, INDEX_FILES);
+  (await firstFile(join(folder, DEPRECATED_DIR), MOVED_INDEX_FILES)) ??
+  firstFile(folder, INDEX_FILES);
 
 /** @deprecated old extension system */
 export const oldFile = (folder: string, name: string): string => {
@@ -16,4 +17,5 @@ export const oldFile = (folder: string, name: string): string => {
 };
 
 /** @deprecated old extension system */
-export const isOldEntry = (name: string): boolean => name.startsWith(`${DEPRECATED_DIR}/index.`);
+export const isOldEntry = (name: string): boolean =>
+  name.startsWith(`${DEPRECATED_DIR}/index.`);

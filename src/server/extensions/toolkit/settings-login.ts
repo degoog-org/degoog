@@ -8,7 +8,8 @@ import { warnOnce } from "./warn-once";
 
 const ADDRESS = /^(?:https?:\/\/|\/)/i;
 
-const _kind = (value: unknown): string => (value === null ? "null" : typeof value);
+const _kind = (value: unknown): string =>
+  value === null ? "null" : typeof value;
 
 const _asking = <T>(
   home: ExtensionHome,
@@ -38,7 +39,9 @@ const _readAddress =
   (folder: string) =>
   (answer: unknown): string | null => {
     if (typeof answer === "string" && ADDRESS.test(answer)) return answer;
-    warnOnce(`${folder}: settingsLogin.url has to give back an address that starts with https:// or /, so nobody can log in with it`);
+    warnOnce(
+      `${folder}: settingsLogin.url has to give back an address that starts with https:// or /, so nobody can log in with it`,
+    );
     return null;
   };
 
@@ -46,17 +49,34 @@ const _readCheck =
   (folder: string) =>
   (answer: unknown): boolean => {
     if (typeof answer !== "boolean") {
-      warnOnce(`${folder}: settingsLogin.check gave back ${_kind(answer)}. Only true lets somebody in`);
+      warnOnce(
+        `${folder}: settingsLogin.check gave back ${_kind(answer)}. Only true lets somebody in`,
+      );
     }
     return answer === true;
   };
 
-export const toSettingsLogin = (home: ExtensionHome, part: ToolkitSettingsLogin): RequestMiddleware => ({
+export const toSettingsLogin = (
+  home: ExtensionHome,
+  part: ToolkitSettingsLogin,
+): RequestMiddleware => ({
   name: home.definition.name,
   handle: () => Promise.resolve(null),
   login: {
     cardId: home.settingsId,
-    url: _asking(home, "settingsLogin.url", (...given) => part.url(...given), _readAddress(home.folder), null),
-    check: _asking(home, "settingsLogin.check", (...given) => part.check(...given), _readCheck(home.folder), false),
+    url: _asking(
+      home,
+      "settingsLogin.url",
+      (...given) => part.url(...given),
+      _readAddress(home.folder),
+      null,
+    ),
+    check: _asking(
+      home,
+      "settingsLogin.check",
+      (...given) => part.check(...given),
+      _readCheck(home.folder),
+      false,
+    ),
   },
 });

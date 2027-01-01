@@ -8,12 +8,18 @@ const _pick = (points: HTMLElement[], picked: HTMLElement): void => {
 
 export function stepPoint(event: KeyboardEvent): void {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const point = event.target instanceof Element ? event.target.closest<HTMLElement>(POINT) : null;
+  const point =
+    event.target instanceof Element
+      ? event.target.closest<HTMLElement>(POINT)
+      : null;
   if (!point?.parentElement) return;
-  const points = [...point.parentElement.children].filter((each) => each.matches(POINT)) as HTMLElement[];
+  const points = [...point.parentElement.children].filter((each) =>
+    each.matches(POINT),
+  ) as HTMLElement[];
   const at = points.indexOf(point);
   const ends: Record<string, number> = { Home: 0, End: points.length - 1 };
-  const next = points[event.key in STEPS ? at + STEPS[event.key] : ends[event.key]];
+  const next =
+    points[event.key in STEPS ? at + STEPS[event.key] : ends[event.key]];
   if (!next) return;
   event.preventDefault();
   _pick(points, next);

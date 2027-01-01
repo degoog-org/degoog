@@ -30,16 +30,32 @@ export interface ChartProps {
 const CHART_CLASS = "degoog-chart";
 
 const _Line = ({ marks }: { marks: Mark[] }): JSX.Element => (
-  <svg viewBox={`0 0 ${marks.length} 100`} preserveAspectRatio="none" aria-hidden="true">
+  <svg
+    viewBox={`0 0 ${marks.length} 100`}
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
     <path d={linePath(marks)} />
   </svg>
 );
 
 const _AxisLabels = ({ marks }: { marks: Mark[] }): JSX.Element => {
   return (
-    <div class={isTight(marks) ? "degoog-chart-labels degoog-chart-labels--tight" : "degoog-chart-labels"} aria-hidden="true">
+    <div
+      class={
+        isTight(marks)
+          ? "degoog-chart-labels degoog-chart-labels--tight"
+          : "degoog-chart-labels"
+      }
+      aria-hidden="true"
+    >
       {shownLabels(marks).map((i) => (
-        <span style={`--x: ${(i + 0.5) / marks.length}`} data-last={i === marks.length - 1}>{marks[i].label}</span>
+        <span
+          style={`--x: ${(i + 0.5) / marks.length}`}
+          data-last={i === marks.length - 1}
+        >
+          {marks[i].label}
+        </span>
       ))}
     </div>
   );
@@ -64,12 +80,25 @@ export const Chart = ({
   const first = marks.findIndex(({ value }) => value !== null);
   return (
     <figure class={extra ? `${base} ${extra}` : base} aria-label={spoken}>
-      {label ? <figcaption key="label" aria-hidden="true">{label}</figcaption> : null}
-      <div key="plot" class="degoog-chart-plot" dir="ltr" style={`--count: ${marks.length}; --zero: ${zero / 100}`}>
+      {label ? (
+        <figcaption key="label" aria-hidden="true">
+          {label}
+        </figcaption>
+      ) : null}
+      <div
+        key="plot"
+        class="degoog-chart-plot"
+        dir="ltr"
+        style={`--count: ${marks.length}; --zero: ${zero / 100}`}
+      >
         <div class="degoog-chart-ends" aria-hidden="true">
           <span>{axis(high)}</span>
           {low === high ? null : <span key="low">{axis(low)}</span>}
-          {showsZero(scale) ? <span key="zero" class="degoog-chart-zero">{axis(0)}</span> : null}
+          {showsZero(scale) ? (
+            <span key="zero" class="degoog-chart-zero">
+              {axis(0)}
+            </span>
+          ) : null}
         </div>
         <div class="degoog-chart-area">
           {isBars ? null : <_Line key="line" marks={marks} />}
@@ -84,7 +113,9 @@ export const Chart = ({
                   data-alone={!isBars && isAlone(marks, i)}
                   data-below={isBars && value < 0}
                 >
-                  <span><b>{say(value)}</b> {name}</span>
+                  <span>
+                    <b>{say(value)}</b> {name}
+                  </span>
                 </li>
               ),
             )}
@@ -93,11 +124,19 @@ export const Chart = ({
         <_AxisLabels marks={marks} />
       </div>
       <noscript key="numbers">
-        <Accordion title={<span><Icon name="table" hidden={true} /> {spoken}</span>}>
+        <Accordion
+          title={
+            <span>
+              <Icon name="table" hidden={true} /> {spoken}
+            </span>
+          }
+        >
           <Table
             label={spoken}
             columns={["", { label: spoken, align: "end" }]}
-            rows={marks.flatMap(({ label: name, value }) => (value === null ? [] : [[name, say(value)]]))}
+            rows={marks.flatMap(({ label: name, value }) =>
+              value === null ? [] : [[name, say(value)]],
+            )}
           />
         </Accordion>
       </noscript>

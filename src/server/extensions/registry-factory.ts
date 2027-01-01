@@ -10,7 +10,11 @@ import { createMutex } from "../utils/cache/mutex";
 import { makeExtID, dedupeExtID, type ExtensionKind } from "../utils/extension-support/extension-id";
 import { keepOldOnly } from "./deprecated/old-only";
 import { keepSide, onThisPage } from "./deprecated/side";
-import { loadFolders, whileLoading, type LoadedExtension } from "./folder-loader";
+import {
+  loadFolders,
+  whileLoading,
+  type LoadedExtension,
+} from "./folder-loader";
 
 export type RegistrySource = "plugin" | "builtin";
 
@@ -173,7 +177,9 @@ function _rememberDocs(
  * export const initWidgets = registry.init;
  * export const getWidgets = registry.items;
  */
-export function createRegistry<T extends object>(opts: RegistryOptions<T>): {
+export function createRegistry<T extends object>(
+  opts: RegistryOptions<T>,
+): {
   items: () => T[];
   init: () => Promise<void>;
   reload: () => Promise<void>;
@@ -191,7 +197,10 @@ export function createRegistry<T extends object>(opts: RegistryOptions<T>): {
     }
   };
 
-  function _add(into: T[], { extension, extracted, meta, docsDir }: Matched<T>): void {
+  function _add(
+    into: T[],
+    { extension, extracted, meta, docsDir }: Matched<T>,
+  ): void {
     _rememberDocs(extracted, meta, docsDir);
     /** @deprecated old extension system */
     keepSide(extracted, extension.side);
@@ -221,7 +230,11 @@ export function createRegistry<T extends object>(opts: RegistryOptions<T>): {
       const { base, entryPath, fullPath, scope } = extension;
       const canonicalId = opts.canonicalIdKind
         ? (idOf.get(scope) ??
-          dedupeExtID(makeExtID(base, opts.canonicalIdKind), canonicalIds, fullPath))
+          dedupeExtID(
+            makeExtID(base, opts.canonicalIdKind),
+            canonicalIds,
+            fullPath,
+          ))
         : undefined;
       if (canonicalId) {
         idOf.set(scope, canonicalId);

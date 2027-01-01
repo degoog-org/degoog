@@ -8,7 +8,17 @@ import { Input } from "../../../src/shared/ui/components/primitives/input";
 import { renderHtml } from "../../../src/shared/ui/tribute/html";
 
 describe("a slider", () => {
-  const tip = <Input type="range" name="tip" label="Tip" unit="%" min={0} max={200} value={150} />;
+  const tip = (
+    <Input
+      type="range"
+      name="tip"
+      label="Tip"
+      unit="%"
+      min={0}
+      max={200}
+      value={150}
+    />
+  );
 
   test("shows its number next to the label", () => {
     expect(renderHtml(tip)).toBe(
@@ -18,9 +28,15 @@ describe("a slider", () => {
   });
 
   test("numbers that make no sense leave it empty", () => {
-    expect(renderHtml(<Input type="range" min={5} max={5} />)).toContain("--degoog-filled: 0");
-    expect(renderHtml(<Input type="range" value={500} />)).toContain("--degoog-filled: 1");
-    expect(renderHtml(<Input type="range" value="1; color: red" />)).toContain('style="--degoog-filled: 0"');
+    expect(renderHtml(<Input type="range" min={5} max={5} />)).toContain(
+      "--degoog-filled: 0",
+    );
+    expect(renderHtml(<Input type="range" value={500} />)).toContain(
+      "--degoog-filled: 1",
+    );
+    expect(renderHtml(<Input type="range" value="1; color: red" />)).toContain(
+      'style="--degoog-filled: 0"',
+    );
   });
 
   test("starts at the lowest number without a value", () => {
@@ -29,7 +45,9 @@ describe("a slider", () => {
 
   test("is a number to type in without scripts", async () => {
     const html = await withoutScripts(renderHtml(tip));
-    expect(html).toContain('<input class="degoog-input" type="number" min="0" max="200"');
+    expect(html).toContain(
+      '<input class="degoog-input" type="number" min="0" max="200"',
+    );
     expect(html).not.toContain("data-degoog-number");
   });
 });
@@ -44,19 +62,31 @@ describe("a search field", () => {
   });
 
   test("core's own has neither", () => {
-    expect(renderHtml(<Input type="search" variant="settings" id="a" />)).toBe('<input type="search" class="degoog-input" id="a">');
+    expect(renderHtml(<Input type="search" variant="settings" id="a" />)).toBe(
+      '<input type="search" class="degoog-input" id="a">',
+    );
   });
 });
 
 test("a file field never gets a value, browsers throw on it", () => {
-  expect(renderHtml(<Input type="file" name="photo" accept="image/*" value="a.png" />)).not.toContain("value");
+  expect(
+    renderHtml(
+      <Input type="file" name="photo" accept="image/*" value="a.png" />,
+    ),
+  ).not.toContain("value");
 });
 
 describe("a round picture", () => {
   test("is as high as wide, with the first letter behind it", () => {
-    const html = renderHtml(<Image round src="/a.png" alt="(ada) Lovelace" width={48} />);
-    expect(html).toStartWith('<span class="degoog-image degoog-image--round" style="width: 48px; aspect-ratio: 48 / 48">');
-    expect(html).toEndWith('<span><b role="img" aria-label="(ada) Lovelace">A</b></span></span>');
+    const html = renderHtml(
+      <Image round src="/a.png" alt="(ada) Lovelace" width={48} />,
+    );
+    expect(html).toStartWith(
+      '<span class="degoog-image degoog-image--round" style="width: 48px; aspect-ratio: 48 / 48">',
+    );
+    expect(html).toEndWith(
+      '<span><b role="img" aria-label="(ada) Lovelace">A</b></span></span>',
+    );
   });
 
   test("shows a person when there's no name", () => {
@@ -70,17 +100,29 @@ describe("empty", () => {
   test("is what a list, grid and table say with nothing in them", () => {
     expect(renderHtml(<List items={[]} empty="No books" />)).toBe(nothing);
     expect(renderHtml(<Grid empty="No books">{[]}</Grid>)).toBe(nothing);
-    expect(renderHtml(<Grid empty="No books">{[null, false]}</Grid>)).toBe(nothing);
-    expect(renderHtml(<Table columns={["A", "B"]} empty="No books" />)).toContain(`<tr><td colspan="2">${nothing}</td></tr>`);
+    expect(renderHtml(<Grid empty="No books">{[null, false]}</Grid>)).toBe(
+      nothing,
+    );
+    expect(
+      renderHtml(<Table columns={["A", "B"]} empty="No books" />),
+    ).toContain(`<tr><td colspan="2">${nothing}</td></tr>`);
   });
 
   test("waits while the grid is waiting", () => {
-    expect(renderHtml(<Grid waiting={2} empty="No books" />)).not.toContain("No books");
+    expect(renderHtml(<Grid waiting={2} empty="No books" />)).not.toContain(
+      "No books",
+    );
   });
 
   test("stays away when there is something", () => {
-    expect(renderHtml(<List items={["a"]} empty="No books" />)).not.toContain("No books");
-    expect(renderHtml(<Grid empty="No books">a</Grid>)).not.toContain("No books");
-    expect(renderHtml(<Table columns={["A"]} rows={[["a"]]} empty="No books" />)).not.toContain("No books");
+    expect(renderHtml(<List items={["a"]} empty="No books" />)).not.toContain(
+      "No books",
+    );
+    expect(renderHtml(<Grid empty="No books">a</Grid>)).not.toContain(
+      "No books",
+    );
+    expect(
+      renderHtml(<Table columns={["A"]} rows={[["a"]]} empty="No books" />),
+    ).not.toContain("No books");
   });
 });

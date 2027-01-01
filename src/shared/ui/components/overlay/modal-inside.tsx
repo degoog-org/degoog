@@ -10,7 +10,13 @@ export interface ModalInsideProps {
   footer?: Child;
 }
 
-export const ModalInside = ({ id, title, bodyClass, children, footer }: ModalInsideProps): JSX.Element => {
+export const ModalInside = ({
+  id,
+  title,
+  bodyClass,
+  children,
+  footer,
+}: ModalInsideProps): JSX.Element => {
   const idOf = (part: string): string | undefined => id && `${id}-${part}`;
   return (
     <>
@@ -22,10 +28,15 @@ export const ModalInside = ({ id, title, bodyClass, children, footer }: ModalIns
           <RawDogIt html={"&times;"} />
         </Button>
       </div>
-      <div class={bodyClass ? `ext-modal-body ${bodyClass}` : "ext-modal-body"} id={idOf("body")}>
+      <div
+        class={bodyClass ? `ext-modal-body ${bodyClass}` : "ext-modal-body"}
+        id={idOf("body")}
+      >
         {children}
       </div>
-      {footer === undefined ? null : <div class="ext-modal-footer">{footer}</div>}
+      {footer === undefined ? null : (
+        <div class="ext-modal-footer">{footer}</div>
+      )}
     </>
   );
 };

@@ -19,7 +19,9 @@ export class SidedMap<V> {
 
   get(key: string): V | undefined {
     const side = pageSide();
-    return this._entries.get(key)?.find((entry) => !entry.side || entry.side === side)?.value;
+    return this._entries
+      .get(key)
+      ?.find((entry) => !entry.side || entry.side === side)?.value;
   }
 
   delete(key: string): void {

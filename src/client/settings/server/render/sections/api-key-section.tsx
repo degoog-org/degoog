@@ -25,8 +25,15 @@ export const ApiKeySection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingRow variant="stack" label={t("settings-page.server.api-key-label")}>
-        <div id="settings-api-key-controls" class="settings-key" style="display:none">
+      <SettingRow
+        variant="stack"
+        label={t("settings-page.server.api-key-label")}
+      >
+        <div
+          id="settings-api-key-controls"
+          class="settings-key"
+          style="display:none"
+        >
           <code id="settings-api-key-value" class="settings-key-value"></code>
           <span class="settings-key-actions">
             {API_KEY_ACTIONS.map((action, i) => (

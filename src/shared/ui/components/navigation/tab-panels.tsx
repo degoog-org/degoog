@@ -1,11 +1,24 @@
 import { freshId } from "../../../utils/fresh-id";
-import { tabClass, TabFace, type PageTab, type PageTabsProps } from "./tab-face";
+import {
+  tabClass,
+  TabFace,
+  type PageTab,
+  type PageTabsProps,
+} from "./tab-face";
 
-const _nameOf = ({ value, label }: PageTab): string => value ?? (typeof label === "string" ? label : "");
+const _nameOf = ({ value, label }: PageTab): string =>
+  value ?? (typeof label === "string" ? label : "");
 
-export const TabPanels = ({ label, tabs, value }: PageTabsProps): JSX.Element => {
+export const TabPanels = ({
+  label,
+  tabs,
+  value,
+}: PageTabsProps): JSX.Element => {
   const id = freshId("tabs");
-  const open = Math.max(0, tabs.findIndex((tab) => value !== undefined && tab.value === value));
+  const open = Math.max(
+    0,
+    tabs.findIndex((tab) => value !== undefined && tab.value === value),
+  );
   const together = [value, ...tabs.map(_nameOf)].join("\n");
   return (
     <div>

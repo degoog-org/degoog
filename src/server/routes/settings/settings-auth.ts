@@ -2,9 +2,19 @@ import { Hono, type Context } from "hono";
 import { readObjectBody } from "../../utils/net/hono";
 import { randomBytes } from "node:crypto";
 import { getMiddleware } from "../../extensions/middleware/registry";
-import { GATE_KEY, GATE_SETTINGS_ID } from "../../extensions/middleware/settings-gate";
-import { asString, getSettings, isDisabled } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
+import {
+  GATE_KEY,
+  GATE_SETTINGS_ID,
+} from "../../extensions/middleware/settings-gate";
+import {
+  asString,
+  getSettings,
+  isDisabled,
+} from "../../utils/settings/plugin-settings";
+import {
+  getAdminPath,
+  isPublicInstance,
+} from "../../utils/runtime/public-instance";
 import { envTruthy } from "../../utils/runtime/env";
 import { logger } from "../../utils/logger";
 import { getBasePath } from "../../utils/net/base-url";
@@ -179,21 +189,28 @@ export async function guardSettingsRoute(
   return null;
 }
 
-const _callbackUrl = (c: Context): string => `${getPublicUrl(c)}/api/settings/auth/callback`;
+const _callbackUrl = (c: Context): string =>
+  `${getPublicUrl(c)}/api/settings/auth/callback`;
 
-const _redirect = (address: string): Response => new Response(null, { status: 302, headers: { Location: address } });
+const _redirect = (address: string): Response =>
+  new Response(null, { status: 302, headers: { Location: address } });
 
 const _signIn = (c: Context, response: Response): Response => {
   tokenStore.pruneExpired();
   const sessionToken = generateSettingsToken();
   tokenStore.set(sessionToken, Date.now() + TOKEN_TTL_MS);
-  response.headers.append("Set-Cookie", buildSessionCookie(sessionToken, isHttpsRequest(c)));
+  response.headers.append(
+    "Set-Cookie",
+    buildSessionCookie(sessionToken, isHttpsRequest(c)),
+  );
   return response;
 };
 
 export type SettingsLoginStart = Response | "password" | "refused";
 
-export const startSettingsLogin = async (c: Context): Promise<SettingsLoginStart> => {
+export const startSettingsLogin = async (
+  c: Context,
+): Promise<SettingsLoginStart> => {
   const login = (await getSelectedMiddlewareForSettingsGate())?.login;
   if (!login) return "password";
   if (c.req.query(LOGIN_ANSWER) === REFUSED) return REFUSED;
@@ -296,7 +313,12 @@ router.get(
       });
     }
 
-    if (m.login) return c.json({ required: true, valid: false, loginUrl: adminSettingsPath() });
+    if (m.login)
+      return c.json({
+        required: true,
+        valid: false,
+        loginUrl: adminSettingsPath(),
+      });
     const result = await m.handle(c.req.raw, { route: "settings-auth" });
     if (result instanceof Response) return result;
     return c.json({ required: true, valid: false });

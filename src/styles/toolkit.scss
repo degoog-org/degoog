@@ -15,7 +15,8 @@
 }
 
 :where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal),
-:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal) :where([data-ext]) {
+:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal)
+  :where([data-ext]) {
   --degoog-tint: var(--bg);
   --degoog-behind: var(--bg-light);
 }
@@ -24,7 +25,29 @@ button:where([data-ext]) > i {
   font-size: $font-size-lg;
 }
 
-:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip, .degoog-tabs, .degoog-field, .settings-filter, .degoog-checkbox-wrap, .degoog-toggle-wrap, .degoog-table, .degoog-notice, .degoog-facts, .degoog-loading, .degoog-progress-block, .degoog-card:not(.degoog-columns > *, .degoog-strip > div > *)) {
+:where([data-ext])
+  :where(
+    h2,
+    h3,
+    h4,
+    p,
+    ul,
+    ol,
+    pre,
+    .degoog-columns,
+    .degoog-strip,
+    .degoog-tabs,
+    .degoog-field,
+    .settings-filter,
+    .degoog-checkbox-wrap,
+    .degoog-toggle-wrap,
+    .degoog-table,
+    .degoog-notice,
+    .degoog-facts,
+    .degoog-loading,
+    .degoog-progress-block,
+    .degoog-card:not(.degoog-columns > *, .degoog-strip > div > *)
+  ) {
   margin-block: 0 var(--degoog-gap);
 }
 
@@ -106,7 +129,8 @@ button:where([data-ext]) > i {
   display: grid;
   place-content: center;
   aspect-ratio: 16 / 9;
-  margin: calc(var(--degoog-gap) * -4 / 3) calc(var(--degoog-gap) * -4 / 3) var(--degoog-gap);
+  margin: calc(var(--degoog-gap) * -4 / 3) calc(var(--degoog-gap) * -4 / 3)
+    var(--degoog-gap);
   overflow: hidden;
 }
 
@@ -121,16 +145,27 @@ button:where([data-ext]) > i {
 :where(.degoog-card:has(.degoog-card-link)) {
   position: relative;
 
-  :where(:is(a, button):not(.degoog-card-link), input, select, textarea, summary) {
+  :where(
+    :is(a, button):not(.degoog-card-link),
+    input,
+    select,
+    textarea,
+    summary
+  ) {
     position: relative;
     z-index: 1;
   }
 }
 
-:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal) .degoog-card {
+:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal)
+  .degoog-card {
   --degoog-tint: var(--bg-light);
   --degoog-behind: var(--bg);
-  --degoog-quiet: color-mix(in srgb, var(--text-secondary) 50%, var(--text-primary));
+  --degoog-quiet: color-mix(
+    in srgb,
+    var(--text-secondary) 50%,
+    var(--text-primary)
+  );
   border-color: transparent;
   background: var(--bg);
   box-shadow: none;
@@ -221,9 +256,14 @@ button:where([data-ext]) > i {
 
 .degoog-columns {
   --column-min: 8rem;
-  --column: calc((100% - (var(--columns) - 1) * var(--degoog-gap)) / var(--columns));
+  --column: calc(
+    (100% - (var(--columns) - 1) * var(--degoog-gap)) / var(--columns)
+  );
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(var(--column-min), 100%), var(--column)), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(var(--column-min), 100%), var(--column)), 1fr)
+  );
   gap: var(--degoog-gap);
 }
 
@@ -259,12 +299,24 @@ button:where([data-ext]) > i {
 .degoog-tabs,
 .degoog-table {
   overflow-x: auto;
-  mask-image: linear-gradient(to right, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--degoog-strip-before),
+    #000 calc(100% - var(--degoog-strip-after)),
+    transparent
+  );
   animation: degoog-strip-edges linear;
   animation-timeline: scroll(self inline);
 
   &:dir(rtl) {
-    mask-image: linear-gradient(to left, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
+    mask-image: linear-gradient(
+      to left,
+      transparent,
+      #000 var(--degoog-strip-before),
+      #000 calc(100% - var(--degoog-strip-after)),
+      transparent
+    );
   }
 }
 
@@ -517,7 +569,8 @@ button:where([data-ext]) > i {
     @include range-track;
     background: linear-gradient(
       to var(--towards),
-      #{$primary} calc(var(--degoog-filled) * (100% - #{$space-4}) + #{$space-4} / 2),
+      #{$primary}
+        calc(var(--degoog-filled) * (100% - #{$space-4}) + #{$space-4} / 2),
       var(--degoog-tint) 0
     );
   }
@@ -742,7 +795,9 @@ button:where([data-ext]) > i {
       position: absolute;
       z-index: 2;
       left: calc(var(--x) * 100%);
-      bottom: calc(max(var(--y), 100% * var(--zero) * var(--from-zero, 0)) + 0.625rem);
+      bottom: calc(
+        max(var(--y), 100% * var(--zero) * var(--from-zero, 0)) + 0.625rem
+      );
       transform: translateX(calc(var(--x) * -100%));
       padding: $space-1 $space-2;
       border-radius: $radius-sm;
@@ -1048,7 +1103,18 @@ details.degoog-accordion {
   }
 }
 
-:where([data-ext]) .degoog-accordion:not(:is(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal, .degoog-list, .degoog-accordion) *) {
+:where([data-ext])
+  .degoog-accordion:not(
+    :is(
+        .results-slot-panel,
+        .degoog-card,
+        .degoog-popover,
+        .ext-modal,
+        .degoog-list,
+        .degoog-accordion
+      )
+      *
+  ) {
   --degoog-below: var(--degoog-tint);
   --degoog-above: var(--degoog-behind);
   margin-block-end: var(--degoog-gap);
@@ -1120,7 +1186,10 @@ dialog.ext-modal {
 
 .degoog-popover {
   position-area: block-end span-inline-start;
-  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-block flip-inline;
   box-sizing: border-box;
   width: 20rem;
   max-width: calc(100vw - #{$space-4});

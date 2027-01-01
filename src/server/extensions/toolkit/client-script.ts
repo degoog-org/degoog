@@ -49,7 +49,9 @@ const _toolkitAddress = async (name: string): Promise<string> => {
 };
 
 const _besides = (from: string, to: string): string => {
-  const path = relative(dirname(from), to).replace(/\\/g, "/").replace(/(\.client)(\.[jt]sx?)$/, "$1.js");
+  const path = relative(dirname(from), to)
+    .replace(/\\/g, "/")
+    .replace(/(\.client)(\.[jt]sx?)$/, "$1.js");
   return path.startsWith(".") ? path : `./${path}`;
 };
 
@@ -61,20 +63,34 @@ keepDegoogPart(degoogPart);`;
 const _bundle = ({ file, page }: Build, toolkit: string): BunPlugin => ({
   name: ENTRY,
   setup(build) {
-    build.onResolve({ filter: new RegExp(`^${ENTRY}$`) }, ({ path }) => ({ path, namespace: ENTRY }));
+    build.onResolve({ filter: new RegExp(`^${ENTRY}$`) }, ({ path }) => ({
+      path,
+      namespace: ENTRY,
+    }));
     build.onLoad({ filter: /.*/, namespace: ENTRY }, () => ({
       contents: page ? _pageCode(file, page) : "",
       loader: "js",
     }));
-    build.onResolve({ filter: FROM_TOOLKIT }, () => ({ path: toolkit, external: true }));
+    build.onResolve({ filter: FROM_TOOLKIT }, () => ({
+      path: toolkit,
+      external: true,
+    }));
     build.onResolve({ filter: A_PATH }, ({ path, importer, kind }) => {
-      const isOwn = importer !== "" && importer !== ENTRY && !importer.startsWith(CORE_SOURCES);
+      const isOwn =
+        importer !== "" &&
+        importer !== ENTRY &&
+        !importer.startsWith(CORE_SOURCES);
       if (!isOwn) return undefined;
       if (!CLIENT_FILE.test(path)) {
-        throw new Error(`${path} stays on the server. If the browser needs it too, call it .client, such as helpers.client.js`);
+        throw new Error(
+          `${path} stays on the server. If the browser needs it too, call it .client, such as helpers.client.js`,
+        );
       }
       if (kind === "dynamic-import") {
-        return { path: _besides(file, Bun.resolveSync(path, dirname(importer))), external: true };
+        return {
+          path: _besides(file, Bun.resolveSync(path, dirname(importer))),
+          external: true,
+        };
       }
       return undefined;
     });
@@ -94,30 +110,53 @@ const _build = async (build: Build): Promise<string> => {
     format: "esm",
     env: "disable",
     minify: { whitespace: true },
-    jsx: { runtime: "automatic", importSource: TOOLKIT_NAME, development: false },
+    jsx: {
+      runtime: "automatic",
+      importSource: TOOLKIT_NAME,
+      development: false,
+    },
     plugins: [_bundle(build, toolkit)],
   });
   return outputs[0].text();
 };
 
 const _stampOf = async (dir: string): Promise<string> => {
-  const files = await Array.fromAsync(CLIENT_FILES.scan({ cwd: dir, absolute: true, followSymlinks: true }));
-  const stats = await Promise.all(files.sort().map(async (file) => ({ file, info: await stat(file) })));
-  return stats.map(({ file, info }) => `${file}:${info.ctimeMs}:${info.size}`).join("\n");
+  const files = await Array.fromAsync(
+    CLIENT_FILES.scan({ cwd: dir, absolute: true, followSymlinks: true }),
+  );
+  const stats = await Promise.all(
+    files.sort().map(async (file) => ({ file, info: await stat(file) })),
+  );
+  return stats
+    .map(({ file, info }) => `${file}:${info.ctimeMs}:${info.size}`)
+    .join("\n");
 };
 
 export const hasClientFiles = async (dir: string): Promise<boolean> => {
-  for await (const _file of CLIENT_FILES.scan({ cwd: dir, followSymlinks: true })) return true;
+  for await (const _file of CLIENT_FILES.scan({
+    cwd: dir,
+    followSymlinks: true,
+  }))
+    return true;
   return false;
 };
 
 const _sourceOf = async (dir: string, name: string): Promise<string | null> => {
   const path = resolveContained(dir, name);
   const stem = path?.replace(/\.js$/, "");
-  return stem ? firstFile("", SOURCES.map((ending) => `${stem}${ending}`)) : null;
+  return stem
+    ? firstFile(
+        "",
+        SOURCES.map((ending) => `${stem}${ending}`),
+      )
+    : null;
 };
 
-const _script = async (dir: string, name: string, page?: PageSource): Promise<string> => {
+const _script = async (
+  dir: string,
+  name: string,
+  page?: PageSource,
+): Promise<string> => {
   const file = await _sourceOf(dir, name);
   if (!file) return "";
   const stamp = [JSON.stringify(page), await _stampOf(dir)].join("\n");
@@ -131,4 +170,5 @@ const _script = async (dir: string, name: string, page?: PageSource): Promise<st
 export const clientFile = async (dir: string, name: string): Promise<string> =>
   CLIENT_FILE.test(name) && name !== PAGE_FILE ? _script(dir, name) : "";
 
-export const pageScript = (dir: string, page: PageSource): Promise<string> => _script(dir, PAGE_FILE, page);
+export const pageScript = (dir: string, page: PageSource): Promise<string> =>
+  _script(dir, PAGE_FILE, page);

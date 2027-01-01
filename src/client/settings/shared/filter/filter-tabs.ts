@@ -7,7 +7,10 @@ export const revealActiveTab = (id: string): void => {
   const active = bar?.querySelector<HTMLElement>('[aria-selected="true"]');
   if (!bar || !active) return;
   const left = active.offsetLeft;
-  if (left < bar.scrollLeft || left + active.offsetWidth > bar.scrollLeft + bar.clientWidth)
+  if (
+    left < bar.scrollLeft ||
+    left + active.offsetWidth > bar.scrollLeft + bar.clientWidth
+  )
     bar.scrollLeft = left - TAB_SCROLL_GAP;
 };
 

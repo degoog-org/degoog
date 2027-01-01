@@ -8,8 +8,12 @@ interface Owner {
   nojs?: boolean;
 }
 
-export const Tabs = (props: PickTabsProps | PageTabsProps, owner?: Owner): JSX.Element => {
+export const Tabs = (
+  props: PickTabsProps | PageTabsProps,
+  owner?: Owner,
+): JSX.Element => {
   if ("onSelect" in props) return <PickTabs {...props} />;
-  if (props.tabs.some(({ href }) => href !== undefined)) return <TabLinks {...props} />;
+  if (props.tabs.some(({ href }) => href !== undefined))
+    return <TabLinks {...props} />;
   return owner?.nojs ? <TabHeadings {...props} /> : <TabPanels {...props} />;
 };

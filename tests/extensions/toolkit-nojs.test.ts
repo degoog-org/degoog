@@ -1,11 +1,20 @@
 import { afterAll, beforeAll, expect, mock, test } from "bun:test";
-import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import {
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { placeHomeSlots } from "../../src/server/render/home-slots";
 import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
-import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
-import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
+import {
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const SERVER_SETTINGS = "../../src/server/utils/settings/server-settings";
 const realSettings = { ...(await import(SERVER_SETTINGS)) };
@@ -26,7 +35,9 @@ let folders: PluginFolders;
 const run = async (query: string, nojs: boolean): Promise<string> => {
   const match = matchBangCommand(query);
   if (match?.type !== "command") throw new Error(`${query} is no command`);
-  return (await match.command.execute(match.args, { authenticated: false, nojs })).html;
+  return (
+    await match.command.execute(match.args, { authenticated: false, nojs })
+  ).html;
 };
 
 beforeAll(async () => {
@@ -54,7 +65,9 @@ test("a page without scripts has no script and no handler from a new extension",
   const card = await run("!card", true);
   expect(card).toContain("<img");
   expect(card).not.toMatch(SCRIPTS);
-  const home = await onSide("new", () => placeHomeSlots(PAGE, { authenticated: false, nojs: true }));
+  const home = await onSide("new", () =>
+    placeHomeSlots(PAGE, { authenticated: false, nojs: true }),
+  );
   expect(home).toContain(LEFT);
   expect(home).not.toMatch(SCRIPTS);
 });
@@ -65,11 +78,17 @@ test("every other page keeps them", async () => {
 });
 
 test("a theme hears that the home page has cards, with and without scripts", async () => {
-  mock.module(SERVER_SETTINGS, () => ({ ...realSettings, getInstanceSettings: async () => ({ nojsEnabled: "true" }) }));
+  mock.module(SERVER_SETTINGS, () => ({
+    ...realSettings,
+    getInstanceSettings: async () => ({ nojsEnabled: "true" }),
+  }));
   const router = (await import("../../src/server/nojs/router")).default;
-  const home = async (): Promise<string> => (await router.request("/nojs")).text();
+  const home = async (): Promise<string> =>
+    (await router.request("/nojs")).text();
   expect(await onSide("new", home)).toContain('<html data-home-cards="shown"');
-  expect(await onSide("new", () => placeHomeSlots(PAGE, { authenticated: false }))).toContain('<html data-home-cards="expected"');
+  expect(
+    await onSide("new", () => placeHomeSlots(PAGE, { authenticated: false })),
+  ).toContain('<html data-home-cards="expected"');
   await setSettings("raw-command", { disabled: "true" });
   expect(await onSide("new", home)).not.toContain("data-home-cards");
 });

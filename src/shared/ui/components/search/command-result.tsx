@@ -9,5 +9,7 @@ export const CommandResult = ({
   wide?: boolean;
   children?: Child;
 }): JSX.Element => (
-  <div class="command-result" data-ext={extension} data-wide={wide === true}>{children}</div>
+  <div class="command-result" data-ext={extension} data-wide={wide === true}>
+    {children}
+  </div>
 );

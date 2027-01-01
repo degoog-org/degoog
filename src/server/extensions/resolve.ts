@@ -122,7 +122,9 @@ export const getExtensionMetaGroups = async (locale?: string) => {
   const slotIds = new Set(slots.map((slot) => slot.id));
   return {
     engines,
-    plugins: await withGates(plugins.filter((plugin) => !slotIds.has(plugin.id))),
+    plugins: await withGates(
+      plugins.filter((plugin) => !slotIds.has(plugin.id)),
+    ),
     slots: await withGates(slots.map((slot) => _withCommand(slot, plugins))),
     interceptors: await withGates(interceptors),
     searchBar,
@@ -207,7 +209,11 @@ const _hasField = (host: { settingsSchema?: SettingField[] } | undefined, key: s
 const _declares = (target: LiveTarget, key: string): boolean =>
   "settingsSchema" in target && _hasField(target, key);
 
-export const findOptionsProvider = (id: string, key: string, locale?: string): GetFieldOptions | null => {
+export const findOptionsProvider = (
+  id: string,
+  key: string,
+  locale?: string,
+): GetFieldOptions | null => {
   const targets = liveTargets(resolveExtension(id));
   const owners = targets.filter((target) => _declares(target, key));
   const manifests = targets

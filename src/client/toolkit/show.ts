@@ -14,10 +14,15 @@ interface ShowsParts {
 
 export type Show = (shown: unknown, place?: Element) => Shown;
 
-export const showFor = (source: ExtensionSource, signal?: AbortSignal): Show => (shown, place = document.body) => {
-  const parts = customElements.get(PART_TAG) as unknown as ShowsParts | undefined;
-  if (!parts) throw new TypeError("show() takes a component, such as show(<Panel />)");
-  const part = parts.show(shown, place, source);
-  signal?.addEventListener("abort", part.remove, { once: true });
-  return part;
-};
+export const showFor =
+  (source: ExtensionSource, signal?: AbortSignal): Show =>
+  (shown, place = document.body) => {
+    const parts = customElements.get(PART_TAG) as unknown as
+      | ShowsParts
+      | undefined;
+    if (!parts)
+      throw new TypeError("show() takes a component, such as show(<Panel />)");
+    const part = parts.show(shown, place, source);
+    signal?.addEventListener("abort", part.remove, { once: true });
+    return part;
+  };

@@ -14,8 +14,11 @@ const LOCAL_HOSTS = ["127.0.0.1", "elsewhere.invalid", ""];
 const realFetch = globalThis.fetch;
 globalThis.fetch = Object.assign(
   async (...given: Parameters<typeof fetch>): Promise<Response> => {
-    const { hostname } = new URL(given[0] instanceof Request ? given[0].url : given[0]);
-    if (!LOCAL_HOSTS.includes(hostname)) throw new Error("This test stays on this machine");
+    const { hostname } = new URL(
+      given[0] instanceof Request ? given[0].url : given[0],
+    );
+    if (!LOCAL_HOSTS.includes(hostname))
+      throw new Error("This test stays on this machine");
     return realFetch(...given);
   },
   realFetch,
@@ -35,8 +38,12 @@ await initPluginRoutes();
 const askAll = async (): Promise<void> => {
   for (const way of ways) {
     for (const kind of ["logs", "throws", "global"]) {
-      const command = await commandsRouter.request(`/api/command?q=!${kind}${encodeURIComponent(` ${way} `)}${q}`);
-      const route = await pluginRoutesRouter.request(`/api/plugin/${kind}/go?way=${way}&q=${q}`);
+      const command = await commandsRouter.request(
+        `/api/command?q=!${kind}${encodeURIComponent(` ${way} `)}${q}`,
+      );
+      const route = await pluginRoutesRouter.request(
+        `/api/plugin/${kind}/go?way=${way}&q=${q}`,
+      );
       console.log(`asked ${kind} ${way} ${command.status} ${route.status}`);
       await runSlotPlugins(`${kind} ${way} ${words}`);
     }
@@ -44,6 +51,9 @@ const askAll = async (): Promise<void> => {
 };
 
 await askAll();
-await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: "http://127.0.0.1:9" });
+await updateInstanceSettings({
+  proxyEnabled: "true",
+  proxyUrls: "http://127.0.0.1:9",
+});
 await askAll();
 process.exit(0);

@@ -7,10 +7,16 @@ import {
   matchBangCommand,
   reloadCommands,
 } from "../../src/server/extensions/commands/registry";
-import { getMiddleware, initMiddlewareRegistry } from "../../src/server/extensions/middleware/registry";
+import {
+  getMiddleware,
+  initMiddlewareRegistry,
+} from "../../src/server/extensions/middleware/registry";
 import pluginRoutes from "../../src/server/routes/extensions/plugin-routes";
 import { toolkitRoutes } from "../../src/server/extensions/toolkit/route-address";
-import { findPluginRoute, initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
+import {
+  findPluginRoute,
+  initPluginRoutes,
+} from "../../src/server/extensions/plugin-routes/registry";
 import { syncExtSettings } from "../../src/server/extensions/settings-sync";
 import pluginAssets from "../../src/server/routes/extensions/plugin-assets";
 import {
@@ -19,11 +25,16 @@ import {
   getToolkitStyles,
 } from "../../src/server/utils/extension-support/plugin-assets";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
-import { oldCommand, openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  oldCommand,
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const app = new Hono().route("/", pluginAssets);
 
-const status = async (path: string): Promise<number> => (await app.request(path)).status;
+const status = async (path: string): Promise<number> =>
+  (await app.request(path)).status;
 
 const answer = (side: Side, bang: string): Promise<string | null> =>
   onSide(side, async () => {
@@ -64,8 +75,7 @@ beforeAll(async () => {
   folders = await openPluginFolders();
   clearPluginSettingsCache();
   await folders.write({
-    "city/index.js":
-      `export { default, routes, middleware } from "./deprecated/index.ts";\n`,
+    "city/index.js": `export { default, routes, middleware } from "./deprecated/index.ts";\n`,
     "city/deprecated/index.ts": OLD_CITY,
     "city/style.css": ".old-city { color: red; }",
     "city/script.js": "window.cityIsOld = true;",
@@ -97,16 +107,26 @@ afterAll(() => folders.close());
 
 describe("two versions of one plugin", () => {
   test("an old theme gets the old one, a new theme the new one, at the same time", async () => {
-    const asked = Array.from({ length: 40 }, (_, i) => (i % 2 ? "old" : "new") as Side);
-    const answers = await Promise.all(asked.map((side) => answer(side, "!city")));
-    expect(new Set(answers.filter((_, i) => asked[i] === "old"))).toEqual(new Set(["old "]));
+    const asked = Array.from(
+      { length: 40 },
+      (_, i) => (i % 2 ? "old" : "new") as Side,
+    );
+    const answers = await Promise.all(
+      asked.map((side) => answer(side, "!city")),
+    );
+    expect(new Set(answers.filter((_, i) => asked[i] === "old"))).toEqual(
+      new Set(["old "]),
+    );
     expect(new Set(answers.filter((_, i) => asked[i] === "new"))).toEqual(
-      new Set([`<div class="command-result" data-ext="city"><b>new </b></div>`]),
+      new Set([
+        `<div class="command-result" data-ext="city"><b>new </b></div>`,
+      ]),
     );
   });
 
   test("a saved setting reaches both", async () => {
-    const { setSettings } = await import("../../src/server/utils/settings/plugin-settings");
+    const { setSettings } =
+      await import("../../src/server/utils/settings/plugin-settings");
     await setSettings("city-command", { city: "Rome" });
     await syncExtSettings("city-command", { city: "Rome" });
     expect(await answer("old", "!city")).toBe("old Rome");
@@ -127,7 +147,9 @@ describe("two versions of one plugin", () => {
   test("a route answers from the old one first, and from the new one if only that has it", async () => {
     const ask = async (path: string): Promise<string> => {
       const route = findPluginRoute("city", "get", path);
-      const response = await route!.handler(new Request("http://x/"), { authenticated: false });
+      const response = await route!.handler(new Request("http://x/"), {
+        authenticated: false,
+      });
       return response.text();
     };
     expect(await ask("/both")).toBe("old");
@@ -144,7 +166,9 @@ describe("two versions of one plugin", () => {
 
   test("the login gate doesn't depend on the theme", () => {
     for (const side of ["old", "new"] as const) {
-      expect(onSide(side, () => getMiddleware("city-middleware"))?.name).toBe("city");
+      expect(onSide(side, () => getMiddleware("city-middleware"))?.name).toBe(
+        "city",
+      );
     }
   });
 
@@ -157,7 +181,9 @@ describe("two versions of one plugin", () => {
 describe("old files inside deprecated/", () => {
   test("load the same, with the same id, css and script address", async () => {
     expect(await answer("old", "!moved")).toBe("old");
-    expect(onSide("old", () => getCommandInstanceById("moved-command"))).toBeDefined();
+    expect(
+      onSide("old", () => getCommandInstanceById("moved-command")),
+    ).toBeDefined();
     expect(await onSide("old", getEnabledPluginCss)).toContain(".old-moved");
     expect(onSide("old", getPluginScriptFolders)).toContain("moved");
     expect(await status("/plugins/moved/script.js")).toBe(200);
@@ -185,7 +211,9 @@ describe("plugins with one version", () => {
   });
 
   test("an index.jsx that isn't for degoog is never run", () => {
-    expect((globalThis as Record<string, unknown>).__ranReactSource).toBeUndefined();
+    expect(
+      (globalThis as Record<string, unknown>).__ranReactSource,
+    ).toBeUndefined();
   });
 });
 

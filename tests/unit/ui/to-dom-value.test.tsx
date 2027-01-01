@@ -13,9 +13,13 @@ afterAll(() => restore());
 type Field = FakeElement & { value: string };
 
 const _find = (el: FakeElement, tag: string): Field =>
-  (el.children.find((child) => child.tagName === tag) ?? _find(el.children[0], tag)) as Field;
+  (el.children.find((child) => child.tagName === tag) ??
+    _find(el.children[0], tag)) as Field;
 
-const drawn = (first: VNode, tag: string): { field: Field; again: (node: VNode) => Field } => {
+const drawn = (
+  first: VNode,
+  tag: string,
+): { field: Field; again: (node: VNode) => Field } => {
   const el = new FakeElement("div");
   const into = (node: VNode): Field => {
     render(node, el as unknown as Element);
@@ -26,7 +30,12 @@ const drawn = (first: VNode, tag: string): { field: Field; again: (node: VNode) 
 
 test("a textarea and a select follow a new value, and keep what somebody did until then", () => {
   for (const tag of ["textarea", "select"]) {
-    const node = (value: string, title: string): VNode => tag === "select" ? <select value={value} title={title} /> : <textarea value={value} title={title} />;
+    const node = (value: string, title: string): VNode =>
+      tag === "select" ? (
+        <select value={value} title={title} />
+      ) : (
+        <textarea value={value} title={title} />
+      );
     const { field, again } = drawn(node("a", "1"), tag);
     expect(field.getAttribute("value")).toBeNull();
     field.value = "typed";
@@ -36,7 +45,14 @@ test("a textarea and a select follow a new value, and keep what somebody did unt
 });
 
 test("an error and a hint that show up later leave the field where it is", () => {
-  const { field, again } = drawn(<Input label="City" hint={undefined} error={undefined} />, "input");
-  expect(again(<Input label="City" hint="Yours" error="No such city" />)).toBe(field);
-  expect(again(<Input label="City" hint={undefined} error={undefined} />)).toBe(field);
+  const { field, again } = drawn(
+    <Input label="City" hint={undefined} error={undefined} />,
+    "input",
+  );
+  expect(again(<Input label="City" hint="Yours" error="No such city" />)).toBe(
+    field,
+  );
+  expect(again(<Input label="City" hint={undefined} error={undefined} />)).toBe(
+    field,
+  );
 });

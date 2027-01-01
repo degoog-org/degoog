@@ -3,7 +3,8 @@ import { Badge } from "../primitives/badge";
 import { Icon } from "../primitives/icon";
 import type { Child } from "../../tribute/types";
 
-const SECTION_CLASS = "settings-section ext-card degoog-panel degoog-panel--ext-card";
+const SECTION_CLASS =
+  "settings-section ext-card degoog-panel degoog-panel--ext-card";
 const COLLAPSIBLE_CLASS = "degoog-accordion settings-accordion";
 
 export interface SectionProps {
@@ -24,10 +25,17 @@ const _Heading = ({
   badge,
   collapsible,
   open,
-}: Pick<SectionProps, "heading" | "badge" | "collapsible" | "open">): JSX.Element => (
+}: Pick<
+  SectionProps,
+  "heading" | "badge" | "collapsible" | "open"
+>): JSX.Element => (
   <h2 class="settings-section-heading">
     {collapsible ? (
-      <button type="button" class="settings-accordion-button" aria-expanded={String(open)}>
+      <button
+        type="button"
+        class="settings-accordion-button"
+        aria-expanded={String(open)}
+      >
         {heading}
       </button>
     ) : (
@@ -43,12 +51,29 @@ const _FloatingIcon = ({ icon }: { icon: string }): JSX.Element => (
   </div>
 );
 
-const _Collapsible = ({ icon, heading, badge, desc, open, children }: SectionProps): JSX.Element => (
+const _Collapsible = ({
+  icon,
+  heading,
+  badge,
+  desc,
+  open,
+  children,
+}: SectionProps): JSX.Element => (
   <>
-    <div class="setting-section-heading-wrapper settings-accordion-toggle" data-settings-accordion="">
+    <div
+      class="setting-section-heading-wrapper settings-accordion-toggle"
+      data-settings-accordion=""
+    >
       <div class="settings-accordion-title">
-        <_Heading heading={heading} badge={badge} collapsible={true} open={open} />
-        {desc ? <p class="settings-desc settings-accordion-summary">{desc}</p> : null}
+        <_Heading
+          heading={heading}
+          badge={badge}
+          collapsible={true}
+          open={open}
+        />
+        {desc ? (
+          <p class="settings-desc settings-accordion-summary">{desc}</p>
+        ) : null}
       </div>
       <div class="settings-accordion-icons">
         {icon ? <_FloatingIcon icon={icon} /> : null}
@@ -59,7 +84,13 @@ const _Collapsible = ({ icon, heading, badge, desc, open, children }: SectionPro
   </>
 );
 
-const _Flat = ({ icon, heading, badge, desc, children }: SectionProps): JSX.Element => {
+const _Flat = ({
+  icon,
+  heading,
+  badge,
+  desc,
+  children,
+}: SectionProps): JSX.Element => {
   const title = <_Heading heading={heading} badge={badge} />;
   return (
     <>
@@ -86,12 +117,21 @@ export const Section = ({
   ...content
 }: SectionProps): JSX.Element => (
   <section
-    class={[SECTION_CLASS, collapsible && COLLAPSIBLE_CLASS, collapsible && open && "open", extra]
+    class={[
+      SECTION_CLASS,
+      collapsible && COLLAPSIBLE_CLASS,
+      collapsible && open && "open",
+      extra,
+    ]
       .filter(Boolean)
       .join(" ")}
     id={id}
     hidden={hidden}
   >
-    {collapsible ? <_Collapsible {...content} open={open} /> : <_Flat {...content} />}
+    {collapsible ? (
+      <_Collapsible {...content} open={open} />
+    ) : (
+      <_Flat {...content} />
+    )}
   </section>
 );

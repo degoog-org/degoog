@@ -7,7 +7,15 @@ describe("Table", () => {
   test("is a part of the page that scrolls by itself and can be reached with the keyboard", () => {
     expect(
       renderHtml(
-        <Table label="Cities" class="mine" columns={["City", { label: "Wind", align: "end", title: "In km/h" }]} rows={[["<Rome>", 9], [<b>Oslo</b>, null]]} />,
+        <Table
+          label="Cities"
+          class="mine"
+          columns={["City", { label: "Wind", align: "end", title: "In km/h" }]}
+          rows={[
+            ["<Rome>", 9],
+            [<b>Oslo</b>, null],
+          ]}
+        />,
       ),
     ).toBe(
       '<div class="degoog-table degoog-scrollbar mine" role="region" aria-label="Cities" tabindex="0"><table>' +
@@ -18,13 +26,16 @@ describe("Table", () => {
   });
 });
 
-const CHECK = '<span class="degoog-checkbox"><i class="fa-solid fa-check"></i></span></label>';
+const CHECK =
+  '<span class="degoog-checkbox"><i class="fa-solid fa-check"></i></span></label>';
 const KEY = "settings-page.indexer";
 
 const INDEXER_TABLE =
   '<table class="degoog-manage-table"><thead><tr><th><label class="degoog-checkbox-wrap">' +
   `<input type="checkbox" id="indexer-manage-selectall" class="settings-toggle" aria-label="${KEY}.manage-select-all-aria">${CHECK}</th>` +
-  ["query", "type", "title", "score"].map((name) => `<th data-col="${name}">${KEY}.manage-col-${name}</th>`).join("") +
+  ["query", "type", "title", "score"]
+    .map((name) => `<th data-col="${name}">${KEY}.manage-col-${name}</th>`)
+    .join("") +
   '<th data-col="actions"></th></tr></thead><tbody id="indexer-manage-tbody"></tbody></table>';
 
 const INDEXER_ROW =
@@ -37,20 +48,33 @@ const INDEXER_ROW =
 describe("the indexer's table in Settings", () => {
   const before = globalThis.window;
   beforeAll(() => {
-    globalThis.window = { scopedT: () => (key: string) => key } as unknown as typeof window;
+    globalThis.window = {
+      scopedT: () => (key: string) => key,
+    } as unknown as typeof window;
   });
   afterAll(() => {
     globalThis.window = before;
   });
 
   test("prints what it printed before it was a Table", async () => {
-    const { ManageBody } = await import("../../../src/client/settings/indexer/modals/manage-body");
+    const { ManageBody } =
+      await import("../../../src/client/settings/indexer/modals/manage-body");
     expect(renderHtml(<ManageBody types={["web"]} />)).toContain(INDEXER_TABLE);
   });
 
   test("and so do its rows", async () => {
-    const { ManageRow } = await import("../../../src/client/settings/indexer/modals/manage-row");
-    const row = { id: 7, engine_type: "web", query_norm: "cats & dogs", url: "https://a.example/", title: "Cats", score: 1.5 };
-    expect(renderHtml(<ManageRow row={row as IndexerHitRow} />)).toBe(INDEXER_ROW);
+    const { ManageRow } =
+      await import("../../../src/client/settings/indexer/modals/manage-row");
+    const row = {
+      id: 7,
+      engine_type: "web",
+      query_norm: "cats & dogs",
+      url: "https://a.example/",
+      title: "Cats",
+      score: 1.5,
+    };
+    expect(renderHtml(<ManageRow row={row as IndexerHitRow} />)).toBe(
+      INDEXER_ROW,
+    );
   });
 });

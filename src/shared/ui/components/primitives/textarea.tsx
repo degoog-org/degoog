@@ -18,17 +18,32 @@ export interface TextareaProps extends FieldTexts {
   [attribute: string]: unknown;
 }
 
-const _textareaClass = (variant: FieldVariant, mono?: boolean, extra?: string): string => {
+const _textareaClass = (
+  variant: FieldVariant,
+  mono?: boolean,
+  extra?: string,
+): string => {
   if (variant === "dialog") return fieldClass(variant, extra);
-  const own = ["settings-textarea", mono ? "settings-textarea--mono" : "", extra ?? ""];
+  const own = [
+    "settings-textarea",
+    mono ? "settings-textarea--mono" : "",
+    extra ?? "",
+  ];
   return fieldClass(variant, own.filter(Boolean).join(" "));
 };
 
-export const Textarea = (props: TextareaProps & { variant?: FieldVariant }): JSX.Element => {
+export const Textarea = (
+  props: TextareaProps & { variant?: FieldVariant },
+): JSX.Element => {
   const { texts, control } = splitTexts(props);
   const { variant = "settings", mono, class: extra, children } = control;
   const textarea = (
-    <textarea {...attributesWithClass(control, _textareaClass(variant, mono, extra), [...FIELD_LOOKS, "mono"])}>
+    <textarea
+      {...attributesWithClass(control, _textareaClass(variant, mono, extra), [
+        ...FIELD_LOOKS,
+        "mono",
+      ])}
+    >
       {children}
     </textarea>
   );

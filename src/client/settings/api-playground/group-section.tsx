@@ -14,8 +14,18 @@ export interface PlaygroundGroup {
 
 export const groupDomId = (key: string): string => `api-group-${key}`;
 
-export const GroupSection = ({ group }: { group: PlaygroundGroup }): JSX.Element => (
-  <Section id={groupDomId(group.key)} heading={t(group.heading)} icon={group.icon} desc={t(group.desc)} collapsible={true}>
+export const GroupSection = ({
+  group,
+}: {
+  group: PlaygroundGroup;
+}): JSX.Element => (
+  <Section
+    id={groupDomId(group.key)}
+    heading={t(group.heading)}
+    icon={group.icon}
+    desc={t(group.desc)}
+    collapsible={true}
+  >
     <div class="api-playground-ops">
       {group.operations.map((op) => (
         <OperationCard op={op} />

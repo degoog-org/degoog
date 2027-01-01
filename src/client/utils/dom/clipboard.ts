@@ -15,7 +15,10 @@ function _fallbackCopy(text: string, place: HTMLElement): boolean {
   }
 }
 
-export async function copyTextToClipboard(text: string, place: HTMLElement = document.body): Promise<boolean> {
+export async function copyTextToClipboard(
+  text: string,
+  place: HTMLElement = document.body,
+): Promise<boolean> {
   if (navigator.clipboard && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(text);

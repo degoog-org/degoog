@@ -13,10 +13,14 @@ const _memoryScript = `<script>(function(){try{if(localStorage.getItem("${HOME_C
 const _mark = (html: string, state: string): string =>
   html.replace(HTML_OPEN, (open) => `${open} ${HOME_CARDS_ATTR}="${state}"`);
 
-export const showHomeCards = (html: string): string => _mark(html, HomeCardsState.Shown);
+export const showHomeCards = (html: string): string =>
+  _mark(html, HomeCardsState.Shown);
 
 export const expectHomeCards = (html: string): string =>
-  _mark(html, HomeCardsState.Expected).replace(/<head[^>]*>/i, (open) => `${open}\n  ${_memoryScript}`);
+  _mark(html, HomeCardsState.Expected).replace(
+    /<head[^>]*>/i,
+    (open) => `${open}\n  ${_memoryScript}`,
+  );
 
 export const markHomeCards = async (html: string): Promise<string> => {
   if (!HOME_CONTAINER.test(html) || !(await expectsHomeCards())) return html;

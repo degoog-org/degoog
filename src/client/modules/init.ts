@@ -94,7 +94,11 @@ type DegoogHistoryState = {
 };
 
 const _navigateToSearch = (query: string, type?: string): void => {
-  if (type !== IMAGE_SEARCH_TYPE && isSearchTaken(query, type ?? DEFAULT_SEARCH_TYPE)) return;
+  if (
+    type !== IMAGE_SEARCH_TYPE &&
+    isSearchTaken(query, type ?? DEFAULT_SEARCH_TYPE)
+  )
+    return;
   if (state.postMethodEnabled) {
     // Little hack to ensure we do not send the query in the URL
     sessionStorage.setItem(POST_QUERY_KEY, query);

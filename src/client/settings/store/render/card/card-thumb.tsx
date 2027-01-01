@@ -40,7 +40,9 @@ export const CardThumb = ({
   const keys = item.type === "shortcut" ? ShortcutKeycaps({ item }) : null;
   return (
     <div class="store-thumb" aria-hidden="true">
-      {keys ?? <Icon name={`fa-solid ${KIND_ICONS[item.type]}`} hidden={true} />}
+      {keys ?? (
+        <Icon name={`fa-solid ${KIND_ICONS[item.type]}`} hidden={true} />
+      )}
     </div>
   );
 };

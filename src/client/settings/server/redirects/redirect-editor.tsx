@@ -62,7 +62,12 @@ export const RedirectEditor = ({ state, rows, view, actions }: RedirectEditorPro
             {t("settings-page.server.redirect-empty")}
           </p>
         ) : null}
-        <Button key="add" type="button" variant="add" onClick={actions.addEmpty}>
+        <Button
+          key="add"
+          type="button"
+          variant="add"
+          onClick={actions.addEmpty}
+        >
           {t("settings-page.server.redirect-add-empty")}
         </Button>
         {rows.some(({ check }) => check !== null && !check.ok) ? (

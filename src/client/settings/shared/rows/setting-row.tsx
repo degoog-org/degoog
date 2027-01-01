@@ -37,12 +37,34 @@ const ROW_CLASSES: Record<SettingRowVariant, string> = {
   check: "settings-row settings-row--check degoog-checkbox-wrap",
 };
 
-const _ToggleRow = ({ variant, id, label, desc, main, dep, checked }: ToggleRowProps): JSX.Element => {
+const _ToggleRow = ({
+  variant,
+  id,
+  label,
+  desc,
+  main,
+  dep,
+  checked,
+}: ToggleRowProps): JSX.Element => {
   const text = <SettingText label={label} desc={desc} />;
-  const toggle = { variant: "row", id, class: "settings-toggle", checked: checked === true } as const;
+  const toggle = {
+    variant: "row",
+    id,
+    class: "settings-toggle",
+    checked: checked === true,
+  } as const;
   return (
-    <label class={main ? `${ROW_CLASSES[variant]} settings-row--main` : ROW_CLASSES[variant]} data-dep={dep}>
-      {variant === "check" ? [<Checkbox {...toggle} />, text] : [text, <Switch {...toggle} />]}
+    <label
+      class={
+        main
+          ? `${ROW_CLASSES[variant]} settings-row--main`
+          : ROW_CLASSES[variant]
+      }
+      data-dep={dep}
+    >
+      {variant === "check"
+        ? [<Checkbox {...toggle} />, text]
+        : [text, <Switch {...toggle} />]}
     </label>
   );
 };
@@ -58,9 +80,20 @@ const _ControlRow = ({
   class: extra,
   children,
 }: ControlRowProps): JSX.Element => (
-  <div class={extra ? `${ROW_CLASSES[variant]} ${extra}` : ROW_CLASSES[variant]} id={id} data-dep={dep} hidden={hidden}>
-    {label || desc ? <SettingText label={label} desc={desc} forId={forId} /> : null}
-    <div class={variant === "stack" ? "settings-row-full" : "settings-row-control"}>{children}</div>
+  <div
+    class={extra ? `${ROW_CLASSES[variant]} ${extra}` : ROW_CLASSES[variant]}
+    id={id}
+    data-dep={dep}
+    hidden={hidden}
+  >
+    {label || desc ? (
+      <SettingText label={label} desc={desc} forId={forId} />
+    ) : null}
+    <div
+      class={variant === "stack" ? "settings-row-full" : "settings-row-control"}
+    >
+      {children}
+    </div>
   </div>
 );
 

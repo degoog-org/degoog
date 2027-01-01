@@ -1,23 +1,31 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { Hono } from "hono";
-import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import {
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { placeHomeSlots } from "../../src/server/render/home-slots";
 import extensionRoutes from "../../src/server/routes/extensions/extensions";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
-import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const app = new Hono().route("/", extensionRoutes);
 let folders: PluginFolders;
 
-const codeOf = async (path: string): Promise<string> => (await app.request(`/extensions/${path}`)).text();
+const codeOf = async (path: string): Promise<string> =>
+  (await app.request(`/extensions/${path}`)).text();
 
 const run = (query: string): Promise<string> =>
   onSide("new", async () => {
     const match = matchBangCommand(query);
     if (match?.type !== "command") throw new Error(`${query} is no command`);
-    return (await match.command.execute(match.args, { authenticated: false })).html;
+    return (await match.command.execute(match.args, { authenticated: false }))
+      .html;
   });
 
 const onHome = (name: string, more: string): string => `
@@ -56,9 +64,13 @@ afterAll(() => folders.close());
 
 test("a component from another .client file gets a box and state of its own", async () => {
   const html = await run("!rows");
-  expect(html).toContain("<degoog-part><p>A own state</p></degoog-part><degoog-part><p>B own state</p></degoog-part>");
+  expect(html).toContain(
+    "<degoog-part><p>A own state</p></degoog-part><degoog-part><p>B own state</p></degoog-part>",
+  );
   expect(html.match(/data-part=/g)).toHaveLength(1);
-  expect((await codeOf("rows/rows.client.js")).match(/keepPart/g)).toHaveLength(2);
+  expect((await codeOf("rows/rows.client.js")).match(/keepPart/g)).toHaveLength(
+    2,
+  );
 });
 
 test("a library behind import() stays a file of its own", async () => {
@@ -69,12 +81,20 @@ test("a library behind import() stays a file of its own", async () => {
 });
 
 test("a slot on the home page is as wide as the search box, unless it asks for the whole width", async () => {
-  const html = await onSide("new", () => placeHomeSlots(`<html><body><main id="main-home"></main></body></html>`, { authenticated: false }));
+  const html = await onSide("new", () =>
+    placeHomeSlots(`<html><body><main id="main-home"></main></body></html>`, {
+      authenticated: false,
+    }),
+  );
   expect(html).toContain('<div data-ext="column"><p>column</p></div>');
-  expect(html).toMatch(/<div data-ext="row" data-wide(="")?><p>row<\/p><\/div>/);
+  expect(html).toMatch(
+    /<div data-ext="row" data-wide(="")?><p>row<\/p><\/div>/,
+  );
 });
 
 test("a command takes the whole width only when it asks for it", async () => {
-  expect(await run("!table")).toMatch(/^<div class="command-result" data-ext="table" data-wide(="")?><p>table<\/p><\/div>$/);
+  expect(await run("!table")).toMatch(
+    /^<div class="command-result" data-ext="table" data-wide(="")?><p>table<\/p><\/div>$/,
+  );
   expect(await run("!rows")).not.toContain("data-wide");
 });

@@ -11,12 +11,19 @@ const VARIANTS = {
   "proxy-unknown": { key: "exposure-unknown", icon: "fa-solid fa-circle-info" },
   "restart-required": { key: "restart-required", icon: WARNING },
   /** @deprecated old extension system */
-  "old-system": { key: "old-extension-system", icon: "fa-solid fa-hourglass-half" },
+  "old-system": {
+    key: "old-extension-system",
+    icon: "fa-solid fa-hourglass-half",
+  },
 } as const;
 
 export type ExtBadgeVariant = keyof typeof VARIANTS;
 
-export const ExtBadge = ({ variant }: { variant: ExtBadgeVariant }): JSX.Element => {
+export const ExtBadge = ({
+  variant,
+}: {
+  variant: ExtBadgeVariant;
+}): JSX.Element => {
   const { key, icon } = VARIANTS[variant];
   return (
     <Badge modifier={variant} tooltip={t(`settings-page.extensions.${key}`)}>

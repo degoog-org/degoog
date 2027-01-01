@@ -107,7 +107,11 @@ export const RepoDetail = ({
           disabled={busy || state.refreshingAll}
           onClick={() => actions.refreshRepo(repo.url)}
         >
-          {busy ? <Spinner /> : <Icon name="fa-solid fa-rotate-right" hidden={true} />}
+          {busy ? (
+            <Spinner />
+          ) : (
+            <Icon name="fa-solid fa-rotate-right" hidden={true} />
+          )}
         </Button>
         <Button
           type="button"

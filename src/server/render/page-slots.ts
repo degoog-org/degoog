@@ -11,7 +11,10 @@ import { isDisabled } from "../utils/settings/plugin-settings";
 
 const TIMEOUT_MS = 1000;
 
-const PLACE_NAMES: Record<PagePlace, string> = { home: "on the home page", header: "in the header" };
+const PLACE_NAMES: Record<PagePlace, string> = {
+  home: "on the home page",
+  header: "in the header",
+};
 
 export interface PageVisitor {
   authenticated: boolean;
@@ -20,13 +23,21 @@ export interface PageVisitor {
   nojs?: boolean;
 }
 
-export const pageVisitor = (c: Context, locale: string | undefined, authenticated: boolean): PageVisitor => ({
+export const pageVisitor = (
+  c: Context,
+  locale: string | undefined,
+  authenticated: boolean,
+): PageVisitor => ({
   authenticated,
   clientIp: getClientIp(c),
   locale,
 });
 
-const _show = async (slot: SlotPlugin, place: PagePlace, visitor: PageVisitor): Promise<string> => {
+const _show = async (
+  slot: SlotPlugin,
+  place: PagePlace,
+  visitor: PageVisitor,
+): Promise<string> => {
   const id = slot.id ?? "";
   if (await isDisabled(id)) return "";
   try {
@@ -38,7 +49,14 @@ const _show = async (slot: SlotPlugin, place: PagePlace, visitor: PageVisitor): 
   }
 };
 
-export const showPageSlots = async (place: PagePlace, visitor: PageVisitor): Promise<string> => {
-  const slots = getSlotPlugins().filter((slot) => placeOf(slot) === place && (!visitor.nojs || slot.supportsNojs));
-  return (await Promise.all(slots.map((slot) => _show(slot, place, visitor)))).join("");
+export const showPageSlots = async (
+  place: PagePlace,
+  visitor: PageVisitor,
+): Promise<string> => {
+  const slots = getSlotPlugins().filter(
+    (slot) => placeOf(slot) === place && (!visitor.nojs || slot.supportsNojs),
+  );
+  return (
+    await Promise.all(slots.map((slot) => _show(slot, place, visitor)))
+  ).join("");
 };

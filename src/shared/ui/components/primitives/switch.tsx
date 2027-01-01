@@ -15,19 +15,27 @@ export interface SwitchProps extends FieldTexts {
   [attribute: string]: unknown;
 }
 
-const WRAP_CLASS = "engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent";
+const WRAP_CLASS =
+  "engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent";
 
-export const Switch = (props: SwitchProps & { variant?: SwitchVariant }): JSX.Element => {
+export const Switch = (
+  props: SwitchProps & { variant?: SwitchVariant },
+): JSX.Element => {
   const { texts, control: given } = splitTexts(props);
   const { variant, ...input } = given;
   const control = (
     <>
       <input type="checkbox" {...input} />
       <span class="toggle-slider degoog-toggle"></span>
-      {texts ? <span class="degoog-field-text"><FieldText {...texts} /></span> : null}
+      {texts ? (
+        <span class="degoog-field-text">
+          <FieldText {...texts} />
+        </span>
+      ) : null}
     </>
   );
-  if (variant === "row") return <span class="degoog-toggle-wrap">{control}</span>;
+  if (variant === "row")
+    return <span class="degoog-toggle-wrap">{control}</span>;
   if (variant === "field") return <div class={WRAP_CLASS}>{control}</div>;
   return <label class={WRAP_CLASS}>{control}</label>;
 };

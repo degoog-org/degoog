@@ -55,7 +55,8 @@ const applyExtSettings = (id: string, settings: ExtSettings): void => {
     _withDefaults(engine, settings, engineFullSchema(engine));
   }
   /** @deprecated old extension system */
-  for (const hook of everyVersion(() => _hooksOf(id))) _withDefaults(hook, settings);
+  for (const hook of everyVersion(() => _hooksOf(id)))
+    _withDefaults(hook, settings);
   resolved.transport?.configure?.(settings);
   _withDefaults(resolved.autocomplete, settings);
   if (resolved.favicon) applyFaviconSettings(id, settings);
@@ -65,7 +66,8 @@ const applyExtSettings = (id: string, settings: ExtSettings): void => {
   const parsed = parseInt(String(settings.priority), 10);
   const priority = isNaN(parsed) ? 0 : parsed;
   /** @deprecated old extension system */
-  for (const hook of everyVersion(() => _orderedHooksOf(id))) hook.priority = priority;
+  for (const hook of everyVersion(() => _orderedHooksOf(id)))
+    hook.priority = priority;
 };
 
 export const syncExtSettings = async (

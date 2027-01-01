@@ -6,6 +6,8 @@ const _variant = ({ isClientExposed }: ExtensionMeta): ExtBadgeVariant => {
   return isClientExposed === false ? "proxy-safe" : "proxy-unknown";
 };
 
-export const ExposureBadge = ({ plugin }: { plugin: ExtensionMeta }): JSX.Element => (
-  <ExtBadge variant={_variant(plugin)} />
-);
+export const ExposureBadge = ({
+  plugin,
+}: {
+  plugin: ExtensionMeta;
+}): JSX.Element => <ExtBadge variant={_variant(plugin)} />;

@@ -15,7 +15,10 @@ const _names = (module: string): string =>
 const _onlyNames: BunPlugin = {
   name: TOOLKIT_NAME,
   setup(build) {
-    build.onResolve({ filter: FROM_TOOLKIT }, ({ path }) => ({ path, namespace: TOOLKIT_NAME }));
+    build.onResolve({ filter: FROM_TOOLKIT }, ({ path }) => ({
+      path,
+      namespace: TOOLKIT_NAME,
+    }));
     build.onLoad({ filter: /.*/, namespace: TOOLKIT_NAME }, ({ path }) => ({
       contents: _names(path),
       loader: "js",
@@ -31,7 +34,10 @@ async function _checkCode(file: string): Promise<void> {
     plugins: [_onlyNames],
     throw: false,
   });
-  if (!success) throw logs.length === 1 ? logs[0] : new AggregateError(logs, `${logs.length} mistakes`);
+  if (!success)
+    throw logs.length === 1
+      ? logs[0]
+      : new AggregateError(logs, `${logs.length} mistakes`);
 }
 
 async function _checkLocales(dir: string): Promise<void> {

@@ -22,7 +22,10 @@ export type TranslationVars = string | number | boolean;
 export type TranslationRecord = {
   [key: string]: TranslationVars | TranslationRecord;
 };
-export type FindText = (bank: unknown, keys: string[]) => TranslationVars | undefined;
+export type FindText = (
+  bank: unknown,
+  keys: string[],
+) => TranslationVars | undefined;
 
 export interface Translate {
   (

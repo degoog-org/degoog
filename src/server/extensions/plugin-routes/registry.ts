@@ -83,9 +83,14 @@ export const registerPluginRoutesFromModule = async (
 
 export async function initPluginRoutes(): Promise<void> {
   const next: RouteEntry[] = [];
-  for (const extension of await loadFolders(pluginsDir(), { debugTag: DEBUG_TAG })) {
+  for (const extension of await loadFolders(pluginsDir(), {
+    debugTag: DEBUG_TAG,
+  })) {
     const { base, entryPath, mod } = extension;
-    _addEntry(next, await whileLoading(extension, () => _routeEntry(base, entryPath, mod)));
+    _addEntry(
+      next,
+      await whileLoading(extension, () => _routeEntry(base, entryPath, mod)),
+    );
   }
   _entries = next;
   await initPartless();
@@ -108,10 +113,11 @@ export function findPluginRoute(
   if (!entry) return null;
   const normalized = path.replace(/^\/+/, "").replace(/\/+$/, "") || "";
   const want = normalized ? `/${normalized}` : "/";
-  const routes = isNewVersion ? [...(entry.newRoutes ?? []), ...entry.routes] : entry.routes;
+  const routes = isNewVersion
+    ? [...(entry.newRoutes ?? []), ...entry.routes]
+    : entry.routes;
   return (
-    routes.find(
-      (r) => r.method === method.toLowerCase() && r.path === want,
-    ) ?? null
+    routes.find((r) => r.method === method.toLowerCase() && r.path === want) ??
+    null
   );
 }

@@ -1,4 +1,7 @@
-import { SEARCH_START_EVENT, type SearchStart } from "../../../shared/search-start";
+import {
+  SEARCH_START_EVENT,
+  type SearchStart,
+} from "../../../shared/search-start";
 import { state } from "../../state";
 
 export const isSearchTaken = (query: string, type: string): boolean => {

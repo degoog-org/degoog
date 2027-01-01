@@ -1,24 +1,46 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
-import { getAllCommandTranslators, getCommandRegistry, initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import {
+  getAllCommandTranslators,
+  getCommandRegistry,
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
 import { browserContext } from "../../src/client/toolkit/context";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
-import { initPluginRoutes, listPluginRouteEntries } from "../../src/server/extensions/plugin-routes/registry";
-import { findOptionsProvider, getExtensionMetaGroups } from "../../src/server/extensions/resolve";
+import {
+  initPluginRoutes,
+  listPluginRouteEntries,
+} from "../../src/server/extensions/plugin-routes/registry";
+import {
+  findOptionsProvider,
+  getExtensionMetaGroups,
+} from "../../src/server/extensions/resolve";
 import { initSearchResultTabs } from "../../src/server/extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { registerSearchTabsRoutes } from "../../src/server/routes/search/search-tabs-route";
 import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
 import { compileLexicons } from "../../src/server/utils/extension-support/translation-circuit";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
-import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
-const CITY = { key: "city", label: "City", type: "text", description: "Where", placeholder: "London" };
+const CITY = {
+  key: "city",
+  label: "City",
+  type: "text",
+  description: "Where",
+  placeholder: "London",
+};
 const SHORT = {
   name: "Salut",
   description: "Dit bonjour",
-  settings: { city: { label: "Ville", description: "Lieu", placeholder: "Paris" } },
+  settings: {
+    city: { label: "Ville", description: "Lieu", placeholder: "Paris" },
+  },
   api: { hello: "Dit bonjour par l'API" },
   hi: "Bonjour",
 };
@@ -63,14 +85,22 @@ const GROUPED = {
   options: ["wasm", "q8"],
   optionLabels: ["options.device.wasm", "q8"],
   fieldset: "fieldsets.ranking",
-  optionsFrom: { dependsOn: ["sort"], refreshLabel: "options.find", emptyHint: "options.empty" },
+  optionsFrom: {
+    dependsOn: ["sort"],
+    refreshLabel: "options.find",
+    emptyHint: "options.empty",
+  },
 };
 const SORTING = {
   name: "Tri",
   description: "Cherche",
   date: "Jour",
   fieldsets: { ranking: "Classement" },
-  options: { device: { wasm: "Processeur" }, find: "Chercher", empty: "Rien ici" },
+  options: {
+    device: { wasm: "Processeur" },
+    find: "Chercher",
+    empty: "Rien ici",
+  },
 };
 const OLD_SORTING = `
 export default {
@@ -92,22 +122,39 @@ registerSearchTabsRoutes(tabs);
 let folders: PluginFolders;
 
 const metaOf = async (id: string, locale = "fr") =>
-  Object.values(await onSide("new", () => getExtensionMetaGroups(locale))).flat().find((meta) => meta.id === id);
+  Object.values(await onSide("new", () => getExtensionMetaGroups(locale)))
+    .flat()
+    .find((meta) => meta.id === id);
 
 const shown = async (id: string, locale?: string) => {
   const meta = await metaOf(id, locale);
   const field = meta?.settingsSchema.find(({ key }) => key === "city");
-  return [meta?.displayName, meta?.description, field?.label, field?.description, field?.placeholder];
+  return [
+    meta?.displayName,
+    meta?.description,
+    field?.label,
+    field?.description,
+    field?.placeholder,
+  ];
 };
 
 const say = async (query: string): Promise<string> => {
   const match = matchBangCommand(query);
   if (match?.type !== "command") throw new Error(`${query} is no command`);
-  return (await match.command.execute(match.args, { authenticated: false, locale: "fr" })).html.replace(/<[^>]*>/g, "");
+  return (
+    await match.command.execute(match.args, {
+      authenticated: false,
+      locale: "fr",
+    })
+  ).html.replace(/<[^>]*>/g, "");
 };
 
 const routeText = (folder: string, key: string): string =>
-  String(listPluginRouteEntries().find(({ pluginId }) => pluginId === folder)?.routes[0].t?.(key, undefined, "fr"));
+  String(
+    listPluginRouteEntries()
+      .find(({ pluginId }) => pluginId === folder)
+      ?.routes[0].t?.(key, undefined, "fr"),
+  );
 
 beforeAll(async () => {
   folders = await openPluginFolders();
@@ -121,24 +168,46 @@ beforeAll(async () => {
     "short/locales/fr.json": fr(SHORT),
     "both/index.jsx": extension("both", `${COMMAND("both")}, ${SLOT}`),
     "both/locales/fr.json": fr(SHORT),
-    "store-long/index.jsx": extension("long", `${COMMAND("long")}, ${SLOT}, ${ROUTE}`),
+    "store-long/index.jsx": extension(
+      "long",
+      `${COMMAND("long")}, ${SLOT}, ${ROUTE}`,
+    ),
     "store-long/locales/fr.json": fr({ "long-slot": long, hi }),
     "bare-slot/index.jsx": extension("bare", `${COMMAND("bare")}, ${SLOT}`),
     "bare-slot/locales/fr.json": fr({ "bare-slot": SHORT }),
-    "store-tail-slot/index.jsx": extension("tail", `${COMMAND("tail")}, ${SLOT}`),
+    "store-tail-slot/index.jsx": extension(
+      "tail",
+      `${COMMAND("tail")}, ${SLOT}`,
+    ),
     "store-tail-slot/locales/fr.json": fr({ "tail-slot": SHORT }),
     "named/index.jsx": extension("named", COMMAND("named"), `id: "own-id",`),
     "named/locales/fr.json": fr({ "own-id": long, hi }),
-    "listens/index.jsx": extension("listens", `interceptor: { intercept: async (query) => ({ query }) }`),
+    "listens/index.jsx": extension(
+      "listens",
+      `interceptor: { intercept: async (query) => ({ query }) }`,
+    ),
     "listens/locales/fr.json": fr(SHORT),
-    "asks/index.jsx": extension("asks", COMMAND("asks"), `getFieldOptions: (key, values, signal, ctx) => ({ options: [], notice: [key, values.city, signal?.aborted, ctx.t("hi"), ctx.settings.city].join("|") }),`),
+    "asks/index.jsx": extension(
+      "asks",
+      COMMAND("asks"),
+      `getFieldOptions: (key, values, signal, ctx) => ({ options: [], notice: [key, values.city, signal?.aborted, ctx.t("hi"), ctx.settings.city].join("|") }),`,
+    ),
     "asks/locales/fr.json": fr({ "asks-command": SHORT }),
-    "looks/index.jsx": extension("looks", `tab: { executeSearch: async () => ({ results: [] }) }`),
+    "looks/index.jsx": extension(
+      "looks",
+      `tab: { executeSearch: async () => ({ results: [] }) }`,
+    ),
     "looks/locales/fr.json": fr(SHORT),
-    "shelf/index.jsx": extension("shelf", `tab: { name: "Books", executeSearch: async () => ({ results: [] }) }`),
+    "shelf/index.jsx": extension(
+      "shelf",
+      `tab: { name: "Books", executeSearch: async () => ({ results: [] }) }`,
+    ),
     "shelf/locales/fr.json": fr(SHORT),
     "half/index.jsx": extension("half", COMMAND("half")),
-    "half/locales/en.json": fr({ "half-command": { name: "Hello" }, settings: "Settings" }),
+    "half/locales/en.json": fr({
+      "half-command": { name: "Hello" },
+      settings: "Settings",
+    }),
     "half/locales/fr.json": fr({ description: SHORT.description }),
     "old/index.js": OLD,
     "old/locales/fr.json": fr(SHORT),
@@ -163,7 +232,10 @@ describe("name, description and settings", () => {
     ["once, for a command and a slot", "both-command"],
     ["in the long form, under another part's name", "store-long-command"],
     ["in the long form, in a folder that ends in -slot", "bare-slot-command"],
-    ["in the long form, in a folder the store named", "store-tail-slot-command"],
+    [
+      "in the long form, in a folder the store named",
+      "store-tail-slot-command",
+    ],
     ["in the long form, under an id of its own", "own-id"],
     ["for an interceptor", "interceptor-listens"],
     ["for a tab, which has no description there", "looks-tab"],
@@ -174,34 +246,69 @@ describe("name, description and settings", () => {
   });
 
   test("each from the best file that has it, and the code for the rest", async () => {
-    expect(await shown("half-command")).toEqual(["Hello", "Dit bonjour", "City", "Where", "London"]);
-    expect(await shown("short-command", "de")).toEqual(["short", "Says hello", "City", "Where", "London"]);
+    expect(await shown("half-command")).toEqual([
+      "Hello",
+      "Dit bonjour",
+      "City",
+      "Where",
+      "London",
+    ]);
+    expect(await shown("short-command", "de")).toEqual([
+      "short",
+      "Says hello",
+      "City",
+      "Where",
+      "London",
+    ]);
   });
 
   test("in the list of commands and above the results", async () => {
-    expect(getCommandRegistry("fr").find(({ trigger }) => trigger === "short")).toMatchObject({ name: "Salut", description: "Dit bonjour" });
+    expect(
+      getCommandRegistry("fr").find(({ trigger }) => trigger === "short"),
+    ).toMatchObject({ name: "Salut", description: "Dit bonjour" });
     const match = matchBangCommand("!both hi");
     if (match?.type !== "command") throw new Error("no command");
-    expect((await match.command.execute("hi", { authenticated: false, locale: "fr" })).title).toBe("Salut");
+    expect(
+      (
+        await match.command.execute("hi", {
+          authenticated: false,
+          locale: "fr",
+        })
+      ).title,
+    ).toBe("Salut");
   });
 
   test("on a tab, unless the tab has a name of its own", async () => {
-    const response = await tabs.request("/api/search-tabs", { headers: { "accept-language": "fr" } });
-    const names = ((await response.json()) as { tabs: { name: string }[] }).tabs.map(({ name }) => name);
+    const response = await tabs.request("/api/search-tabs", {
+      headers: { "accept-language": "fr" },
+    });
+    const names = (
+      (await response.json()) as { tabs: { name: string }[] }
+    ).tabs.map(({ name }) => name);
     expect(names).toContain("Salut");
     expect(names).toContain("Books");
   });
 });
 
 test("t() finds a text in both forms, whichever the file has", async () => {
-  for (const key of ["api.hello", "short-command.api.hello", "short-slot.api.hello"]) {
+  for (const key of [
+    "api.hello",
+    "short-command.api.hello",
+    "short-slot.api.hello",
+  ]) {
     expect(await say(`!short ${key}`)).toBe(SHORT.api.hello);
   }
-  for (const key of ["api.hello", "long-slot.api.hello", "store-long-command.api.hello"]) {
+  for (const key of [
+    "api.hello",
+    "long-slot.api.hello",
+    "store-long-command.api.hello",
+  ]) {
     expect(await say(`!long ${key}`)).toBe(SHORT.api.hello);
   }
-  for (const key of ["hi", "bare-slot.hi"]) expect(await say(`!bare ${key}`)).toBe(SHORT.hi);
-  for (const key of ["hi", "tail-slot.hi", "store-tail-slot.hi"]) expect(await say(`!tail ${key}`)).toBe(SHORT.hi);
+  for (const key of ["hi", "bare-slot.hi"])
+    expect(await say(`!bare ${key}`)).toBe(SHORT.hi);
+  for (const key of ["hi", "tail-slot.hi", "store-tail-slot.hi"])
+    expect(await say(`!tail ${key}`)).toBe(SHORT.hi);
   expect(await say("!half settings")).toBe("Settings");
   expect(await say("!short nothing.here")).toBe("nothing.here");
 });
@@ -214,7 +321,9 @@ describe("in the browser", () => {
 
   const browserT = async (folder: string) => {
     const namespace = `commands/${folder}-command`;
-    const page = { __DEGOOG_T__: compileLexicons(getAllCommandTranslators(), "fr") } as unknown as Window & typeof globalThis;
+    const page = {
+      __DEGOOG_T__: compileLexicons(getAllCommandTranslators(), "fr"),
+    } as unknown as Window & typeof globalThis;
     new Function("window", await Bun.file("src/public/t.js").text())(page);
     globalThis.window = page;
     return browserContext({ base: "", folder, namespace }).t;
@@ -225,16 +334,26 @@ describe("in the browser", () => {
     ["bare-slot", ["hi", "bare-slot.hi", "bare-slot-command.hi"]],
     ["store-tail-slot", ["hi", "tail-slot.hi", "store-tail-slot.hi"]],
     ["store-long", ["hi", "long-slot.hi", "store-long-command.hi"]],
-  ])("t() finds the same texts in %s as on the server", async (folder, keys) => {
-    const t = await browserT(folder);
-    for (const key of keys) expect(t(key)).toBe(SHORT.hi);
-    for (const key of ["nothing.here", `${keys[1]}.nope`, "other-command.hi"]) expect(t(key)).toBe(key);
-  });
+  ])(
+    "t() finds the same texts in %s as on the server",
+    async (folder, keys) => {
+      const t = await browserT(folder);
+      for (const key of keys) expect(t(key)).toBe(SHORT.hi);
+      for (const key of ["nothing.here", `${keys[1]}.nope`, "other-command.hi"])
+        expect(t(key)).toBe(key);
+    },
+  );
 });
 
 test("a setting that asks for its choices gets ctx too, in the admin's language", async () => {
   const ask = async (locale?: string) =>
-    (await findOptionsProvider("asks-command", "city", locale)?.("city", { city: "Rome" }, AbortSignal.timeout(900)))?.notice;
+    (
+      await findOptionsProvider("asks-command", "city", locale)?.(
+        "city",
+        { city: "Rome" },
+        AbortSignal.timeout(900),
+      )
+    )?.notice;
   expect(await ask("fr")).toBe("city|Rome|false|Bonjour|");
   expect(await ask()).toBe("city|Rome|false|Bonjour|");
 });
@@ -245,14 +364,22 @@ test("the texts of a route", () => {
 });
 
 test("an old plugin still has to write the long form", async () => {
-  expect(await shown("old-command")).toEqual(["old", "Old hello", "City", "Where", "London"]);
+  expect(await shown("old-command")).toEqual([
+    "old",
+    "Old hello",
+    "City",
+    "Where",
+    "London",
+  ]);
   expect(await say("!old old-command.api.hello")).toBe("old-command.api.hello");
   expect(await say("!old api.hello")).toBe(SHORT.api.hello);
 });
 
 test("choices written as keys are translated in new extensions only, and a word without a dot never is", async () => {
   const fields = async (id: string) =>
-    (await metaOf(id))?.settingsSchema.filter(({ key }) => key === "sort" || key === "device");
+    (await metaOf(id))?.settingsSchema.filter(
+      ({ key }) => key === "sort" || key === "device",
+    );
 
   expect(await fields("sorting-command")).toMatchObject([
     { optionLabels: ["name", "date", "description"] },

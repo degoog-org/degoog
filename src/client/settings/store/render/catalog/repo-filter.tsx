@@ -110,7 +110,11 @@ export const RepoFilter = ({
         <div class="store-repo-pop-foot">
           <span>{selected ? st("n-selected", { count: String(selected) }) : st("every-repo")}</span>
           {selected ? (
-            <Button type="button" variant="linkish" onClick={actions.clearRepoSel}>
+            <Button
+              type="button"
+              variant="linkish"
+              onClick={actions.clearRepoSel}
+            >
               {st("clear")}
             </Button>
           ) : null}

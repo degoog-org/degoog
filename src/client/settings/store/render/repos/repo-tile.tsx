@@ -49,7 +49,10 @@ export const RepoTile = ({
           </span>
           <span class={`store-repo-sub${sub.cls}`}>{sub.text}</span>
         </span>
-        <Icon name="fa-solid fa-chevron-down store-repo-chevron" hidden={true} />
+        <Icon
+          name="fa-solid fa-chevron-down store-repo-chevron"
+          hidden={true}
+        />
       </button>
     </div>
   );

@@ -19,8 +19,19 @@ const _desc = (schema: ApiSchema): string =>
 export const FieldRow = ({ opId, location, name, schema, required }: FieldRowProps): JSX.Element => {
   const id = `api-${opId}-${location}-${name}`;
   return (
-    <SettingRow variant="stack" label={`${name}${required ? REQUIRED_MARK : ""}`} desc={_desc(schema)} forId={id}>
-      <FieldInput id={id} location={location} name={name} schema={schema} required={required} />
+    <SettingRow
+      variant="stack"
+      label={`${name}${required ? REQUIRED_MARK : ""}`}
+      desc={_desc(schema)}
+      forId={id}
+    >
+      <FieldInput
+        id={id}
+        location={location}
+        name={name}
+        schema={schema}
+        required={required}
+      />
     </SettingRow>
   );
 };

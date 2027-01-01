@@ -5,15 +5,27 @@ import { renderHtml } from "../../../src/shared/ui/tribute/html";
 
 describe("Button copy", () => {
   test("carries the escaped text", () => {
-    expect(renderHtml(<Button copy={'"><b>'}>Copy</Button>)).toContain('data-degoog-copy="&quot;&gt;&lt;b&gt;"');
+    expect(renderHtml(<Button copy={'"><b>'}>Copy</Button>)).toContain(
+      'data-degoog-copy="&quot;&gt;&lt;b&gt;"',
+    );
   });
 
   test("takes a number, zero too", () => {
-    expect(renderHtml(<Button copy={0}>Copy</Button>)).toContain('data-degoog-copy="0"');
+    expect(renderHtml(<Button copy={0}>Copy</Button>)).toContain(
+      'data-degoog-copy="0"',
+    );
   });
 
   test("is left out where no script can copy", async () => {
-    expect(await withoutScripts(renderHtml(<p>a<Button copy="a">Copy</Button></p>))).toBe("<p>a</p>");
+    expect(
+      await withoutScripts(
+        renderHtml(
+          <p>
+            a<Button copy="a">Copy</Button>
+          </p>,
+        ),
+      ),
+    ).toBe("<p>a</p>");
   });
 });
 
@@ -25,6 +37,8 @@ describe("Button busy", () => {
   });
 
   test("changes nothing while it's not", () => {
-    expect(renderHtml(<Button busy={false}>Save</Button>)).toBe(renderHtml(<Button>Save</Button>));
+    expect(renderHtml(<Button busy={false}>Save</Button>)).toBe(
+      renderHtml(<Button>Save</Button>),
+    );
   });
 });

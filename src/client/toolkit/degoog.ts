@@ -40,7 +40,11 @@ class PartElement extends HTMLElement {
     };
   }
 
-  attributeChangedCallback(_name: string, _old: string | null, id: string | null): void {
+  attributeChangedCallback(
+    _name: string,
+    _old: string | null,
+    id: string | null,
+  ): void {
     this._inside = takeInside(id) ?? this._inside;
     this._part?.redraw();
   }
@@ -80,13 +84,25 @@ class PartElement extends HTMLElement {
     const { props = "{}", t: namespace = "" } = this.dataset;
     try {
       const { href, pathname } = new URL(part, HOME);
-      if (!href.startsWith(HOME.href)) throw new TypeError("a part has to come from an extension");
+      if (!href.startsWith(HOME.href))
+        throw new TypeError("a part has to come from an extension");
       const module = (await import(href)) as PartModule;
       const [folder] = pathname.slice(HOME.pathname.length).split("/");
-      const source = { base: HOME.pathname.replace(/\/extensions\/$/, ""), folder, namespace };
+      const source = {
+        base: HOME.pathname.replace(/\/extensions\/$/, ""),
+        folder,
+        namespace,
+      };
       const given = JSON.parse(props) as Props;
       if (signal.aborted) return;
-      runPart(module, { el: this, box: this, source, signal, props: () => given, leave: () => this.remove() });
+      runPart(module, {
+        el: this,
+        box: this,
+        source,
+        signal,
+        props: () => given,
+        leave: () => this.remove(),
+      });
     } catch (err) {
       if (signal.aborted) return;
       console.error(`[extensions] ${part.split("?")[0]} could not start`, err);

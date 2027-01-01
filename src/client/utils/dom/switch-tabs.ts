@@ -4,7 +4,8 @@ const STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 const _tabOf = ({ target }: Event): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>(TAB) : null;
 
-const _together = (tab: HTMLElement): HTMLElement[] => [...(tab.parentElement?.children ?? [])] as HTMLElement[];
+const _together = (tab: HTMLElement): HTMLElement[] =>
+  [...(tab.parentElement?.children ?? [])] as HTMLElement[];
 
 function _open(picked: HTMLElement): void {
   for (const tab of _together(picked)) {
@@ -12,7 +13,9 @@ function _open(picked: HTMLElement): void {
     tab.classList.toggle("active", isOpen);
     tab.setAttribute("aria-selected", String(isOpen));
     tab.tabIndex = isOpen ? 0 : -1;
-    const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+    const panel = document.getElementById(
+      tab.getAttribute("aria-controls") ?? "",
+    );
     if (panel) panel.hidden = !isOpen;
   }
 }

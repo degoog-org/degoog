@@ -17,7 +17,9 @@ export interface CheckboxProps extends FieldTexts {
   [attribute: string]: unknown;
 }
 
-export const Checkbox = (props: CheckboxProps & { variant?: CheckboxVariant }): JSX.Element => {
+export const Checkbox = (
+  props: CheckboxProps & { variant?: CheckboxVariant },
+): JSX.Element => {
   const { texts, control: given } = splitTexts(props);
   const { variant, children, ...input } = given;
   const control = (
@@ -26,9 +28,17 @@ export const Checkbox = (props: CheckboxProps & { variant?: CheckboxVariant }): 
       <span class="degoog-checkbox">
         <Icon name="fa-solid fa-check" />
       </span>
-      {texts ? <span class="degoog-field-text"><FieldText {...texts} /></span> : null}
+      {texts ? (
+        <span class="degoog-field-text">
+          <FieldText {...texts} />
+        </span>
+      ) : null}
       {children}
     </>
   );
-  return variant === "row" ? control : <label class="degoog-checkbox-wrap">{control}</label>;
+  return variant === "row" ? (
+    control
+  ) : (
+    <label class="degoog-checkbox-wrap">{control}</label>
+  );
 };

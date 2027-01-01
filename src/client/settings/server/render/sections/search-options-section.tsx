@@ -103,7 +103,14 @@ export const SearchOptionsSection = (): JSX.Element => (
         forId="settings-streaming-max-retries"
         dep="settings-streaming-auto-retry"
       >
-        <Input type="number" id="settings-streaming-max-retries" data-save-key="streamingMaxRetries" min={1} max={5} placeholder="2" />
+        <Input
+          type="number"
+          id="settings-streaming-max-retries"
+          data-save-key="streamingMaxRetries"
+          min={1}
+          max={5}
+          placeholder="2"
+        />
       </SettingRow>
       <SettingRow
         label={t("settings-page.server.streaming-panels-max-wait-label")}

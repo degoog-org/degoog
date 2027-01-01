@@ -159,7 +159,8 @@ export const renderField = (
   const isSecret = field.secret === true;
   const isSet = currentValue === "__SET__";
   const displayValue = isSecret ? "" : currentValue || "";
-  const configuredClass = isSecret && isSet ? "ext-field-input--configured" : undefined;
+  const configuredClass =
+    isSecret && isSet ? "ext-field-input--configured" : undefined;
   const placeholder = isSecret && isSet ? "••••••••" : field.placeholder || "";
   const desc = fieldDesc(field.description);
 
@@ -257,7 +258,11 @@ export const renderField = (
         </label>
         <Textarea
           variant="dialog"
-          class={configuredClass ? `ext-field-textarea ${configuredClass}` : "ext-field-textarea"}
+          class={
+            configuredClass
+              ? `ext-field-textarea ${configuredClass}`
+              : "ext-field-textarea"
+          }
           id={`field-${field.key}`}
           placeholder={placeholder}
           rows={6}
@@ -283,8 +288,7 @@ export const renderField = (
       <Select id={`field-${field.key}`} variant="dialog">
         {known.map((v) => {
           const at = declared.indexOf(v);
-          const fallback =
-            at >= 0 ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+          const fallback = at >= 0 ? v.charAt(0).toUpperCase() + v.slice(1) : v;
           const label =
             (at >= 0 ? field.optionLabels?.[at] : undefined) ?? fallback;
           return (

@@ -1,6 +1,15 @@
-import { ExtensionStoreType, type ExtensionMeta, type PartlessExtension } from "../../types/extension";
+import {
+  ExtensionStoreType,
+  type ExtensionMeta,
+  type PartlessExtension,
+} from "../../types/extension";
 import { isSameExtID } from "../../utils/extension-support/extension-id";
-import { initPlugin, loadPluginAssets, lockinNameSpace, lockinSettingsId } from "../../utils/extension-support/plugin-assets";
+import {
+  initPlugin,
+  loadPluginAssets,
+  lockinNameSpace,
+  lockinSettingsId,
+} from "../../utils/extension-support/plugin-assets";
 import { isExtensionRestartFlagVisible } from "../../utils/extension-support/restart-state";
 import { pluginsDir } from "../../utils/paths";
 import { getSettings, isDisabled } from "../../utils/settings/plugin-settings";
@@ -16,7 +25,9 @@ const registry = createRegistry<PartlessExtension>({
     lockinSettingsId(folderName, settingsId);
     const template = await loadPluginAssets(entryPath, folderName, settingsId);
     if (await isDisabled(settingsId)) return;
-    await initPlugin(extension, entryPath, settingsId, template, { pluginId: folderName });
+    await initPlugin(extension, entryPath, settingsId, template, {
+      pluginId: folderName,
+    });
   },
   debugTag: "extensions",
 });
@@ -24,7 +35,8 @@ const registry = createRegistry<PartlessExtension>({
 export const initPartless = registry.init;
 
 export const getPartlessBySettingsId = (id: string): PartlessExtension | null =>
-  registry.items().find(({ settingsId }) => isSameExtID(settingsId, id)) ?? null;
+  registry.items().find(({ settingsId }) => isSameExtID(settingsId, id)) ??
+  null;
 
 export const getPartlessMeta = (locale?: string): Promise<ExtensionMeta[]> =>
   Promise.all(
@@ -42,7 +54,9 @@ export const getPartlessMeta = (locale?: string): Promise<ExtensionMeta[]> =>
           pluginType: extension.pluginType,
           source: "plugin",
           isClientExposed: extension.isClientExposed,
-          needsAppRestart: isExtensionRestartFlagVisible(extension.needsAppRestart),
+          needsAppRestart: isExtensionRestartFlagVisible(
+            extension.needsAppRestart,
+          ),
         },
       }),
     ),

@@ -6,7 +6,11 @@ import { IndexerNumRow } from "./indexer-num-row";
 import { StatsBlock } from "./stats-block";
 import { tr } from "../i18n";
 
-const TEXT_FILTERS = ["domain-allowlist", "domain-blocklist", "word-blocklist"] as const;
+const TEXT_FILTERS = [
+  "domain-allowlist",
+  "domain-blocklist",
+  "word-blocklist",
+] as const;
 
 const t = window.scopedT("core");
 
@@ -36,7 +40,12 @@ export const IndexerShell = (): JSX.Element => (
     >
       <SettingGroup>
         {TEXT_FILTERS.map((key) => (
-          <SettingRow variant="stack" label={tr(key)} desc={tr(`${key}-desc`)} forId={`indexer-${key}`}>
+          <SettingRow
+            variant="stack"
+            label={tr(key)}
+            desc={tr(`${key}-desc`)}
+            forId={`indexer-${key}`}
+          >
             <Textarea
               id={`indexer-${key}`}
               mono={true}
@@ -59,14 +68,34 @@ export const IndexerShell = (): JSX.Element => (
         <IndexerNumRow name="max-per-search" min={0} max={500} />
         <IndexerNumRow name="max-urls" min={0} />
         <IndexerNumRow name="max-hits" min={0} />
-        <IndexerNumRow name="max-age-days" min={0} max={3650} unit={t("settings-page.server.unit-days")} />
-        <SettingRow variant="switch" id="indexer-prune-enabled" label={tr("prune-enabled")} desc={tr("prune-enabled-desc")} />
+        <IndexerNumRow
+          name="max-age-days"
+          min={0}
+          max={3650}
+          unit={t("settings-page.server.unit-days")}
+        />
+        <SettingRow
+          variant="switch"
+          id="indexer-prune-enabled"
+          label={tr("prune-enabled")}
+          desc={tr("prune-enabled-desc")}
+        />
       </SettingGroup>
       <SettingGroup>
         <IndexerNumRow name="query-limit" min={1} max={500} />
         <IndexerNumRow name="search-workers" min={1} max={64} />
-        <SettingRow variant="switch" id="indexer-fuzzy-enabled" label={tr("fuzzy-enabled")} desc={tr("fuzzy-enabled-desc")} />
-        <IndexerNumRow name="ranking-window" min={2} max={10000} unit={tr("ranking-window-unit")} />
+        <SettingRow
+          variant="switch"
+          id="indexer-fuzzy-enabled"
+          label={tr("fuzzy-enabled")}
+          desc={tr("fuzzy-enabled-desc")}
+        />
+        <IndexerNumRow
+          name="ranking-window"
+          min={2}
+          max={10000}
+          unit={tr("ranking-window-unit")}
+        />
       </SettingGroup>
     </Section>
     <Section

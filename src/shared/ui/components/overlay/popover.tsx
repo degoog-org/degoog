@@ -10,15 +10,29 @@ export interface PopoverProps {
   children?: Child;
 }
 
-export const Popover = ({ label, icon, class: extra, children }: PopoverProps): JSX.Element => {
+export const Popover = ({
+  label,
+  icon,
+  class: extra,
+  children,
+}: PopoverProps): JSX.Element => {
   const id = freshId("popover");
   const name = icon ? label : undefined;
   return (
     <>
-      <Button variant={icon ? "icon" : "secondary"} title={name} aria-label={name} popovertarget={id}>
+      <Button
+        variant={icon ? "icon" : "secondary"}
+        title={name}
+        aria-label={name}
+        popovertarget={id}
+      >
         {typeof icon === "string" ? <Icon name={icon} /> : (icon ?? label)}
       </Button>
-      <div class={`degoog-dropdown degoog-popover${extra ? ` ${extra}` : ""}`} id={id} popover="auto">
+      <div
+        class={`degoog-dropdown degoog-popover${extra ? ` ${extra}` : ""}`}
+        id={id}
+        popover="auto"
+      >
         {children}
       </div>
     </>

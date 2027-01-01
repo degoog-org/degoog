@@ -26,7 +26,11 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
       variant="manage"
       bodyId="indexer-manage-tbody"
       columns={[
-        <Checkbox id="indexer-manage-selectall" class="settings-toggle" aria-label={tr("manage-select-all-aria")} />,
+        <Checkbox
+          id="indexer-manage-selectall"
+          class="settings-toggle"
+          aria-label={tr("manage-select-all-aria")}
+        />,
         { "data-col": "query", label: tr("manage-col-query") },
         { "data-col": "type", label: tr("manage-col-type") },
         { "data-col": "title", label: tr("manage-col-title") },
@@ -36,19 +40,11 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
     />
     <p id="indexer-manage-empty" class="settings-desc" hidden={true}></p>
     <div class="degoog-action-row degoog-manage-pager">
-      <Button
-        type="button"
-        variant="secondary"
-        id="indexer-manage-prev"
-      >
+      <Button type="button" variant="secondary" id="indexer-manage-prev">
         {tr("manage-prev")}
       </Button>
       <span id="indexer-manage-pageinfo" class="settings-desc"></span>
-      <Button
-        type="button"
-        variant="secondary"
-        id="indexer-manage-next"
-      >
+      <Button type="button" variant="secondary" id="indexer-manage-next">
         {tr("manage-next")}
       </Button>
     </div>

@@ -8,7 +8,10 @@ const HELD_HTML = /<!--(\d+)-->/g;
 const _holdRaw = (node: VNode, held: string[]): VNode => {
   if (node.k === "raw") return raw(`<!--${held.push(node.html) - 1}-->`);
   if (node.k === "text") return node;
-  return { ...node, children: node.children.map((child) => _holdRaw(child, held)) };
+  return {
+    ...node,
+    children: node.children.map((child) => _holdRaw(child, held)),
+  };
 };
 
 export const print = (node: VNode): string => {

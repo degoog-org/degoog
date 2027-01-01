@@ -22,7 +22,9 @@ interface BuildMetaInput {
 export const buildExtensionMeta = async (
   given: BuildMetaInput,
 ): Promise<ExtensionMeta> => {
-  const input = given.part ? metaInWords(given.part, given, given.locale) : given;
+  const input = given.part
+    ? metaInWords(given.part, given, given.locale)
+    : given;
   const { id, schema, rawSettings, checkDocs = true } = input;
   const settings = maskSecrets(rawSettings, schema);
   if (rawSettings["disabled"]) settings["disabled"] = rawSettings["disabled"];
@@ -94,19 +96,26 @@ export const translateChoices = (
   schema: SettingField[],
   say: (path: string, fallback: string) => string,
 ): SettingField[] => {
-  const named = (text: string): string => (text.includes(".") ? say(text, text) : text);
+  const named = (text: string): string =>
+    text.includes(".") ? say(text, text) : text;
   return schema.map((field) => {
     const { fieldset, optionLabels, optionsFrom } = field;
     return {
       ...field,
       ...(fieldset !== undefined ? { fieldset: named(fieldset) } : {}),
-      ...(optionLabels !== undefined ? { optionLabels: optionLabels.map(named) } : {}),
+      ...(optionLabels !== undefined
+        ? { optionLabels: optionLabels.map(named) }
+        : {}),
       ...(optionsFrom
         ? {
             optionsFrom: {
               ...optionsFrom,
-              ...(optionsFrom.refreshLabel !== undefined ? { refreshLabel: named(optionsFrom.refreshLabel) } : {}),
-              ...(optionsFrom.emptyHint !== undefined ? { emptyHint: named(optionsFrom.emptyHint) } : {}),
+              ...(optionsFrom.refreshLabel !== undefined
+                ? { refreshLabel: named(optionsFrom.refreshLabel) }
+                : {}),
+              ...(optionsFrom.emptyHint !== undefined
+                ? { emptyHint: named(optionsFrom.emptyHint) }
+                : {}),
             },
           }
         : {}),

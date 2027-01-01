@@ -20,7 +20,12 @@ export const PresetsBlock = (): JSX.Element => (
         ))}
       </Select>
     </SettingRow>
-    <SettingRow variant="stack" id="settings-server-preset-preview" class="settings-preset-preview" hidden={true}>
+    <SettingRow
+      variant="stack"
+      id="settings-server-preset-preview"
+      class="settings-preset-preview"
+      hidden={true}
+    >
       <p class="settings-row-desc" id="settings-server-preset-description"></p>
       <div id="settings-server-preset-warnings" hidden={true}>
         <span class="settings-row-label">{t("settings-page.server.presets.warnings-heading")}</span>

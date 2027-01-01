@@ -10,16 +10,30 @@ import type { ToolkitContext, ToolkitResult } from "./types";
 import { warnOnce } from "./warn-once";
 import { withoutScripts } from "./without-scripts";
 
-const RESULT_KEYS = ["html", "title", "results", "action", "totalPages", "searchType"];
+const RESULT_KEYS = [
+  "html",
+  "title",
+  "results",
+  "action",
+  "totalPages",
+  "searchType",
+];
 const LOOKS_LIKE_HTML = /<[a-z!/]/i;
 
-export const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+export const isPlainObject = (
+  value: unknown,
+): value is Record<string, unknown> =>
   isRecord(value) && !isNode(value) && !isPart(value);
 
 export const toAnswer = (value: unknown): ToolkitResult =>
-  isPlainObject(value) && RESULT_KEYS.some((key) => key in value) ? value : { html: value };
+  isPlainObject(value) && RESULT_KEYS.some((key) => key in value)
+    ? value
+    : { html: value };
 
-export const toHtml = async (value: unknown, ctx: ToolkitContext & { nojs?: boolean }): Promise<string> => {
+export const toHtml = async (
+  value: unknown,
+  ctx: ToolkitContext & { nojs?: boolean },
+): Promise<string> => {
   if (typeof value === "string" && LOOKS_LIKE_HTML.test(value)) {
     logger.warn(
       "extensions",

@@ -1,11 +1,17 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { SEARCH_START_EVENT, type SearchStart } from "../../../src/shared/search-start";
+import {
+  SEARCH_START_EVENT,
+  type SearchStart,
+} from "../../../src/shared/search-start";
 
 const page = new EventTarget();
 const before = Object.getOwnPropertyDescriptor(globalThis, "window");
 
 beforeAll(() => {
-  Object.defineProperty(globalThis, "window", { value: page, configurable: true });
+  Object.defineProperty(globalThis, "window", {
+    value: page,
+    configurable: true,
+  });
 });
 
 afterAll(() => {
@@ -15,7 +21,8 @@ afterAll(() => {
 
 test("a search goes on unless somebody on the page takes it", async () => {
   const { state } = await import("../../../src/client/state");
-  const { isSearchTaken } = await import("../../../src/client/utils/search/search-start");
+  const { isSearchTaken } =
+    await import("../../../src/client/utils/search/search-start");
   expect(isSearchTaken("!!wiki", "web")).toBe(false);
 
   const seen: SearchStart[] = [];

@@ -17,7 +17,12 @@ export const ProxySection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingRow variant="switch" id="settings-proxy-enabled" label={t("settings-page.server.proxy-enable")} main={true} />
+      <SettingRow
+        variant="switch"
+        id="settings-proxy-enabled"
+        label={t("settings-page.server.proxy-enable")}
+        main={true}
+      />
       <SettingRow
         variant="stack"
         label={t("settings-page.server.proxy-urls-label")}

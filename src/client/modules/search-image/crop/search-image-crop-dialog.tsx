@@ -67,7 +67,12 @@ export const SearchImageCropDialog = ({
         </div>
       </div>
       <div class="degoog-search-image-crop-actions">
-        <Button type="button" variant="bare" class="degoog-search-image-crop-reset" onClick={onReset}>
+        <Button
+          type="button"
+          variant="bare"
+          class="degoog-search-image-crop-reset"
+          onClick={onReset}
+        >
           <Icon name="fa-solid fa-rotate-left" />
           {resetLabel}
         </Button>

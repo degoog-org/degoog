@@ -1,4 +1,11 @@
-const NEVER = new Set(["javascript:", "vbscript:", "filesystem:", "view-source:", "about:", "file:"]);
+const NEVER = new Set([
+  "javascript:",
+  "vbscript:",
+  "filesystem:",
+  "view-source:",
+  "about:",
+  "file:",
+]);
 const ONLY_AS_FILE = new Set(["data:", "blob:"]);
 const ANY_PAGE = "https://degoog.invalid/";
 

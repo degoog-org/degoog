@@ -13,5 +13,8 @@ const OpenPage = ({ address }: { address: string }): JSX.Element => (
 
 export const openPage = (address: string): Response =>
   new Response(`<!DOCTYPE html>${renderHtml(<OpenPage address={address} />)}`, {
-    headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "text/html; charset=UTF-8",
+      "Cache-Control": "no-store",
+    },
   });

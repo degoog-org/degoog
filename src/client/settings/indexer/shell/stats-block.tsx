@@ -16,7 +16,10 @@ const ACTIONS = ["manage", "export", "import"] as const;
 export const StatsBlock = (): JSX.Element => (
   <>
     <SettingGroup>
-      <Facts variant="stats" items={STATS.map(({ key, initial, id }) => [tr(key), initial, id])} />
+      <Facts
+        variant="stats"
+        items={STATS.map(({ key, initial, id }) => [tr(key), initial, id])}
+      />
     </SettingGroup>
     <SettingGroup>
       <SettingRow variant="stack" label={tr("by-type")}>

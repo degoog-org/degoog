@@ -20,7 +20,10 @@ function _tellOnce(folder: string, name: string): void {
   );
 }
 
-export const isServerScript = async (folder: string, name: string): Promise<boolean> => {
+export const isServerScript = async (
+  folder: string,
+  name: string,
+): Promise<boolean> => {
   if (!SCRIPT.test(name) || CLIENT_SCRIPT.test(name)) return false;
   const dir = join(pluginsDir(), folder);
   if (!(await toolkitEntry(dir))) return false;

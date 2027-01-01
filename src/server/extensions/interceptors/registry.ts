@@ -76,7 +76,9 @@ export const getInterceptors = (): QueryInterceptor[] =>
 export const getInterceptorBySettingsId = (id: string): QueryInterceptor | null =>
   registry.items().find((i) => isSameExtID(i.settingsId, id)) ?? null;
 
-export const getInterceptorMeta = async (locale?: string): Promise<ExtensionMeta[]> => {
+export const getInterceptorMeta = async (
+  locale?: string,
+): Promise<ExtensionMeta[]> => {
   const out: ExtensionMeta[] = [];
   for (const interceptor of registry.items()) {
     if (interceptor.pluginManifest) continue;

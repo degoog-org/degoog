@@ -59,7 +59,10 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
             </Badge>
           ) : null}
         </div>
-        <Icon name="fa-solid fa-arrow-right settings-redirect-arrow" hidden={true} />
+        <Icon
+          name="fa-solid fa-arrow-right settings-redirect-arrow"
+          hidden={true}
+        />
         <div class="settings-redirect-side">
           <Input
             type="text"

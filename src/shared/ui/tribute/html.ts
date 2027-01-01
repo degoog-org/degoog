@@ -43,7 +43,10 @@ export const renderHtml = (node: VNode | VNode[]): string => {
       const attrs = _attributes(node.tag, node.props);
       if (VOID_TAGS.has(node.tag)) return `<${node.tag}${attrs}>`;
       const content = childrenOf(node).map(renderHtml).join("");
-      const inner = EATS_FIRST_LINE_BREAK.has(node.tag) && FIRST_LINE_BREAK.test(content) ? `\n${content}` : content;
+      const inner =
+        EATS_FIRST_LINE_BREAK.has(node.tag) && FIRST_LINE_BREAK.test(content)
+          ? `\n${content}`
+          : content;
       return `<${node.tag}${attrs}>${inner}</${node.tag}>`;
     }
   }

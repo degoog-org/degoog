@@ -5,7 +5,14 @@ import { requestError } from "./errors";
 import type { ToolkitFetch } from "./types";
 
 const NO_PROXY = { pinnedProxy: null };
-const BODY_READERS = ["arrayBuffer", "blob", "bytes", "formData", "json", "text"] as const;
+const BODY_READERS = [
+  "arrayBuffer",
+  "blob",
+  "bytes",
+  "formData",
+  "json",
+  "text",
+] as const;
 
 const _request = async <T>(work: Promise<T>): Promise<T> => {
   try {
@@ -15,10 +22,19 @@ const _request = async <T>(work: Promise<T>): Promise<T> => {
   }
 };
 
-export const toolkitFetch: ToolkitFetch = async (url, { proxy = true, transport, ...init } = {}) => {
-  if (transport && !getTransport(transport)) throw new Error(`there is no transport called ${transport}`);
+export const toolkitFetch: ToolkitFetch = async (
+  url,
+  { proxy = true, transport, ...init } = {},
+) => {
+  if (transport && !getTransport(transport))
+    throw new Error(`there is no transport called ${transport}`);
   const response = await _request(
-    outgoingFetch(url, init as TransportFetchOptions, transport, proxy ? undefined : NO_PROXY),
+    outgoingFetch(
+      url,
+      init as TransportFetchOptions,
+      transport,
+      proxy ? undefined : NO_PROXY,
+    ),
   );
   for (const name of BODY_READERS) {
     const read = response[name].bind(response) as () => Promise<never>;

@@ -22,10 +22,16 @@ class Row {
 }
 
 const globals = globalThis as unknown as Record<string, unknown>;
-const before = { Element: globals.Element, getComputedStyle: globals.getComputedStyle };
+const before = {
+  Element: globals.Element,
+  getComputedStyle: globals.getComputedStyle,
+};
 
 beforeAll(() => {
-  Object.assign(globals, { Element: Row, getComputedStyle: ({ direction }: Row) => ({ direction }) });
+  Object.assign(globals, {
+    Element: Row,
+    getComputedStyle: ({ direction }: Row) => ({ direction }),
+  });
 });
 
 afterAll(() => {
@@ -37,7 +43,13 @@ const wheel = (row: Row, more: object): boolean => {
   const preventDefault = (): void => {
     isStopped = true;
   };
-  scrollSideways({ target: row, deltaX: 0, ctrlKey: false, preventDefault, ...more } as unknown as WheelEvent);
+  scrollSideways({
+    target: row,
+    deltaX: 0,
+    ctrlKey: false,
+    preventDefault,
+    ...more,
+  } as unknown as WheelEvent);
   return isStopped;
 };
 
@@ -56,5 +68,9 @@ test("right to left goes the other way", () => {
 
 test("zooming and scrolling sideways stay with the browser", () => {
   const row = new Row();
-  expect([wheel(row, { deltaY: 400, ctrlKey: true }), wheel(row, { deltaY: 400, deltaX: 5 }), row.scrollLeft]).toEqual([false, false, 0]);
+  expect([
+    wheel(row, { deltaY: 400, ctrlKey: true }),
+    wheel(row, { deltaY: 400, deltaX: 5 }),
+    row.scrollLeft,
+  ]).toEqual([false, false, 0]);
 });

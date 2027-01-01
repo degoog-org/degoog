@@ -1,6 +1,10 @@
 import type { ExtensionMeta } from "../../types/extension";
 import { getCoreTranslator } from "../../render/theme-assets";
-import { asString, getSettings, setSettings } from "../../utils/settings/plugin-settings";
+import {
+  asString,
+  getSettings,
+  setSettings,
+} from "../../utils/settings/plugin-settings";
 import { getLoginByCard } from "./registry";
 
 export const GATE_SETTINGS_ID = "middleware";
@@ -15,24 +19,42 @@ const _selected = async (): Promise<string> =>
 export const isSettingsGate = async (middlewareId: string): Promise<boolean> =>
   (await _selected()) === _valueFor(middlewareId);
 
-export const switchSettingsGate = async (middlewareId: string, on: boolean): Promise<void> => {
+export const switchSettingsGate = async (
+  middlewareId: string,
+  on: boolean,
+): Promise<void> => {
   if (!on && !(await isSettingsGate(middlewareId))) return;
   const stored = await getSettings(GATE_SETTINGS_ID);
-  await setSettings(GATE_SETTINGS_ID, { ...stored, [GATE_KEY]: on ? _valueFor(middlewareId) : "" });
+  await setSettings(GATE_SETTINGS_ID, {
+    ...stored,
+    [GATE_KEY]: on ? _valueFor(middlewareId) : "",
+  });
 };
 
-export const withGateSwitch = async (meta: ExtensionMeta, locale?: string): Promise<ExtensionMeta> => {
+export const withGateSwitch = async (
+  meta: ExtensionMeta,
+  locale?: string,
+): Promise<ExtensionMeta> => {
   const login = getLoginByCard(meta.id);
   if (!login?.id) return meta;
   const t = await getCoreTranslator();
-  const say = (name: string): string => String(t(`settings-page.schema.settings-gate.${name}`, undefined, locale));
+  const say = (name: string): string =>
+    String(t(`settings-page.schema.settings-gate.${name}`, undefined, locale));
   return {
     ...meta,
     configurable: true,
     settingsSchema: [
       ...meta.settingsSchema,
-      { key: GATE_SWITCH, type: "toggle", label: say("label"), description: say("description") },
+      {
+        key: GATE_SWITCH,
+        type: "toggle",
+        label: say("label"),
+        description: say("description"),
+      },
     ],
-    settings: { ...meta.settings, [GATE_SWITCH]: String(await isSettingsGate(login.id)) },
+    settings: {
+      ...meta.settings,
+      [GATE_SWITCH]: String(await isSettingsGate(login.id)),
+    },
   };
 };

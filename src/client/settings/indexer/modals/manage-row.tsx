@@ -7,7 +7,13 @@ import { tr } from "../i18n";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import { linkHref } from "../../../../shared/utils/url";
 
-const COLUMNS: TableColumn[] = [{}, {}, {}, {}, { class: "degoog-manage-score" }];
+const COLUMNS: TableColumn[] = [
+  {},
+  {},
+  {},
+  {},
+  { class: "degoog-manage-score" },
+];
 
 export const ManageRow = ({ row }: { row: IndexerHitRow }): JSX.Element => (
   <TableRow

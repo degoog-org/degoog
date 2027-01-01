@@ -81,9 +81,14 @@ export const getToolkitStyles = async (): Promise<ToolkitStyles | null> => {
 };
 
 export const getToolkitFolders = async (): Promise<Map<string, string>> =>
-  new Map((await _enabled(toolkitFolders)).map(({ folder, dir }) => [folder, dir]));
+  new Map(
+    (await _enabled(toolkitFolders)).map(({ folder, dir }) => [folder, dir]),
+  );
 
-export const getToolkitTranslators = (): { namespace: string; translator: Translate }[] =>
+export const getToolkitTranslators = (): {
+  namespace: string;
+  translator: Translate;
+}[] =>
   [...toolkitFolders].flatMap(([, { folder, t }]) => {
     const namespace = getPluginNamespace(folder);
     return namespace ? [{ namespace, translator: t }] : [];
@@ -93,11 +98,13 @@ export async function reloadToolkitFolders(
   dirs: string[],
   reload: () => Promise<void>,
 ): Promise<void> {
-  const everyFolder = (): [string, ToolkitFolder][] => everyVersion(() => [...toolkitFolders]);
+  const everyFolder = (): [string, ToolkitFolder][] =>
+    everyVersion(() => [...toolkitFolders]);
   const before = new Set(everyFolder().map(([, folder]) => folder));
   await reload();
   for (const [settingsId, folder] of everyFolder()) {
-    if (before.has(folder) && dirs.includes(folder.dir)) toolkitFolders.delete(settingsId);
+    if (before.has(folder) && dirs.includes(folder.dir))
+      toolkitFolders.delete(settingsId);
   }
 }
 
@@ -114,7 +121,11 @@ export function prunePluginAssets(pluginRoot: string): void {
   }
   /** @deprecated old extension system */
   for (const [folder, source] of everyVersion(() => [...scriptFolderSource])) {
-    if (source !== "plugin" || existsSync(oldFile(join(pluginRoot, folder), PLUGIN_SCRIPT))) continue;
+    if (
+      source !== "plugin" ||
+      existsSync(oldFile(join(pluginRoot, folder), PLUGIN_SCRIPT))
+    )
+      continue;
     scriptFolderSource.delete(folder);
   }
 }
@@ -125,8 +136,14 @@ export function getScriptFolderSource(
   return scriptFolderSource.get(folder) ?? null;
 }
 
-export const pluginAssetPath = (folder: string, rest: string): string | null => {
-  const root = getScriptFolderSource(folder) === "builtin" ? commandBuiltinsDir : pluginsDir();
+export const pluginAssetPath = (
+  folder: string,
+  rest: string,
+): string | null => {
+  const root =
+    getScriptFolderSource(folder) === "builtin"
+      ? commandBuiltinsDir
+      : pluginsDir();
   const path = resolveContained(root, folder, rest);
   /** @deprecated old extension system */
   return path && oldFile(join(root, folder), rest);
@@ -139,10 +156,17 @@ import { oldFile } from "../../extensions/deprecated/files";
 import { everyVersion } from "../../extensions/deprecated/side";
 import { SidedMap } from "../../extensions/deprecated/sided-map";
 import { isLoadingToolkit } from "../../extensions/folder-loader";
-import { readToolkitStyles, type ToolkitStyles } from "../../extensions/toolkit/styles";
+import {
+  readToolkitStyles,
+  type ToolkitStyles,
+} from "../../extensions/toolkit/styles";
 import { pluginsDir, resolveContained } from "../paths";
 import { hookSchema } from "../../extensions/plugin-manifest";
-import type { PluginContext, PluginManifest, Translate } from "../../types/extension";
+import type {
+  PluginContext,
+  PluginManifest,
+  Translate,
+} from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
 import { loadWords } from "../../extensions/toolkit/words";
@@ -188,13 +212,20 @@ export async function loadPluginAssets(
   if (isLoadingToolkit()) {
     const styles = await readToolkitStyles(entryPath, folderName);
     const t = await loadWords(entryPath);
-    toolkitFolders.set(settingsId, { ...styles, folder: folderName, dir: entryPath, t });
+    toolkitFolders.set(settingsId, {
+      ...styles,
+      folder: folderName,
+      dir: entryPath,
+      t,
+    });
     return "";
   }
   const { readFile, stat } = await import("fs/promises");
   /** @deprecated old extension system */
   const fileOf = (name: string): string => oldFile(entryPath, name);
-  const template = await readFile(fileOf("template.html"), "utf-8").catch(() => "");
+  const template = await readFile(fileOf("template.html"), "utf-8").catch(
+    () => "",
+  );
   const css = await readFile(fileOf("style.css"), "utf-8").catch(() => "");
   if (css) addPluginCss(settingsId, css);
   const hasScript = await stat(fileOf(PLUGIN_SCRIPT)).catch(() => null);
@@ -222,7 +253,8 @@ export const buildPluginContext = (
   signFaviconUrl,
   fetch: outgoingFetch as PluginContext["fetch"],
   searchTypes: async () => {
-    const { getInstalledSearchTypes } = await import("../../extensions/engines/catalog");
+    const { getInstalledSearchTypes } =
+      await import("../../extensions/engines/catalog");
     const types = await getInstalledSearchTypes();
     return ["web", ...types.filter((t) => t !== "web")];
   },
@@ -242,7 +274,9 @@ export async function initPlugin(
   registerExtensionDir(settingsId, entryPath);
   const alreadyInited = _initedPlugins.has(plugin as object);
   if (plugin.init && !alreadyInited) {
-    await Promise.resolve(plugin.init(buildPluginContext(pluginId, entryPath, template)));
+    await Promise.resolve(
+      plugin.init(buildPluginContext(pluginId, entryPath, template)),
+    );
     _initedPlugins.add(plugin as object);
   }
   const schema = hookSchema(plugin);

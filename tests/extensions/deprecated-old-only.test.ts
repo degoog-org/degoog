@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { initPlugins, reloadCommands } from "../../src/server/extensions/commands/registry";
+import {
+  initPlugins,
+  reloadCommands,
+} from "../../src/server/extensions/commands/registry";
 import { onSide, type Side } from "../../src/server/extensions/deprecated/side";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { getExtensionMetaGroups } from "../../src/server/extensions/resolve";
@@ -7,8 +10,15 @@ import { initSearchBarActions } from "../../src/server/extensions/search-bar/reg
 import { initSearchResultTabs } from "../../src/server/extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { initPartless } from "../../src/server/extensions/toolkit/partless";
-import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
-import { oldCommand, openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
+import {
+  oldCommand,
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const SCHEMA = `settingsSchema: [{ key: "city", label: "City", type: "text" }]`;
 
@@ -24,7 +34,9 @@ let folders: PluginFolders;
 const marks = (side: Side): Promise<Record<string, boolean>> =>
   onSide(side, async () => {
     const metas = Object.values(await getExtensionMetaGroups()).flat();
-    return Object.fromEntries(metas.map((meta) => [meta.id, meta.usesOldSystem === true]));
+    return Object.fromEntries(
+      metas.map((meta) => [meta.id, meta.usesOldSystem === true]),
+    );
   });
 
 beforeAll(async () => {
@@ -60,7 +72,9 @@ afterAll(() => folders.close());
 describe("the old system mark", () => {
   for (const side of ["old", "new"] as const) {
     test(`is only on plugins without a new version, with a theme on the ${side} side`, async () => {
-      const marked = Object.entries(await marks(side)).flatMap(([id, isOld]) => (isOld ? [id] : []));
+      const marked = Object.entries(await marks(side)).flatMap(([id, isOld]) =>
+        isOld ? [id] : [],
+      );
       expect(marked.sort()).toEqual([
         "button-command",
         "interceptor-filter",

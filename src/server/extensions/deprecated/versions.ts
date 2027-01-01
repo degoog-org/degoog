@@ -22,7 +22,10 @@ export const sideAmong = (
 export function joinRoutes(known: RouteEntry, routes: PluginRoute[]): void {
   known.newRoutes = routes;
   const added = routes.filter(
-    (route) => !known.routes.some(({ method, path }) => method === route.method && path === route.path),
+    (route) =>
+      !known.routes.some(
+        ({ method, path }) => method === route.method && path === route.path,
+      ),
   );
   known.routes = [...known.routes, ...added];
 }

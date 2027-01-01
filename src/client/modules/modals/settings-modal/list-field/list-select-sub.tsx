@@ -14,7 +14,12 @@ export const ListSelectSub = ({
   return (
     <label class="ext-list-sub">
       <SubLabel label={sub.label} />
-      <Select variant="dialog" class="ext-list-subfield" data-subkey={sub.key} data-subtype="text">
+      <Select
+        variant="dialog"
+        class="ext-list-subfield"
+        data-subkey={sub.key}
+        data-subtype="text"
+      >
         {options.map((opt, i) => (
           <option key={opt} value={opt} selected={opt === selected}>
             {sub.optionLabels?.[i] ?? opt}

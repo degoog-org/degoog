@@ -33,9 +33,16 @@ const _checked = new Map<string, string>();
 let _coreNames: Promise<Set<string>> | undefined;
 
 const _readCoreNames = async (): Promise<Set<string>> =>
-  new Set(_classNames(await _read(join(DEFAULT_THEME_DIR, CORE_STYLES))).filter((name) => !name.startsWith(FOR_EVERYONE)));
+  new Set(
+    _classNames(await _read(join(DEFAULT_THEME_DIR, CORE_STYLES))).filter(
+      (name) => !name.startsWith(FOR_EVERYONE),
+    ),
+  );
 
-const _warnAboutCoreNames = async (folder: string, css: string): Promise<void> => {
+const _warnAboutCoreNames = async (
+  folder: string,
+  css: string,
+): Promise<void> => {
   if (_checked.get(folder) === css) return;
   _checked.set(folder, css);
   const core = await (_coreNames ??= _readCoreNames());
@@ -47,7 +54,8 @@ const _warnAboutCoreNames = async (folder: string, css: string): Promise<void> =
   );
 };
 
-const _boxOf = (folder: string): string => `[data-ext=${JSON.stringify(folder)}]`;
+const _boxOf = (folder: string): string =>
+  `[data-ext=${JSON.stringify(folder)}]`;
 
 const _prepare = async (
   path: string,
@@ -57,11 +65,16 @@ const _prepare = async (
   return orLastWorking(path, css, () => change(css));
 };
 
-export const readToolkitStyles = async (dir: string, folder: string): Promise<ToolkitStyles> => ({
+export const readToolkitStyles = async (
+  dir: string,
+  folder: string,
+): Promise<ToolkitStyles> => ({
   own: await _prepare(join(dir, OWN_STYLES), async (css) => {
     const scoped = scopeCss(css, _boxOf(folder));
     await _warnAboutCoreNames(folder, css);
     return scoped;
   }),
-  page: await _prepare(join(dir, PAGE_STYLES), (css) => mapSelectors(css, (selector) => selector)),
+  page: await _prepare(join(dir, PAGE_STYLES), (css) =>
+    mapSelectors(css, (selector) => selector),
+  ),
 });

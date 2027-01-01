@@ -23,20 +23,76 @@ describe("a picture from another site is signed", () => {
   test.each([
     ["src", `<img alt="a" src="${FAR}">`, `<img alt="a" src="${inHtml()}">`],
     ["no quotes", `<img src=${FAR}>`, `<img src="${inHtml()}">`],
-    ["a player's picture", `<video poster="${FAR}"></video>`, `<video poster="${inHtml()}"></video>`],
-    ["a picture button", `<input type="image" src="${FAR}">`, `<input type="image" src="${inHtml()}">`],
-    ["svg", `<svg><image href="${FAR}"/></svg>`, `<svg><image href="${inHtml()}" /></svg>`],
-    ["an old background", `<td background="${FAR}"></td>`, `<td background="${inHtml()}"></td>`],
-    ["without scripts", `<noscript><img src="${FAR}"></noscript>`, `<noscript><img src="${inHtml()}"></noscript>`],
-    ["srcset", `<img srcset="${FAR}, /b.png 2x">`, `<img srcset="${inHtml()}, /b.png 2x">`],
-    ["source", `<source srcset="/b.png 1x,${FAR} 2x">`, `<source srcset="/b.png 1x,${inHtml()} 2x">`],
-    ["a comma in srcset", `<img srcset="${FAR}?a,b 1x">`, `<img srcset="${inHtml(`${FAR}?a,b`)} 1x">`],
-    ["style", `<p style="color:red;background:url(${FAR}) 0 0">`, `<p style="color:red;background:url(&quot;${inHtml()}&quot;) 0 0">`],
-    ["quotes in a style", `<p style="background:url('${FAR}')">`, `<p style="background:url(&quot;${inHtml()}&quot;)">`],
-    ["image-set", `<p style="background:image-set('${FAR}' 1x)">`, `<p style="background:image-set(&quot;${inHtml()}&quot; 1x)">`],
-    ["a style that never ends", `<p style="background:url(${FAR}">`, `<p style="background:url(&quot;${inHtml()}&quot;)">`],
-    ["next to an escape", `<style>.a\\:b{background:url(${FAR})}</style>`, `<style>.a\\:b{background:url("${signed()}")}</style>`],
-    ["a style tag", `<style>p{background:url(${FAR})}</style>`, `<style>p{background:url("${signed()}")}</style>`],
+    [
+      "a player's picture",
+      `<video poster="${FAR}"></video>`,
+      `<video poster="${inHtml()}"></video>`,
+    ],
+    [
+      "a picture button",
+      `<input type="image" src="${FAR}">`,
+      `<input type="image" src="${inHtml()}">`,
+    ],
+    [
+      "svg",
+      `<svg><image href="${FAR}"/></svg>`,
+      `<svg><image href="${inHtml()}" /></svg>`,
+    ],
+    [
+      "an old background",
+      `<td background="${FAR}"></td>`,
+      `<td background="${inHtml()}"></td>`,
+    ],
+    [
+      "without scripts",
+      `<noscript><img src="${FAR}"></noscript>`,
+      `<noscript><img src="${inHtml()}"></noscript>`,
+    ],
+    [
+      "srcset",
+      `<img srcset="${FAR}, /b.png 2x">`,
+      `<img srcset="${inHtml()}, /b.png 2x">`,
+    ],
+    [
+      "source",
+      `<source srcset="/b.png 1x,${FAR} 2x">`,
+      `<source srcset="/b.png 1x,${inHtml()} 2x">`,
+    ],
+    [
+      "a comma in srcset",
+      `<img srcset="${FAR}?a,b 1x">`,
+      `<img srcset="${inHtml(`${FAR}?a,b`)} 1x">`,
+    ],
+    [
+      "style",
+      `<p style="color:red;background:url(${FAR}) 0 0">`,
+      `<p style="color:red;background:url(&quot;${inHtml()}&quot;) 0 0">`,
+    ],
+    [
+      "quotes in a style",
+      `<p style="background:url('${FAR}')">`,
+      `<p style="background:url(&quot;${inHtml()}&quot;)">`,
+    ],
+    [
+      "image-set",
+      `<p style="background:image-set('${FAR}' 1x)">`,
+      `<p style="background:image-set(&quot;${inHtml()}&quot; 1x)">`,
+    ],
+    [
+      "a style that never ends",
+      `<p style="background:url(${FAR}">`,
+      `<p style="background:url(&quot;${inHtml()}&quot;)">`,
+    ],
+    [
+      "next to an escape",
+      `<style>.a\\:b{background:url(${FAR})}</style>`,
+      `<style>.a\\:b{background:url("${signed()}")}</style>`,
+    ],
+    [
+      "a style tag",
+      `<style>p{background:url(${FAR})}</style>`,
+      `<style>p{background:url("${signed()}")}</style>`,
+    ],
   ])("%s", (_name, html, expected) => {
     expect(shown(html)).toBe(expected);
   });
@@ -48,7 +104,10 @@ describe("a picture from another site is signed", () => {
     ["a line break", `<img src=" ht\ntps://far.example/a.png">`],
     ["one slash", `<img src="https:/far.example/a.png">`],
     ["capitals", `<IMG SRC="HTTPS://FAR.example/a.png">`],
-    ["css escapes", `<p style="background:u\\72l(https:\\2f/far.example/a.png)">`],
+    [
+      "css escapes",
+      `<p style="background:u\\72l(https:\\2f/far.example/a.png)">`,
+    ],
     ["the last of a cut text", `<p>so <img src="https://far.example/a.png`],
   ])("however it is written: %s", (_name, html) => {
     const out = shown(html);
@@ -72,18 +131,24 @@ test("what is on degoog, already signed or no picture stays as it is", () => {
 });
 
 test("degoog's own address stays as it is", () => {
-  const base = spyOn(baseUrl, "getBaseUrl").mockReturnValue("https://search.example/degoog");
+  const base = spyOn(baseUrl, "getBaseUrl").mockReturnValue(
+    "https://search.example/degoog",
+  );
   try {
     const own = `<img src="https://search.example/degoog/a.png">`;
     expect(shown(own)).toBe(own);
-    expect(shown(`<img src="https://search.example.far.example/a.png">`)).toContain("/api/proxy/image");
+    expect(
+      shown(`<img src="https://search.example.far.example/a.png">`),
+    ).toContain("/api/proxy/image");
   } finally {
     base.mockRestore();
   }
 });
 
 test("a placeholder in a changed style stays text", () => {
-  expect(shown(`<p style="--a:'&#123;{t:x}}';background:url(${FAR})">`)).not.toContain("{{");
+  expect(
+    shown(`<p style="--a:'&#123;{t:x}}';background:url(${FAR})">`),
+  ).not.toContain("{{");
 });
 
 test("what isn't a picture stays, and the log says so once, without the address", () => {
@@ -97,15 +162,27 @@ test("what isn't a picture stays, and the log says so once, without the address"
 });
 
 test("signing it on its own opens no way into the local network", async () => {
-  for (const url of ["http://192.168.1.5/a.png", "http://127.0.0.1:1/a.png", "http://localhost:1/a.png", "http://[::1]/a.png"]) {
-    const address = shown(`<img src="${url}">`).match(/src="([^"]+)"/)![1].replaceAll("&amp;", "&");
+  for (const url of [
+    "http://192.168.1.5/a.png",
+    "http://127.0.0.1:1/a.png",
+    "http://localhost:1/a.png",
+    "http://[::1]/a.png",
+  ]) {
+    const address = shown(`<img src="${url}">`)
+      .match(/src="([^"]+)"/)![1]
+      .replaceAll("&amp;", "&");
     const response = await proxyRoutes.request(address);
-    expect([response.status, await response.text()]).toEqual([502, "Blocked redirect"]);
+    expect([response.status, await response.text()]).toEqual([
+      502,
+      "Blocked redirect",
+    ]);
   }
 });
 
 test("a long list of nothing doesn't hold up the page", () => {
   const started = performance.now();
-  shown(`<img srcset="${",".repeat(200_000)}"><p style="${"url(".repeat(50_000)}">${"<a ".repeat(50_000)}`);
+  shown(
+    `<img srcset="${",".repeat(200_000)}"><p style="${"url(".repeat(50_000)}">${"<a ".repeat(50_000)}`,
+  );
   expect(performance.now() - started).toBeLessThan(1000);
 });

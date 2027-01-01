@@ -1,17 +1,39 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
-import { getInterceptors, initInterceptors } from "../../src/server/extensions/interceptors/registry";
-import { findPluginRoute, initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
-import { getSlotPluginById, initSlotPlugins } from "../../src/server/extensions/slots/registry";
+import {
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
+import {
+  getInterceptors,
+  initInterceptors,
+} from "../../src/server/extensions/interceptors/registry";
+import {
+  findPluginRoute,
+  initPluginRoutes,
+} from "../../src/server/extensions/plugin-routes/registry";
+import {
+  getSlotPluginById,
+  initSlotPlugins,
+} from "../../src/server/extensions/slots/registry";
 import { runSlotPlugins } from "../../src/server/extensions/slots/run";
 import { tellLoaded } from "../../src/server/extensions/toolkit/news";
 import { syncVortexSignal } from "../../src/server/utils/extension-support/translation-circuit";
 import { logger } from "../../src/server/utils/logger";
-import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
-import type { CommandResult, PluginRoute } from "../../src/server/types/extension";
-import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
+import type {
+  CommandResult,
+  PluginRoute,
+} from "../../src/server/types/extension";
+import {
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
-const commandOpen = (folder: string): string => `<div class="command-result" data-ext="${folder}">`;
+const commandOpen = (folder: string): string =>
+  `<div class="command-result" data-ext="${folder}">`;
 
 const command = (trigger: string, execute: string, more = ""): string => `
 import { Badge, Button, Card, Icon, extension, raw } from "degoog";
@@ -25,10 +47,16 @@ const run = async (
 ): Promise<CommandResult> => {
   const match = matchBangCommand(`!${trigger}`);
   if (match?.type !== "command") throw new Error(`no command ${trigger}`);
-  return match.command.execute(match.args, { authenticated: false, ...context });
+  return match.command.execute(match.args, {
+    authenticated: false,
+    ...context,
+  });
 };
 
-const inside = async (trigger: string, context?: Record<string, unknown>): Promise<string> => {
+const inside = async (
+  trigger: string,
+  context?: Record<string, unknown>,
+): Promise<string> => {
   const { html } = await run(trigger, context);
   const open = commandOpen(trigger);
   expect(html.startsWith(open)).toBe(true);
@@ -37,18 +65,27 @@ const inside = async (trigger: string, context?: Record<string, unknown>): Promi
 
 const call = (route: PluginRoute, url = "http://x/"): Promise<Response> =>
   Promise.resolve(
-    route.handler(new Request(url), { authenticated: true }, async () => ({ locale: "it" })),
+    route.handler(new Request(url), { authenticated: true }, async () => ({
+      locale: "it",
+    })),
   );
 
 let folders: PluginFolders;
 const warn = spyOn(logger, "warn").mockImplementation(() => {});
 const info = spyOn(logger, "info").mockImplementation(() => {});
-const warnings = (): string => warn.mock.calls.map((args) => args.map(String).join(" ")).join("\n");
+const warnings = (): string =>
+  warn.mock.calls.map((args) => args.map(String).join(" ")).join("\n");
 
 beforeAll(async () => {
   folders = await openPluginFolders();
   clearPluginSettingsCache();
-  await setSettings("typed-command", { count: "7", tags: ["a", "b"], low: "-3", high: "99", cleared: "" });
+  await setSettings("typed-command", {
+    count: "7",
+    tags: ["a", "b"],
+    low: "-3",
+    high: "99",
+    cleared: "",
+  });
   await folders.write({
     "parts/index.jsx": command(
       "parts",
@@ -64,7 +101,10 @@ beforeAll(async () => {
     ),
     "braces/locales/en.json": `{ "secret": "translated" }`,
     "text/index.jsx": command("text", `() => "<b>bold</b>"`),
-    "json/index.jsx": command("json", `() => <p>{JSON.parse('{"k":"raw","html":"<img>"}')}</p>`),
+    "json/index.jsx": command(
+      "json",
+      `() => <p>{JSON.parse('{"k":"raw","html":"<img>"}')}</p>`,
+    ),
     "nothing/index.jsx": command("nothing", `() => null`),
     "results/index.jsx": command(
       "results",
@@ -86,7 +126,10 @@ export default extension({
   ],
   command: { trigger: "typed", execute: (_args, { settings }) => JSON.stringify(settings) },
 });`,
-    "ctx/index.jsx": command("ctx", `(_args, ctx) => Object.keys(ctx).sort().join(" ")`),
+    "ctx/index.jsx": command(
+      "ctx",
+      `(_args, ctx) => Object.keys(ctx).sort().join(" ")`,
+    ),
     "several/index.jsx": `
 import { extension } from "degoog";
 let started = 0;
@@ -111,7 +154,11 @@ export default extension({
     "old-with-jsx/index.js": `export default {};`,
     "old-with-jsx/index.jsx": `export const view = 1;`,
     "forgot/index.jsx": command("forgot", `(args) => { <b>{args}</b>; }`),
-    "forgot-inside/index.jsx": command("forgot-inside", `() => <p><Row /></p>`, `const Row = () => { <b>x</b>; };`),
+    "forgot-inside/index.jsx": command(
+      "forgot-inside",
+      `() => <p><Row /></p>`,
+      `const Row = () => { <b>x</b>; };`,
+    ),
     "unclosed/index.jsx": command("unclosed", `() => <p>a</b>`),
     "taken/index.jsx": command("parts", `() => "a"`),
     "typo/index.jsx": `import { extension, Crad } from "degoog";\nexport default extension({ name: "x", command: { trigger: "typo", execute: () => <Crad /> } });`,
@@ -143,15 +190,27 @@ describe("what a new extension returns", () => {
 
   test("two visitors at once each get their own language", async () => {
     const asked = Array.from({ length: 30 }, (_, i) => (i % 2 ? "it" : "en"));
-    const pages = await Promise.all(asked.map((locale) => inside("parts", { locale })));
-    expect(pages.every((html, i) => html.includes(asked[i] === "it" ? "Di " : "By "))).toBe(true);
+    const pages = await Promise.all(
+      asked.map((locale) => inside("parts", { locale })),
+    );
+    expect(
+      pages.every((html, i) =>
+        html.includes(asked[i] === "it" ? "Di " : "By "),
+      ),
+    ).toBe(true);
   });
 
   test("braces in text stay text, and raw() still gets translated", async () => {
     const match = matchBangCommand("!braces");
     if (match?.type !== "command") throw new Error("no command");
-    const html = syncVortexSignal(await inside("braces"), match.command.t!, "en");
-    expect(html).toBe(`<p title="&#123;{ t:secret }}">&#123;{ t:secret }} &#123;&#123;{translated</p>`);
+    const html = syncVortexSignal(
+      await inside("braces"),
+      match.command.t!,
+      "en",
+    );
+    expect(html).toBe(
+      `<p title="&#123;{ t:secret }}">&#123;{ t:secret }} &#123;&#123;{translated</p>`,
+    );
   });
 
   test("a string with tags in it shows up as text, and the log says why", async () => {
@@ -167,22 +226,55 @@ describe("what a new extension returns", () => {
 
   test("nothing, and results without html, print no empty box", async () => {
     expect(await run("nothing")).toMatchObject({ title: "nothing", html: "" });
-    expect(await run("results")).toMatchObject({ title: "T", html: "", totalPages: 3 });
+    expect(await run("results")).toMatchObject({
+      title: "T",
+      html: "",
+      totalPages: 3,
+    });
   });
 });
 
 describe("ctx", () => {
   test("settings have real types, with defaults, and numbers keep to min and max", async () => {
     const text = (await inside("typed")).replaceAll("&quot;", '"');
-    expect(JSON.parse(text)).toEqual({ on: true, count: 7, tags: ["a", "b"], city: "", low: 1, high: 12, cleared: 4 });
+    expect(JSON.parse(text)).toEqual({
+      on: true,
+      count: 7,
+      tags: ["a", "b"],
+      city: "",
+      low: 1,
+      high: 12,
+      cleared: 4,
+    });
   });
 
   test("a command gets this, and nothing that is only for old plugins", async () => {
     expect((await inside("ctx")).split(" ")).toEqual(
       [
-        "ago", "apiBase", "authenticated", "bangs", "clientIp", "dir", "engines", "fetch", "file", "id", "locale",
-        "nojs", "page", "pluginId", "proxies", "readFile", "routeUrl", "searchType", "searchTypes",
-        "settings", "signFaviconUrl", "signProxyUrl", "t", "useCache",
+        "ago",
+        "apiBase",
+        "authenticated",
+        "bangs",
+        "clientIp",
+        "dir",
+        "engines",
+        "fetch",
+        "file",
+        "id",
+        "locale",
+        "nojs",
+        "page",
+        "pluginId",
+        "proxies",
+        "readFile",
+        "routeUrl",
+        "searchType",
+        "searchTypes",
+        "settings",
+        "signFaviconUrl",
+        "signProxyUrl",
+        "t",
+        "useCache",
       ].sort(),
     );
   });
@@ -193,7 +285,10 @@ describe("one extension with several parts", () => {
     expect(await inside("several")).toBe("Rome1");
     expect(getSlotPluginById("several-command")?.name).toBe("several");
     const [panel] = await runSlotPlugins("several");
-    expect(panel).toMatchObject({ id: "several-command", html: `<div data-ext="several"><b>Rome</b></div>` });
+    expect(panel).toMatchObject({
+      id: "several-command",
+      html: `<div data-ext="several"><b>Rome</b></div>`,
+    });
   });
 
   test("an interceptor doesn't know who is asking", async () => {
@@ -206,19 +301,29 @@ describe("one extension with several parts", () => {
     const json = findPluginRoute("several", "get", "/json")!;
     const response = await call(part, "http://x/?q=%3Cb%3E");
     expect(await response.text()).toBe("<i>&lt;b&gt; ciao</i>");
-    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(response.headers.get("content-type")).toBe(
+      "text/html; charset=utf-8",
+    );
     expect(await (await call(json)).json()).toEqual({ ok: 1 });
     expect([part.rateLimit, json.rateLimit]).toEqual([true, false]);
-    expect(call(findPluginRoute("several", "get", "/object")!)).rejects.toThrow("Response.json");
+    expect(call(findPluginRoute("several", "get", "/object")!)).rejects.toThrow(
+      "Response.json",
+    );
   });
 });
 
 test("the log says once what was loaded, without a trigger somebody else has", () => {
   tellLoaded();
   tellLoaded();
-  const loaded = info.mock.calls.map((args) => String(args[1])).filter((line) => line.startsWith("Loaded several"));
-  expect(loaded).toEqual(["Loaded several (!several, slot, interceptor, routes: 3)"]);
-  expect(info.mock.calls.some((args) => String(args[1]).startsWith("Loaded taken"))).toBe(false);
+  const loaded = info.mock.calls
+    .map((args) => String(args[1]))
+    .filter((line) => line.startsWith("Loaded several"));
+  expect(loaded).toEqual([
+    "Loaded several (!several, slot, interceptor, routes: 3)",
+  ]);
+  expect(
+    info.mock.calls.some((args) => String(args[1]).startsWith("Loaded taken")),
+  ).toBe(false);
 });
 
 describe("mistakes are in the log, with the file", () => {
@@ -228,7 +333,9 @@ describe("mistakes are in the log, with the file", () => {
     ["typo", "Crad"],
     ["unclosed", "Expected closing JSX tag"],
   ])("%s", (folder, reason) => {
-    const line = warn.mock.calls.find((args) => String(args[1]).includes(`${folder}/index.jsx`));
+    const line = warn.mock.calls.find((args) =>
+      String(args[1]).includes(`${folder}/index.jsx`),
+    );
     expect(String(line?.[2])).toContain(reason);
   });
 
@@ -245,12 +352,18 @@ describe("mistakes are in the log, with the file", () => {
   });
 
   test("a trigger somebody else has, and who", () => {
-    expect(warnings()).toContain('taken has no command, because "parts" belongs to parts');
+    expect(warnings()).toContain(
+      'taken has no command, because "parts" belongs to parts',
+    );
   });
 
   test("a plugin that takes nothing from degoog", () => {
-    const told = warn.mock.calls.filter((args) => String(args[1]).includes("no-import/index.jsx"));
-    expect(told.map((args) => args[1])).toEqual([expect.stringContaining('nothing in it comes from "degoog"')]);
+    const told = warn.mock.calls.filter((args) =>
+      String(args[1]).includes("no-import/index.jsx"),
+    );
+    expect(told.map((args) => args[1])).toEqual([
+      expect.stringContaining('nothing in it comes from "degoog"'),
+    ]);
     expect(warnings()).not.toContain("old-with-jsx");
   });
 });

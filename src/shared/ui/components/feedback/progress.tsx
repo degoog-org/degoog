@@ -13,7 +13,13 @@ export interface ProgressProps {
 const PROGRESS_CLASS = "degoog-progress-block";
 const DEFAULT_MAX = 100;
 
-export const Progress = ({ label, value = 0, max = DEFAULT_MAX, class: extra, children }: ProgressProps): JSX.Element => (
+export const Progress = ({
+  label,
+  value = 0,
+  max = DEFAULT_MAX,
+  class: extra,
+  children,
+}: ProgressProps): JSX.Element => (
   <div class={extra ? `${PROGRESS_CLASS} ${extra}` : PROGRESS_CLASS}>
     <ProgressBar label={label} percent={percentOf(value, max)}>
       <span aria-hidden="true">{label}</span>

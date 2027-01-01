@@ -14,10 +14,22 @@ export const WizardShell = (): JSX.Element => (
       <a class="degoog-wizard__link" target="_blank" rel="noopener" hidden={true}></a>
       <div class="degoog-wizard__hint" hidden={true}></div>
       <div class="degoog-wizard__footer">
-        <Button type="button" variant="bare" class="degoog-wizard__skip"></Button>
+        <Button
+          type="button"
+          variant="bare"
+          class="degoog-wizard__skip"
+        ></Button>
         <div class="degoog-wizard__nav">
-          <Button type="button" variant="bare-secondary" class="degoog-wizard__back"></Button>
-          <Button type="button" variant="bare-primary" class="degoog-wizard__next"></Button>
+          <Button
+            type="button"
+            variant="bare-secondary"
+            class="degoog-wizard__back"
+          ></Button>
+          <Button
+            type="button"
+            variant="bare-primary"
+            class="degoog-wizard__next"
+          ></Button>
         </div>
       </div>
     </div>

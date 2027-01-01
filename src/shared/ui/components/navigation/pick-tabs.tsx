@@ -35,10 +35,17 @@ const _step = (
   const enabled = tabs.filter((tab) => tab.count > 0 || tab.value === value);
   const index = enabled.findIndex((tab) => tab.value === value);
   const delta = event.key === "ArrowRight" ? 1 : -1;
-  onSelect(enabled[(index + delta + enabled.length) % enabled.length].value, true);
+  onSelect(
+    enabled[(index + delta + enabled.length) % enabled.length].value,
+    true,
+  );
 };
 
-const _tabAttributes = (variant: PickTabsVariant, tab: PickTab, active: boolean): Props =>
+const _tabAttributes = (
+  variant: PickTabsVariant,
+  tab: PickTab,
+  active: boolean,
+): Props =>
   variant === "views"
     ? {
         class: active ? "store-view-btn active" : "store-view-btn",
@@ -53,7 +60,14 @@ const _tabAttributes = (variant: PickTabsVariant, tab: PickTab, active: boolean)
         disabled: tab.count === 0 && !active,
       };
 
-export const PickTabs = ({ variant = "filter", id, label, tabs, value, onSelect }: PickTabsProps): JSX.Element => (
+export const PickTabs = ({
+  variant = "filter",
+  id,
+  label,
+  tabs,
+  value,
+  onSelect,
+}: PickTabsProps): JSX.Element => (
   <div class={LOOKS[variant].list} id={id} role="tablist" aria-label={label}>
     {tabs.map((tab) => (
       <button
@@ -63,14 +77,25 @@ export const PickTabs = ({ variant = "filter", id, label, tabs, value, onSelect 
         {..._tabAttributes(variant, tab, tab.value === value)}
         onClick={() => onSelect(tab.value, false)}
         onKeyDown={
-          variant === "filter" ? (event) => _step(event as KeyboardEvent, tabs, value, onSelect) : undefined
+          variant === "filter"
+            ? (event) => _step(event as KeyboardEvent, tabs, value, onSelect)
+            : undefined
         }
       >
-        {tab.icon ? <Icon name={`fa-solid ${tab.icon} filter-tab-icon`} hidden={true} /> : null}
-        {variant === "views" ? <span class="store-view-label">{tab.label}</span> : tab.label}
+        {tab.icon ? (
+          <Icon name={`fa-solid ${tab.icon} filter-tab-icon`} hidden={true} />
+        ) : null}
+        {variant === "views" ? (
+          <span class="store-view-label">{tab.label}</span>
+        ) : (
+          tab.label
+        )}
         <span class={LOOKS[variant].count}>{tab.count.toLocaleString()}</span>
         {tab.alert ? (
-          <Icon name="fa-solid fa-circle-exclamation store-view-err" label={tab.alert} />
+          <Icon
+            name="fa-solid fa-circle-exclamation store-view-err"
+            label={tab.alert}
+          />
         ) : null}
       </button>
     ))}

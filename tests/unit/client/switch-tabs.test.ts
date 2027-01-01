@@ -36,7 +36,11 @@ class Tab {
 
 const NAMES = ["a", "b", "c"];
 const globals = globalThis as unknown as Record<string, unknown>;
-const before = { Element: globals.Element, document: globals.document, getComputedStyle: globals.getComputedStyle };
+const before = {
+  Element: globals.Element,
+  document: globals.document,
+  getComputedStyle: globals.getComputedStyle,
+};
 let panels: Record<string, { hidden: boolean }>;
 let direction = "ltr";
 
@@ -55,7 +59,9 @@ afterAll(() => {
 const openTabs = (): Tab[] => {
   const tabs = NAMES.map((name) => new Tab(name));
   for (const tab of tabs) tab.parentElement = { children: tabs };
-  panels = Object.fromEntries(NAMES.map((name) => [name, { hidden: name !== "a" }]));
+  panels = Object.fromEntries(
+    NAMES.map((name) => [name, { hidden: name !== "a" }]),
+  );
   return tabs;
 };
 
@@ -75,7 +81,11 @@ test("a click opens one tab and its panel, and closes the others", () => {
   pickTab({ target: tabs[1] } as unknown as Event);
   expect(shown()).toEqual(["b"]);
   expect(tabs.map(({ isActive }) => isActive)).toEqual([false, true, false]);
-  expect(tabs.map(({ attributes }) => attributes["aria-selected"])).toEqual(["false", "true", "false"]);
+  expect(tabs.map(({ attributes }) => attributes["aria-selected"])).toEqual([
+    "false",
+    "true",
+    "false",
+  ]);
   expect(tabs.map(({ tabIndex }) => tabIndex)).toEqual([-1, 0, -1]);
 });
 

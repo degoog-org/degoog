@@ -14,12 +14,26 @@ export interface ResultProps {
 const HIDE_BROKEN = "this.parentElement.style.display = 'none'";
 const FAVICON_SIZE = 26;
 
-export const Result = ({ title, url, snippet, image, favicon, address, children }: ResultProps): JSX.Element => (
+export const Result = ({
+  title,
+  url,
+  snippet,
+  image,
+  favicon,
+  address,
+  children,
+}: ResultProps): JSX.Element => (
   <div class="result-item degoog-result">
     <div class="result-item-inner degoog-result--inner">
       {image ? (
         <div class="result-thumbnail-wrap degoog-result--thumb">
-          <img class="result-thumbnail-img" src={image} alt="" loading="lazy" onerror={HIDE_BROKEN} />
+          <img
+            class="result-thumbnail-img"
+            src={image}
+            alt=""
+            loading="lazy"
+            onerror={HIDE_BROKEN}
+          />
         </div>
       ) : null}
       <div class="result-body degoog-result--body">
@@ -35,12 +49,21 @@ export const Result = ({ title, url, snippet, image, favicon, address, children 
               loading="lazy"
             />
           ) : null}
-          <cite class="result-cite degoog-result--cite">{address ?? shortAddress(url)}</cite>
+          <cite class="result-cite degoog-result--cite">
+            {address ?? shortAddress(url)}
+          </cite>
         </div>
-        <a class="result-title degoog-result--title" href={linkHref(url)} target="_blank" rel="noopener noreferrer">
+        <a
+          class="result-title degoog-result--title"
+          href={linkHref(url)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {title}
         </a>
-        {snippet ? <p class="result-snippet degoog-result--snippet">{snippet}</p> : null}
+        {snippet ? (
+          <p class="result-snippet degoog-result--snippet">{snippet}</p>
+        ) : null}
         <div class="result-engines degoog-result--engines">{children}</div>
       </div>
     </div>

@@ -11,7 +11,9 @@ interface SearchTabEntry {
   icon: string | null;
 }
 
-export async function listSearchTabs(locale?: string): Promise<SearchTabEntry[]> {
+export async function listSearchTabs(
+  locale?: string,
+): Promise<SearchTabEntry[]> {
   const seen = new Set<string>();
   const seenLower = new Set<string>();
   const list: SearchTabEntry[] = [];
@@ -51,7 +53,11 @@ export async function listSearchTabs(locale?: string): Promise<SearchTabEntry[]>
       }
       continue;
     }
-    list.push({ id: tab.id, name: tabName(tab, locale), icon: tab.icon ?? null });
+    list.push({
+      id: tab.id,
+      name: tabName(tab, locale),
+      icon: tab.icon ?? null,
+    });
   }
 
   return list;

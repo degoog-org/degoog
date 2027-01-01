@@ -16,7 +16,11 @@ export interface NoticeProps {
   children?: Child;
 }
 
-export const Notice = ({ variant = "info", class: extra, children }: NoticeProps): JSX.Element => (
+export const Notice = ({
+  variant = "info",
+  class: extra,
+  children,
+}: NoticeProps): JSX.Element => (
   <div
     class={`degoog-notice degoog-notice--${variant}${extra ? ` ${extra}` : ""}`}
     role={variant === "error" ? "alert" : undefined}

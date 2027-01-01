@@ -22,10 +22,16 @@ export const FilterSelect = ({
     variant="filter"
     wrapClass={isSet ? "filter-select--set" : undefined}
     aria-label={label}
-    onChange={(event) => onChange((event.currentTarget as HTMLSelectElement).value)}
+    onChange={(event) =>
+      onChange((event.currentTarget as HTMLSelectElement).value)
+    }
   >
     {options.map((option) => (
-      <option key={option.value} value={option.value} selected={option.value === value}>
+      <option
+        key={option.value}
+        value={option.value}
+        selected={option.value === value}
+      >
         {option.label}
       </option>
     ))}

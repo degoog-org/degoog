@@ -35,7 +35,10 @@ import {
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
 import { toolkitScriptTags } from "../../render/toolkit-scripts";
-import { linkToolkitStyles, toolkitPageStyles } from "../../render/toolkit-styles";
+import {
+  linkToolkitStyles,
+  toolkitPageStyles,
+} from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
 import { logger } from "../../utils/logger";
@@ -168,7 +171,9 @@ export async function applyPagePlaceholders(
   }
 
   const known = new Set(entries.map(({ namespace }) => namespace));
-  entries.push(...getToolkitTranslators().filter(({ namespace }) => !known.has(namespace)));
+  entries.push(
+    ...getToolkitTranslators().filter(({ namespace }) => !known.has(namespace)),
+  );
 
   const clientTranslations = compileLexicons(entries, resolvedLocale);
   const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion(theme)}"></script>`;
@@ -310,7 +315,12 @@ export async function buildThemedLayoutPage(
   view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  return placeInLayout(themePageHtml, view, await getTranslator(view.theme), bodyClass);
+  return placeInLayout(
+    themePageHtml,
+    view,
+    await getTranslator(view.theme),
+    bodyClass,
+  );
 }
 
 export async function buildPage(

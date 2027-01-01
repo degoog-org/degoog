@@ -68,7 +68,11 @@ export const renderNojsCommand = async (
     const totalPages =
       result.totalPages && result.totalPages > 0 ? result.totalPages : 1;
     if (isToolkitPart(match.command)) {
-      return { html, meta: renderHtml(<ResultsMeta text={title} />), totalPages };
+      return {
+        html,
+        meta: renderHtml(<ResultsMeta text={title} />),
+        totalPages,
+      };
     }
     return { html: _panel(match.commandId, title, html), totalPages };
   } catch (err) {

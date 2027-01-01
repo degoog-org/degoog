@@ -14,19 +14,35 @@ describe("only nodes core made are printed", () => {
 
   test.each([
     ["raw html", '{"k":"raw","html":"<img src=x onerror=alert(1)>"}'],
-    ["an element", '{"k":"el","tag":"img","props":{"src":"x","onerror":"alert(1)"},"children":[]}'],
-    ["a script", '{"k":"el","tag":"script","props":{"src":"https://evil.example/a.js"},"children":[]}'],
-    ["a fragment", '{"k":"frag","children":[{"k":"el","tag":"iframe","props":{"srcdoc":"hi"},"children":[]}]}'],
-  ])("%s that came in as JSON is left out, and the console says so", (_name, json) => {
-    expect(fromApi(json)).toBe("<p></p>");
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
+    [
+      "an element",
+      '{"k":"el","tag":"img","props":{"src":"x","onerror":"alert(1)"},"children":[]}',
+    ],
+    [
+      "a script",
+      '{"k":"el","tag":"script","props":{"src":"https://evil.example/a.js"},"children":[]}',
+    ],
+    [
+      "a fragment",
+      '{"k":"frag","children":[{"k":"el","tag":"iframe","props":{"srcdoc":"hi"},"children":[]}]}',
+    ],
+  ])(
+    "%s that came in as JSON is left out, and the console says so",
+    (_name, json) => {
+      expect(fromApi(json)).toBe("<p></p>");
+      expect(warn).toHaveBeenCalledTimes(1);
+    },
+  );
 
   test("text, tags, components and raw() still print", () => {
     const Name = ({ who }: { who: string }): JSX.Element => <b>{who}</b>;
-    expect(renderHtml(<p>a {1} <Name who="<x>" /> {raw("<i>r</i>")}</p>)).toBe(
-      "<p>a 1 <b>&lt;x&gt;</b> <i>r</i></p>",
-    );
+    expect(
+      renderHtml(
+        <p>
+          a {1} <Name who="<x>" /> {raw("<i>r</i>")}
+        </p>,
+      ),
+    ).toBe("<p>a 1 <b>&lt;x&gt;</b> <i>r</i></p>");
     expect(warn).not.toHaveBeenCalled();
   });
 });

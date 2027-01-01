@@ -8,7 +8,12 @@ import { pluginsDir } from "../utils/paths";
 import { oldEntry } from "./deprecated/files";
 import { sideAmong } from "./deprecated/versions";
 import { onSide, type Side } from "./deprecated/side";
-import { INDEX_FILES, TOOLKIT_INDEX_FILES, firstFile, toolkitEntry } from "./entry-files";
+import {
+  INDEX_FILES,
+  TOOLKIT_INDEX_FILES,
+  firstFile,
+  toolkitEntry,
+} from "./entry-files";
 import { loadToolkit, runningEntry } from "./toolkit/load";
 import { TOOLKIT_NAME } from "./toolkit/name";
 
@@ -38,7 +43,8 @@ interface LoadOptions {
 
 const _loading = new AsyncLocalStorage<LoadedExtension>();
 
-export const isLoadingToolkit = (): boolean => _loading.getStore()?.toolkit === true;
+export const isLoadingToolkit = (): boolean =>
+  _loading.getStore()?.toolkit === true;
 
 export const whileLoading = <T>(extension: LoadedExtension, run: () => T): T =>
   _loading.run(extension, () =>
@@ -52,10 +58,16 @@ async function _tellSkipped(folder: string): Promise<void> {
   const path = await firstFile(folder, TOOLKIT_INDEX_FILES);
   if (!path || _skipped.has(path)) return;
   _skipped.add(path);
-  logger.warn("extensions", `${path} is not loaded, because nothing in it comes from "${TOOLKIT_NAME}"`);
+  logger.warn(
+    "extensions",
+    `${path} is not loaded, because nothing in it comes from "${TOOLKIT_NAME}"`,
+  );
 }
 
-const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFile[]> => {
+const _findInFolder = async (
+  rootDir: string,
+  base: string,
+): Promise<ExtensionFile[]> => {
   const entryPath = join(rootDir, base);
   const inPlugins = resolve(rootDir) === resolve(pluginsDir());
   const toolkit = inPlugins
@@ -63,7 +75,9 @@ const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFi
     : null;
   const files = [
     /** @deprecated old extension system */
-    inPlugins ? await oldEntry(entryPath) : await firstFile(entryPath, INDEX_FILES),
+    inPlugins
+      ? await oldEntry(entryPath)
+      : await firstFile(entryPath, INDEX_FILES),
     toolkit,
   ];
   if (inPlugins && !files.some(Boolean)) await _tellSkipped(entryPath);
@@ -92,9 +106,18 @@ const _find = async (
   const fullPath = join(rootDir, entryName);
   const found = await stat(fullPath).catch(() => null);
   if (found?.isDirectory()) return _findInFolder(rootDir, entryName);
-  if (!allowFlatFiles || !found?.isFile() || !FLAT_FILE_EXT.test(entryName)) return [];
+  if (!allowFlatFiles || !found?.isFile() || !FLAT_FILE_EXT.test(entryName))
+    return [];
   const base = entryName.replace(FLAT_FILE_EXT, "");
-  return [{ fullPath, base, entryPath: join(rootDir, base), scope: fullPath, toolkit: false }];
+  return [
+    {
+      fullPath,
+      base,
+      entryPath: join(rootDir, base),
+      scope: fullPath,
+      toolkit: false,
+    },
+  ];
 };
 
 const _warned = new Map<string, string>();
@@ -103,12 +126,21 @@ function _warnOnce(tag: string, file: ExtensionFile, err: unknown): void {
   const reason = String(err);
   if (_warned.get(file.fullPath) === reason) return;
   _warned.set(file.fullPath, reason);
-  logger.warn(file.toolkit ? "extensions" : tag, `Failed to load ${file.fullPath}`, err);
+  logger.warn(
+    file.toolkit ? "extensions" : tag,
+    `Failed to load ${file.fullPath}`,
+    err,
+  );
 }
 
-const _import = async (file: ExtensionFile): Promise<Record<string, unknown>> => {
+const _import = async (
+  file: ExtensionFile,
+): Promise<Record<string, unknown>> => {
   if (file.toolkit) return loadToolkit(file);
-  return (await import(pathToFileURL(file.fullPath).href)) as Record<string, unknown>;
+  return (await import(pathToFileURL(file.fullPath).href)) as Record<
+    string,
+    unknown
+  >;
 };
 
 const _load = async (
@@ -132,15 +164,21 @@ export const loadFolders = async (
   try {
     entries = (await readdir(rootDir)).sort((a, b) => a.localeCompare(b));
   } catch (err) {
-    logger.debug(options.debugTag, `Failed to read registry dir ${rootDir}`, err);
+    logger.debug(
+      options.debugTag,
+      `Failed to read registry dir ${rootDir}`,
+      err,
+    );
     return [];
   }
   const files = await Promise.all(
-    entries.map((name) => _find(rootDir, name, options.allowFlatFiles ?? false)),
+    entries.map((name) =>
+      _find(rootDir, name, options.allowFlatFiles ?? false),
+    ),
   );
-  const loaded = (await Promise.all(files.flat().map((file) => _load(file, options)))).filter(
-    (extension) => extension !== null,
-  );
+  const loaded = (
+    await Promise.all(files.flat().map((file) => _load(file, options)))
+  ).filter((extension) => extension !== null);
   for (const extension of loaded) {
     /** @deprecated old extension system */
     extension.side = sideAmong(loaded, extension);

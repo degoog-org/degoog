@@ -29,7 +29,11 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
       desc={t("api-playground.ui.options-desc")}
     >
       <SettingGroup>
-        <SettingRow variant="stack" label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
+        <SettingRow
+          variant="stack"
+          label={t("api-playground.ui.filter")}
+          forId={PLAYGROUND_IDS.filter}
+        >
           <Input
             type="search"
             id={PLAYGROUND_IDS.filter}
@@ -38,8 +42,15 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
             placeholder={t("api-playground.ui.filter-placeholder")}
           />
         </SettingRow>
-        <SettingRow label={t("api-playground.ui.source")} forId={PLAYGROUND_IDS.source}>
-          <Select id={PLAYGROUND_IDS.source} variant="settings" aria-label={t("api-playground.ui.source")}>
+        <SettingRow
+          label={t("api-playground.ui.source")}
+          forId={PLAYGROUND_IDS.source}
+        >
+          <Select
+            id={PLAYGROUND_IDS.source}
+            variant="settings"
+            aria-label={t("api-playground.ui.source")}
+          >
             {SOURCE_FILTERS.map((source) => (
               <option value={source}>{t(`api-playground.ui.source-${source}`)}</option>
             ))}

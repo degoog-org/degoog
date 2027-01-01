@@ -12,7 +12,16 @@ describe("Section", () => {
   });
 
   test("puts the icon next to the heading and the badge inside it", () => {
-    expect(renderHtml(<Section heading="Cache" icon="fa-solid fa-memory" badge="new" desc="Fast" />)).toBe(
+    expect(
+      renderHtml(
+        <Section
+          heading="Cache"
+          icon="fa-solid fa-memory"
+          badge="new"
+          desc="Fast"
+        />,
+      ),
+    ).toBe(
       `<section class="${PANEL}"><div class="setting-section-heading-wrapper">` +
         '<h2 class="settings-section-heading">Cache<span class="degoog-badge degoog-badge--experimental">new</span></h2>' +
         '<div class="floating-section-icon"><i class="fa-solid fa-memory"></i></div></div>' +
@@ -23,9 +32,14 @@ describe("Section", () => {
   test.each([
     [false, `${PANEL} degoog-accordion settings-accordion mine`],
     [true, `${PANEL} degoog-accordion settings-accordion open mine`],
-  ])("prints the accordion classes in the order themes know, open %p", (open, classes) => {
-    const html = renderHtml(<Section heading="Cache" class="mine" collapsible={true} open={open} />);
-    expect(html).toStartWith(`<section class="${classes}">`);
-    expect(html).toContain(`aria-expanded="${open}"`);
-  });
+  ])(
+    "prints the accordion classes in the order themes know, open %p",
+    (open, classes) => {
+      const html = renderHtml(
+        <Section heading="Cache" class="mine" collapsible={true} open={open} />,
+      );
+      expect(html).toStartWith(`<section class="${classes}">`);
+      expect(html).toContain(`aria-expanded="${open}"`);
+    },
+  );
 });

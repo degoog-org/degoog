@@ -7,7 +7,12 @@ export interface FactRowProps {
   variant?: "ip";
 }
 
-export const FactRow = ({ label, value, id, variant }: FactRowProps): JSX.Element =>
+export const FactRow = ({
+  label,
+  value,
+  id,
+  variant,
+}: FactRowProps): JSX.Element =>
   variant === "ip" ? (
     <div class="ip-row">
       <span class="ip-label">{label}</span>

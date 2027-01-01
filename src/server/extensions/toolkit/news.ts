@@ -4,7 +4,10 @@ import type { ExtensionDefinition } from "./types";
 const _unread = new Map<string, ExtensionDefinition>();
 const _taken = new Map<string, string>();
 
-export function noteLoaded(folder: string, definition: ExtensionDefinition): void {
+export function noteLoaded(
+  folder: string,
+  definition: ExtensionDefinition,
+): void {
   _unread.set(folder, definition);
 }
 
@@ -12,7 +15,11 @@ export function noteTrigger(folder: string): void {
   _taken.delete(folder);
 }
 
-export function noteTaken(folder: string, trigger: string, owner?: string): void {
+export function noteTaken(
+  folder: string,
+  trigger: string,
+  owner?: string,
+): void {
   const problem = `${folder} has no command, because "${trigger}" belongs to ${owner}. Pick another trigger`;
   if (_taken.get(folder) === problem) return;
   _taken.set(folder, problem);
@@ -20,7 +27,15 @@ export function noteTaken(folder: string, trigger: string, owner?: string): void
 }
 
 const _partsOf = (folder: string, definition: ExtensionDefinition): string => {
-  const { command, slot, tab, interceptor, searchButtons, settingsLogin, routes = [] } = definition;
+  const {
+    command,
+    slot,
+    tab,
+    interceptor,
+    searchButtons,
+    settingsLogin,
+    routes = [],
+  } = definition;
   const parts = [
     command && !_taken.has(folder) && `!${command.trigger}`,
     slot && "slot",

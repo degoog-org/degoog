@@ -24,9 +24,19 @@ export const BodyEditor = ({ op }: { op: ApiOperation }): JSX.Element | null => 
   const id = `api-${op.id}-body`;
   return (
     <SettingGroup>
-      <SettingRow variant="stack" label={t("api-playground.ui.body")} desc={op.body?.description} forId={id}>
+      <SettingRow
+        variant="stack"
+        label={t("api-playground.ui.body")}
+        desc={op.body?.description}
+        forId={id}
+      >
         {op.bodyType === "binary" ? (
-          <Input type="file" id={id} class="api-playground-file" data-api-body-file="" />
+          <Input
+            type="file"
+            id={id}
+            class="api-playground-file"
+            data-api-body-file=""
+          />
         ) : (
           <Textarea
             id={id}

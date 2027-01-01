@@ -40,7 +40,10 @@ export const RepoAvatar = ({ repo }: { repo: RepoInfo }): JSX.Element => {
           {initial}
         </span>
       ) : (
-        <Icon name="fa-solid fa-puzzle-piece store-repo-img-icon" hidden={true} />
+        <Icon
+          name="fa-solid fa-puzzle-piece store-repo-img-icon"
+          hidden={true}
+        />
       )}
       {src ? (
         <img

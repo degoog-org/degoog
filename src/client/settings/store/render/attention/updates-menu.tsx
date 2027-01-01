@@ -34,7 +34,11 @@ export const UpdatesMenu = ({
         onClick={actions.toggleUpdates}
       >
         <span class="store-updates-icon" aria-hidden="true">
-          {state.updatingAll ? <Spinner /> : <Icon name="fa-solid fa-arrow-up" hidden={true} />}
+          {state.updatingAll ? (
+            <Spinner />
+          ) : (
+            <Icon name="fa-solid fa-arrow-up" hidden={true} />
+          )}
         </span>
         {updates.length ? (
           <span class="store-updates-n">{updates.length.toLocaleString()}</span>
@@ -64,7 +68,11 @@ export const UpdatesMenu = ({
             ))}
           </div>
           {updates.length > shown.length ? (
-            <Button type="button" variant="store-show-all" onClick={actions.showAllUpdates}>
+            <Button
+              type="button"
+              variant="store-show-all"
+              onClick={actions.showAllUpdates}
+            >
               {st("show-all", { count: String(updates.length) })}
             </Button>
           ) : null}

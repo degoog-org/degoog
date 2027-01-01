@@ -3,7 +3,10 @@ import { scriptVersion } from "../../utils/net/asset-version";
 
 export const TOOLKIT_SCRIPT = "degoog.js";
 
-const SOURCE = join(resolve(import.meta.dir, "../../.."), "client/toolkit/degoog.ts");
+const SOURCE = join(
+  resolve(import.meta.dir, "../../.."),
+  "client/toolkit/degoog.ts",
+);
 
 export interface BrowserToolkit {
   code: string;

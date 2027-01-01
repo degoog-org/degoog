@@ -6,7 +6,11 @@ export interface ProgressBarProps {
   children?: Child;
 }
 
-export const ProgressBar = ({ label, percent = 0, children }: ProgressBarProps): JSX.Element => (
+export const ProgressBar = ({
+  label,
+  percent = 0,
+  children,
+}: ProgressBarProps): JSX.Element => (
   <>
     <div
       class="degoog-progress"
@@ -16,7 +20,10 @@ export const ProgressBar = ({ label, percent = 0, children }: ProgressBarProps):
       aria-valuemax="100"
       aria-valuenow={percent}
     >
-      <div class="degoog-progress-fill" style={percent > 0 ? `width: ${percent}%` : undefined}></div>
+      <div
+        class="degoog-progress-fill"
+        style={percent > 0 ? `width: ${percent}%` : undefined}
+      ></div>
     </div>
     <span class="degoog-progress-label">{children}</span>
   </>

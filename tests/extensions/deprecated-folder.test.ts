@@ -28,11 +28,15 @@ const importsFolder = (path: string): boolean =>
 
 describe("the old extension system stays in one folder", () => {
   test("only these files may use it. To take it out, delete the folder and work through this list", () => {
-    expect(files.filter((path) => !path.startsWith(FOLDER) && importsFolder(path))).toEqual(USED_BY);
+    expect(
+      files.filter((path) => !path.startsWith(FOLDER) && importsFolder(path)),
+    ).toEqual(USED_BY);
   });
 
   test("each of them marks the lines", () => {
-    expect(USED_BY.filter((path) => !readFileSync(path, "utf8").includes(MARK))).toEqual([]);
+    expect(
+      USED_BY.filter((path) => !readFileSync(path, "utf8").includes(MARK)),
+    ).toEqual([]);
   });
 
   test("everything the folder exports is marked", () => {
@@ -40,7 +44,9 @@ describe("the old extension system stays in one folder", () => {
       .filter((path) => path.startsWith(FOLDER))
       .flatMap((path) => {
         const lines = readFileSync(path, "utf8").split("\n");
-        return lines.filter((line, i) => line.startsWith("export ") && lines[i - 1] !== MARK);
+        return lines.filter(
+          (line, i) => line.startsWith("export ") && lines[i - 1] !== MARK,
+        );
       });
     expect(unmarked).toEqual([]);
   });

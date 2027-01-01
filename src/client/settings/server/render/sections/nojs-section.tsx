@@ -14,7 +14,12 @@ export const NojsSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingRow variant="switch" id="settings-nojs-enabled" label={t("settings-page.server.nojs-enable")} main={true} />
+      <SettingRow
+        variant="switch"
+        id="settings-nojs-enabled"
+        label={t("settings-page.server.nojs-enable")}
+        main={true}
+      />
       <SettingRow
         variant="switch"
         id="settings-nojs-css-check"

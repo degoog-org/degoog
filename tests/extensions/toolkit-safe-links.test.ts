@@ -1,9 +1,15 @@
 import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
-import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import {
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { logger } from "../../src/server/utils/logger";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
-import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const CODE = "javascript:alert(1)";
 const warn = spyOn(logger, "warn").mockImplementation(() => {});
@@ -13,7 +19,9 @@ const run = (query: string, nojs = false): Promise<string> =>
   onSide("new", async () => {
     const match = matchBangCommand(query);
     if (match?.type !== "command") throw new Error(`${query} is no command`);
-    return (await match.command.execute(match.args, { authenticated: false, nojs })).html;
+    return (
+      await match.command.execute(match.args, { authenticated: false, nojs })
+    ).html;
   });
 
 beforeAll(async () => {
@@ -58,7 +66,9 @@ test("an address that runs code is left out everywhere but in raw(), and told wi
 
 test("other addresses stay, also those of other apps", async () => {
   for (const url of ["https://far.example/", "/search", "obsidian://open"]) {
-    expect(await run(`!links ${url}`)).toContain(`<a href="${url}">a</a><form action="${url}">`);
+    expect(await run(`!links ${url}`)).toContain(
+      `<a href="${url}">a</a><form action="${url}">`,
+    );
   }
   expect(warn).not.toHaveBeenCalled();
 });

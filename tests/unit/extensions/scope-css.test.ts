@@ -1,10 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { mapSelectors, scopeCss } from "../../../src/server/extensions/toolkit/scope-css";
+import {
+  mapSelectors,
+  scopeCss,
+} from "../../../src/server/extensions/toolkit/scope-css";
 
 const GUARD = ":where([data-ext], [data-ext] *)";
 
 const selectorOf = (selector: string): string =>
-  scopeCss(`${selector} { top: 0 }`, "[data-ext]").replace(" { top: 0 }", "").trim();
+  scopeCss(`${selector} { top: 0 }`, "[data-ext]")
+    .replace(" { top: 0 }", "")
+    .trim();
 
 describe("index.css only styles its own extension", () => {
   test.each([

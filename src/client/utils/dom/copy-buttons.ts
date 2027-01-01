@@ -19,7 +19,8 @@ const _speaker = (): HTMLElement => {
 function _show(button: Element, ok: boolean): void {
   clearTimeout(_timers.get(button));
   button.setAttribute(DONE_ATTR, ok ? "yes" : "no");
-  if (ok && _spoken) _spoken.textContent = t("settings-page.server.api-key-copied");
+  if (ok && _spoken)
+    _spoken.textContent = t("settings-page.server.api-key-copied");
   _timers.set(
     button,
     setTimeout(() => {
@@ -30,13 +31,19 @@ function _show(button: Element, ok: boolean): void {
 }
 
 export async function copyFrom({ target }: Event): Promise<void> {
-  const button = target instanceof Element ? target.closest(`[${COPY_ATTR}]`) : null;
+  const button =
+    target instanceof Element ? target.closest(`[${COPY_ATTR}]`) : null;
   if (!button) return;
   _spoken ??= _speaker();
   const text = button.getAttribute(COPY_ATTR) ?? "";
-  _show(button, await copyTextToClipboard(text, button.closest("dialog") ?? document.body));
+  _show(
+    button,
+    await copyTextToClipboard(text, button.closest("dialog") ?? document.body),
+  );
 }
 
 export function initCopyButtons(): void {
-  document.addEventListener("click", (event) => void copyFrom(event), { capture: true });
+  document.addEventListener("click", (event) => void copyFrom(event), {
+    capture: true,
+  });
 }

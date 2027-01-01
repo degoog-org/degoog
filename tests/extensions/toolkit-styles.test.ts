@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { Hono } from "hono";
-import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import {
+  initPlugins,
+  matchBangCommand,
+} from "../../src/server/extensions/commands/registry";
 import { onSide, type Side } from "../../src/server/extensions/deprecated/side";
 import { renderNojsCommand } from "../../src/server/nojs/commands/commands";
 import { buildNojsDocument } from "../../src/server/nojs/render";
@@ -8,8 +11,15 @@ import extensionRoutes from "../../src/server/routes/extensions/extensions";
 import { applyPagePlaceholders } from "../../src/server/routes/pages/render";
 import type { Translate } from "../../src/server/types/extension";
 import { logger } from "../../src/server/utils/logger";
-import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
-import { oldCommand, openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import {
+  clearPluginSettingsCache,
+  setSettings,
+} from "../../src/server/utils/settings/plugin-settings";
+import {
+  oldCommand,
+  openPluginFolders,
+  type PluginFolders,
+} from "../helpers/plugin-folders";
 
 const PAGE = `<html><head><link rel="stylesheet" href="/public/themes/degoog-theme/style.css">__THEME_CSS__ __PLUGIN_ASSETS__ __CUSTOM_CSS__</head></html>`;
 const OLD_STYLES = "/api/plugins/styles.css";
@@ -23,7 +33,8 @@ const stylesheets = (html: string): string[] =>
     .map(([, href]) => href)
     .filter((href) => !/\/style\/|fontawesome|nojs/.test(href));
 
-const page = (side: Side): Promise<string> => onSide(side, () => applyPagePlaceholders(PAGE, t, view));
+const page = (side: Side): Promise<string> =>
+  onSide(side, () => applyPagePlaceholders(PAGE, t, view));
 
 const newPlugin = (name: string): string =>
   `import { extension } from "degoog";\nexport default extension({ name: "${name}", command: { trigger: "${name}", execute: () => <b>new</b> } });`;
@@ -63,7 +74,10 @@ describe("where the css of a new extension goes", () => {
   });
 
   test("a page with only old plugins on it links what it always did", async () => {
-    expect(stylesheets(await page("old"))).toEqual(["/public/themes/degoog-theme/style.css", OLD_STYLES]);
+    expect(stylesheets(await page("old"))).toEqual([
+      "/public/themes/degoog-theme/style.css",
+      OLD_STYLES,
+    ]);
   });
 
   test("without JavaScript too, and nothing of an old plugin there, as before", async () => {
@@ -81,9 +95,17 @@ describe("where the css of a new extension goes", () => {
 
   test("a file with a stray brace is left out, and the others still load", async () => {
     const css = await (await app.request("/extensions/styles.css")).text();
-    expect(css.trim()).toBe(`.new:where([data-ext="both"], [data-ext="both"] *) {}`);
-    expect(warn.mock.calls.some((args) => String(args[1]).includes("broken/index.css"))).toBe(true);
-    expect((await (await app.request("/extensions/page.css")).text()).trim()).toBe("body {}");
+    expect(css.trim()).toBe(
+      `.new:where([data-ext="both"], [data-ext="both"] *) {}`,
+    );
+    expect(
+      warn.mock.calls.some((args) =>
+        String(args[1]).includes("broken/index.css"),
+      ),
+    ).toBe(true);
+    expect(
+      (await (await app.request("/extensions/page.css")).text()).trim(),
+    ).toBe("body {}");
   });
 
   test("a plugin that is turned off takes its css with it", async () => {

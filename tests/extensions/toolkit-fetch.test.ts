@@ -12,11 +12,19 @@ import {
   updateInstanceSettings,
 } from "../../src/server/utils/settings/server-settings";
 
-const ENV = ["DEGOOG_SERVER_SETTINGS_FILE", "DEGOOG_TRANSPORTS_DIR", "DEGOOG_OUTGOING_ALLOWED_HOSTS"] as const;
+const ENV = [
+  "DEGOOG_SERVER_SETTINGS_FILE",
+  "DEGOOG_TRANSPORTS_DIR",
+  "DEGOOG_OUTGOING_ALLOWED_HOSTS",
+] as const;
 const DEAD_PROXY = "http://127.0.0.1:9";
 const before = ENV.map((name) => process.env[name]);
 
-const site = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("home") });
+const site = Bun.serve({
+  port: 0,
+  hostname: "127.0.0.1",
+  fetch: () => new Response("home"),
+});
 
 let dir: string;
 let ctx: ToolkitContext;
@@ -29,7 +37,13 @@ beforeAll(async () => {
   clearServerSettingsCache();
   await updateInstanceSettings({ proxyEnabled: "true", proxyUrls: DEAD_PROXY });
   ctx = await buildContext(
-    { folder: "mine", dir, t: bootCircuit({}), schema: [], settingsId: "mine-command" },
+    {
+      folder: "mine",
+      dir,
+      t: bootCircuit({}),
+      schema: [],
+      settingsId: "mine-command",
+    },
     {},
   );
 });
@@ -51,12 +65,16 @@ describe("ctx.fetch", () => {
   });
 
   test("skips the proxy when the author says so, for the admin's own server", async () => {
-    expect(await (await ctx.fetch(site.url.href, { proxy: false })).text()).toBe("home");
+    expect(
+      await (await ctx.fetch(site.url.href, { proxy: false })).text(),
+    ).toBe("home");
   });
 
   test("keeps to the allowed hosts either way", async () => {
     for (const proxy of [true, false]) {
-      expect(ctx.fetch("https://elsewhere.invalid/", { proxy })).rejects.toThrow("OutgoingError");
+      expect(
+        ctx.fetch("https://elsewhere.invalid/", { proxy }),
+      ).rejects.toThrow("OutgoingError");
     }
   });
 });
@@ -72,21 +90,40 @@ describe("ctx.fetch through a transport", () => {
       } };`,
     );
     await initTransports(true);
-    expect(await (await ctx.fetch(site.url.href, { transport: "picky-transport" })).text()).toBe("from picky");
-    const failed = await ctx.fetch(`${site.url.href}closed?q=it's "two words"`, { transport: "picky-transport" }).catch((err) => err);
+    expect(
+      await (
+        await ctx.fetch(site.url.href, { transport: "picky-transport" })
+      ).text(),
+    ).toBe("from picky");
+    const failed = await ctx
+      .fetch(`${site.url.href}closed?q=it's "two words"`, {
+        transport: "picky-transport",
+      })
+      .catch((err) => err);
     expect(failed.reason).toBe("no browser for the cats at <address>");
     expect(failed.message).toBe("The request failed (Error)");
     expect(inspect(failed)).not.toMatch(/cats|words/);
-    expect(ctx.fetch(site.url.href, { transport: "gone" })).rejects.toThrow("there is no transport called gone");
+    expect(ctx.fetch(site.url.href, { transport: "gone" })).rejects.toThrow(
+      "there is no transport called gone",
+    );
   });
 });
 
 describe("ctx.useCache", () => {
   test("reads what another extension left there when the author says it's shared", async () => {
     const { useCache } = await import("../../src/server/utils/cache/cache");
-    await useCache<string>("transport:mock:status", 1000).set("current", "warm");
-    expect(await ctx.useCache<string>("transport:mock:status", 1000, { shared: true }).get("current")).toBe("warm");
-    expect(await ctx.useCache<string>("transport:mock:status", 1000).get("current")).toBeNull();
+    await useCache<string>("transport:mock:status", 1000).set(
+      "current",
+      "warm",
+    );
+    expect(
+      await ctx
+        .useCache<string>("transport:mock:status", 1000, { shared: true })
+        .get("current"),
+    ).toBe("warm");
+    expect(
+      await ctx.useCache<string>("transport:mock:status", 1000).get("current"),
+    ).toBeNull();
   });
 
   test("never reads what the old version of the plugin wrote", async () => {
