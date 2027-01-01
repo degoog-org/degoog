@@ -18,6 +18,16 @@ describe("matchesWords", () => {
     expect(matchesWords(FIELDS, "  SOFT   Green ")).toBe(true);
   });
 
+  test.each([
+    ["İstek sınırı", "istek"],
+    ["İstek sınırı", "SINIRI"],
+    ["Kısayollar", "KISAYOL"],
+    ["IP Sorgulama", "ip"],
+    ["IP Sorgulama", "İP"],
+  ])("finds %p when somebody types %p", (field, typed) => {
+    expect(matchesWords([field], typed)).toBe(true);
+  });
+
   test("a word never spans two fields", () => {
     expect(matchesWords(["abc", "def"], "cd")).toBe(false);
   });

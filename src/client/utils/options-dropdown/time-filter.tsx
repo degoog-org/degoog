@@ -3,6 +3,7 @@ import { LangError } from "./lang-error";
 import { LangOption } from "./lang-option";
 import { state } from "../../state";
 import { performSearch } from "../search/actions/search-actions-perform";
+import { foldCase } from "../search/fold-case";
 import { getBase } from "../net/base-url";
 import { isImageSearchType } from "../../../shared/search-types";
 import { TOOLS_CLOSE_EVENT, TOOLS_PIN_EVENT } from "../../modules/filters/ids";
@@ -179,13 +180,13 @@ export function initOptionsDropdown(): void {
 
   function syncLangOptions(filter = ""): void {
     if (!langList) return;
-    const q = filter.toLowerCase();
+    const q = foldCase(filter);
     langList
       .querySelectorAll<HTMLElement>(".tools-lang-option")
       .forEach((el) => {
         const code = el.dataset.lang ?? "";
         const label = el.textContent ?? "";
-        const match = !q || code.includes(q) || label.toLowerCase().includes(q);
+        const match = !q || code.includes(q) || foldCase(label).includes(q);
         el.style.display = match ? "" : "none";
         el.classList.toggle("active", code === state.currentLanguage);
       });
