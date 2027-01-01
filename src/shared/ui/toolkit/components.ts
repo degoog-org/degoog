@@ -1,5 +1,8 @@
+export { Loading } from "../components/feedback/loading";
 export { Notice } from "../components/feedback/notice";
+export { Progress } from "../components/feedback/progress";
 export { Accordion } from "../components/layout/accordion";
+export { Facts } from "../components/layout/facts";
 export { Grid } from "../components/layout/grid";
 export { List } from "../components/layout/list";
 export { Table } from "../components/layout/table";

@@ -1,6 +1,6 @@
+import { Facts } from "../../../../../shared/ui/components/layout/facts";
 import { renderHtml } from "../../../../../shared/ui/tribute/html";
 import { IpDetectRoot } from "./detect-root";
-import { IpInfo } from "./info";
 import { IpMessage } from "./message";
 
 export const renderDetectRoot = (message: string): string =>
@@ -10,4 +10,4 @@ export const renderMessage = (text: string): string =>
   renderHtml(<IpMessage text={text} />);
 
 export const renderInfo = (fields: Array<[string, string]>): string =>
-  renderHtml(<IpInfo fields={fields} />);
+  renderHtml(<Facts variant="ip" items={fields} />);

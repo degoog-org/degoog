@@ -1,3 +1,5 @@
+import { FactRow } from "../../../shared/ui/components/layout/fact-row";
+import { render } from "../../../shared/ui/tribute/dom";
 import { getBase } from "../../utils/net/base-url";
 import { authHeaders } from "../../utils/net/request";
 import { getStoredToken } from "../../utils/settings/settings-token";
@@ -34,16 +36,7 @@ export const renderStats = (stats: IndexerStats): void => {
   if (sizeEl) sizeEl.textContent = formatBytes(stats.dbSizeBytes);
 
   const byTypeEl = document.getElementById("indexer-by-type");
-  if (byTypeEl) {
-    byTypeEl.replaceChildren();
-    for (const [type, count] of Object.entries(stats.byType).sort((a, b) => b[1] - a[1])) {
-      const cell = document.createElement("div");
-      const dt = document.createElement("dt");
-      dt.textContent = type;
-      const dd = document.createElement("dd");
-      dd.textContent = count.toLocaleString();
-      cell.append(dt, dd);
-      byTypeEl.append(cell);
-    }
-  }
+  if (!byTypeEl) return;
+  const byType = Object.entries(stats.byType).sort((a, b) => b[1] - a[1]);
+  render(<>{byType.map(([type, count]) => <FactRow label={type} value={count.toLocaleString()} />)}</>, byTypeEl);
 };
