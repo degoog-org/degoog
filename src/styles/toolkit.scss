@@ -393,6 +393,10 @@ degoog-part {
   &:not([data-wide]) {
     max-width: $search-width;
   }
+
+  &:has(> degoog-part):not(:has(> :not(degoog-part:empty, noscript))) {
+    margin-block: 0;
+  }
 }
 
 #main-home:has(> [data-ext] > :not(degoog-part:empty, noscript)) {
