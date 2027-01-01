@@ -226,7 +226,7 @@ button:where([data-ext]) > i {
   }
 
   &:focus-visible {
-    outline: none;
+    outline: none !important;
 
     &::after {
       border-radius: inherit;
@@ -1162,6 +1162,10 @@ degoog-part {
     justify-content: flex-start;
     margin-block-start: 0;
     padding-block: 5rem $space-6;
+  }
+
+  @media (min-width: 768px) {
+    padding-block: 4rem;
   }
 }
 
