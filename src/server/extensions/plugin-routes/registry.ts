@@ -8,6 +8,8 @@ import { loadFolders } from "../folder-loader";
 export interface RouteEntry {
   pluginId: string;
   routes: PluginRoute[];
+  /** @deprecated old extension system */
+  newRoutes?: PluginRoute[];
 }
 
 const DEBUG_TAG = "plugin-routes";
@@ -65,7 +67,7 @@ function _addEntry(into: RouteEntry[], entry: RouteEntry | null): void {
   if (!entry) return;
   const known = into.find((e) => e.pluginId === entry.pluginId);
   /** @deprecated old extension system */
-  if (known) return joinRoutes(known.routes, entry.routes);
+  if (known) return joinRoutes(known, entry.routes);
   into.push(entry);
 }
 
@@ -96,14 +98,16 @@ export function findPluginRoute(
   pluginId: string,
   method: string,
   path: string,
+  isNewVersion = false,
 ): PluginRoute | null {
   const resolved = resolvePluginFolderId(pluginId);
   const entry = _entries.find((e) => e.pluginId === resolved);
   if (!entry) return null;
   const normalized = path.replace(/^\/+/, "").replace(/\/+$/, "") || "";
   const want = normalized ? `/${normalized}` : "/";
+  const routes = isNewVersion ? [...(entry.newRoutes ?? []), ...entry.routes] : entry.routes;
   return (
-    entry.routes.find(
+    routes.find(
       (r) => r.method === method.toLowerCase() && r.path === want,
     ) ?? null
   );

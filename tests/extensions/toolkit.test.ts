@@ -41,12 +41,13 @@ const call = (route: PluginRoute, url = "http://x/"): Promise<Response> =>
 
 let folders: PluginFolders;
 const warn = spyOn(logger, "warn").mockImplementation(() => {});
+const info = spyOn(logger, "info").mockImplementation(() => {});
 const warnings = (): string => warn.mock.calls.map((args) => args.map(String).join(" ")).join("\n");
 
 beforeAll(async () => {
   folders = await openPluginFolders();
   clearPluginSettingsCache();
-  await setSettings("typed-command", { count: "7", tags: ["a", "b"] });
+  await setSettings("typed-command", { count: "7", tags: ["a", "b"], low: "-3", high: "99", cleared: "" });
   await folders.write({
     "parts/index.jsx": command(
       "parts",
@@ -78,6 +79,9 @@ export default extension({
     { key: "empty", label: "Empty", type: "number" },
     { key: "tags", label: "Tags", type: "multiselect" },
     { key: "city", label: "City", type: "text" },
+    { key: "low", label: "Low", type: "number", min: 1, max: 12 },
+    { key: "high", label: "High", type: "range", min: 1, max: 12 },
+    { key: "cleared", label: "Cleared", type: "number", default: 4 },
   ],
   command: { trigger: "typed", execute: (_args, { settings }) => JSON.stringify(settings) },
 });`,
@@ -102,6 +106,13 @@ export default extension({
     "several/locales/it.json": `{ "hi": "ciao" }`,
     "no-trigger/index.jsx": `import { extension } from "degoog";\nexport default extension({ name: "x", command: { execute: () => "a" } });`,
     "no-extension/index.jsx": `import { Card } from "degoog";\nexport default { name: "x", trigger: "x", execute: () => <Card /> };`,
+    "no-import/index.jsx": `export default extension({ name: "x", command: { trigger: "x", execute: () => "a" } });`,
+    "old-with-jsx/index.js": `export default {};`,
+    "old-with-jsx/index.jsx": `export const view = 1;`,
+    "forgot/index.jsx": command("forgot", `(args) => { <b>{args}</b>; }`),
+    "forgot-inside/index.jsx": command("forgot-inside", `() => <p><Row /></p>`, `const Row = () => { <b>x</b>; };`),
+    "unclosed/index.jsx": command("unclosed", `() => <p>a</b>`),
+    "taken/index.jsx": command("parts", `() => "a"`),
     "typo/index.jsx": `import { extension, Crad } from "degoog";\nexport default extension({ name: "x", command: { trigger: "typo", execute: () => <Crad /> } });`,
   });
   await initSlotPlugins();
@@ -112,6 +123,7 @@ export default extension({
 
 afterAll(async () => {
   warn.mockRestore();
+  info.mockRestore();
   await folders.close();
 });
 
@@ -159,9 +171,9 @@ describe("what a new extension returns", () => {
 });
 
 describe("ctx", () => {
-  test("settings have real types, with defaults", async () => {
+  test("settings have real types, with defaults, and numbers keep to min and max", async () => {
     const text = (await inside("typed")).replaceAll("&quot;", '"');
-    expect(JSON.parse(text)).toEqual({ on: true, count: 7, tags: ["a", "b"], city: "" });
+    expect(JSON.parse(text)).toEqual({ on: true, count: 7, tags: ["a", "b"], city: "", low: 1, high: 12, cleared: 4 });
   });
 
   test("a command gets this, and nothing that is only for old plugins", async () => {
@@ -200,13 +212,41 @@ describe("one extension with several parts", () => {
   });
 });
 
+test("the log says once what was loaded", () => {
+  const loaded = info.mock.calls.map((args) => String(args[1])).filter((line) => line.startsWith("Loaded several"));
+  expect(loaded).toEqual(["Loaded several (!several, slot, interceptor, routes: 3)"]);
+});
+
 describe("mistakes are in the log, with the file", () => {
   test.each([
     ["no-trigger", "command needs a trigger"],
     ["no-extension", "export default extension({ ... })"],
     ["typo", "Crad"],
+    ["unclosed", "Expected closing JSX tag"],
   ])("%s", (folder, reason) => {
     const line = warn.mock.calls.find((args) => String(args[1]).includes(`${folder}/index.jsx`));
     expect(String(line?.[2])).toContain(reason);
+  });
+
+  test("a forgotten return, and where", async () => {
+    await run("nothing");
+    expect(warnings()).not.toContain("gave back nothing");
+    await run("forgot");
+    await run("forgot");
+    await run("forgot-inside");
+    expect(warnings().match(/\S+: .* gave back nothing/g)).toEqual([
+      "forgot: the command gave back nothing",
+      "forgot-inside: <Row> gave back nothing",
+    ]);
+  });
+
+  test("a trigger somebody else has, and who", () => {
+    expect(warnings()).toContain('taken has no command, because "parts" belongs to parts');
+  });
+
+  test("a plugin that takes nothing from degoog", () => {
+    const told = warn.mock.calls.filter((args) => String(args[1]).includes("no-import/index.jsx"));
+    expect(told.map((args) => args[1])).toEqual([expect.stringContaining('nothing in it comes from "degoog"')]);
+    expect(warnings()).not.toContain("old-with-jsx");
   });
 });

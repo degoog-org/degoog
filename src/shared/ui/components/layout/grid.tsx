@@ -20,7 +20,9 @@ export const Grid = ({
 }: GridProps): JSX.Element => {
   const classes = (base: string): string => (extra ? `${base} ${extra}` : base);
   return scroll ? (
-    <div class={classes(SCROLL_CLASS)} role="region" aria-label={label} tabindex="0">{children}</div>
+    <div class={classes(SCROLL_CLASS)} role="region" aria-label={label} tabindex="0">
+      <div>{children}</div>
+    </div>
   ) : (
     <div class={classes("degoog-columns")} style={`--columns: ${columns}`}>{children}</div>
   );

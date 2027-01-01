@@ -1,5 +1,6 @@
 import { Fragment, jsx as coreJsx } from "../../../shared/ui/jsx-runtime";
 import type { Child, FragmentNode, Props } from "../../../shared/ui/tribute/types";
+import { tellForgottenReturn } from "./forgotten-return";
 import type { ToolkitContext } from "./types";
 
 const PART = Symbol("degoog.part");
@@ -31,7 +32,9 @@ const _open = async ({ tag, props, key }: Part, ctx: ToolkitContext): Promise<un
   if (typeof tag !== "function") {
     throw new TypeError(`<${String(tag)}> is not a component. Is its import spelled right?`);
   }
-  return _settle(tag(settled, ctx), ctx);
+  const shown = await tag(settled, ctx);
+  tellForgottenReturn(shown, ctx.pluginId, `<${tag.name}>`);
+  return _settle(shown, ctx);
 };
 
 const _settle = async (given: unknown, ctx: ToolkitContext): Promise<unknown> => {

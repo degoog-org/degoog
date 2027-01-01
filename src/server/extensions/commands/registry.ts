@@ -20,6 +20,7 @@ import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "
 import { pluginsDir } from "../../utils/paths";
 import { claimPerSide } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
+import { isToolkitPart } from "../toolkit/parts";
 import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
@@ -64,6 +65,7 @@ function isBangCommand(val: unknown): val is BangCommand {
 
 const commandSourceMap = new Map<string, "builtin" | "plugin">();
 const seenTriggers = new Set<string>();
+const triggerOwners = new Map<string, string>();
 
 const _ownId = (entry: CommandEntry): string => makeExtID(entry.folder, "command");
 
@@ -117,6 +119,14 @@ async function _reapplyMoved(): Promise<void> {
   movedIds.clear();
 }
 
+function _tellTaken({ instance, trigger }: CommandEntry, folder: string): void {
+  if (!isToolkitPart(instance)) return;
+  logger.warn(
+    "extensions",
+    `${folder} has no command, because "${trigger}" belongs to ${triggerOwners.get(trigger)}. Pick another trigger`,
+  );
+}
+
 const registry = createRegistry<CommandEntry>({
   dirs: () => [{ dir: commandBuiltinsDir, source: "builtin" }, { dir: pluginsDir() }],
   match: (mod) => {
@@ -138,10 +148,17 @@ const registry = createRegistry<CommandEntry>({
       instance,
     };
   },
-  reset: () => seenTriggers.clear(),
+  reset: () => {
+    seenTriggers.clear();
+    triggerOwners.clear();
+  },
   onLoad: async (entry, { entryPath, folderName, source }) => {
     /** @deprecated old extension system */
-    if (!claimPerSide(seenTriggers, entry.trigger)) return false;
+    if (!claimPerSide(seenTriggers, entry.trigger)) {
+      _tellTaken(entry, folderName);
+      return false;
+    }
+    triggerOwners.set(entry.trigger, folderName);
     entry.folder = folderName;
     entry.id = _ownId(entry);
     const sharedId = entry.instance.pluginManifest?.id;

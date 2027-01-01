@@ -1,5 +1,6 @@
 import type { LoadedExtension } from "../folder-loader";
 import type { PluginRoute } from "../../types/extension";
+import type { RouteEntry } from "../plugin-routes/registry";
 import type { Side } from "./side";
 
 const _otherVersion = (
@@ -18,9 +19,10 @@ export const sideAmong = (
 };
 
 /** @deprecated old extension system */
-export function joinRoutes(into: PluginRoute[], routes: PluginRoute[]): void {
-  for (const route of routes) {
-    const known = into.some(({ method, path }) => method === route.method && path === route.path);
-    if (!known) into.push(route);
-  }
+export function joinRoutes(known: RouteEntry, routes: PluginRoute[]): void {
+  known.newRoutes = routes;
+  const added = routes.filter(
+    (route) => !known.routes.some(({ method, path }) => method === route.method && path === route.path),
+  );
+  known.routes = [...known.routes, ...added];
 }

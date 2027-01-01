@@ -1,10 +1,9 @@
 import { stat } from "fs/promises";
 import { join } from "path";
-import { logger } from "../utils/logger";
 import { TOOLKIT_NAME } from "./toolkit/name";
 
 export const INDEX_FILES = ["index.js", "index.ts", "index.mjs", "index.cjs"];
-const TOOLKIT_INDEX_FILES = ["index.jsx", "index.tsx"];
+export const TOOLKIT_INDEX_FILES = ["index.jsx", "index.tsx"];
 
 const _scanners = {
   jsx: new Bun.Transpiler({ loader: "jsx" }),
@@ -27,9 +26,8 @@ const _importsToolkit = async (path: string): Promise<boolean> => {
   try {
     const imports = scanner.scanImports(await Bun.file(path).text());
     return imports.some((found) => found.path === TOOLKIT_NAME);
-  } catch (err) {
-    logger.warn("extensions", `Could not read ${path}`, err);
-    return false;
+  } catch {
+    return true;
   }
 };
 

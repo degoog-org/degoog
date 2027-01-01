@@ -10,6 +10,8 @@ import type {
 } from "../../types/extension";
 import type { SettingValue } from "../../utils/settings/plugin-settings";
 import { isPlainObject, toAnswer, toHtml } from "./answer";
+import { hidingAddresses } from "./errors";
+import { tellForgottenReturn } from "./forgotten-return";
 import type { ExtensionHome } from "./home";
 import type {
   ToolkitCommand,
@@ -45,10 +47,10 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Part, changes: Par
       needsAppRestart: part.needsAppRestart ?? definition.needsAppRestart,
       settingsSchema: manifest ? [] : schema,
       getFieldOptions: part.getFieldOptions ?? definition.getFieldOptions,
-      init: async (): Promise<void> => {
+      init: hidingAddresses(async (): Promise<void> => {
         await home.start();
         await part.init?.call(core, await home.context({}));
-      },
+      }),
       configure: (settings: Record<string, SettingValue>): void => {
         definition.configure?.(settings);
         part.configure?.call(core, settings);
@@ -64,7 +66,7 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Part, changes: Par
 export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangCommand => {
   const core: BangCommand = _toCore<BangCommand>(home, part, {
     supportsNojs: part.supportsNojs ?? true,
-    execute: async (args, given) => {
+    execute: hidingAddresses(async (args, given) => {
       const ctx = await home.context({
         ..._visitor(given),
         page: given?.page ?? 1,
@@ -73,7 +75,9 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
         bangs: given?.bangs,
         nojs: given?.nojs === true,
       });
-      const { title, html, ...answer } = toAnswer(await part.execute.call(core, args, ctx));
+      const answered = await part.execute.call(core, args, ctx);
+      tellForgottenReturn(answered, home.folder, "the command");
+      const { title, html, ...answer } = toAnswer(answered);
       const inside = await toHtml(html, ctx);
       return {
         ...answer,
@@ -84,7 +88,7 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
             <CommandResult extension={home.folder}><RawDogIt html={inside} /></CommandResult>,
           ),
       };
-    },
+    }),
   });
   return core;
 };
@@ -92,19 +96,21 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
 export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
   const core: SlotPlugin = _toCore<SlotPlugin>(home, part, {
     supportsNojs: part.supportsNojs ?? true,
-    execute: async (query, given) => {
+    execute: hidingAddresses(async (query, given) => {
       const ctx = await home.context({
         ..._visitor(given),
         results: given?.results,
         nojs: given?.nojs === true,
       });
-      const { title, html } = toAnswer(await part.execute.call(core, query, ctx));
+      const answered = await part.execute.call(core, query, ctx);
+      tellForgottenReturn(answered, home.folder, "the slot");
+      const { title, html } = toAnswer(answered);
       const inside = await toHtml(html, ctx);
       return {
         title,
         html: inside && renderHtml(<div data-ext={home.folder}><RawDogIt html={inside} /></div>),
       };
-    },
+    }),
   });
   return core;
 };
@@ -113,16 +119,16 @@ export const toTab = (home: ExtensionHome, part: ToolkitTab): SearchResultTab =>
   const search = part.executeSearch;
   if (!search) return _toCore<SearchResultTab>(home, part, {});
   const core: SearchResultTab = _toCore<SearchResultTab>(home, part, {
-    executeSearch: async (query, page = 1, given) =>
-      search.call(core, query, await home.context({ ..._visitor(given), page })),
+    executeSearch: hidingAddresses(async (query, page = 1, given) =>
+      search.call(core, query, await home.context({ ..._visitor(given), page }))),
   });
   return core;
 };
 
 export const toInterceptor = (home: ExtensionHome, part: ToolkitInterceptor): QueryInterceptor => {
   const core: QueryInterceptor = _toCore<QueryInterceptor>(home, part, {
-    intercept: async (query, given) =>
-      part.intercept.call(core, query, await home.context({ lang: given?.lang })),
+    intercept: hidingAddresses(async (query, given) =>
+      part.intercept.call(core, query, await home.context({ lang: given?.lang }))),
   });
   return core;
 };
@@ -130,16 +136,17 @@ export const toInterceptor = (home: ExtensionHome, part: ToolkitInterceptor): Qu
 export const toRoute = (home: ExtensionHome, route: ToolkitRoute): PluginRoute => ({
   ...route,
   rateLimit: route.rateLimit ?? true,
-  handler: async (request, { authenticated }, visit) => {
+  handler: hidingAddresses(async (request, { authenticated }, visit) => {
     const ctx = await home.context({
       ..._visitor({ ...(await visit?.()), authenticated }),
       query: Object.fromEntries(new URL(request.url).searchParams),
     });
     const answer = await route.handler(request, ctx);
     if (answer instanceof Response) return answer;
+    tellForgottenReturn(answer, home.folder, `the route ${route.path}`);
     if (isPlainObject(answer)) {
       throw new TypeError(`${route.path} returned an object. Return a component or Response.json(...)`);
     }
     return new Response(await toHtml(answer, ctx), { headers: { "Content-Type": HTML_TYPE } });
-  },
+  }),
 });

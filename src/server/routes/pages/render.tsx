@@ -33,6 +33,7 @@ import {
   syncVortexSignal,
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
+import { pageScriptTags } from "../../render/toolkit-scripts";
 import { linkToolkitStyles, toolkitPageStyles } from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
@@ -130,6 +131,7 @@ async function pluginAssetsPlaceholder(): Promise<string> {
       `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
+  parts.push(...(await pageScriptTags()));
   return parts.join("\n  ");
 }
 

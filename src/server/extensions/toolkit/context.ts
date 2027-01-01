@@ -1,13 +1,8 @@
 import { join } from "path";
 import type { SettingField } from "../../../shared/settings/setting-field";
-import type {
-  PluginContext,
-  TransportFetchOptions,
-  Translate,
-} from "../../types/extension";
+import type { PluginContext, Translate } from "../../types/extension";
 import { useCache, type AsyncTtlCache } from "../../utils/cache/cache";
 import { buildPluginContext } from "../../utils/extension-support/plugin-assets";
-import { outgoingFetch } from "../../utils/net/outgoing";
 import {
   asBoolean,
   asString,
@@ -15,10 +10,9 @@ import {
   mergeDefaults,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import type { ToolkitContext, ToolkitFetch, ToolkitSetting } from "./types";
-
-const TRANSPORT = "fetch";
-const NO_PROXY = { pinnedProxy: null };
+import { toolkitFetch } from "./fetch";
+import { toolkitRoutes } from "./route-address";
+import type { ToolkitContext, ToolkitSetting } from "./types";
 
 interface ContextSource {
   folder: string;
@@ -30,13 +24,19 @@ interface ContextSource {
 
 export type Given<T extends object> = T & { locale?: string };
 
-const _fetch: ToolkitFetch = (url, { proxy = true, ...init } = {}) =>
-  outgoingFetch(url, init as TransportFetchOptions, TRANSPORT, proxy ? undefined : NO_PROXY);
-
 const _asNumber = (value: SettingValue | undefined): number | undefined => {
   const text = asString(value).trim();
   const number = Number(text);
   return text && Number.isFinite(number) ? number : undefined;
+};
+
+const _inRange = (
+  value: SettingValue | undefined,
+  { default: usual, min, max }: SettingField,
+): number | undefined => {
+  const number = _asNumber(value) ?? _asNumber(usual);
+  if (number === undefined) return undefined;
+  return Math.max(_asNumber(min) ?? -Infinity, Math.min(_asNumber(max) ?? Infinity, number));
 };
 
 const _asList = (value: SettingValue | undefined): string[] => {
@@ -45,13 +45,13 @@ const _asList = (value: SettingValue | undefined): string[] => {
   return text ? [text] : [];
 };
 
-const _typed = (type: SettingField["type"], value: SettingValue | undefined): ToolkitSetting => {
-  switch (type) {
+const _typed = (field: SettingField, value: SettingValue | undefined): ToolkitSetting => {
+  switch (field.type) {
     case "toggle":
       return asBoolean(value);
     case "number":
     case "range":
-      return _asNumber(value);
+      return _inRange(value, field);
     case "multiselect":
     case "urllist":
       return _asList(value);
@@ -65,7 +65,7 @@ const _readSettings = async (
   schema: SettingField[],
 ): Promise<Record<string, ToolkitSetting>> => {
   const stored = mergeDefaults(await getSettings(id), schema);
-  return Object.fromEntries(schema.map(({ key, type }) => [key, _typed(type, stored[key])]));
+  return Object.fromEntries(schema.map((field) => [field.key, _typed(field, stored[field.key])]));
 };
 
 const _ownCache =
@@ -78,10 +78,13 @@ export const buildContext = async <T extends object>(
   given: Given<T>,
 ): Promise<ToolkitContext & T> => {
   const { createCache: _createCache, template: _template, ...core } = buildPluginContext(folder, dir);
+  const apiBase = toolkitRoutes(folder);
   return {
     ...core,
     ...given,
-    fetch: _fetch,
+    apiBase,
+    routeUrl: (path = "") => `${apiBase}/${path.replace(/^\/+/, "")}`,
+    fetch: toolkitFetch,
     useCache: _ownCache(folder),
     readFile: (name) => Bun.file(join(dir, name)).text(),
     settings: await _readSettings(settingsId, schema),

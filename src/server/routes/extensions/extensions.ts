@@ -8,6 +8,7 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
+import { findPageScript, PAGE_SCRIPT_PATH } from "../../render/toolkit-scripts";
 import { TOOLKIT_PAGE_STYLES_PATH, TOOLKIT_STYLES_PATH } from "../../render/toolkit-styles";
 import {
   getEnabledPluginCss,
@@ -546,5 +547,13 @@ router.get(
 router.get(TOOLKIT_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.own ?? ""));
 
 router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.page ?? ""));
+
+router.get(PAGE_SCRIPT_PATH, async (c) => {
+  const script = await findPageScript(c.req.param("folder"));
+  if (!script) return c.notFound();
+  c.header("Content-Type", "application/javascript");
+  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), script.version));
+  return c.body(script.code);
+});
 
 export default router;

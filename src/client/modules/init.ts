@@ -40,6 +40,7 @@ import { initLeakWatch } from "../utils/app/leak-watch";
 import { initPrivacyPolicyLink } from "./modals/privacy-modal/privacy-modal";
 import { initKeyboardShortcuts } from "../shortcuts/keyboard-shortcuts";
 import { initShortcuts } from "../shortcuts/init";
+import { isSearchTaken } from "../utils/search/search-start";
 import { initSearchBarActions } from "../utils/search/search-bar-actions";
 import { renderPageTemplates } from "./renderer/render-page";
 import { readDailyLogo, renderDailyLogo } from "./daily-logo";
@@ -89,6 +90,7 @@ type DegoogHistoryState = {
 };
 
 const _navigateToSearch = (query: string, type?: string): void => {
+  if (type !== IMAGE_SEARCH_TYPE && isSearchTaken(query, type ?? DEFAULT_SEARCH_TYPE)) return;
   if (state.postMethodEnabled) {
     // Little hack to ensure we do not send the query in the URL
     sessionStorage.setItem(POST_QUERY_KEY, query);

@@ -52,7 +52,7 @@ describe("ctx.fetch", () => {
 
   test("keeps to the allowed hosts either way", async () => {
     for (const proxy of [true, false]) {
-      expect(ctx.fetch("https://elsewhere.invalid/", { proxy })).rejects.toThrow("not allowed");
+      expect(ctx.fetch("https://elsewhere.invalid/", { proxy })).rejects.toThrow("OutgoingError");
     }
   });
 });

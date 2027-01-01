@@ -10,7 +10,7 @@ import type {
 } from "./tribute/types";
 
 const NOT_A_NODE =
-  "[ui] Left out an object that is not a component, a tag, text or raw(). Its keys:";
+  "[ui] Left out an object that is not a component, a tag, text or raw()";
 
 export const Fragment = (props: { children?: Child }): FragmentNode => ({
   [NODE]: true,
@@ -41,7 +41,7 @@ const _pushChild = (out: VNode[], child: Child): void => {
     return;
   }
   if (!isNode(child)) {
-    console.warn(NOT_A_NODE, Object.keys(child));
+    console.warn(NOT_A_NODE);
     return;
   }
   out.push(child);

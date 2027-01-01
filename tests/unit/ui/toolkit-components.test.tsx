@@ -23,7 +23,7 @@ describe("components for extensions", () => {
 
   test("a Grid that scrolls can be reached with the keyboard", () => {
     expect(renderHtml(<Grid scroll label="Hours">a</Grid>)).toBe(
-      `<div class="degoog-strip degoog-scrollbar" role="region" aria-label="Hours" tabindex="0">a</div>`,
+      `<div class="degoog-strip degoog-scrollbar" role="region" aria-label="Hours" tabindex="0"><div>a</div></div>`,
     );
   });
 
@@ -39,6 +39,9 @@ describe("components for extensions", () => {
       `<div class="degoog-stat"><i class="fa-solid fa-wind"></i><span class="degoog-stat-label">Wind</span><strong class="degoog-stat-value"><bdi>-</bdi></strong></div>`,
     );
     expect(renderHtml(<Stat label="Wind" value={0} />)).toContain("<bdi>0</bdi>");
+    expect(renderHtml(<Stat label="Tip" value="4">2 each</Stat>)).toBe(
+      `<div class="degoog-stat"><span class="degoog-stat-label">Tip</span><strong class="degoog-stat-value"><bdi>4</bdi></strong><small>2 each</small></div>`,
+    );
   });
 
   test.each([

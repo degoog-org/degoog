@@ -8,6 +8,8 @@ import {
   reloadCommands,
 } from "../../src/server/extensions/commands/registry";
 import { getMiddleware, initMiddlewareRegistry } from "../../src/server/extensions/middleware/registry";
+import pluginRoutes from "../../src/server/routes/extensions/plugin-routes";
+import { toolkitRoutes } from "../../src/server/extensions/toolkit/route-address";
 import { findPluginRoute, initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
 import { syncExtSettings } from "../../src/server/extensions/settings-sync";
 import pluginAssets from "../../src/server/routes/extensions/plugin-assets";
@@ -130,6 +132,14 @@ describe("two versions of one plugin", () => {
     };
     expect(await ask("/both")).toBe("old");
     expect(await ask("/only-new")).toBe("<i>new</i>");
+  });
+
+  test("the address a new extension gives out reaches its own route", async () => {
+    const ask = async (address: string): Promise<string> =>
+      (await new Hono().route("/", pluginRoutes).request(address)).text();
+    expect(await ask(`${toolkitRoutes("city")}/both`)).toBe("<i>new</i>");
+    expect(await ask(`${toolkitRoutes("city")}/only-new`)).toBe("<i>new</i>");
+    expect(await ask("/api/plugin/city/both")).toBe("old");
   });
 
   test("the login gate doesn't depend on the theme", () => {

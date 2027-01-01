@@ -2,7 +2,12 @@
 const pluginCss = new SidedMap<string>();
 /** @deprecated old extension system */
 const scriptFolderSource = new SidedMap<"plugin" | "builtin">();
-const toolkitStyles = new SidedMap<ToolkitStyles>();
+interface ToolkitFolder extends ToolkitStyles {
+  folder: string;
+  dir: string;
+}
+
+const toolkitFolders = new SidedMap<ToolkitFolder>();
 const folderSettingsIds = new Map<string, Set<string>>();
 /** @deprecated old extension system */
 const folderNamespaces = new SidedMap<string>();
@@ -66,13 +71,16 @@ export const getEnabledPluginCss = async (): Promise<string> =>
   _joinCss(await _enabled(pluginCss));
 
 export const getToolkitStyles = async (): Promise<ToolkitStyles | null> => {
-  const styles = await _enabled(toolkitStyles);
+  const styles = await _enabled(toolkitFolders);
   if (styles.length === 0) return null;
   return {
     own: _joinCss(styles.map(({ own }) => own)),
     page: _joinCss(styles.map(({ page }) => page)),
   };
 };
+
+export const getToolkitFolders = async (): Promise<Map<string, string>> =>
+  new Map((await _enabled(toolkitFolders)).map(({ folder, dir }) => [folder, dir]));
 
 export function getPluginScriptFolders(): string[] {
   return scriptFolderSource.keys();
@@ -83,7 +91,7 @@ export function prunePluginAssets(pluginRoot: string): void {
     if (existsSync(dir)) continue;
     extensionDirs.delete(settingsId);
     pluginCss.delete(settingsId);
-    toolkitStyles.delete(settingsId);
+    toolkitFolders.delete(settingsId);
   }
   /** @deprecated old extension system */
   for (const [folder, source] of everyVersion(() => [...scriptFolderSource])) {
@@ -158,7 +166,8 @@ export async function loadPluginAssets(
 ): Promise<string> {
   registerExtensionDir(settingsId, entryPath);
   if (isLoadingToolkit()) {
-    toolkitStyles.set(settingsId, await readToolkitStyles(entryPath, folderName));
+    const styles = await readToolkitStyles(entryPath, folderName);
+    toolkitFolders.set(settingsId, { ...styles, folder: folderName, dir: entryPath });
     return "";
   }
   const { readFile, stat } = await import("fs/promises");

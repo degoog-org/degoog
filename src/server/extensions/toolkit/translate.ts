@@ -1,3 +1,4 @@
+import { logger } from "../../utils/logger";
 import { isDefined } from "./define";
 import { openHome } from "./home";
 import { toCommand, toInterceptor, toRoute, toSlot, toTab } from "./parts";
@@ -8,6 +9,17 @@ type CoreModule = Record<string, unknown>;
 
 const _translated = new WeakMap<ExtensionDefinition, Promise<CoreModule>>();
 
+function _tellLoaded(folder: string, { command, slot, tab, interceptor, routes = [] }: ExtensionDefinition): void {
+  const parts = [
+    command && `!${command.trigger}`,
+    slot && "slot",
+    tab && "tab",
+    interceptor && "interceptor",
+    routes.length > 0 && `routes: ${routes.length}`,
+  ];
+  logger.info("extensions", `Loaded ${folder} (${parts.filter(Boolean).join(", ")})`);
+}
+
 const _toCoreModule = async (
   definition: ExtensionDefinition,
   folder: string,
@@ -15,6 +27,7 @@ const _toCoreModule = async (
 ): Promise<CoreModule> => {
   const home = await openHome(definition, folder, dir);
   const { command, slot, tab, interceptor, routes } = definition;
+  _tellLoaded(folder, definition);
   return {
     plugin: home.manifest,
     default: command && toCommand(home, command),

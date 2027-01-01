@@ -11,7 +11,7 @@
   line-height: 1.5;
 }
 
-:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre) {
+:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip) {
   margin-block: 0 var(--degoog-gap);
 }
 
@@ -51,6 +51,14 @@
   }
 }
 
+:where(.degoog-card) > :where(*) {
+  margin-block: 0 var(--degoog-gap);
+}
+
+:where(.degoog-card) > :where(:last-child) {
+  margin-block-end: 0;
+}
+
 .degoog-columns {
   --column: calc((100% - (var(--columns) - 1) * var(--degoog-gap)) / var(--columns));
   display: grid;
@@ -58,16 +66,55 @@
   gap: var(--degoog-gap);
 }
 
-.degoog-strip {
-  display: flex;
-  gap: var(--degoog-gap);
-  overflow-x: auto;
+@property --degoog-strip-before {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
-  > * {
-    flex-shrink: 0;
+@property --degoog-strip-after {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes degoog-strip-edges {
+  from {
+    --degoog-strip-after: 3rem;
+  }
+
+  10%,
+  90% {
+    --degoog-strip-before: 3rem;
+    --degoog-strip-after: 3rem;
+  }
+
+  to {
+    --degoog-strip-before: 3rem;
+  }
+}
+
+.degoog-strip {
+  overflow-x: auto;
+  mask-image: linear-gradient(to right, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
+  animation: degoog-strip-edges linear;
+  animation-timeline: scroll(self inline);
+
+  &:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
+  }
+
+  > div {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--degoog-gap);
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
 
   &:focus-visible {
+    mask-image: none;
     outline: 2px solid $primary;
     outline-offset: 2px;
   }
@@ -84,16 +131,27 @@
   > li:not(:has(> .degoog-accordion)) {
     padding-block: $space-2;
   }
+
+  .degoog-card > & > li:not(:has(> .degoog-accordion)) {
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
 }
 
 .degoog-stat {
   display: grid;
+  align-content: start;
   grid-template-columns: auto 1fr;
-  column-gap: $space-2;
   align-items: center;
 
   > i {
     grid-row: span 2;
+    margin-inline-end: $space-2;
     min-width: 1.5em;
     text-align: center;
     color: var(--text-secondary);
@@ -128,10 +186,24 @@ details.degoog-accordion {
     }
   }
 
+  > .degoog-accordion-body {
+    padding: 0 $space-4 $space-3;
+  }
+
+  .degoog-card > & {
+    > summary {
+      padding: $space-2 0;
+      margin-block: -$space-2;
+    }
+
+    > .degoog-accordion-body {
+      padding: var(--degoog-gap) 0 0;
+    }
+  }
+
   &[open] {
     > .degoog-accordion-body {
       display: block;
-      padding: 0 $space-4 $space-3;
     }
 
     > summary .accordion-chevron {

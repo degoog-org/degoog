@@ -8,8 +8,9 @@ import { pluginsDir } from "../utils/paths";
 import { oldEntry } from "./deprecated/files";
 import { sideAmong } from "./deprecated/versions";
 import { onSide, type Side } from "./deprecated/side";
-import { INDEX_FILES, firstFile, toolkitEntry } from "./entry-files";
+import { INDEX_FILES, TOOLKIT_INDEX_FILES, firstFile, toolkitEntry } from "./entry-files";
 import { openToolkitFolder } from "./toolkit/module";
+import { TOOLKIT_NAME } from "./toolkit/name";
 import { translate } from "./toolkit/translate";
 
 const FLAT_FILE_EXT = /\.(js|ts|mjs|cjs)$/;
@@ -44,6 +45,15 @@ export const whileLoading = <T>(extension: LoadedExtension, run: () => T): T =>
     onSide(extension.side, run),
   );
 
+const _skipped = new Set<string>();
+
+async function _tellSkipped(folder: string): Promise<void> {
+  const path = await firstFile(folder, TOOLKIT_INDEX_FILES);
+  if (!path || _skipped.has(path)) return;
+  _skipped.add(path);
+  logger.warn("extensions", `${path} is not loaded, because nothing in it comes from "${TOOLKIT_NAME}"`);
+}
+
 const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFile[]> => {
   const entryPath = join(rootDir, base);
   const inPlugins = resolve(rootDir) === resolve(pluginsDir());
@@ -53,6 +63,7 @@ const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFi
     inPlugins ? await oldEntry(entryPath) : await firstFile(entryPath, INDEX_FILES),
     toolkit,
   ];
+  if (inPlugins && !files.some(Boolean)) await _tellSkipped(entryPath);
   return files.flatMap((fullPath) =>
     fullPath ? [{ fullPath, base, entryPath, scope: entryPath, toolkit: fullPath === toolkit }] : [],
   );
