@@ -45,6 +45,12 @@ const _setAttribute = (el: Element, name: string, value: unknown): void => {
   el.setAttribute(name, value === true ? "" : String(value));
 };
 
+const _loadingFirst = (props: Props): string[] => {
+  const names = Object.keys(props);
+  if (!("loading" in props)) return names;
+  return ["loading", ...names.filter((name) => name !== "loading")];
+};
+
 const _applyProps = (
   el: Element,
   oldProps: Props,
@@ -66,7 +72,7 @@ const _applyProps = (
     el.removeAttribute(name);
   }
 
-  for (const name of Object.keys(newProps)) {
+  for (const name of _loadingFirst(newProps)) {
     if (SKIPPED_PROPS.has(name)) continue;
     if (goesInside(el.localName, name)) continue;
     const value = newProps[name];
