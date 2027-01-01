@@ -523,6 +523,7 @@
       "exposure-exposed": "Webbläsaren kan kontakta externa tjänster direkt",
       "exposure-safe": "Webbläsarens förfrågningar går via servern",
       "exposure-unknown": "Nätverksbeteende inte deklarerat",
+      "old-extension-system": "Det här insticksprogrammet använder det gamla tilläggssystemet, som vi planerar att ta bort i mars 2027. Kolla om det finns en nyare version, eller be utvecklaren om en.",
       "status-configured": "Konfigurerad",
       "status-needs-config": "Behöver konfiguration",
       "extra-types": "Extra typer:",

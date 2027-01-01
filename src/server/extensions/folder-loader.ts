@@ -20,6 +20,8 @@ interface ExtensionFile {
   entryPath: string;
   scope: string;
   toolkit: boolean;
+  /** @deprecated old extension system */
+  oldOnly?: boolean;
 }
 
 export interface LoadedExtension extends ExtensionFile {
@@ -66,7 +68,19 @@ const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFi
   ];
   if (inPlugins && !files.some(Boolean)) await _tellSkipped(entryPath);
   return files.flatMap((fullPath) =>
-    fullPath ? [{ fullPath, base, entryPath, scope: entryPath, toolkit: fullPath === toolkit }] : [],
+    fullPath
+      ? [
+          {
+            fullPath,
+            base,
+            entryPath,
+            scope: entryPath,
+            toolkit: fullPath === toolkit,
+            /** @deprecated old extension system */
+            oldOnly: inPlugins && !toolkit,
+          },
+        ]
+      : [],
   );
 };
 

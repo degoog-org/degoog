@@ -523,6 +523,7 @@
       "exposure-exposed": "浏览器可能直接连接外部服务",
       "exposure-safe": "浏览器请求经由服务器转发",
       "exposure-unknown": "未声明网络行为",
+      "old-extension-system": "此插件使用旧的扩展系统，我们计划在 2027 年 3 月移除该系统。请查看是否有新版本，或向作者询问。",
       "status-configured": "已配置",
       "status-needs-config": "需要配置",
       "extra-types": "额外类型：",

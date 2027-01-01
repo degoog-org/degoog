@@ -11,6 +11,7 @@ import {
 } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { pluginsDir } from "../../utils/paths";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
 import type { ShowSearchButtons } from "../toolkit/search-buttons";
 import { getCommandSettingsId } from "../commands/registry";
@@ -91,7 +92,8 @@ export async function getSearchBarActionExtensionMeta(): Promise<
   ExtensionMeta[]
 > {
   const out: ExtensionMeta[] = [];
-  for (const { pluginId, actions } of registry.items()) {
+  for (const item of registry.items()) {
+    const { pluginId, actions } = item;
     if (actions.length === 0) continue;
     const action = actions[0];
     const schema =
@@ -119,6 +121,8 @@ export async function getSearchBarActionExtensionMeta(): Promise<
           pluginType: "searchBarAction",
           source: "plugin",
           isClientExposed: action.isClientExposed,
+          /** @deprecated old extension system */
+          usesOldSystem: isOldOnly(item),
         },
       }),
     );

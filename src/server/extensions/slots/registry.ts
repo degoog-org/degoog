@@ -20,6 +20,7 @@ import {
 import { extensionReadmeExists } from "../../utils/extension-support/extension-docs";
 import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugin-settings";
 import { loadWords } from "../toolkit/words";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
 import { metaInWords, placeOf } from "../toolkit/parts";
 import { metaTranslator, translateSchema } from "../extension-meta";
@@ -234,6 +235,8 @@ export const getSlotExtensionMeta = async (
       settings,
       source: getSlotSource(slot.id),
       isClientExposed: slot.isClientExposed,
+      /** @deprecated old extension system */
+      usesOldSystem: isOldOnly(slot),
       needsAppRestart: isExtensionRestartFlagVisible(slot.needsAppRestart),
       extensionDocsAvailable: docsExist,
     });

@@ -523,6 +523,7 @@
       "exposure-exposed": "Browser may contact external services directly",
       "exposure-safe": "Browser requests go through the server",
       "exposure-unknown": "Network behaviour not declared",
+      "old-extension-system": "This plugin uses the old extension system, which we plan on removing in March 2027. Please check if there's a newer version, or ask its author for one.",
       "status-configured": "Configured",
       "status-needs-config": "Needs configuration",
       "extra-types": "Extra types:",

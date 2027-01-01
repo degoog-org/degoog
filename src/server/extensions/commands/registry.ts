@@ -19,6 +19,7 @@ import { loadWords } from "../toolkit/words";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
 import { claimPerSide } from "../deprecated/side";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
 import { noteTaken, noteTrigger } from "../toolkit/news";
 import { isToolkitPart } from "../toolkit/parts";
@@ -485,6 +486,8 @@ export async function getPluginExtensionMeta(
         trigger: entry.trigger,
         source: commandSourceMap.get(entry.id) ?? "plugin",
         isClientExposed: entry.instance.isClientExposed,
+        /** @deprecated old extension system */
+        usesOldSystem: isOldOnly(entry),
         needsAppRestart: isExtensionRestartFlagVisible(
           entry.instance.needsAppRestart,
         ),

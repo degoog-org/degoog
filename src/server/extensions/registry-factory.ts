@@ -8,6 +8,7 @@ import { registerDocsDir } from "../utils/extension-support/extension-docs";
 import { logger } from "../utils/logger";
 import { createMutex } from "../utils/cache/mutex";
 import { makeExtID, dedupeExtID, type ExtensionKind } from "../utils/extension-support/extension-id";
+import { keepOldOnly } from "./deprecated/old-only";
 import { keepSide, onThisPage } from "./deprecated/side";
 import { loadFolders, whileLoading, type LoadedExtension } from "./folder-loader";
 
@@ -194,6 +195,8 @@ export function createRegistry<T extends object>(opts: RegistryOptions<T>): {
     _rememberDocs(extracted, meta, docsDir);
     /** @deprecated old extension system */
     keepSide(extracted, extension.side);
+    /** @deprecated old extension system */
+    keepOldOnly(extracted, extension.oldOnly);
     into.push(extracted);
   }
 

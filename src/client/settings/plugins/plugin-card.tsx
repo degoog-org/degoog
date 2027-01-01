@@ -12,6 +12,7 @@ import {
   extCardRestartWarningNode,
   extCardVersionWarningNode,
 } from "../shared/ext-card";
+import { ExtBadge } from "../shared/ext-badge";
 import { extToggleHandler } from "../shared/ext-toggle";
 import { openModal } from "../../modules/modals/settings-modal/modal";
 import type { ExtensionMeta } from "../../types/extension";
@@ -41,6 +42,8 @@ export const PluginCard = ({
       id={plugin.id}
       nameRow={[
         <ExposureBadge plugin={plugin} />,
+        /** @deprecated old extension system */
+        plugin.usesOldSystem ? <ExtBadge variant="old-system" /> : null,
         extCardRestartWarningNode(plugin),
         <ExtCardName
           htmlFor={toggleId}

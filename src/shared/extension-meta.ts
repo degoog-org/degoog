@@ -33,6 +33,8 @@ export interface ExtensionMeta<
   bangShortcut?: string;
   defaultFeedUrls?: string[];
   isClientExposed?: boolean;
+  /** @deprecated old extension system */
+  usesOldSystem?: boolean;
   requiresNewerVersion?: boolean;
   needsAppRestart?: boolean;
 }

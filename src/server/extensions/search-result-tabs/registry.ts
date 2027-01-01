@@ -13,6 +13,7 @@ import {
 import { getSettings, isDisabled } from "../../utils/settings/plugin-settings";
 import { loadWords } from "../toolkit/words";
 import { pluginsDir } from "../../utils/paths";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
 import { buildExtensionMeta } from "../extension-meta";
 import {
@@ -89,6 +90,8 @@ export const getSearchResultTabExtensionMeta = async (locale?: string): Promise<
           pluginType: "search-result-tab",
           source: "plugin",
           isClientExposed: tab.isClientExposed,
+          /** @deprecated old extension system */
+          usesOldSystem: isOldOnly(tab),
           needsAppRestart: isExtensionRestartFlagVisible(tab.needsAppRestart),
         },
       }),

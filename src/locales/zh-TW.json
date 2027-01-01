@@ -523,6 +523,7 @@
       "exposure-exposed": "瀏覽器可能直接連線外部服務",
       "exposure-safe": "瀏覽器請求經由伺服器轉發",
       "exposure-unknown": "未宣告網路行為",
+      "old-extension-system": "此外掛使用舊的擴充套件系統，我們計劃在 2027 年 3 月移除該系統。請查看是否有新版本，或向作者詢問。",
       "status-configured": "已配置",
       "status-needs-config": "需要配置",
       "extra-types": "額外型別：",
