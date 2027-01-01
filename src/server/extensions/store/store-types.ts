@@ -22,6 +22,7 @@ import {
   initPluginRoutes,
 } from "../plugin-routes/registry";
 import { reloadMiddlewareRegistry } from "../middleware/registry";
+import { tellLoaded } from "../toolkit/news";
 import { reloadThemes } from "../themes/registry";
 import { initEngines } from "../engines/loader";
 import { initTransports } from "../transports/registry";
@@ -53,6 +54,7 @@ const reloadPluginBundle = async (bust: boolean): Promise<void> => {
   await reloadSearchBarActions(bust);
   await reloadMiddlewareRegistry(bust);
   await initPluginRoutes();
+  tellLoaded();
   prunePluginAssets(pluginsDir());
 };
 

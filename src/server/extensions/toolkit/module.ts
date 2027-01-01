@@ -33,7 +33,7 @@ export const TOOLKIT = {
   Stat,
 };
 
-const MODULES = {
+export const MODULES: Record<string, Record<string, unknown>> = {
   [TOOLKIT_NAME]: TOOLKIT,
   [`${TOOLKIT_NAME}/jsx-runtime`]: JSX_RUNTIME,
   [`${TOOLKIT_NAME}/jsx-dev-runtime`]: JSX_RUNTIME,

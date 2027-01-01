@@ -9,9 +9,8 @@ import { oldEntry } from "./deprecated/files";
 import { sideAmong } from "./deprecated/versions";
 import { onSide, type Side } from "./deprecated/side";
 import { INDEX_FILES, TOOLKIT_INDEX_FILES, firstFile, toolkitEntry } from "./entry-files";
-import { openToolkitFolder } from "./toolkit/module";
+import { loadToolkit, runningEntry } from "./toolkit/load";
 import { TOOLKIT_NAME } from "./toolkit/name";
-import { translate } from "./toolkit/translate";
 
 const FLAT_FILE_EXT = /\.(js|ts|mjs|cjs)$/;
 
@@ -57,7 +56,9 @@ async function _tellSkipped(folder: string): Promise<void> {
 const _findInFolder = async (rootDir: string, base: string): Promise<ExtensionFile[]> => {
   const entryPath = join(rootDir, base);
   const inPlugins = resolve(rootDir) === resolve(pluginsDir());
-  const toolkit = inPlugins ? await toolkitEntry(entryPath) : null;
+  const toolkit = inPlugins
+    ? ((await toolkitEntry(entryPath)) ?? (await runningEntry(entryPath)))
+    : null;
   const files = [
     /** @deprecated old extension system */
     inPlugins ? await oldEntry(entryPath) : await firstFile(entryPath, INDEX_FILES),
@@ -88,13 +89,12 @@ function _warnOnce(tag: string, file: ExtensionFile, err: unknown): void {
   const reason = String(err);
   if (_warned.get(file.fullPath) === reason) return;
   _warned.set(file.fullPath, reason);
-  logger.warn(tag, `Failed to load ${file.fullPath}`, err);
+  logger.warn(file.toolkit ? "extensions" : tag, `Failed to load ${file.fullPath}`, err);
 }
 
 const _import = async (file: ExtensionFile): Promise<Record<string, unknown>> => {
-  if (file.toolkit) await openToolkitFolder(file.entryPath);
-  const mod = (await import(pathToFileURL(file.fullPath).href)) as Record<string, unknown>;
-  return file.toolkit ? translate(mod, file.base, file.entryPath) : mod;
+  if (file.toolkit) return loadToolkit(file);
+  return (await import(pathToFileURL(file.fullPath).href)) as Record<string, unknown>;
 };
 
 const _load = async (

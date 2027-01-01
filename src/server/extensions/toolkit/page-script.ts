@@ -1,8 +1,8 @@
 import { stat } from "fs/promises";
 import { dirname, join, resolve } from "path";
 import { Glob, type BunPlugin } from "bun";
-import { logger } from "../../utils/logger";
 import { firstFile } from "../entry-files";
+import { orLastWorking } from "../last-working";
 
 const PAGE_FILES = ["page.client.jsx", "page.client.tsx", "page.client.js", "page.client.ts"];
 const CLIENT_FILES = new Glob("**/*.client.{js,jsx,ts,tsx}");
@@ -51,21 +51,16 @@ const _bundle = (file: string, source: PageSource): BunPlugin => ({
 });
 
 const _build = async (file: string, source: PageSource): Promise<string> => {
-  try {
-    const { outputs } = await Bun.build({
-      entrypoints: [ENTRY],
-      root: dirname(file),
-      target: "browser",
-      format: "esm",
-      env: "disable",
-      minify: { whitespace: true },
-      plugins: [_bundle(file, source)],
-    });
-    return await outputs[0].text();
-  } catch (err) {
-    logger.warn("extensions", `${file} is left out`, err);
-    return "";
-  }
+  const { outputs } = await Bun.build({
+    entrypoints: [ENTRY],
+    root: dirname(file),
+    target: "browser",
+    format: "esm",
+    env: "disable",
+    minify: { whitespace: true },
+    plugins: [_bundle(file, source)],
+  });
+  return outputs[0].text();
 };
 
 const _stampOf = async (dir: string): Promise<string> => {
@@ -80,7 +75,7 @@ export const pageScript = async (source: PageSource): Promise<string> => {
   const stamp = [source.routes, source.namespace, await _stampOf(source.dir)].join("\n");
   const known = _built.get(file);
   if (known?.stamp === stamp) return known.code;
-  const code = _build(file, source);
+  const code = orLastWorking(file, stamp, () => _build(file, source));
   _built.set(file, { stamp, code });
   return code;
 };

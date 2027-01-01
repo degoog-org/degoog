@@ -1,5 +1,5 @@
 import { realpath, stat } from "fs/promises";
-import { resolve } from "path";
+import { join, relative, resolve } from "path";
 import { logger } from "../logger";
 
 const NS = "module-cache";
@@ -53,6 +53,15 @@ const obliviate = async (scopePath: string, isDir: boolean): Promise<number> => 
   }
   return removed;
 };
+
+export async function evictFolder(dir: string, files: string[]): Promise<void> {
+  const linked = resolve(dir);
+  const real = await realpath(dir);
+  await obliviate(dir, true);
+  for (const root of new Set([linked, real])) {
+    for (const file of files) delete require.cache[join(root, relative(linked, file))];
+  }
+}
 
 export const refreshModules = async (
   entryFile: string,

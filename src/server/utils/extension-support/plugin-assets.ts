@@ -82,6 +82,18 @@ export const getToolkitStyles = async (): Promise<ToolkitStyles | null> => {
 export const getToolkitFolders = async (): Promise<Map<string, string>> =>
   new Map((await _enabled(toolkitFolders)).map(({ folder, dir }) => [folder, dir]));
 
+export async function reloadToolkitFolders(
+  dirs: string[],
+  reload: () => Promise<void>,
+): Promise<void> {
+  const everyFolder = (): [string, ToolkitFolder][] => everyVersion(() => [...toolkitFolders]);
+  const before = new Set(everyFolder().map(([, folder]) => folder));
+  await reload();
+  for (const [settingsId, folder] of everyFolder()) {
+    if (before.has(folder) && dirs.includes(folder.dir)) toolkitFolders.delete(settingsId);
+  }
+}
+
 export function getPluginScriptFolders(): string[] {
   return scriptFolderSource.keys();
 }

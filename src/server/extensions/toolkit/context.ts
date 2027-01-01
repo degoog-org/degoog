@@ -68,10 +68,12 @@ const _readSettings = async (
   return Object.fromEntries(schema.map((field) => [field.key, _typed(field, stored[field.key])]));
 };
 
+export const cachePrefix = (folder: string): string => `toolkit:${folder}:`;
+
 const _ownCache =
   (folder: string): PluginContext["useCache"] =>
   <T>(namespace: string, ttlMs: number): AsyncTtlCache<T> =>
-    useCache<T>(`toolkit:${folder}:${namespace}`, ttlMs);
+    useCache<T>(`${cachePrefix(folder)}${namespace}`, ttlMs);
 
 export const buildContext = async <T extends object>(
   { folder, dir, t, schema, settingsId }: ContextSource,

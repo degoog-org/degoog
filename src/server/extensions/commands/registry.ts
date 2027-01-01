@@ -20,6 +20,7 @@ import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "
 import { pluginsDir } from "../../utils/paths";
 import { claimPerSide } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
+import { noteTaken, noteTrigger } from "../toolkit/news";
 import { isToolkitPart } from "../toolkit/parts";
 import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
@@ -119,14 +120,6 @@ async function _reapplyMoved(): Promise<void> {
   movedIds.clear();
 }
 
-function _tellTaken({ instance, trigger }: CommandEntry, folder: string): void {
-  if (!isToolkitPart(instance)) return;
-  logger.warn(
-    "extensions",
-    `${folder} has no command, because "${trigger}" belongs to ${triggerOwners.get(trigger)}. Pick another trigger`,
-  );
-}
-
 const registry = createRegistry<CommandEntry>({
   dirs: () => [{ dir: commandBuiltinsDir, source: "builtin" }, { dir: pluginsDir() }],
   match: (mod) => {
@@ -155,10 +148,13 @@ const registry = createRegistry<CommandEntry>({
   onLoad: async (entry, { entryPath, folderName, source }) => {
     /** @deprecated old extension system */
     if (!claimPerSide(seenTriggers, entry.trigger)) {
-      _tellTaken(entry, folderName);
+      if (isToolkitPart(entry.instance)) {
+        noteTaken(folderName, entry.trigger, triggerOwners.get(entry.trigger));
+      }
       return false;
     }
     triggerOwners.set(entry.trigger, folderName);
+    noteTrigger(folderName);
     entry.folder = folderName;
     entry.id = _ownId(entry);
     const sharedId = entry.instance.pluginManifest?.id;

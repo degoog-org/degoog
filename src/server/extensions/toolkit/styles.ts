@@ -1,6 +1,7 @@
 import { join } from "path";
 import { DEFAULT_THEME_DIR } from "../../render/theme-assets";
 import { logger } from "../../utils/logger";
+import { orLastWorking } from "../last-working";
 import { mapSelectors, scopeCss } from "./scope-css";
 
 const OWN_STYLES = "index.css";
@@ -28,12 +29,15 @@ export interface ToolkitStyles {
   page: string;
 }
 
+const _checked = new Map<string, string>();
 let _coreNames: Promise<Set<string>> | undefined;
 
 const _readCoreNames = async (): Promise<Set<string>> =>
   new Set(_classNames(await _read(join(DEFAULT_THEME_DIR, CORE_STYLES))).filter((name) => !name.startsWith(FOR_EVERYONE)));
 
 const _warnAboutCoreNames = async (folder: string, css: string): Promise<void> => {
+  if (_checked.get(folder) === css) return;
+  _checked.set(folder, css);
   const core = await (_coreNames ??= _readCoreNames());
   const taken = _classNames(css).filter((name) => core.has(name));
   if (taken.length === 0) return;
@@ -43,27 +47,21 @@ const _warnAboutCoreNames = async (folder: string, css: string): Promise<void> =
   );
 };
 
-const _prepare = (
-  folder: string,
-  name: string,
-  css: string,
-  change: (css: string) => string,
-): string => {
-  try {
-    return change(css);
-  } catch (err) {
-    logger.warn("extensions", `${folder}/${name} is left out`, err);
-    return "";
-  }
-};
-
 const _boxOf = (folder: string): string => `[data-ext=${JSON.stringify(folder)}]`;
 
-export const readToolkitStyles = async (dir: string, folder: string): Promise<ToolkitStyles> => {
-  const css = await _read(join(dir, OWN_STYLES));
-  const own = _prepare(folder, OWN_STYLES, css, (text) => scopeCss(text, _boxOf(folder)));
-  if (own) await _warnAboutCoreNames(folder, css);
-  const page = _prepare(folder, PAGE_STYLES, await _read(join(dir, PAGE_STYLES)), (text) =>
-    mapSelectors(text, (selector) => selector));
-  return { own, page };
+const _prepare = async (
+  path: string,
+  change: (css: string) => string | Promise<string>,
+): Promise<string> => {
+  const css = await _read(path);
+  return orLastWorking(path, css, () => change(css));
 };
+
+export const readToolkitStyles = async (dir: string, folder: string): Promise<ToolkitStyles> => ({
+  own: await _prepare(join(dir, OWN_STYLES), async (css) => {
+    const scoped = scopeCss(css, _boxOf(folder));
+    await _warnAboutCoreNames(folder, css);
+    return scoped;
+  }),
+  page: await _prepare(join(dir, PAGE_STYLES), (css) => mapSelectors(css, (selector) => selector)),
+});

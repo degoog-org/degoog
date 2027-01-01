@@ -4,6 +4,7 @@ import { getInterceptors, initInterceptors } from "../../src/server/extensions/i
 import { findPluginRoute, initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
 import { getSlotPluginById, initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { runSlotPlugins } from "../../src/server/extensions/slots/run";
+import { tellLoaded } from "../../src/server/extensions/toolkit/news";
 import { syncVortexSignal } from "../../src/server/utils/extension-support/translation-circuit";
 import { logger } from "../../src/server/utils/logger";
 import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
@@ -212,9 +213,12 @@ describe("one extension with several parts", () => {
   });
 });
 
-test("the log says once what was loaded", () => {
+test("the log says once what was loaded, without a trigger somebody else has", () => {
+  tellLoaded();
+  tellLoaded();
   const loaded = info.mock.calls.map((args) => String(args[1])).filter((line) => line.startsWith("Loaded several"));
   expect(loaded).toEqual(["Loaded several (!several, slot, interceptor, routes: 3)"]);
+  expect(info.mock.calls.some((args) => String(args[1]).startsWith("Loaded taken"))).toBe(false);
 });
 
 describe("mistakes are in the log, with the file", () => {

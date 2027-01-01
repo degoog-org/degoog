@@ -47,6 +47,8 @@ import { logger } from "./utils/logger";
 import { impersonateAvailable } from "./utils/net/impersonate";
 import { dropStrayNoProxy } from "./utils/net/curl-proxy";
 import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
+import { tellLoaded } from "./extensions/toolkit/news";
+import { watchSaves } from "./extensions/toolkit/watch";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
 import {
   ANSI_BLUE,
@@ -206,6 +208,7 @@ const initExtensionRegistries = async (): Promise<void> => {
    */
   await initPlugins();
   await initPluginRoutes();
+  tellLoaded();
 };
 
 const shutdown = (signal: string): void => {
@@ -216,7 +219,7 @@ const shutdown = (signal: string): void => {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
-Promise.all([initServerKey(), initExtensionRegistries()])
+Promise.all([initServerKey(), watchSaves(initExtensionRegistries())])
   .then(async () => {
     const settings = await getInstanceSettings();
     if (asBoolean(settings.degoogIndexerEnabled))

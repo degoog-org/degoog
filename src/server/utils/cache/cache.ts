@@ -179,6 +179,12 @@ export const useCache = <T>(
   return cache;
 };
 
+export function clearOwnCaches(prefix: string): void {
+  for (const [namespace, { clearLocal }] of _registry) {
+    if (namespace.startsWith(prefix)) clearLocal();
+  }
+}
+
 export type UseCache = typeof useCache;
 
 onInvalidate((payload) => {
