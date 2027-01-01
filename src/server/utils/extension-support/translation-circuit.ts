@@ -279,7 +279,7 @@ export const syncVortexSignal = (
   );
 };
 
-function fuseMatrices(
+export function fuseMatrices(
   target: Record<string, unknown>,
   source: Record<string, unknown>,
 ): Record<string, unknown> {

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
-import { getCommandRegistry, initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import { getAllCommandTranslators, getCommandRegistry, initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
+import { browserContext } from "../../src/client/toolkit/context";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { initPluginRoutes, listPluginRouteEntries } from "../../src/server/extensions/plugin-routes/registry";
@@ -9,6 +10,7 @@ import { initSearchResultTabs } from "../../src/server/extensions/search-result-
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { registerSearchTabsRoutes } from "../../src/server/routes/search/search-tabs-route";
 import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
+import { compileLexicons } from "../../src/server/utils/extension-support/translation-circuit";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
 import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
 
@@ -80,6 +82,10 @@ beforeAll(async () => {
     "both/locales/fr.json": fr(SHORT),
     "store-long/index.jsx": extension("long", `${COMMAND("long")}, ${SLOT}, ${ROUTE}`),
     "store-long/locales/fr.json": fr({ "long-slot": long, hi }),
+    "bare-slot/index.jsx": extension("bare", `${COMMAND("bare")}, ${SLOT}`),
+    "bare-slot/locales/fr.json": fr({ "bare-slot": SHORT }),
+    "store-tail-slot/index.jsx": extension("tail", `${COMMAND("tail")}, ${SLOT}`),
+    "store-tail-slot/locales/fr.json": fr({ "tail-slot": SHORT }),
     "named/index.jsx": extension("named", COMMAND("named"), `id: "own-id",`),
     "named/locales/fr.json": fr({ "own-id": long, hi }),
     "listens/index.jsx": extension("listens", `interceptor: { intercept: async (query) => ({ query }) }`),
@@ -113,6 +119,8 @@ describe("name, description and settings", () => {
     ["at the top of the file", "short-command"],
     ["once, for a command and a slot", "both-command"],
     ["in the long form, under another part's name", "store-long-command"],
+    ["in the long form, in a folder that ends in -slot", "bare-slot-command"],
+    ["in the long form, in a folder the store named", "store-tail-slot-command"],
     ["in the long form, under an id of its own", "own-id"],
     ["for an interceptor", "interceptor-listens"],
     ["for a tab, which has no description there", "looks-tab"],
@@ -149,8 +157,36 @@ test("t() finds a text in both forms, whichever the file has", async () => {
   for (const key of ["api.hello", "long-slot.api.hello", "store-long-command.api.hello"]) {
     expect(await say(`!long ${key}`)).toBe(SHORT.api.hello);
   }
+  for (const key of ["hi", "bare-slot.hi"]) expect(await say(`!bare ${key}`)).toBe(SHORT.hi);
+  for (const key of ["hi", "tail-slot.hi", "store-tail-slot.hi"]) expect(await say(`!tail ${key}`)).toBe(SHORT.hi);
   expect(await say("!half settings")).toBe("Settings");
   expect(await say("!short nothing.here")).toBe("nothing.here");
+});
+
+describe("in the browser", () => {
+  const before = globalThis.window;
+  afterAll(() => {
+    globalThis.window = before;
+  });
+
+  const browserT = async (folder: string) => {
+    const namespace = `commands/${folder}-command`;
+    const page = { __DEGOOG_T__: compileLexicons(getAllCommandTranslators(), "fr") } as unknown as Window & typeof globalThis;
+    new Function("window", await Bun.file("src/public/t.js").text())(page);
+    globalThis.window = page;
+    return browserContext({ base: "", folder, namespace }).t;
+  };
+
+  test.each([
+    ["short", ["hi", "short-command.hi", "short-slot.hi"]],
+    ["bare-slot", ["hi", "bare-slot.hi", "bare-slot-command.hi"]],
+    ["store-tail-slot", ["hi", "tail-slot.hi", "store-tail-slot.hi"]],
+    ["store-long", ["hi", "long-slot.hi", "store-long-command.hi"]],
+  ])("t() finds the same texts in %s as on the server", async (folder, keys) => {
+    const t = await browserT(folder);
+    for (const key of keys) expect(t(key)).toBe(SHORT.hi);
+    for (const key of ["nothing.here", `${keys[1]}.nope`, "other-command.hi"]) expect(t(key)).toBe(key);
+  });
 });
 
 test("the texts of a route", () => {

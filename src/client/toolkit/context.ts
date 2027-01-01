@@ -1,5 +1,6 @@
 import { extensionFile, extensionRoutes } from "../../shared/extension-address";
 import { ago, type Moment } from "../../shared/utils/ago";
+import { isOwnBlock } from "../../shared/own-words";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
 
 const WEB_PROTOCOL = /^https?:$/;
@@ -49,10 +50,21 @@ const _asText = (query: RouteQuery): string => {
   return String(new URLSearchParams(given.map(([key, value]) => [key, String(value)])));
 };
 
+const _wordsOf = ({ folder, namespace }: ExtensionSource): PageContext["t"] => (key, vars) => {
+  const say = window.scopedT(namespace);
+  const text = say(key, vars);
+  const [block, ...rest] = key.split(".");
+  if (text !== key || !isOwnBlock(block, folder)) return text;
+  const short = rest.join(".");
+  const found = say(short, vars);
+  return found === short ? key : found;
+};
+
 export const browserContext = (
-  { base, folder, namespace }: ExtensionSource,
+  source: ExtensionSource,
   signal?: AbortSignal,
 ): PageContext => {
+  const { base, folder } = source;
   const routeUrl = (path = ""): string => `${extensionRoutes(base, folder)}/${path.replace(/^\/+/, "")}`;
   const ask = async <T>(path: string, url: string, init: RequestInit): Promise<T> => {
     const response = await fetch(url, { ...init, signal });
@@ -75,6 +87,6 @@ export const browserContext = (
         { signal },
       ),
     ago: (date) => ago(date, document.documentElement.lang),
-    t: (key, vars) => window.scopedT(namespace)(key, vars),
+    t: _wordsOf(source),
   };
 };
