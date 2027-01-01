@@ -1,10 +1,11 @@
+import { iconClass } from "../../../shared/ui/components/primitives/icon";
 import { clear } from "../../../shared/ui/tribute/dom";
+import { SEARCH_BAR_ACTION_EVENT } from "../../../shared/search-bar-action";
 import { linkHref } from "../../../shared/utils/url";
 import { performSearch } from "./actions/search-actions-perform";
 import type { SearchBarAction } from "../../types/extension";
 import { getBase } from "../net/base-url";
 
-const SEARCH_BAR_ACTION_EVENT = "search-bar-action";
 const DATA_IMAGE_PREFIX = /^data:image\//i;
 
 const _iconSrc = (icon: string): string => {
@@ -23,9 +24,19 @@ const _renderActionButton = (
   btn.dataset.actionId = action.id;
   btn.dataset.actionType = action.type;
   btn.dataset.inputId = inputId;
+  if (action.extension) btn.dataset.ext = action.extension;
+  if (action.title) {
+    btn.title = action.title;
+    btn.ariaLabel = action.title;
+  }
   if (action.type === "navigate" && action.url) btn.dataset.url = action.url;
   if (action.type === "bang" && action.trigger)
     btn.dataset.trigger = action.trigger;
+  if (action.iconName) {
+    const mark = document.createElement("i");
+    mark.className = iconClass(action.iconName);
+    btn.appendChild(mark);
+  }
   const iconSrc = action.icon ? _iconSrc(action.icon) : "";
   if (iconSrc) {
     const img = document.createElement("img");
@@ -42,7 +53,7 @@ const _renderActionButton = (
 };
 
 function _handleActionClick(e: MouseEvent): void {
-  const btn = (e.target as HTMLElement).closest<HTMLElement>(
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
     ".search-bar-action-btn",
   );
   if (!btn) return;
@@ -73,7 +84,7 @@ function _handleActionClick(e: MouseEvent): void {
   if (actionType === "custom") {
     window.dispatchEvent(
       new CustomEvent(SEARCH_BAR_ACTION_EVENT, {
-        detail: { actionId, inputId, input: input ?? null },
+        detail: { actionId, inputId, input: input ?? null, button: btn },
       }),
     );
   }

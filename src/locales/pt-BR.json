@@ -941,6 +941,10 @@
       "restart-button": "Exibir a apresentação novamente"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Usar para entrar nas configurações",
+        "description": "Quem abre as configurações entra primeiro com esta extensão. Teste em uma janela privada antes de fechar esta."
+      },
       "natural-language": {
         "label": "Linguagem natural",
         "description": "Permite executar o comando ao digitar a palavra ou a frase correspondente sem o sinal !. Os resultados da busca são exibidos abaixo."

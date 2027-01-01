@@ -941,6 +941,10 @@
       "restart-button": "重新开始引导"
     },
     "schema": {
+      "settings-gate": {
+        "label": "用它登录设置",
+        "description": "打开设置的人需要先通过此扩展登录。关闭此窗口前，请先在隐私窗口中试一下。"
+      },
       "natural-language": {
         "label": "自然语言",
         "description": "不带 ! 直接输入触发词或短语，命令仍然会执行，并在下方显示搜索结果。"

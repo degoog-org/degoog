@@ -2,8 +2,10 @@ import { SlotPanelPosition } from "../../../shared/search-types";
 import { CommandResult } from "../../../shared/ui/components/search/command-result";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
+import type { PluginType } from "../../../shared/extension-meta";
 import type {
   BangCommand,
+  PartlessExtension,
   PluginRoute,
   QueryInterceptor,
   SearchResultTab,
@@ -12,11 +14,12 @@ import type {
 import type { SettingValue } from "../../utils/settings/plugin-settings";
 import { isPlainObject, toAnswer, toHtml } from "./answer";
 import { hidingAddresses } from "./errors";
-import { tellingFailure } from "./failed-slot";
+import { tellingFailure } from "./failed-part";
 import { tellForgottenReturn } from "./forgotten-return";
 import type { ExtensionHome, ShownMeta } from "./home";
 import {
   HOME_POSITION,
+  type ExtensionDefinition,
   type ToolkitCommand,
   type ToolkitInterceptor,
   type ToolkitRoute,
@@ -50,7 +53,7 @@ const _visitor = (given?: Partial<Visitor>): Visitor => ({
   locale: given?.locale,
 });
 
-const _toCore = <T extends object>(home: ExtensionHome, part: Part, changes: Partial<T>): T => {
+const _toCore = <T extends object>(home: ExtensionHome, part: Partial<Part>, changes: Partial<T>): T => {
   const { definition, manifest, schema } = home;
   const core = Object.create(
     part,
@@ -107,6 +110,7 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
   return core;
 };
 
+const NO_PANEL = "there is no panel";
 const ONLY_ON_HOME = { position: SlotPanelPosition.AboveResults, trigger: () => false };
 
 export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
@@ -131,9 +135,9 @@ export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
   const core: SlotPlugin = _toCore<SlotPlugin>(home, part, {
     ...(isOnHome
       ? ONLY_ON_HOME
-      : { trigger: tellingFailure(home.folder, "the slot's trigger", (query) => part.trigger!.call(core, query)) }),
+      : { trigger: tellingFailure(home.folder, "the slot's trigger", NO_PANEL, (query) => part.trigger!.call(core, query)) }),
     supportsNojs: part.supportsNojs ?? true,
-    execute: isToldByCore ? show : tellingFailure(home.folder, "the slot", show),
+    execute: isToldByCore ? show : tellingFailure(home.folder, "the slot", NO_PANEL, show),
   });
   if (isOnHome) _homeSlots.add(core);
   return core;
@@ -151,11 +155,32 @@ export const toTab = (home: ExtensionHome, part: ToolkitTab): SearchResultTab =>
 
 export const toInterceptor = (home: ExtensionHome, part: ToolkitInterceptor): QueryInterceptor => {
   const core: QueryInterceptor = _toCore<QueryInterceptor>(home, part, {
-    intercept: hidingAddresses(async (query, given) =>
-      part.intercept.call(core, query, await home.context({ lang: given?.lang }))),
+    intercept: tellingFailure(
+      home.folder,
+      "the interceptor",
+      "the search goes on without it",
+      hidingAddresses(async (query, given) => {
+        const answer = await part.intercept.call(core, query, await home.context({ lang: given?.lang }));
+        tellForgottenReturn(answer, home.folder, "the interceptor");
+        return answer ?? { query };
+      }),
+    ),
   });
   return core;
 };
+
+const _typeOf = ({ searchButtons, settingsLogin, routes }: ExtensionDefinition): PluginType => {
+  if (searchButtons) return "searchBarAction";
+  if (settingsLogin) return "login";
+  return routes ? "route" : "page";
+};
+
+export const toPartless = (home: ExtensionHome): PartlessExtension =>
+  _toCore<PartlessExtension>(home, {}, {
+    settingsId: home.settingsId(),
+    settingsSchema: home.schema,
+    pluginType: _typeOf(home.definition),
+  });
 
 export const toRoute = (home: ExtensionHome, route: ToolkitRoute): PluginRoute => ({
   ...route,

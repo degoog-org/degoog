@@ -941,6 +941,10 @@
       "restart-button": "重新開始引導"
     },
     "schema": {
+      "settings-gate": {
+        "label": "用它登入設定",
+        "description": "開啟設定的人需要先透過此擴充功能登入。關閉此視窗前，請先在私密視窗中試一下。"
+      },
       "natural-language": {
         "label": "自然語言",
         "description": "不帶 ! 直接輸入觸發詞或短語，命令仍然會執行，並在下方顯示搜尋結果。"

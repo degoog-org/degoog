@@ -3,7 +3,7 @@ import { HOME_POSITION, type ExtensionDefinition } from "./types";
 
 const POSITIONS: string[] = [...Object.values(SlotPanelPosition), HOME_POSITION];
 
-const EXTRA_EXPORTS = ["middleware", "searchBarActions"];
+const OLD_EXPORTS = { middleware: "settingsLogin", searchBarActions: "searchButtons" };
 
 const _isFunction = (value: unknown): boolean => typeof value === "function";
 
@@ -23,19 +23,31 @@ const CHECKS: ((definition: ExtensionDefinition) => string | false | undefined)[
     "tab needs executeSearch or an engineType",
   ({ interceptor }) =>
     interceptor && !_isFunction(interceptor.intercept) && "interceptor needs an intercept function",
+  ({ searchButtons }) =>
+    searchButtons && !Array.isArray(searchButtons) && !_isFunction(searchButtons) &&
+    "searchButtons needs to be a list, such as [{ ... }], or a function that gives one back",
+  ({ settingsLogin }) =>
+    settingsLogin && !_isFunction(settingsLogin.url) && "settingsLogin needs a url function that says where to log in",
+  ({ settingsLogin }) =>
+    settingsLogin && !_isFunction(settingsLogin.check) && "settingsLogin needs a check function that says who may come in",
   ({ routes }) => {
     const broken = routes?.find(({ path, handler }) => !_isText(path) || !_isFunction(handler));
     return broken && `route ${broken.path ?? "without a path"} needs a path and a handler`;
   },
 ];
 
-export const extraExports = (mod: Record<string, unknown>): Record<string, unknown> =>
-  Object.fromEntries(EXTRA_EXPORTS.filter((name) => mod[name]).map((name) => [name, mod[name]]));
+const _oldExport = (mod: Record<string, unknown>): string | undefined => {
+  const [name, part] = Object.entries(OLD_EXPORTS).find(([each]) => mod[each]) ?? [];
+  return name && `export const ${name} does nothing here. Put ${part} inside extension({ ... })`;
+};
 
-export const findProblem = (definition: ExtensionDefinition): string | undefined => {
+export const findProblem = (
+  definition: ExtensionDefinition,
+  mod: Record<string, unknown>,
+): string | undefined => {
   for (const check of CHECKS) {
     const problem = check(definition);
     if (problem) return problem;
   }
-  return undefined;
+  return _oldExport(mod);
 };

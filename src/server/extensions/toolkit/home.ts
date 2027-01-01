@@ -27,6 +27,8 @@ export interface ExtensionHome {
   manifest?: PluginManifest;
   parts: CorePart[];
   t: Translate;
+  settingsId: () => string;
+  sayIn: (locale?: string) => (path: string, fallback: string) => string;
   nameIn: (locale?: string) => string;
   metaIn: <M extends ShownMeta>(meta: M, locale?: string) => M;
   context: <T extends object>(given: Given<T>) => Promise<ToolkitContext & T>;
@@ -82,6 +84,7 @@ export const openHome = async (
     manifest?.id ?? parts.find((part) => part.settingsId)?.settingsId ?? makeExtID(folder, "command");
   const context: ExtensionHome["context"] = (given) =>
     buildContext({ folder, dir, t, schema, settingsId: settingsId() }, given);
+  const sayIn: ExtensionHome["sayIn"] = (locale) => metaTranslator(settingsId(), t, locale);
   return {
     folder,
     definition,
@@ -89,9 +92,11 @@ export const openHome = async (
     manifest,
     parts,
     t,
-    nameIn: (locale) => metaTranslator(settingsId(), t, locale)("name", definition.name),
+    settingsId,
+    sayIn,
+    nameIn: (locale) => sayIn(locale)("name", definition.name),
     metaIn: (meta, locale) => {
-      const say = metaTranslator(settingsId(), t, locale);
+      const say = sayIn(locale);
       return {
         ...meta,
         displayName: say("name", meta.displayName),

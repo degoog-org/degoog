@@ -28,6 +28,8 @@ import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
 import { makeExtID } from "../../utils/extension-support/extension-id";
 import { getCommandFolder } from "../../extensions/commands/registry";
+import { getLoginByCard } from "../../extensions/middleware/registry";
+import { GATE_SWITCH, switchSettingsGate } from "../../extensions/middleware/settings-gate";
 import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
@@ -212,6 +214,7 @@ router.get(
       interceptors,
       searchBar,
       tabs,
+      partless,
       themes,
       transports,
       autocomplete,
@@ -257,7 +260,7 @@ router.get(
 
     const full = {
       engines: redact(engines),
-      plugins: redact([...plugins, ...slots, ...interceptors, ...searchBar, ...tabs]),
+      plugins: redact([...plugins, ...slots, ...interceptors, ...searchBar, ...tabs, ...partless]),
       themes: redact(themes),
       transports: redact(transports),
       autocomplete: redact(autocomplete),
@@ -342,8 +345,14 @@ router.post(
       }
     }
 
+    const gate = getLoginByCard(id)?.id;
+    if (gate && GATE_SWITCH in filtered) {
+      await switchSettingsGate(gate, filtered[GATE_SWITCH] === "true");
+    }
+
     const commandFolder = getCommandFolder(id);
     if (
+      !gate &&
       commandFolder &&
       ext.settingsSchema.some((f) => f.key === "useAsSettingsGate")
     ) {

@@ -44,8 +44,8 @@ const _orderedHooksOf = (id: string): ({ priority?: number } | null)[] => {
 };
 
 const _hooksOf = (id: string): (Configurable | null)[] => {
-  const { command, slot, interceptor, tab } = resolveExtension(id);
-  return [command, slot, interceptor, tab];
+  const { command, slot, interceptor, tab, partless } = resolveExtension(id);
+  return [command, slot, interceptor, tab, partless];
 };
 
 const applyExtSettings = (id: string, settings: ExtSettings): void => {

@@ -106,6 +106,11 @@ const _stampOf = async (dir: string): Promise<string> => {
   return stats.map(({ file, info }) => `${file}:${info.ctimeMs}:${info.size}`).join("\n");
 };
 
+export const hasClientFiles = async (dir: string): Promise<boolean> => {
+  for await (const _file of CLIENT_FILES.scan({ cwd: dir, followSymlinks: true })) return true;
+  return false;
+};
+
 const _sourceOf = async (dir: string, name: string): Promise<string | null> => {
   const path = resolveContained(dir, name);
   const stem = path?.replace(/\.js$/, "");

@@ -941,6 +941,10 @@
       "restart-button": "Riavvia il tour"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Usala per accedere alle impostazioni",
+        "description": "Chi apre le impostazioni accede prima con questa estensione. Provala in una finestra privata prima di chiudere questa."
+      },
       "natural-language": {
         "label": "Linguaggio naturale",
         "description": "Scrivi il trigger o la frase senza ! e il comando parte lo stesso, con i risultati sotto."

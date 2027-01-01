@@ -941,6 +941,10 @@
       "restart-button": "Restart tour"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Use it to log in to Settings",
+        "description": "Whoever opens Settings logs in with this extension first. Try it in a private window before you close this one."
+      },
       "natural-language": {
         "label": "Natural language",
         "description": "Type the trigger or phrase without ! and the command still runs, with search results underneath."

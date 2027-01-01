@@ -941,6 +941,10 @@
       "restart-button": "Relancer la visite"
     },
     "schema": {
+      "settings-gate": {
+        "label": "L'utiliser pour se connecter aux paramètres",
+        "description": "Toute personne qui ouvre les paramètres se connecte d'abord avec cette extension. Essayez dans une fenêtre privée avant de fermer celle-ci."
+      },
       "natural-language": {
         "label": "Langage naturel",
         "description": "Tapez le déclencheur ou la phrase sans ! et la commande part quand même, avec les résultats en dessous."

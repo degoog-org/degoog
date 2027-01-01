@@ -941,6 +941,10 @@
       "restart-button": "Starta om guiden"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Använd den för att logga in i inställningarna",
+        "description": "Den som öppnar inställningarna loggar först in med det här tillägget. Prova i ett privat fönster innan du stänger det här."
+      },
       "natural-language": {
         "label": "Naturligt språk",
         "description": "Skriv triggern eller frasen utan ! så körs kommandot ändå, med sökresultat under."

@@ -941,6 +941,10 @@
       "restart-button": "Tour neu starten"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Für die Anmeldung bei den Einstellungen verwenden",
+        "description": "Wer die Einstellungen öffnet, meldet sich zuerst über diese Erweiterung an. Teste es in einem privaten Fenster, bevor du dieses schließt."
+      },
       "natural-language": {
         "label": "Natürliche Sprache",
         "description": "Wenn aktiviert, führt die Eingabe des Auslösers oder der Wendung ohne ! den Befehl aus und zeigt darunter Suchergebnisse an."

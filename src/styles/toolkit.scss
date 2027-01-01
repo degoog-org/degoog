@@ -5,11 +5,15 @@
   --degoog-gap: #{$space-3};
 }
 
-:where([data-ext]) {
+:where([data-ext]:not(button)) {
   --degoog-tint: color-mix(in srgb, var(--text-primary) 12%, transparent);
   container: ext / inline-size;
   font-size: $font-size-base;
   line-height: 1.5;
+}
+
+button:where([data-ext]) > i {
+  font-size: $font-size-lg;
 }
 
 :where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip) {

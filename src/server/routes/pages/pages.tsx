@@ -2,7 +2,7 @@ import { renderHtml } from "../../../shared/ui/tribute/html";
 import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
 import { TakeoverResultItem } from "./takeover-result";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { SETTINGS_TABS } from "../../../shared/settings/settings-tabs";
 import {
   getDefaultEngineBangConfig,
@@ -19,6 +19,7 @@ import {
   hasGeneratedDefaultSettingsPassword,
   isPasswordRequired,
   shouldServeSettingsGate,
+  startSettingsLogin,
 } from "../settings/settings-auth";
 import { ping, verifyToken } from "../../utils/security/link-token";
 import { getClientIp } from "../../utils/net/request";
@@ -191,6 +192,14 @@ router.get("/search", async (c) => {
   return c.html(await _withDailyLogo(withScripts, view.locale));
 });
 
+const _settingsPage = async (c: Context, view: PageView): Promise<Response> => {
+  if (!(await shouldServeSettingsGate(c))) return c.html(await buildPage("settings.html", view));
+  const login = await startSettingsLogin(c);
+  if (login instanceof Response) return login;
+  if (login === "refused") return c.html(await buildGandalf(view), 403);
+  return c.html(await _buildSettingsGatePage(view));
+};
+
 router.get("/settings/", (c) =>
   c.redirect(`${BASE_URL || BASE_PATH}/settings`, 301),
 );
@@ -198,10 +207,7 @@ router.get("/settings", async (c) => {
   const view = await getPageView(c);
   if (isPublicInstance() || ADMIN_PATH !== "settings")
     return c.html(await buildPage("settings-public.html", view));
-  if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(view));
-  }
-  return c.html(await buildPage("settings.html", view));
+  return _settingsPage(c, view);
 });
 
 router.get("/settings/:tab", async (c) => {
@@ -212,10 +218,7 @@ router.get("/settings/:tab", async (c) => {
     return c.redirect(`${BASE_URL || BASE_PATH}/settings`, 302);
   }
   const view = await getPageView(c);
-  if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(view));
-  }
-  return c.html(await buildPage("settings.html", view));
+  return _settingsPage(c, view);
 });
 
 const _adminPaths = [ADMIN_PATH].filter((p) => p !== "settings");
@@ -229,10 +232,7 @@ for (const ap of _adminPaths) {
     if (isPublicInstance() && !isPasswordRequired())
       return c.notFound();
     const view = await getPageView(c);
-    if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(view));
-    }
-    return c.html(await buildPage("settings.html", view));
+    return _settingsPage(c, view);
   });
 
   router.get(`/${ap}/:tab`, async (c) => {
@@ -243,10 +243,7 @@ for (const ap of _adminPaths) {
       return c.redirect(`${BASE_URL || BASE_PATH}/${ap}`, 302);
     }
     const view = await getPageView(c);
-    if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(view));
-    }
-    return c.html(await buildPage("settings.html", view));
+    return _settingsPage(c, view);
   });
 }
 

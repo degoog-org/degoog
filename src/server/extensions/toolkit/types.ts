@@ -107,6 +107,32 @@ export type ToolkitInterceptor = Partial<Omit<QueryInterceptor, "intercept" | Ow
   intercept(query: string, ctx: InterceptorToolkitContext): Promise<InterceptorResult>;
 };
 
+type SearchButtonClick =
+  | { bang?: undefined; url?: undefined }
+  | { bang: string; url?: undefined }
+  | { url: string; bang?: undefined };
+
+export type ToolkitSearchButton = SearchButtonClick & {
+  id: string;
+  label?: string;
+  icon?: string;
+};
+
+export type SearchButtonList = (ToolkitSearchButton | false | null | undefined | "")[];
+
+export type ToolkitSearchButtons =
+  | SearchButtonList
+  | ((ctx: ToolkitContext) => SearchButtonList | Promise<SearchButtonList>);
+
+export interface LoginToolkitContext extends ToolkitContext {
+  callbackUrl: string;
+}
+
+export interface ToolkitSettingsLogin {
+  url(request: Request, ctx: LoginToolkitContext): string | Response | Promise<string | Response>;
+  check(request: Request, ctx: LoginToolkitContext): boolean | Response | Promise<boolean | Response>;
+}
+
 export type ToolkitRoute = Omit<PluginRoute, "handler" | "t"> & {
   handler(request: Request, ctx: RouteToolkitContext): unknown;
 };
@@ -125,5 +151,7 @@ export interface ExtensionDefinition {
   slot?: ToolkitSlot;
   tab?: ToolkitTab;
   interceptor?: ToolkitInterceptor;
+  searchButtons?: ToolkitSearchButtons;
+  settingsLogin?: ToolkitSettingsLogin;
   routes?: ToolkitRoute[];
 }

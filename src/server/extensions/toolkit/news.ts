@@ -20,12 +20,14 @@ export function noteTaken(folder: string, trigger: string, owner?: string): void
 }
 
 const _partsOf = (folder: string, definition: ExtensionDefinition): string => {
-  const { command, slot, tab, interceptor, routes = [] } = definition;
+  const { command, slot, tab, interceptor, searchButtons, settingsLogin, routes = [] } = definition;
   const parts = [
     command && !_taken.has(folder) && `!${command.trigger}`,
     slot && "slot",
     tab && "tab",
     interceptor && "interceptor",
+    searchButtons && "search buttons",
+    settingsLogin && "login for Settings",
     routes.length > 0 && `routes: ${routes.length}`,
   ];
   return parts.filter(Boolean).join(", ");

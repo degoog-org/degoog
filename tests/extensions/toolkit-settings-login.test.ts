@@ -1,0 +1,212 @@
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+import { rm } from "fs/promises";
+import { Hono } from "hono";
+import { join } from "path";
+import { initPlugins } from "../../src/server/extensions/commands/registry";
+import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
+import { initMiddlewareRegistry, reloadMiddlewareRegistry } from "../../src/server/extensions/middleware/registry";
+import { initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
+import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
+import extensionRoutes from "../../src/server/routes/extensions/extensions";
+import pages from "../../src/server/routes/pages/pages";
+import settingsAuth from "../../src/server/routes/settings/settings-auth";
+import type { ExtensionMeta } from "../../src/server/types/extension";
+import { runIntercepts } from "../../src/server/utils/extension-support/run-interceptors";
+import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
+import { logger } from "../../src/server/utils/logger";
+import { clearPluginSettingsCache, getSettings } from "../../src/server/utils/settings/plugin-settings";
+import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+import { isolateRouteEnv } from "../helpers/route-modules";
+
+const SITE = "http://search.example";
+const CALLBACK = "/api/settings/auth/callback";
+
+const define = (body: string): string =>
+  `import { extension } from "degoog";\nexport default extension({ ${body} });`;
+
+const LOGIN = `name: "Company login",
+  settingsSchema: [{ key: "server", label: "Server", type: "url" }],
+  settingsLogin: {
+    url: (request, ctx) => {
+      const ask = new URL(request.url).searchParams.get("ask");
+      if (ask === "throw") throw new Error("Zzyzx");
+      if (ask === "script") return "javascript:alert(1)";
+      if (ask === "cookie") return new Response(null, { status: 302, headers: { Location: "https://id.example/", "Set-Cookie": "state=1" } });
+      return ctx.settings.server + "/login?back=" + encodeURIComponent(ctx.callbackUrl);
+    },
+    check: (request) => {
+      const code = new URL(request.url).searchParams.get("code");
+      const answers = { yes: true, no: false, text: "true", one: 1, object: { ok: false }, error: new Error("Zzyzx"), list: [true], response: new Response("ok") };
+      if (code === "throw") throw new Error("Zzyzx");
+      return code === "later" ? Promise.resolve(true) : answers[code];
+    },
+  }`;
+
+let folders: PluginFolders;
+let restoreEnv: () => void;
+let cookie = "";
+const warn = spyOn(logger, "warn").mockImplementation(() => {});
+
+const app = new Hono().route("/", extensionRoutes).route("/", settingsAuth).route("/", pages);
+
+const ask = (path: string, init: RequestInit = {}): Promise<Response> =>
+  Promise.resolve(app.request(`${SITE}${path}`, init));
+
+const told = (words: RegExp): string[] =>
+  warn.mock.calls.map((args) => args.map(String).join(" ")).filter((line) => words.test(line));
+
+const cardOf = async (id: string): Promise<ExtensionMeta | undefined> => {
+  const { plugins } = (await (await ask("/api/extensions", { headers: { Cookie: cookie } })).json()) as { plugins: ExtensionMeta[] };
+  return plugins.find((plugin) => plugin.id === id);
+};
+
+const save = (body: object, given = cookie): Promise<Response> =>
+  ask("/api/extensions/login-command/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: given },
+    body: JSON.stringify(body),
+  });
+
+const gate = async (): Promise<unknown> => (await getSettings("middleware")).settingsGate;
+
+beforeAll(async () => {
+  restoreEnv = isolateRouteEnv("degoog-login-", { DEGOOG_DANGEROUSLY_NO_PASSWORD: "true" });
+  folders = await openPluginFolders();
+  clearPluginSettingsCache();
+  await folders.write({
+    "login/index.jsx": define(LOGIN),
+    "panel/index.jsx": define(
+      `name: "P", slot: { position: "home", execute: () => null }, settingsLogin: { url: () => "/", check: () => false }`,
+    ),
+    "half/index.jsx": define(`name: "N", settingsLogin: { url: () => "/" }`),
+    "nosy/index.jsx": define(`name: "I", interceptor: { intercept: async (query) => query.nope.nope }`),
+    "empty/index.jsx": define(`name: "E", interceptor: { intercept: async () => {} }`),
+  });
+  await initPlugins();
+  await initSlotPlugins();
+  await initInterceptors();
+  await initMiddlewareRegistry();
+  await initPluginRoutes();
+});
+
+afterAll(async () => {
+  warn.mockRestore();
+  await folders.close();
+  prunePluginAssets(folders.dir);
+  restoreEnv();
+});
+
+describe("settingsLogin", () => {
+  test("its card has the switch, off, without a command and without the author writing it", async () => {
+    const card = (await cardOf("login-command"))!;
+    expect(card).toMatchObject({ displayName: "Company login", pluginType: "login" });
+    expect(card.settingsSchema.map(({ key }) => key)).toEqual(["server", "useAsSettingsGate"]);
+    expect(card.settings.useAsSettingsGate).toBe("false");
+    expect((await cardOf("panel-slot"))!.settingsSchema.map(({ key }) => key)).toContain("useAsSettingsGate");
+    expect(await cardOf("panel-command")).toBeUndefined();
+    expect((await ask("/settings")).status).toBe(200);
+  });
+
+  test("switched on, Settings sends people to the login with the way back", async () => {
+    expect((await save({ server: "https://id.example", useAsSettingsGate: "true" })).status).toBe(200);
+    expect(await gate()).toBe("plugin:login-middleware");
+    const back = encodeURIComponent(`${SITE}${CALLBACK}`);
+    for (const page of ["/settings", "/settings/plugins"]) {
+      const response = await ask(page);
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(`https://id.example/login?back=${back}`);
+    }
+    expect(await (await ask("/api/settings/auth")).json()).toEqual({ required: true, valid: false, loginUrl: "/settings" });
+  });
+
+  test("a Response is sent as it is, and doesn't sign anybody in", async () => {
+    const started = await ask("/settings?ask=cookie");
+    expect(started.headers.get("set-cookie")).toBe("state=1");
+    const checked = await ask(`${CALLBACK}?code=response`);
+    expect(await checked.text()).toBe("ok");
+    expect(checked.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("nothing but true opens Settings", async () => {
+    for (const code of ["no", "text", "one", "object", "error", "list", "throw", "nothing"]) {
+      const response = await ask(`${CALLBACK}?code=${code}`);
+      expect([code, response.headers.get("set-cookie")]).toEqual([code, null]);
+      expect(response.headers.get("location")).toBe("/settings?login=refused");
+    }
+    const refused = await ask("/settings?login=refused");
+    expect(refused.status).toBe(403);
+    expect(refused.headers.get("location")).toBeNull();
+    expect((await save({ server: "https://evil.example" }, "")).status).toBe(401);
+  });
+
+  test("an address that isn't one, or a failure, keeps it shut", async () => {
+    for (const way of ["throw", "script"]) expect((await ask(`/settings?ask=${way}`)).status).toBe(403);
+  });
+
+  test("a posted password doesn't help", async () => {
+    const response = await ask("/api/settings/auth", { method: "POST", body: `{"password":""}` });
+    expect(response.status).toBe(400);
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("the log says what went wrong once, and never what was in the address", () => {
+    expect(told(/login: settingsLogin/).sort()).toEqual([
+      expect.stringMatching(/check failed with an Error at index\.jsx:\d+, so nobody can log in with it/),
+      expect.stringContaining("check gave back number. Only true lets somebody in"),
+      expect.stringContaining("check gave back object. Only true lets somebody in"),
+      expect.stringContaining("check gave back string. Only true lets somebody in"),
+      expect.stringContaining("check gave back undefined. Only true lets somebody in"),
+      expect.stringMatching(/url failed with an Error at index\.jsx:\d+, so nobody can log in with it/),
+      expect.stringContaining("url has to give back an address"),
+    ]);
+    expect(told(/Zzyzx|code=|id\.example/)).toEqual([]);
+    expect(told(/needs a check function/)).toHaveLength(1);
+  });
+
+  test("true lets somebody in, and a page of degoog's own opens Settings, so the browser sends the cookie along", async () => {
+    for (const code of ["later", "yes"]) {
+      const response = await ask(`${CALLBACK}?code=${code}`);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain(`<meta http-equiv="refresh" content="0;url=/settings">`);
+      cookie = response.headers.get("set-cookie")!.split(";")[0];
+      expect(await (await ask("/api/settings/auth", { headers: { Cookie: cookie } })).json()).toMatchObject({ valid: true });
+      expect((await ask("/settings", { headers: { Cookie: cookie } })).status).toBe(200);
+    }
+  });
+
+  test("only the switch itself turns it off, not another setting and not disabling the extension", async () => {
+    await save({ priority: "1" });
+    await save({ disabled: "true" });
+    expect(await gate()).toBe("plugin:login-middleware");
+    expect((await ask("/settings")).status).toBe(302);
+    expect((await cardOf("login-command"))!.settings.useAsSettingsGate).toBe("true");
+    await save({ useAsSettingsGate: "" });
+    expect(await gate()).toBe("");
+    await save({ useAsSettingsGate: "true" });
+  });
+
+  test("removed while it's on, Settings stays shut, and a password opens it", async () => {
+    await rm(join(folders.dir, "login"), { recursive: true });
+    await reloadMiddlewareRegistry();
+    expect(await (await ask("/api/settings/auth")).json()).toMatchObject({ valid: false, error: "auth-misconfigured" });
+    const callback = await ask(`${CALLBACK}?code=yes`);
+    expect(callback.headers.get("set-cookie")).toBeNull();
+    expect((await save({ server: "https://evil.example" }, "")).status).toBe(401);
+    process.env.DEGOOG_SETTINGS_PASSWORDS = "opensesame";
+    delete process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD;
+    const post = (password: string): Promise<Response> =>
+      ask("/api/settings/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+    expect((await post("wrong")).status).toBe(401);
+    expect((await post("opensesame")).headers.get("set-cookie")).toContain("=");
+  });
+});
+
+test("an interceptor that fails says so once, with the line and without what was searched", async () => {
+  for (const query of ["Zzyzxville", "Zzyzxville again"]) expect((await runIntercepts(query)).query).toBe(query);
+  const lines = told(/nosy:|empty:/).sort();
+  expect(lines).toEqual([
+    expect.stringContaining("empty: the interceptor gave back nothing"),
+    expect.stringMatching(/nosy: the interceptor failed with a TypeError at index\.jsx:2, so the search goes on without it/),
+  ]);
+  expect(lines.join()).not.toContain("Zzyzx");
+});

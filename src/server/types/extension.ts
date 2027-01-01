@@ -14,6 +14,7 @@ import type { SettingField } from "../../shared/settings/setting-field";
 import type { ApiDoc } from "../../shared/api-doc";
 import type {
   ExtensionMeta as WireExtensionMeta,
+  PluginType,
   SearchBarAction as WireSearchBarAction,
 } from "../../shared/extension-meta";
 
@@ -300,6 +301,25 @@ export interface SearchResultTab {
   t?: Translate;
 }
 
+export interface PartlessExtension {
+  name: string;
+  description: string;
+  settingsId: string;
+  settingsSchema: SettingField[];
+  pluginType: PluginType;
+  isClientExposed?: boolean;
+  needsAppRestart?: boolean;
+  configure?(settings: Record<string, SettingValue>): void;
+  getFieldOptions?: GetFieldOptions;
+  init?(context: PluginContext): void | Promise<void>;
+}
+
+export interface SettingsLogin {
+  cardId: () => string;
+  url(request: Request, callbackUrl: string): Promise<string | Response | null>;
+  check(request: Request, callbackUrl: string): Promise<boolean | Response>;
+}
+
 export interface MiddlewareResult {
   redirect: string;
 }
@@ -314,6 +334,7 @@ export interface RequestMiddleware {
   configure?(settings: Record<string, SettingValue>): void;
   getFieldOptions?: GetFieldOptions;
   init?(context: PluginContext): void | Promise<void>;
+  login?: SettingsLogin;
   handle(
     req: Request,
     context?: { route?: string },

@@ -51,6 +51,9 @@ const TYPE_ICONS: Record<PluginType, string> = {
   interceptor: "fa-shuffle",
   "search-result-tab": "fa-window-maximize",
   searchBarAction: "fa-magnifying-glass",
+  login: "fa-key",
+  route: "fa-link",
+  page: "fa-file-code",
 };
 
 const PLUGIN_TYPES = Object.keys(TYPE_ICONS) as PluginType[];

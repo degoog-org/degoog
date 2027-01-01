@@ -69,6 +69,7 @@ const _context = ({ t, ago, routeUrl, file }: ToolkitContext): object => ({
   api: _onlyInBrowser("api"),
   post: _onlyInBrowser("post"),
   onSearch: _onlyInBrowser("onSearch"),
+  onSearchButton: _onlyInBrowser("onSearchButton"),
 });
 
 const _draw = (part: ClientPart, props: Props, ctx: ToolkitContext): Child => {

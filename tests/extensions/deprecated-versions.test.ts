@@ -54,8 +54,8 @@ export default extension({
     { method: "get", path: "/both", handler: () => <i>new</i> },
     { method: "get", path: "/only-new", handler: () => <i>new</i> },
   ],
+  settingsLogin: { url: () => "/login", check: () => false },
 });
-export const middleware = { name: "new gate", handle: () => null };
 `;
 
 let folders: PluginFolders;
@@ -144,7 +144,7 @@ describe("two versions of one plugin", () => {
 
   test("the login gate doesn't depend on the theme", () => {
     for (const side of ["old", "new"] as const) {
-      expect(onSide(side, () => getMiddleware("city-middleware"))?.name).toBe("new gate");
+      expect(onSide(side, () => getMiddleware("city-middleware"))?.name).toBe("city");
     }
   });
 

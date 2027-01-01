@@ -5,7 +5,10 @@ export type PluginType =
   | "slot"
   | "interceptor"
   | "search-result-tab"
-  | "searchBarAction";
+  | "searchBarAction"
+  | "login"
+  | "route"
+  | "page";
 
 export interface ExtensionMeta<
   TType extends string = string,
@@ -40,7 +43,10 @@ export interface SearchBarAction {
   id: string;
   label: string;
   icon?: string;
+  iconName?: string;
   type: SearchBarActionType;
   url?: string;
   trigger?: string;
+  title?: string;
+  extension?: string;
 }

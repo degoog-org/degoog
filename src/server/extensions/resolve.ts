@@ -15,6 +15,8 @@ import {
   getInterceptorMeta,
   getInterceptorBySettingsId,
 } from "./interceptors/registry";
+import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
+import { withGateSwitch } from "./middleware/settings-gate";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
 import { getThemeExtensionMeta } from "./themes/registry";
 import { getTransportExtensionMeta, getTransport } from "./transports/registry";
@@ -39,6 +41,7 @@ import type {
   ExtensionMeta,
   FaviconProvider,
   GetFieldOptions,
+  PartlessExtension,
   QueryInterceptor,
   SearchEngine,
   SearchResultTab,
@@ -56,6 +59,7 @@ interface ResolvedExtension {
   slot: SlotPlugin | null;
   interceptor: QueryInterceptor | null;
   tab: SearchResultTab | null;
+  partless: PartlessExtension | null;
   transport: Transport | null;
   autocomplete: AutocompleteProvider | null;
   favicon: FaviconProvider | null;
@@ -92,6 +96,7 @@ export const getExtensionMetaGroups = async (locale?: string) => {
     interceptors,
     searchBar,
     tabs,
+    partless,
     themes,
     transports,
     autocomplete,
@@ -104,20 +109,24 @@ export const getExtensionMetaGroups = async (locale?: string) => {
     getInterceptorMeta(locale),
     getSearchBarActionExtensionMeta(),
     getSearchResultTabExtensionMeta(locale),
+    getPartlessMeta(locale),
     getThemeExtensionMeta(),
     getTransportExtensionMeta(),
     getAutocompleteExtensionMeta(),
     getShortcutExtensionMeta(),
     getFaviconProviderMetas(),
   ]);
+  const withGates = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
+    Promise.all(metas.map((meta) => withGateSwitch(meta, locale)));
   const slotIds = new Set(slots.map((slot) => slot.id));
   return {
     engines,
-    plugins: plugins.filter((plugin) => !slotIds.has(plugin.id)),
-    slots: slots.map((slot) => _withCommand(slot, plugins)),
-    interceptors,
+    plugins: await withGates(plugins.filter((plugin) => !slotIds.has(plugin.id))),
+    slots: await withGates(slots.map((slot) => _withCommand(slot, plugins))),
+    interceptors: await withGates(interceptors),
     searchBar,
-    tabs,
+    tabs: await withGates(tabs),
+    partless: await withGates(partless),
     themes,
     transports,
     autocomplete,
@@ -151,6 +160,7 @@ export const resolveExtension = (id: string): ResolvedExtension => ({
   slot: findSlotBySettingsId(id),
   interceptor: getInterceptorBySettingsId(id),
   tab: findTabBySettingsId(id),
+  partless: getPartlessBySettingsId(id),
   transport: id.endsWith(TRANSPORT_SUFFIX) ? (getTransport(id) ?? null) : null,
   autocomplete: id.endsWith(AUTOCOMPLETE_SUFFIX)
     ? (getAutocompleteProviderById(id) ?? null)
@@ -167,6 +177,7 @@ const liveTargets = (resolved: ResolvedExtension): LiveTarget[] => {
     resolved.interceptor,
     resolved.command,
     resolved.tab,
+    resolved.partless,
     resolved.transport,
     resolved.autocomplete,
     resolved.favicon,

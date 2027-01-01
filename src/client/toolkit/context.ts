@@ -1,4 +1,5 @@
 import { extensionFile, extensionRoutes } from "../../shared/extension-address";
+import { SEARCH_BAR_ACTION_EVENT, searchButtonId, type SearchBarActionClick } from "../../shared/search-bar-action";
 import { ago, type Moment } from "../../shared/utils/ago";
 import { isOwnBlock } from "../../shared/own-words";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
@@ -14,8 +15,11 @@ export interface PageSearch {
   redirect: (url: string) => void;
 }
 
+export type SearchButtonClick = Pick<SearchBarActionClick, "input" | "button">;
+
 export interface PageContext {
   onSearch: (listener: (search: PageSearch) => void) => void;
+  onSearchButton: (id: string, listener: (click: SearchButtonClick) => void) => void;
   api: <T = unknown>(path: string, query?: RouteQuery) => Promise<T>;
   post: <T = unknown>(path: string, body?: unknown) => Promise<T>;
   routeUrl: (path?: string) => string;
@@ -83,6 +87,15 @@ export const browserContext = (
         SEARCH_START_EVENT,
         (event) => {
           if (!event.defaultPrevented) listener(_search(event as CustomEvent<SearchStart>));
+        },
+        { signal },
+      ),
+    onSearchButton: (id, listener) =>
+      window.addEventListener(
+        SEARCH_BAR_ACTION_EVENT,
+        (event) => {
+          const { actionId, input, button } = (event as CustomEvent<SearchBarActionClick>).detail;
+          if (actionId === searchButtonId(folder, id)) listener({ input, button });
         },
         { signal },
       ),
