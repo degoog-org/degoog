@@ -15,7 +15,7 @@ import {
   getInterceptorMeta,
   getInterceptorBySettingsId,
 } from "./interceptors/registry";
-import { fieldOptionsIn } from "./toolkit/parts";
+import { fieldOptionsIn, isToolkitPart } from "./toolkit/parts";
 import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
@@ -76,11 +76,18 @@ type OptionsHost = {
 const _exposure = (command?: boolean, slot?: boolean): boolean | undefined =>
   command || slot || (command === slot ? slot : undefined);
 
+const _isToolkitSlot = (id: string): boolean => {
+  const slot = findSlotBySettingsId(id);
+  return slot !== null && isToolkitPart(slot);
+};
+
 const _withCommand = (slot: ExtensionMeta, commands: ExtensionMeta[]): ExtensionMeta => {
   const command = commands.find(({ id }) => id === slot.id);
   if (!command) return slot;
+  const { type, pluginType, trigger } = command;
   return {
     ...slot,
+    ...(_isToolkitSlot(slot.id) && { type, pluginType, trigger }),
     settings: { ...command.settings, ...slot.settings },
     isClientExposed: _exposure(command.isClientExposed, slot.isClientExposed),
     needsAppRestart: command.needsAppRestart || slot.needsAppRestart,
@@ -120,12 +127,20 @@ export const getExtensionMetaGroups = async (locale?: string) => {
   const withGates = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
     Promise.all(metas.map((meta) => withGateSwitch(meta, locale)));
   const slotIds = new Set(slots.map((slot) => slot.id));
+  const merged = slots.map((slot) => _withCommand(slot, plugins));
+  const bangs = new Map(
+    merged
+      .filter((slot) => slot.pluginType === "command")
+      .map((slot) => [slot.id, slot]),
+  );
   return {
     engines,
     plugins: await withGates(
-      plugins.filter((plugin) => !slotIds.has(plugin.id)),
+      plugins
+        .filter((plugin) => bangs.has(plugin.id) || !slotIds.has(plugin.id))
+        .map((plugin) => bangs.get(plugin.id) ?? plugin),
     ),
-    slots: await withGates(slots.map((slot) => _withCommand(slot, plugins))),
+    slots: await withGates(merged.filter((slot) => !bangs.has(slot.id))),
     interceptors: await withGates(interceptors),
     searchBar,
     tabs: await withGates(tabs),
