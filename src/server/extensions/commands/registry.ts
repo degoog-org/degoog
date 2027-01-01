@@ -15,7 +15,7 @@ import {
   moveSettings,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
 import { claimPerSide } from "../deprecated/side";
@@ -160,7 +160,7 @@ const registry = createRegistry<CommandEntry>({
     const sharedId = entry.instance.pluginManifest?.id;
     if (sharedId) await _joinManifest(entry, sharedId);
     commandSourceMap.set(entry.id, source);
-    entry.instance.t = await bootCircuitFromPath(entryPath);
+    entry.instance.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);
     if (!(await isDisabled(entry.id))) {
       const template = await loadPluginAssets(
@@ -471,6 +471,8 @@ export async function getPluginExtensionMeta(
     }
     const say = _metaTranslator(entry, locale);
     const meta = await buildExtensionMeta({
+      part: entry.instance,
+      locale,
       id: entry.id,
       displayName: manifest?.name ?? say("name", entry.displayName),
       description: manifest?.description ?? say("description", entry.instance.description),

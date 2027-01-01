@@ -3,9 +3,12 @@ import type { SettingField } from "../../shared/settings/setting-field";
 import { maskSecrets, type SettingValue } from "../utils/settings/plugin-settings";
 import { extensionReadmeExists } from "../utils/extension-support/extension-docs";
 import { tuneCircuit } from "../utils/extension-support/translation-circuit";
+import { metaInWords } from "./toolkit/parts";
 import { proxyMarkdownImages } from "../utils/net/proxy-sign";
 
 interface BuildMetaInput {
+  part?: object;
+  locale?: string;
   id: string;
   displayName: string;
   description: string;
@@ -17,8 +20,9 @@ interface BuildMetaInput {
 }
 
 export const buildExtensionMeta = async (
-  input: BuildMetaInput,
+  given: BuildMetaInput,
 ): Promise<ExtensionMeta> => {
+  const input = given.part ? metaInWords(given.part, given, given.locale) : given;
   const { id, schema, rawSettings, checkDocs = true } = input;
   const settings = maskSecrets(rawSettings, schema);
   if (rawSettings["disabled"]) settings["disabled"] = rawSettings["disabled"];

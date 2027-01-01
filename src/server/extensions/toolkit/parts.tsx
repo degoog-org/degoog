@@ -14,7 +14,7 @@ import { isPlainObject, toAnswer, toHtml } from "./answer";
 import { hidingAddresses } from "./errors";
 import { tellingFailure } from "./failed-slot";
 import { tellForgottenReturn } from "./forgotten-return";
-import type { ExtensionHome } from "./home";
+import type { ExtensionHome, ShownMeta } from "./home";
 import {
   HOME_POSITION,
   type ToolkitCommand,
@@ -29,10 +29,18 @@ type Part = ToolkitCommand | ToolkitSlot | ToolkitTab | ToolkitInterceptor;
 
 const HTML_TYPE = "text/html; charset=utf-8";
 
-const _parts = new WeakSet<object>();
+const _homes = new WeakMap<object, ExtensionHome>();
 const _homeSlots = new WeakSet<object>();
 
-export const isToolkitPart = (part: object): boolean => _parts.has(part);
+export const isToolkitPart = (part: object): boolean => _homes.has(part);
+
+export const metaInWords = <M extends ShownMeta>(part: object, meta: M, locale?: string): M =>
+  _homes.get(part)?.metaIn(meta, locale) ?? meta;
+
+export const tabName = (tab: SearchResultTab, locale?: string): string => {
+  const home = _homes.get(tab);
+  return home && !home.definition.tab?.name ? home.nameIn(locale) : tab.name;
+};
 
 export const isHomeSlot = (slot: object): boolean => _homeSlots.has(slot);
 
@@ -65,7 +73,7 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Part, changes: Par
     }),
   ) as T;
   home.parts.push(core);
-  _parts.add(core as object);
+  _homes.set(core as object, home);
   return core;
 };
 

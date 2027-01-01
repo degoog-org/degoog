@@ -21,6 +21,8 @@ export type TranslationVars = string | number | boolean;
 export type TranslationRecord = {
   [key: string]: TranslationVars | TranslationRecord;
 };
+export type FindText = (bank: unknown, keys: string[]) => TranslationVars | undefined;
+
 export interface Translate {
   (
     key: string,
@@ -29,6 +31,7 @@ export interface Translate {
   ): string;
   defaultLocale: string;
   translations: TranslationRecord;
+  find?: FindText;
 }
 export const TranslateFunction: Translate = Object.assign(
   function (

@@ -3,7 +3,7 @@ import { pluginsDir } from "../../utils/paths";
 import { normalizePath } from "../../utils/net/route-path";
 import { makeExtID } from "../../utils/extension-support/extension-id";
 import { loadPluginAssets, lockinNameSpace } from "../../utils/extension-support/plugin-assets";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { joinRoutes } from "../deprecated/versions";
 import { loadFolders, whileLoading, type LoadedExtension } from "../folder-loader";
 import { hasParts } from "../toolkit/translate";
@@ -59,7 +59,7 @@ const _routeEntry = async (
 ): Promise<RouteEntry | null> => {
   const routes = extractRoutes(mod);
   if (routes.length === 0) return null;
-  const t = await bootCircuitFromPath(entryPath);
+  const t = await loadWords(entryPath);
   for (const route of routes) {
     route.t = t;
   }
@@ -94,7 +94,7 @@ export async function initPluginRoutes(): Promise<void> {
   const next: RouteEntry[] = [];
   for (const extension of await loadFolders(pluginsDir(), { debugTag: DEBUG_TAG })) {
     const { base, entryPath, mod } = extension;
-    _addEntry(next, await _routeEntry(base, entryPath, mod));
+    _addEntry(next, await whileLoading(extension, () => _routeEntry(base, entryPath, mod)));
     await whileLoading(extension, () => _loadWithoutParts(extension));
   }
   _entries = next;

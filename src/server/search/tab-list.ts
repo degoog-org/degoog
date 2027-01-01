@@ -1,5 +1,6 @@
 import { getCustomEngineTypes } from "../extensions/engines/catalog";
 import { getSearchResultTabs } from "../extensions/search-result-tabs/registry";
+import { tabName } from "../extensions/toolkit/parts";
 import { isDisabled } from "../utils/settings/plugin-settings";
 import { logger } from "../utils/logger";
 import { toEngineTabId } from "../../shared/search-types";
@@ -10,7 +11,7 @@ interface SearchTabEntry {
   icon: string | null;
 }
 
-export async function listSearchTabs(): Promise<SearchTabEntry[]> {
+export async function listSearchTabs(locale?: string): Promise<SearchTabEntry[]> {
   const seen = new Set<string>();
   const seenLower = new Set<string>();
   const list: SearchTabEntry[] = [];
@@ -44,13 +45,13 @@ export async function listSearchTabs(): Promise<SearchTabEntry[]> {
         (t) => t.id.toLowerCase() === toEngineTabId(engineType),
       );
       if (existing) {
-        existing.name = tab.name;
+        existing.name = tabName(tab, locale);
         existing.icon = tab.icon ?? null;
         existing.id = tab.id;
       }
       continue;
     }
-    list.push({ id: tab.id, name: tab.name, icon: tab.icon ?? null });
+    list.push({ id: tab.id, name: tabName(tab, locale), icon: tab.icon ?? null });
   }
 
   return list;

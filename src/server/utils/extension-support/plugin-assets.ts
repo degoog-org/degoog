@@ -145,7 +145,7 @@ import { hookSchema } from "../../extensions/plugin-manifest";
 import type { PluginContext, PluginManifest, Translate } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
-import { bootCircuitFromPath } from "./translation-circuit";
+import { loadWords } from "../../extensions/toolkit/words";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
 import { getBasePath } from "../net/base-url";
 import { outgoingFetch } from "../net/outgoing";
@@ -187,7 +187,7 @@ export async function loadPluginAssets(
   registerExtensionDir(settingsId, entryPath);
   if (isLoadingToolkit()) {
     const styles = await readToolkitStyles(entryPath, folderName);
-    const t = await bootCircuitFromPath(entryPath);
+    const t = await loadWords(entryPath);
     toolkitFolders.set(settingsId, { ...styles, folder: folderName, dir: entryPath, t });
     return "";
   }

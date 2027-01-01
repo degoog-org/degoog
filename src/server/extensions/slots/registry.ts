@@ -19,9 +19,9 @@ import {
 } from "../../utils/extension-support/plugin-assets";
 import { extensionReadmeExists } from "../../utils/extension-support/extension-docs";
 import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { createRegistry } from "../registry-factory";
-import { isHomeSlot } from "../toolkit/parts";
+import { isHomeSlot, metaInWords } from "../toolkit/parts";
 import { metaTranslator, translateSchema } from "../extension-meta";
 import { getCommandSchema } from "../commands/registry";
 import { isPluginManifest } from "../plugin-manifest";
@@ -78,7 +78,7 @@ const registry = createRegistry<SlotPlugin>({
     const p = parseInt(String(rawSettings["priority"] ?? "0"), 10);
     slot.priority = isNaN(p) ? 0 : p;
     slotSourceMap.set(id, source);
-    slot.t = await bootCircuitFromPath(entryPath);
+    slot.t = await loadWords(entryPath);
 
     lockinNameSpace(folderName, `slots/${id}`);
     lockinSettingsId(folderName, id);
@@ -216,14 +216,21 @@ export const getSlotExtensionMeta = async (
 
     const { exists: docsExist } = await extensionReadmeExists(id);
 
-    out.push({
-      id,
+    const shown = {
       displayName: manifest?.name ?? say("name", slot.name),
       description: manifest?.description ?? say("description", slot.description),
+      schema: fullSchema,
+    };
+    const { displayName, description, schema } = metaInWords(slot, shown, locale);
+
+    out.push({
+      id,
+      displayName,
+      description,
       type: ExtensionStoreType.Plugin,
       pluginType: "slot",
-      configurable: fullSchema.length > 0,
-      settingsSchema: fullSchema,
+      configurable: schema.length > 0,
+      settingsSchema: schema,
       settings,
       source: getSlotSource(slot.id),
       isClientExposed: slot.isClientExposed,

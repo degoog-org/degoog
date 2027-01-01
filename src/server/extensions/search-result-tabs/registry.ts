@@ -11,7 +11,7 @@ import {
   lockinSettingsId,
 } from "../../utils/extension-support/plugin-assets";
 import { getSettings, isDisabled } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { pluginsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
 import { buildExtensionMeta } from "../extension-meta";
@@ -43,7 +43,7 @@ const registry = createRegistry<SearchResultTab>({
     const id = canonicalId ?? folderName;
     tab.id = id;
     tab.settingsId = id;
-    tab.t = await bootCircuitFromPath(entryPath);
+    tab.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `tabs/${id}`);
     lockinSettingsId(folderName, id);
     if (!(await isDisabled(id))) {
@@ -66,7 +66,7 @@ export function getSearchResultTabById(tabId: string): SearchResultTab | null {
   return registry.items().find((t) => t.id === tabId) ?? null;
 }
 
-export const getSearchResultTabExtensionMeta = async (): Promise<
+export const getSearchResultTabExtensionMeta = async (locale?: string): Promise<
   ExtensionMeta[]
 > => {
   const out: ExtensionMeta[] = [];
@@ -77,6 +77,8 @@ export const getSearchResultTabExtensionMeta = async (): Promise<
     if (schema.length === 0) continue;
     out.push(
       await buildExtensionMeta({
+        part: tab,
+        locale,
         id: settingsId,
         displayName: tab.name,
         description: "",

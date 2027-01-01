@@ -9,6 +9,7 @@ import { pathToFileURL } from "bun";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type {
+  FindText,
   Translate,
   TranslationRecord,
   TranslationVars,
@@ -129,10 +130,7 @@ const loadBanks = async (path: string): Promise<TranslationRecord> => {
   return translations;
 };
 
-const queryMatrix = (
-  source: unknown,
-  keys: string[],
-): TranslationVars | undefined => {
+export const queryMatrix: FindText = (source, keys) => {
   let cur: unknown = source;
   for (const k of keys) {
     if (typeof cur !== "object" || cur === null || !(k in cur))
@@ -161,7 +159,9 @@ const hydrateVars = (
 export const bootCircuit = (
   translations: TranslationRecord,
   defaultLocale = "en",
+  find?: FindText,
 ): Translate => {
+  const read = find ?? queryMatrix;
   const langs = Object.keys(translations);
 
   const t = ((key, vars, locale) => {
@@ -176,14 +176,14 @@ export const bootCircuit = (
     }
 
     const keys = key.split(".");
-    let value = queryMatrix(translations[primary], keys);
+    let value = read(translations[primary], keys);
 
     if (value === undefined || typeof value === "object") {
       const fallback = matchField(
         "en",
         langs.filter((l) => l !== primary),
       );
-      if (fallback) value = queryMatrix(translations[fallback], keys);
+      if (fallback) value = read(translations[fallback], keys);
     }
 
     if (value === undefined || typeof value === "object") {
@@ -200,6 +200,7 @@ export const bootCircuit = (
 
   t.translations = translations;
   t.defaultLocale = defaultLocale;
+  t.find = find;
   return t;
 };
 
@@ -209,9 +210,10 @@ export const bootCircuit = (
 export const bootCircuitFromPath = async (
   path: string,
   defaultLocale = "en",
+  find?: FindText,
 ): Promise<Translate> => {
   const translations = await loadBanks(path);
-  return bootCircuit(translations, defaultLocale);
+  return bootCircuit(translations, defaultLocale, find);
 };
 
 export const tuneCircuit = (
@@ -221,7 +223,7 @@ export const tuneCircuit = (
   const spoken = Object.entries(t.translations).filter(([lang]) =>
     [baseOf(locale), "en"].includes(baseOf(lang)),
   );
-  return bootCircuit(Object.fromEntries(spoken), locale);
+  return bootCircuit(Object.fromEntries(spoken), locale, t.find);
 };
 
 /**

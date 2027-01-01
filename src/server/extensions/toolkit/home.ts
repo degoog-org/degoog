@@ -1,9 +1,9 @@
 import type { SettingField } from "../../../shared/settings/setting-field";
 import type { PluginManifest, Translate } from "../../types/extension";
 import { makeExtID } from "../../utils/extension-support/extension-id";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
-import { metaTranslator } from "../extension-meta";
+import { metaTranslator, translateSchema } from "../extension-meta";
 import { buildContext, type Given } from "./context";
+import { openWords } from "./words";
 import type { ExtensionDefinition, ToolkitContext, ToolkitField } from "./types";
 
 const PART_KINDS = ["command", "slot", "interceptor", "tab"] as const;
@@ -14,6 +14,12 @@ interface CorePart {
   settingsId?: string;
 }
 
+export interface ShownMeta {
+  displayName: string;
+  description: string;
+  schema: SettingField[];
+}
+
 export interface ExtensionHome {
   folder: string;
   definition: ExtensionDefinition;
@@ -22,6 +28,7 @@ export interface ExtensionHome {
   parts: CorePart[];
   t: Translate;
   nameIn: (locale?: string) => string;
+  metaIn: <M extends ShownMeta>(meta: M, locale?: string) => M;
   context: <T extends object>(given: Given<T>) => Promise<ToolkitContext & T>;
   start: () => Promise<void>;
 }
@@ -63,7 +70,7 @@ export const openHome = async (
   folder: string,
   dir: string,
 ): Promise<ExtensionHome> => {
-  const t = await bootCircuitFromPath(dir);
+  const t = await openWords(dir, folder, definition.id);
   const kinds = PART_KINDS.filter((kind) => definition[kind]);
   const fields: ToolkitField[] = [definition, ...kinds.map((kind) => definition[kind])].flatMap(
     (owner) => owner?.settingsSchema ?? [],
@@ -82,8 +89,16 @@ export const openHome = async (
     manifest,
     parts,
     t,
-    nameIn: (locale) =>
-      metaTranslator(settingsId(), t, locale)("name", definition.name),
+    nameIn: (locale) => metaTranslator(settingsId(), t, locale)("name", definition.name),
+    metaIn: (meta, locale) => {
+      const say = metaTranslator(settingsId(), t, locale);
+      return {
+        ...meta,
+        displayName: say("name", meta.displayName),
+        description: meta.description && say("description", meta.description),
+        schema: translateSchema(settingsId(), meta.schema, t, locale),
+      };
+    },
     context,
     start: _once(async () => definition.init?.(await context({}))),
   };

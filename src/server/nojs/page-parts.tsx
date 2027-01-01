@@ -207,6 +207,7 @@ export const renderNojsTabRow = async (
   const tools = buildToolsContext(query, languages, view.locale, t);
   const tabs = await listNojsTabs(
     String(t("search-templates.tabs.web", undefined, view.locale)),
+    view.locale,
   );
   const post = await nojsPostsSearches(c);
   const html = renderTemplateString(template, {

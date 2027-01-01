@@ -6,7 +6,7 @@ import {
   lockinSettingsId,
 } from "../../utils/extension-support/plugin-assets";
 import { isDisabled } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { pluginsDir } from "../../utils/paths";
 import { everyVersion } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
@@ -29,7 +29,7 @@ const registry = createRegistry<RequestMiddleware>({
     const id = canonicalId ?? folderName;
     m.id = id;
     m.settingsId = id;
-    m.t = await bootCircuitFromPath(entryPath);
+    m.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `middleware/${id}`);
     lockinSettingsId(folderName, id);
     if (!(await isDisabled(id))) {
