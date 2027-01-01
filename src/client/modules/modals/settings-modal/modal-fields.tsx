@@ -1,3 +1,4 @@
+import { Switch } from "../../../../shared/ui/components/primitives/switch";
 import { fieldDesc } from "./fields/field-desc";
 import { ConditionalField } from "./fields/conditional-field";
 import { ExtField } from "./fields/ext-field";
@@ -230,14 +231,7 @@ export const renderField = (
       <ExtField fieldKey={field.key} type="toggle">
         <label class="ext-field-toggle-row">
           <span class="ext-field-label">{field.label}</span>
-          <label class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">
-            <input
-              type="checkbox"
-              id={`field-${field.key}`}
-              checked={currentValue === "true"}
-            />
-            <span class="toggle-slider degoog-toggle"></span>
-          </label>
+          <Switch id={`field-${field.key}`} checked={currentValue === "true"} />
         </label>
         {desc}
       </ExtField>,

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Icon } from "../../../src/shared/ui/components/primitives/icon";
+import { Switch } from "../../../src/shared/ui/components/primitives/switch";
 import { renderHtml } from "../../../src/shared/ui/tribute/html";
 
 describe("Icon", () => {
@@ -18,6 +19,26 @@ describe("Icon", () => {
   test("hides from screen readers when it only decorates", () => {
     expect(renderHtml(<Icon name="fa-solid fa-check" hidden={true} />)).toBe(
       '<i class="fa-solid fa-check" aria-hidden="true"></i>',
+    );
+  });
+});
+
+describe("Switch", () => {
+  const CONTROL = '<input type="checkbox" id="x" checked><span class="toggle-slider degoog-toggle"></span>';
+
+  test("is a label around the checkbox, with the caller's attributes in order", () => {
+    expect(renderHtml(<Switch class="a" id="b" data-id="c" checked={false} />)).toBe(
+      '<label class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">' +
+        '<input type="checkbox" class="a" id="b" data-id="c"><span class="toggle-slider degoog-toggle"></span></label>',
+    );
+  });
+
+  test("is no label inside a row or a field, because those are one already", () => {
+    expect(renderHtml(<Switch variant="row" id="x" checked={true} />)).toBe(
+      `<span class="degoog-toggle-wrap">${CONTROL}</span>`,
+    );
+    expect(renderHtml(<Switch variant="field" id="x" checked={true} />)).toBe(
+      `<div class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">${CONTROL}</div>`,
     );
   });
 });

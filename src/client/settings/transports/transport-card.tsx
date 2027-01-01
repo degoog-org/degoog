@@ -2,7 +2,7 @@ import { raw } from "../../../shared/ui/tribute/rawdogit";
 import { ExtCard } from "../../../shared/ui/components/extensions/ext-card";
 import { ExtCardDesc } from "../../../shared/ui/components/extensions/ext-card-desc";
 import { ExtCardName } from "../../../shared/ui/components/extensions/ext-card-name";
-import { ExtToggle } from "../../../shared/ui/components/extensions/ext-toggle";
+import { Switch } from "../../../shared/ui/components/primitives/switch";
 import {
   extCardBadgeNode,
   extCardConfigureNode,
@@ -45,10 +45,10 @@ export const TransportCard = ({
         extCardBadgeNode(transport),
         extCardConfigureNode(transport, () => openModal(transport)),
         transport.configurable ? (
-          <ExtToggle
+          <Switch
+            class="transport-toggle-input"
             id={toggleId}
-            inputClass="transport-toggle-input"
-            dataId={transport.id}
+            data-id={transport.id}
             checked={isEnabled}
             onChange={extToggleHandler(transport.id, isEnabled, "transport", onSaved)}
           />

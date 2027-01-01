@@ -3,7 +3,7 @@ import { DragHandle } from "../../../shared/ui/components/extensions/drag-handle
 import { ExtCard } from "../../../shared/ui/components/extensions/ext-card";
 import { ExtCardDesc } from "../../../shared/ui/components/extensions/ext-card-desc";
 import { ExtCardName } from "../../../shared/ui/components/extensions/ext-card-name";
-import { ExtToggle } from "../../../shared/ui/components/extensions/ext-toggle";
+import { Switch } from "../../../shared/ui/components/primitives/switch";
 import {
   extCardBadgeNode,
   extCardConfigureNode,
@@ -41,10 +41,10 @@ export const FaviconCard = ({ provider }: { provider: ExtensionMeta }): JSX.Elem
       actions={[
         extCardBadgeNode(provider),
         extCardConfigureNode(provider, () => openModal(provider)),
-        <ExtToggle
+        <Switch
+          class="favicon-toggle-input"
           id={toggleId}
-          inputClass="favicon-toggle-input"
-          dataId={provider.id}
+          data-id={provider.id}
           checked={isEnabled}
           onChange={extToggleHandler(provider.id, isEnabled, "favicon")}
         />,
