@@ -8,6 +8,7 @@ import { getInstanceSettings } from "../utils/settings/server-settings";
 import { engineFullSchema } from "./engines/engine-settings";
 import { PROXY_OVERRIDE_URLS_FIELD } from "./engines/setting-fields";
 import { resolveExtension } from "./resolve";
+import { withoutAddresses } from "./toolkit/errors";
 
 type Settings = Record<string, SettingValue>;
 
@@ -72,3 +73,6 @@ export const safeToLog = async (err: unknown): Promise<unknown> => {
   }
   return didSettingsLoadFail() ? _nameOnly(err) : withoutSecrets(err, secrets);
 };
+
+export const withoutSearches = async (err: unknown): Promise<unknown> =>
+  withoutAddresses(await safeToLog(err));

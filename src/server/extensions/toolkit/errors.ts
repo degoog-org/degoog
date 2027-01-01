@@ -25,6 +25,7 @@ export const requestError = (err: unknown): Error => {
 };
 
 export const withoutAddresses = (err: unknown): unknown => {
+  if (typeof err === "string") return _hide(err);
   if (inspect(err).search(ADDRESS) === -1) return err;
   if (!(err instanceof Error)) return _hide(inspect(err));
   const clean = _named(err, _hide(err.message));

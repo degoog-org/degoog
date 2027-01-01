@@ -19,6 +19,7 @@ import { stripSnippetPrefix } from "../../../../utils/parsing/snippet-date";
 import { getRandomUserAgent } from "../../../../utils/net/user-agents";
 import { logger } from "../../../../utils/logger";
 import { fetchWithSafeRedirects } from "../../../../utils/security/safe-redirects";
+import { withoutSearches } from "../../../known-secrets";
 
 const WIKIPEDIA_SETTINGS_ID = "wikipedia-slot";
 const WIKIPEDIA_HOSTNAME = "wikipedia.org";
@@ -218,7 +219,11 @@ const _fetchExtract = async (
     if (extracted) await _extractCache.set(cacheKey, extracted);
     return extracted;
   } catch (err) {
-    logger.debug("at-a-glance", "extract fetch failed", err);
+    logger.debug(
+      "at-a-glance",
+      "extract fetch failed",
+      await withoutSearches(err),
+    );
     return null;
   } finally {
     clearTimeout(timer);

@@ -33,6 +33,7 @@ import {
   PROXY_OVERRIDE_ENABLED_FIELD,
   PROXY_OVERRIDE_URLS_FIELD,
 } from "../engines/setting-fields";
+import { withoutSearches } from "../known-secrets";
 
 interface PluginEntry {
   id: string;
@@ -173,13 +174,19 @@ export async function getSuggestionsFromProviders(query: string): Promise<
     }),
   );
 
-  const providerResults = settled.map((result, i) => {
-    if (result.status === "rejected") {
-      logger.warn("autocomplete", `${active[i].name} failed`, result.reason);
-      return { results: [], name: active[i].name };
-    }
-    return result.value;
-  });
+  const providerResults = await Promise.all(
+    settled.map(async (result, i) => {
+      if (result.status === "rejected") {
+        logger.warn(
+          "autocomplete",
+          `${active[i].name} failed`,
+          await withoutSearches(result.reason),
+        );
+        return { results: [], name: active[i].name };
+      }
+      return result.value;
+    }),
+  );
 
   const merged = mergeSuggestions(providerResults, query);
 

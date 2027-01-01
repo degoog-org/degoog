@@ -9,6 +9,7 @@ import { logger } from "../../utils/logger";
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { proxyHtmlImages, buildSignedProxyUrl } from "../../utils/net/proxy-sign";
 import { syncVortexSignal } from "../../utils/extension-support/translation-circuit";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 type NojsCommandMatch = Extract<BangMatch, { type: "command" }>;
 
@@ -76,7 +77,11 @@ export const renderNojsCommand = async (
     }
     return { html: _panel(match.commandId, title, html), totalPages };
   } catch (err) {
-    logger.error("nojs", `command ${match.commandId} failed`, err);
+    logger.error(
+      "nojs",
+      `command ${match.commandId} failed`,
+      await withoutSearches(err),
+    );
     return notice("nojs.command-failed");
   }
 };

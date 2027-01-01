@@ -9,6 +9,7 @@ import { getClientIp } from "../../utils/net/request";
 import { routeSuffix } from "../../utils/net/route-path";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { openRouteGate } from "../_guards";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 const router = new Hono();
 
@@ -51,7 +52,10 @@ router.all("/api/plugin/:pluginId/*", async (c) => {
       headers: res.headers,
     });
   } catch (err) {
-    logger.error(`Plugin route error [${pluginId}] ${method} ${suffix}:`, err);
+    logger.error(
+      `Plugin route error [${pluginId}] ${method} ${suffix}:`,
+      await withoutSearches(err),
+    );
     return c.json({ error: "Plugin route failed" }, 500);
   }
 });
