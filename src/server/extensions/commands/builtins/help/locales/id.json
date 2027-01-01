@@ -1,0 +1,16 @@
+{
+  "help": {
+    "description": "Tampilkan semua perintah bang yang tersedia",
+    "name": "Bantuan",
+    "category-builtin": "Bawaan",
+    "category-plugins": "Plugin",
+    "category-engines": "Pintasan mesin pencari",
+    "engine-name": "Hanya {engine}",
+    "engine-description": "Cari hanya di {engine}",
+    "title": "Perintah yang Tersedia",
+    "search-placeholder": "Cari perintah...",
+    "aliases": "Alias: {aliases}",
+    "prefix-hint": "Cari dengan awalan jenis: {types}",
+    "category-other": "Lainnya"
+  }
+}

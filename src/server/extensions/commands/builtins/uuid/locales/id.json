@@ -1,0 +1,9 @@
+{
+  "uuid": {
+    "name": "Pembuat UUID",
+    "title": "UUID yang Dibuat",
+    "description": "Buat UUID v4 acak (default 10, atau tentukan jumlahnya)",
+    "copy": "Salin",
+    "copied": "Disalin!"
+  }
+}

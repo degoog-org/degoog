@@ -1,0 +1,1658 @@
+{
+  "settings-page": {
+    "meta": {
+      "title": "Setelan · degoog",
+      "description": "Setelan pencarian degoog."
+    },
+    "back": "Kembali",
+    "page-title": "Setelan",
+    "nav": {
+      "aria-section": "Bagian setelan",
+      "aria-sections": "Bagian-bagian setelan",
+      "general": "Umum",
+      "server": "Server",
+      "engines": "Mesin pencari",
+      "plugins": "Plugin",
+      "transports": "Transport",
+      "autocomplete": "Pelengkapan otomatis",
+      "favicon": "Favicon",
+      "themes": "Tema",
+      "store": "Toko",
+      "indexer": "Pengindeks",
+      "shortcuts": "Pintasan",
+      "api": "Uji coba API"
+    },
+    "tab-search": {
+      "placeholder": "Cari setelan...",
+      "no-results": "Tidak ada hasil"
+    },
+    "appearance": {
+      "heading": "Tampilan",
+      "theme-label": "Tema",
+      "theme-preference-label": "Preferensi tema",
+      "device-note": "Perubahan di halaman ini hanya berlaku di perangkat ini, kecuali Anda menyimpannya sebagai default instans."
+    },
+    "theme": {
+      "system": "Ikuti sistem",
+      "light": "Terang",
+      "dark": "Gelap"
+    },
+    "search-options": {
+      "open-new-tab": "Buka tautan hasil di tab baru",
+      "engine-performance": "Tampilkan performa mesin pencari",
+      "related-queries": "Tampilkan pencarian terkait",
+      "inline-gif-playback": "Matikan animasi GIF di hasil gambar",
+      "jpeg-xl-images": "Minta gambar JPEG XL dari situs",
+      "jpeg-xl-images-desc": "Ukuran gambar lebih kecil jika situsnya menyediakan. Situs bisa tahu browser Anda mendukung format ini, tetapi IP Anda tetap tersembunyi.",
+      "post-method": "Gunakan POST untuk pencarian",
+      "sticky-sidebar": "Sematkan bilah samping hasil saat menggulir",
+      "show-logos": "Tampilkan dedoodle",
+      "show-logos-desc": "Pada hari-hari istimewa, logo degoog diganti dengan gambar buatan komunitas.",
+      "centered-mode": "Tampilkan hasil pencarian di tengah",
+      "hide-url-params": "Sembunyikan parameter kueri di URL hasil",
+      "show-result-dates": "Tampilkan tanggal terbit",
+      "engine-origins": "Lencana mesin pencari",
+      "engine-origins-instance-default": "Default instans",
+      "engine-origins-favicon": "Favicon mesin pencari",
+      "engine-origins-provenance": "Asal mesin pencari",
+      "engine-origins-off": "Sembunyikan",
+      "region": "Wilayah",
+      "region-none": "Tanpa wilayah",
+      "results-heading": "Hasil",
+      "searching-heading": "Pencarian",
+      "engine-origins-desc": "Ikon di samping tiap mesin pencari di bilah samping hasil.",
+      "region-desc": "Mesin pencari yang mendukungnya akan mengutamakan hasil lokal.",
+      "show-result-dates-desc": "Hanya jika mesin pencari mencantumkannya.",
+      "post-method-desc": "Pencarian dikirim di dalam permintaan, bukan di alamat, sehingga tidak tercatat di log proxy."
+    },
+    "sync": {
+      "heading": "Default instans",
+      "desc": "Jadikan setelan browser ini sebagai titik awal. Perubahan yang dibuat pengunjung sendiri tetap diutamakan.",
+      "save-button": "Simpan setelan saat ini sebagai default",
+      "saved": "Default disimpan",
+      "reset-button": "Kembalikan ke default instans",
+      "reset-confirm": "Setelan yang tersimpan di browser ini akan dihapus dan diganti dengan default instans. Lanjutkan?",
+      "reset-heading": "Atur ulang setelan",
+      "reset-desc": "Kembalikan default instans di browser ini. Semua yang Anda ubah secara lokal akan ditimpa.",
+      "label": "Default untuk pengunjung baru",
+      "reset-label": "Atur ulang browser ini"
+    },
+    "install": {
+      "heading": "Pasang aplikasi",
+      "desc": "Tambahkan Degoog ke layar utama. Perlu HTTPS dan browser yang mendukungnya.",
+      "prompt-button": "Tampilkan permintaan pemasangan"
+    },
+    "update-check": {
+      "new-desc": "Ada versi yang lebih baru.",
+      "check-now-button": "Periksa sekarang",
+      "open-link-button": "Lihat rilis",
+      "last-checked": "Terakhir diperiksa",
+      "unknown": "Tidak diketahui",
+      "never": "Belum pernah",
+      "version": "Versi {version}",
+      "newest": "Terbaru:"
+    },
+    "server": {
+      "config": {
+        "heading": "Preset & cadangan",
+        "desc": "Terapkan konfigurasi yang umum dipakai, atau pindahkan instans ini ke tempat lain."
+      },
+      "backup": {
+        "desc": "Semua setelan server, default pengunjung, alias, pintasan, repositori, dan ekstensi dari Toko. Jaga kerahasiaannya seperti kata sandi.",
+        "export-button": "Unduh cadangan",
+        "exporting": "Menyiapkan...",
+        "exported": "Cadangan diunduh",
+        "export-failed": "Ekspor gagal",
+        "export-too-large": "Setelan Anda terlalu besar untuk satu file cadangan, selisihnya tercatat di log server",
+        "import-choose": "Pilih cadangan",
+        "import-drop": "atau lepas file .json di sini",
+        "import-button": "Pulihkan",
+        "import-confirm": "Setelan server yang tercantum di cadangan akan ditimpa, semua repositori yang disebut akan diklon, ekstensi yang tercantum akan dipasang, dan kode pintasannya ditulis kembali lalu dijalankan di server ini. Setelah itu halaman ini dimuat ulang. Proses klon bisa memakan waktu. Tindakan ini tidak dapat diurungkan.",
+        "importing": "Memulihkan...",
+        "imported": "{count} setelan dipulihkan",
+        "imported-extensions": "{count} setelan, {repos} repositori, dan {extensions} ekstensi dipulihkan",
+        "imported-partial": "{count} setelan dipulihkan, tetapi {failed} item gagal - rinciannya ada di log server",
+        "imported-reloading": "Setelan dipulihkan, memuat ulang...",
+        "import-invalid": "File itu bukan cadangan setelan Degoog",
+        "import-empty": "Tidak ada isi cadangan itu yang dikenali oleh versi ini",
+        "import-too-large": "Cadangan itu melebihi ukuran yang diterima instans ini",
+        "import-failed": "Impor gagal",
+        "export-label": "Unduh cadangan",
+        "import-label": "Pulihkan cadangan",
+        "import-desc": "Menimpa semua yang tercantum di file dan memasang ekstensinya. Tidak dapat diurungkan. Ekstensi yang Anda salin sendiri ke data/ tidak ikut disertakan."
+      },
+      "presets": {
+        "desc": "Menimpa setelan yang tercantum di preset. Variabel lingkungan dan daftar Anda tidak berubah.",
+        "select-label": "Preset",
+        "select-placeholder": "Pilih preset",
+        "warnings-heading": "Sebelum menerapkan",
+        "changes-heading": "Setelan yang akan diubah preset ini",
+        "apply": "Terapkan preset",
+        "applying": "Menerapkan...",
+        "applied": "Preset diterapkan",
+        "apply-failed": "Preset gagal diterapkan",
+        "no-changes": "Sudah sesuai. Tidak ada yang perlu diubah.",
+        "value-on": "Aktif",
+        "value-off": "Nonaktif",
+        "value-empty": "Kosong",
+        "change-row": "{field}: {current} -> {next}",
+        "personal-local": {
+          "label": "Pribadi / lokal saja",
+          "desc": "Satu orang di LAN atau homelab. Mengutamakan kemudahan karena jaringannya Anda percayai."
+        },
+        "private-team": {
+          "label": "Keluarga / agak longgar",
+          "desc": "Beberapa orang yang Anda percayai, di balik autentikasi, VPN, atau reverse proxy pribadi."
+        },
+        "public-web": {
+          "label": "Instans web publik",
+          "desc": "Instans publik dengan streaming, honeypot, dan batas permintaan yang tidak langsung kewalahan."
+        },
+        "hardened-public": {
+          "label": "Instans publik yang diperketat",
+          "desc": "Terbuka di internet dan siap menghadapi penyalahgunaan. Batas lebih ketat, kunci API aktif."
+        },
+        "indexer-discovery": {
+          "label": "Mode pengindeks / penjelajahan",
+          "desc": "Pengindeks aktif, hasil disimpan secara lokal, perlindungan standar untuk instans publik tetap berjalan."
+        },
+        "compat-low-resource": {
+          "label": "Kompatibilitas / sumber daya terbatas",
+          "desc": "Streaming nonaktif. Lebih cocok untuk browser lama, proxy yang menahan respons, dan VPS kecil."
+        },
+        "warnings": {
+          "local-only": "Hanya untuk jaringan lokal tepercaya. Jangan buka ke internet dengan setelan ini.",
+          "private-team": "Letakkan di balik autentikasi, VPN, atau reverse proxy. Jangan biarkan halaman admin dan setelan terbuka.",
+          "public-password": "Isi DEGOOG_SETTINGS_PASSWORDS di variabel lingkungan. Nilai ini tidak bisa diatur dari halaman setelan.",
+          "public-https": "Jika dibuka ke internet, gunakan HTTPS dan reverse proxy yang benar-benar sudah Anda konfigurasi.",
+          "public-monitor": "Awasi penyalahgunaan. Jangan letakkan admin dan setelan di jalur publik.",
+          "api-key": "Kunci API hanya berguna jika klien mengirim permintaan bertanda tangan yang valid dan kuncinya tidak diketahui orang lain.",
+          "hardened": "Jika lalu lintasnya berbahaya, perketat keamanan proxy, kontainer, dan host. WAF juga membantu.",
+          "indexer-storage": "Pengindeks memakan ruang disk. Rencanakan penyimpanannya sebelum Anda mengandalkannya.",
+          "compat": "Tanpa streaming, semua hasil muncul sekaligus. Terasa lebih lambat, tetapi lebih mudah di-debug dan lebih cocok untuk sebagian proxy."
+        },
+        "fields": {
+          "streamingEnabled": "Hasil secara streaming",
+          "streamingAutoRetry": "Coba ulang otomatis saat streaming",
+          "streamingMaxRetries": "Maksimum percobaan ulang streaming",
+          "rateLimitEnabled": "Batas permintaan pencarian",
+          "rateLimitBurstWindow": "Rentang waktu singkat untuk pencarian",
+          "rateLimitBurstMax": "Maksimum pencarian dalam waktu singkat",
+          "rateLimitLongWindow": "Rentang waktu panjang untuk pencarian",
+          "rateLimitLongMax": "Maksimum pencarian dalam waktu panjang",
+          "rateLimitSuggestEnabled": "Batas permintaan pelengkapan otomatis",
+          "rateLimitSuggestBurstWindow": "Rentang waktu singkat untuk pelengkapan otomatis",
+          "rateLimitSuggestBurstMax": "Maksimum pelengkapan otomatis dalam waktu singkat",
+          "rateLimitSuggestLongWindow": "Rentang waktu panjang untuk pelengkapan otomatis",
+          "rateLimitSuggestLongMax": "Maksimum pelengkapan otomatis dalam waktu panjang",
+          "acDebounceMs": "Jeda pelengkapan otomatis",
+          "requestBodyMaxKb": "Ukuran maksimum isi permintaan",
+          "imageProxyAllowLocal": "Akses proxy gambar ke jaringan lokal",
+          "honeypotEnabled": "Perangkap honeypot",
+          "honeypotCssCheck": "Verifikasi browser",
+          "honeypotBanDuration": "Lama pemblokiran honeypot",
+          "apiKeySearchEnabled": "Wajibkan kunci API untuk pencarian",
+          "apiKeySuggestEnabled": "Wajibkan kunci API untuk saran",
+          "degoogIndexerEnabled": "Pengindeks Degoog",
+          "domainBlockUiEnabled": "Menu blokir domain",
+          "domainReplaceUiEnabled": "Menu ganti domain",
+          "domainScoreUiEnabled": "Menu skor domain"
+        }
+      },
+      "valkey-unreachable-title": "Valkey tidak dapat dijangkau",
+      "valkey-unreachable-body": "Degoog tidak dapat menjangkau server Valkey di DEGOOG_VALKEY_URL. Jika koneksi terputus setelah Degoog berjalan, Degoog terus mencoba menyambung, dan perubahan di instans lain baru sampai ke sini setelah tersambung lagi. Jika Valkey belum pernah terjangkau, perubahan setelan dan cache disinkronkan lewat folder data. Untuk satu instans, ini tidak masalah. Beberapa instans tanpa folder data bersama lama-lama akan berbeda isinya. Periksa URL-nya dan pastikan Valkey berada di jaringan Docker yang sama. Jika Valkey mati saat Degoog dijalankan, mulai ulang Degoog setelah Valkey kembali aktif.",
+      "restart-heading": "Mulai ulang server",
+      "restart-desc": "Mulai ulang proses Degoog.",
+      "restart-button": "Mulai ulang server",
+      "restart-confirm": "Degoog akan dimulai ulang. Pencarian yang sedang berjalan akan terputus selama beberapa detik. Lanjutkan?",
+      "restarting": "Memulai ulang...",
+      "cache-heading": "Cache",
+      "cache-desc": "Kosongkan isi cache. Pencarian, pelengkapan otomatis, dan ekstensi punya cache masing-masing.",
+      "cache-clear": "Kosongkan cache pencarian",
+      "cache-clear-search": "Kosongkan pencarian",
+      "cache-clear-autocomplete": "Kosongkan pelengkapan otomatis",
+      "cache-clear-extensions": "Kosongkan ekstensi",
+      "cache-clear-all": "Kosongkan semua",
+      "cache-cleared": "Dikosongkan",
+      "cache-failed": "Gagal",
+      "api-key-heading": "Kunci API",
+      "api-key-no-password": "Isi DEGOOG_SETTINGS_PASSWORDS untuk melihat dan mengelola kunci API.",
+      "api-key-desc": "Klien menandatangani nonce dengan kunci ini. Wajibkan per rute di bawah.",
+      "api-key-reveal": "Tampilkan",
+      "api-key-hide": "Sembunyikan",
+      "api-key-copy": "Salin",
+      "api-key-copied": "Disalin",
+      "api-key-regenerate": "Buat ulang",
+      "api-key-regenerated": "Sudah dibuat ulang",
+      "api-key-regenerate-failed": "Gagal",
+      "api-key-search-enable": "Lindungi rute pencarian",
+      "api-key-search-tooltip": "/api/search, /api/search/stream, dan /api/search/retry",
+      "api-key-suggest-enable": "Lindungi rute saran",
+      "api-key-suggest-tooltip": "/api/suggest dan /api/suggest/opensearch",
+      "api-playground-enable": "Uji coba API",
+      "api-playground-desc": "Menambahkan tab API di setelan untuk mencoba semua endpoint, termasuk yang ditambahkan ekstensi. Secara default nonaktif.",
+      "search-options-heading": "Opsi pencarian",
+      "search-options-desc": "Streaming, bahasa, dan pembagian halaman hasil.",
+      "streaming-desc": "Tampilkan hasil begitu tiap mesin pencari menjawab, tanpa menunggu yang paling lambat.",
+      "streaming-enable": "Tampilkan hasil secara streaming",
+      "streaming-auto-retry": "Coba ulang otomatis mesin pencari yang gagal",
+      "streaming-max-retries-label": "Percobaan ulang per mesin pencari",
+      "streaming-panels-max-wait-label": "Waktu tunggu maksimum untuk panel hasil",
+      "streaming-panels-max-wait-desc": "Panel yang memerlukan hasil pencarian mulai ditampilkan setelah waktu ini dengan hasil yang sudah masuk, meskipun sebagian mesin pencari masih berjalan. 0 berarti menunggu semua mesin pencari.",
+      "result-compression-label": "Kompres hasil",
+      "result-compression-desc": "Data yang dikirim per pencarian jauh lebih sedikit. Browser yang tidak mendukung pilihan Anda akan menerima format lain yang didukungnya.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Nonaktif",
+      "languages-desc": "Jika nonaktif, menu pilihan menampilkan semua bahasa bawaan (sekitar 90).",
+      "languages-toggle": "Batasi bahasa pencarian",
+      "languages-codes-label": "Kode bahasa",
+      "proxy-heading": "Proxy",
+      "proxy-desc": "Kirim pencarian dari server lewat proxy secara bergiliran sesuai daftar.",
+      "proxy-enable": "Gunakan proxy untuk pencarian",
+      "proxy-store-enable": "Gunakan proxy untuk Toko",
+      "proxy-store-desc": "Pemasangan dan pembaruan ekstensi dari Toko, serta mesin pencari SearXNG dan 4get, juga lewat proxy ini. Jika nonaktif, unduhan tersebut terhubung langsung.",
+      "proxy-urls-label": "URL proxy",
+      "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Proxy aktif, tetapi tidak ada proxy yang valid di daftar. Mesin pencari tidak akan berfungsi sampai Anda menambahkannya.",
+      "proxy-remove-aria": "Hapus proxy",
+      "proxy-add-row": "+ Tambah proxy",
+      "proxy-bulk-add": "Tambah sekaligus",
+      "proxy-bulk-title": "Tambah banyak proxy sekaligus",
+      "proxy-bulk-desc": "Tempelkan satu URL proxy per baris. Proxy yang sudah ada di daftar akan dilewati.",
+      "proxy-bulk-confirm": "Tambah proxy",
+      "proxy-status-idle": "Belum diperiksa",
+      "proxy-status-pending": "Memeriksa…",
+      "proxy-status-ok": "IP keluar {ip} ({ms} ms)",
+      "proxy-status-leak": "IP keluar {ip} adalah IP server sendiri, proxy ini tidak menyembunyikannya",
+      "proxy-status-fail": "Tidak dapat dijangkau",
+      "proxy-cooldown-minutes-label": "Jeda",
+      "proxy-cooldown-minutes-desc": "Saat sebuah situs memblokir proxy, proxy itu tidak dipakai untuk situs tersebut selama waktu ini. 0 hanya menghapus sesinya. Gunakan 0 jika Anda punya satu proxy yang IP-nya berganti sendiri.",
+      "proxy-cooldown-triggers-label": "Pemicu jeda",
+      "proxy-cooldown-triggers-desc": "Satu per baris, pilihannya rate_limited, captcha, blocked, interstitial, timeout, network, parse_error, connect. Kosongkan untuk mematikan jeda.",
+      "proxy-host-groups-label": "Host yang berbagi jeda",
+      "proxy-host-groups-desc": "Satu grup per baris, antarhost dipisahkan spasi. Termasuk subdomainnya.",
+      "image-proxy-allow-local": "Izinkan gambar dari jaringan lokal",
+      "image-proxy-jpeg-xl": "Minta gambar JPEG XL",
+      "image-proxy-jpeg-xl-desc": "Situs gambar bisa mengirim file yang lebih kecil, tetapi jadi tahu browser pengunjung mendukung format ini. Pengunjung bisa mematikannya untuk diri sendiri. Jika dimatikan di sini, berlaku untuk semua orang.",
+      "image-proxy-allow-list-label": "Host lokal yang diizinkan",
+      "image-proxy-allow-list-desc": "Satu regex per baris, misalnya untuk Jellyfin yang di-host sendiri. Jika kosong, semua alamat lokal diizinkan.",
+      "block-client-leaks": "Blokir semua yang bisa membocorkan IP pengunjung",
+      "block-client-leaks-desc": "Mencegah halaman memuat gambar, skrip, atau font dari situs lain. Membuat !ip, !speedtest, dan beberapa ekstensi tidak berfungsi.",
+      "privacy-policy-label": "Kebijakan privasi",
+      "privacy-policy-desc": "Format Markdown, ditautkan dari halaman utama. Kosongkan untuk menyembunyikan tautannya.",
+      "privacy-policy-placeholder": "## Yang disimpan instans ini\n\nTidak ada data tentang Anda. Pencarian dikirim ke mesin pencari dari server ini, bukan dari browser Anda.",
+      "proxy-test": "Uji koneksi proxy",
+      "proxy-testing": "Menguji…",
+      "rate-limit-heading": "Batas permintaan",
+      "rate-limit-desc": "Batasi jumlah permintaan per IP agar instans ini dan mesin pencarinya tidak kewalahan.",
+      "rate-limit-enable": "Batasi permintaan pencarian",
+      "rate-limit-defaults": "Kolom kosong memakai nilai default: 15 per 20 detik, 150 per 10 menit.",
+      "rate-limit-suggest-enable": "Batasi permintaan pelengkapan otomatis",
+      "rate-limit-suggest-defaults": "Kolom kosong memakai nilai default: 60 per 20 detik, 120 per menit.",
+      "ac-debounce": "Jeda pelengkapan otomatis",
+      "request-body-max": "Ukuran maksimum isi permintaan",
+      "request-body-max-desc": "Untuk permintaan publik ke pencarian, pelengkapan otomatis, dan panel. Jika kosong, nilainya mengikuti DEGOOG_BODY_SIZE atau 3 MB.",
+      "domain-management-heading": "Pengelolaan domain",
+      "domain-management-desc": "Blokir, ganti, atau beri skor domain di semua daftar hasil.",
+      "domain-block-desc": "Sembunyikan hasil dari domain ini beserta subdomainnya.",
+      "domain-block-enable": "Blokir domain",
+      "domain-block-list-label": "Domain yang diblokir",
+      "domain-block-regex-help": "Contoh: /(^|\\.)instagram\\.com$/ memblokir instagram.com dan semua subdomainnya. RegExp JavaScript, tanpa flag.",
+      "domain-block-ui-enable": "Izinkan memblokir dari hasil",
+      "domain-block-ui-desc": "Pengguna yang masuk akan melihat Blokir di menu hasil. Disembunyikan di instans publik.",
+      "domain-replace-desc": "Ubah tautan hasil untuk situs tertentu, misalnya ke frontend yang lebih menjaga privasi.",
+      "domain-replace-enable": "Ganti domain",
+      "domain-replace-ui-enable": "Izinkan mengganti dari hasil",
+      "domain-replace-ui-desc": "Pengguna yang masuk akan melihat Ganti di menu hasil. Disembunyikan di instans publik.",
+      "redirect-gen-show": "Tampilkan pembuat regex (beta)",
+      "redirect-gen-hide": "Sembunyikan pembuat regex",
+      "redirect-gen-before-label": "Tautan ini:",
+      "redirect-gen-after-label": "menjadi:",
+      "redirect-gen-bad-link": "Tempelkan dua tautan lengkap, misalnya https://golf.happygilmore.com/swing/tips",
+      "redirect-gen-all-subdomains": "Termasuk subdomain lain",
+      "redirect-gen-keep-rest": "Pertahankan sisa tautan",
+      "redirect-gen-left": "Kiri:",
+      "redirect-gen-right": "Kanan:",
+      "redirect-gen-also-works": "Juga berlaku untuk:",
+      "redirect-gen-no-change": "Tautan ini tidak akan berubah",
+      "redirect-gen-mismatch": "Tidak ditemukan aturan yang tepat mengubah tautan pertama menjadi tautan kedua. Periksa kedua tautannya.",
+      "redirect-gen-use": "Gunakan aturan ini",
+      "redirect-preview-before": "Sebelum",
+      "redirect-preview-after": "Sesudah",
+      "redirect-rules-label": "Aturan",
+      "redirect-rules-desc": "Kiri adalah yang dicocokkan, kanan adalah tujuannya. Domain biasa mencakup domain itu dan subdomainnya, selain itu dianggap regex. Aturan dijalankan dari atas ke bawah dan yang pertama cocok akan dipakai. Seret untuk mengubah urutan.",
+      "redirect-match-placeholder": "happygilmore.com",
+      "redirect-replace-placeholder": "billymadison.com",
+      "redirect-match-aria": "Aturan {n}, yang dicocokkan",
+      "redirect-replace-aria": "Aturan {n}, penggantinya",
+      "redirect-remove-aria": "Hapus aturan",
+      "redirect-kind-domain": "Domain",
+      "redirect-kind-regex": "Regex",
+      "redirect-kind-domain-tip": "Cocok dengan domain ini dan semua subdomainnya",
+      "redirect-kind-regex-tip": "Ekspresi reguler yang dicocokkan dengan hostname",
+      "redirect-add-empty": "+ Tambah aturan",
+      "redirect-empty": "Belum ada aturan. Gunakan pembuat di atas atau tambahkan sendiri.",
+      "redirect-legacy-note": "{count} aturan tersimpan dalam format lama \"a -> b\". Aturan itu tetap berfungsi dan ditampilkan di sini sebagai pencocokan dan pengganti. Simpan untuk mengubahnya ke format baru.",
+      "redirect-unreadable-note": "Baris berikut tidak dapat dibaca dan akan dihapus saat Anda menyimpan:",
+      "redirect-fix-before-save": "Perbaiki aturan yang disorot sebelum menyimpan.",
+      "redirect-test-label": "Uji tautan dengan semua aturan",
+      "redirect-test-hit": "Cocok dengan aturan {n}",
+      "redirect-test-miss": "Tidak ada aturan yang cocok, tautan tidak berubah",
+      "redirect-test-invalid": "Tempelkan tautan lengkap yang diawali https://",
+      "redirect-problem-missing-match": "Isi yang ingin dicocokkan.",
+      "redirect-problem-missing-replace": "Isi alamat tujuannya.",
+      "redirect-problem-invalid-regex": "Regex ini tidak valid: {detail}",
+      "redirect-problem-slow-regex": "Regex ini mengulang grup yang sudah berulang, seperti (a+)+, dan bisa membuat pencarian macet. Sederhanakan.",
+      "redirect-problem-too-long": "Polanya harus kurang dari 300 karakter.",
+      "redirect-problem-bad-target": "Alamat ini tidak dapat digunakan. Gunakan domain seperti example.com atau tautan https:// lengkap.",
+      "domain-score-desc": "Naikkan atau turunkan peringkat domain. Subdomain juga ikut.",
+      "domain-score-enable": "Beri skor domain",
+      "domain-score-list-label": "Skor",
+      "domain-score-domain-placeholder": "domain.com",
+      "domain-score-value-placeholder": "skor",
+      "domain-score-add-row": "+ Tambah domain",
+      "domain-score-remove-aria": "Hapus aturan",
+      "domain-score-ui-enable": "Izinkan memberi skor dari hasil",
+      "domain-score-ui-desc": "Pengguna yang masuk akan melihat Skor di menu hasil. Disembunyikan di instans publik.",
+      "oversized": "<terlalu besar untuk ditampilkan> {lines} entri ({size}). Edit daftar ini langsung di data/search/search-lists.json.",
+      "custom-css-heading": "CSS khusus",
+      "custom-css-desc": "Disisipkan di semua halaman setelah gaya tema dan plugin, sehingga lebih diutamakan.",
+      "custom-css-label": "CSS khusus",
+      "logos-heading": "Dedoodle",
+      "logos-desc": "Logo untuk hari-hari istimewa, digambar oleh komunitas. Server ini memeriksa repositori dedoodle sekali sehari dan menyajikan sendiri logo hari ini, sehingga pengunjung tidak pernah terhubung ke GitHub.",
+      "logos-enable": "Aktifkan dedoodle",
+      "logos-today-label": "Hari ini",
+      "logos-status-none": "Tidak ada dedoodle hari ini",
+      "logos-status-failed": "Repositori dedoodle tidak dapat dijangkau",
+      "logos-status-loading": "Memeriksa...",
+      "logos-status-unchecked": "Belum diperiksa, akan diperiksa saat halaman dimuat berikutnya",
+      "logos-status-disabled": "Dimatikan",
+      "honeypot-heading": "Pengendalian bot",
+      "honeypot-desc": "Jebak crawler dan blokir berdasarkan IP.",
+      "honeypot-enable": "Perangkap honeypot",
+      "honeypot-css-check-enable": "Verifikasi browser",
+      "honeypot-ban-duration-label": "Lama pemblokiran",
+      "honeypot-ban-duration-desc": "0 berarti diblokir selamanya.",
+      "honeypot-blocklist-label": "IP yang diblokir",
+      "honeypot-ban-add": "Blokir IP",
+      "honeypot-ban-since": "diblokir",
+      "honeypot-ban-expires": "berakhir",
+      "honeypot-ban-permanent": "permanen",
+      "nojs-heading": "Halaman tanpa JS",
+      "nojs-desc": "Halaman pencarian sederhana tanpa JavaScript, tersedia di /nojs.",
+      "nojs-enable": "Aktifkan halaman tanpa JS",
+      "nojs-css-check-enable": "Terapkan pemeriksaan bot lewat CSS",
+      "nojs-css-check-desc": "Browser teks seperti lynx dan w3m akan diblokir. Biarkan nonaktif kecuali ada penyalahgunaan.",
+      "honeypot-unban": "Buka blokir",
+      "honeypot-blocklist-empty": "Saat ini tidak ada IP yang diblokir.",
+      "indexer-heading": "Pengindeks Degoog",
+      "indexer-desc": "Simpan hasil yang dilihat orang, lalu sajikan kembali sebagai mesin pencari Degoog.",
+      "indexer-enable": "Aktifkan pengindeks",
+      "indexer-enable-desc": "Menyimpan hasil di disk. Menambahkan tab Pengindeks ke setelan ini.",
+      "searx-enable": "Lapisan kompatibilitas SearX",
+      "searx-enable-desc": "Pasang mesin pencari dari repositori SearXNG di tab Mesin pencari.",
+      "searx-api-enable": "Format API SearXNG",
+      "searx-api-enable-desc": "Jawab /api/search?format=json sesuai yang diharapkan klien SearXNG seperti Open WebUI. Permintaan lain tidak berubah.",
+      "saved": "Disimpan",
+      "save-failed-network": "Gagal menyimpan. Coba lagi.",
+      "infinite-scroll-enable": "Ganti nomor halaman dengan gulir tanpa batas",
+      "infinite-scroll-enable-desc": "Halaman berikutnya dimuat saat Anda sampai di bagian bawah.",
+      "group-instance": "Instans",
+      "group-search": "Pencarian",
+      "group-network": "Jaringan & privasi",
+      "group-security": "Keamanan",
+      "compat-heading": "Lapisan kompatibilitas",
+      "compat-desc": "Jalankan mesin pencari yang dibuat untuk agregator pencarian lain.",
+      "4get-enable": "Lapisan kompatibilitas 4get",
+      "4get-enable-desc": "Jalankan scraper 4get sebagai mesin pencari. Perlu PHP 8.1+ di server.",
+      "instance-language-heading": "Bahasa",
+      "instance-language-desc": "Bahasa yang dipakai instans ini sampai pengunjung memilih sendiri.",
+      "instance-language-label": "Bahasa antarmuka",
+      "instance-language-reload": "Otomatis mengikuti DEGOOG_I18N jika diisi. Jika tidak, mengikuti browser tiap pengunjung. Muat ulang halaman untuk melihat perubahannya. Persentase menunjukkan bagian yang sudah diterjemahkan, sisanya tampil dalam bahasa Inggris.",
+      "instance-language-browser": "Otomatis",
+      "engine-origins-label": "Lencana mesin pencari",
+      "engine-origins-desc": "Ikon default di samping tiap mesin pencari di bilah samping hasil. Pengunjung bisa memilih sendiri.",
+      "engine-origins-favicon": "Favicon mesin pencari",
+      "engine-origins-provenance": "Asal mesin pencari",
+      "engine-origins-off": "Sembunyikan",
+      "restart-now": "Mulai ulang sekarang",
+      "restart-now-desc": "Pencarian yang sedang berjalan akan terputus selama beberapa detik.",
+      "cache-search-label": "Hasil pencarian",
+      "cache-autocomplete-label": "Saran pelengkapan otomatis",
+      "cache-extensions-label": "Cache ekstensi",
+      "cache-extensions-desc": "Cache yang didaftarkan ekstensi, seperti wiki atau ai-summary.",
+      "cache-all-label": "Semuanya",
+      "one-per-line": "Satu per baris.",
+      "streaming-types-label": "Jenis yang memakai streaming",
+      "streaming-types-count": "{on} dari {total} memakai streaming.",
+      "streaming-types-filter": "Filter jenis",
+      "domain-block-list-desc": "Satu per baris. Apit baris dengan /garis miring/ untuk regex pada hostname. Daftar uBlock Origin bisa langsung ditempelkan.",
+      "domain-block-regex-example": "Contoh",
+      "domain-score-list-desc": "Skor lebih tinggi menaikkan peringkat, skor negatif menurunkannya.",
+      "entry-count": "{count} entri",
+      "proxy-count": "{count} proxy",
+      "privacy-heading": "Privasi",
+      "privacy-desc": "Apa saja yang boleh dimuat browser pengunjung, dan kebijakan yang Anda tampilkan kepada mereka.",
+      "image-proxy-allow-local-desc": "Proxy gambar memblokir alamat privat kecuali opsi ini aktif.",
+      "rate-limit-burst": "Batas waktu singkat",
+      "rate-limit-long": "Batas waktu panjang",
+      "rate-limit-per": "permintaan per",
+      "rate-limit-requests": "permintaan",
+      "ac-debounce-desc": "Lama menunggu setelah mengetik sebelum saran diminta.",
+      "unit-seconds": "detik",
+      "unit-minutes": "menit",
+      "unit-hours": "jam",
+      "unit-days": "hari",
+      "show-all": "Tampilkan semua {count}",
+      "api-key-label": "Kunci",
+      "honeypot-enable-desc": "Tautan tersembunyi yang hanya diikuti crawler. IP yang mengikutinya akan diblokir.",
+      "honeypot-css-check-desc": "Setiap halaman memuat token CSS bertanda tangan, sehingga klien yang tidak pernah mengambilnya akan gagal.",
+      "honeypot-ban-count": "{count} diblokir",
+      "honeypot-ban-placeholder": "Cari atau blokir IP"
+    },
+    "proxy-test": {
+      "not-enabled": "Proxy belum aktif. Aktifkan dan simpan sebelum menguji.",
+      "ip-unreachable": "Layanan pemeriksa IP tidak dapat dijangkau. Periksa koneksi jaringan Anda.",
+      "summary": "{ok} dari {total} proxy berfungsi",
+      "direct": "IP server tanpa proxy: {ip}",
+      "row-ok": "{ip} ({ms} ms)",
+      "row-leak": "{ip}, sama dengan server. Proxy ini tidak menyembunyikan IP Anda.",
+      "row-fail": "Tidak dapat dijangkau",
+      "server-error": "Server mengembalikan {status}. Pastikan Anda sudah masuk.",
+      "request-failed": "Permintaan gagal. Periksa koneksi Anda."
+    },
+    "actions": {
+      "save": "Simpan"
+    },
+    "modal": {
+      "close-aria": "Tutup",
+      "save": "Simpan",
+      "saving": "Menyimpan…",
+      "saved": "Disimpan",
+      "save-failed": "Gagal menyimpan. Coba lagi.",
+      "configure-title": "Konfigurasi {name}",
+      "advanced": "Lanjutan",
+      "test-connection": "Uji koneksi",
+      "test-testing": "Menguji…",
+      "test-request-failed": "Permintaan gagal",
+      "field-remove-aria": "Hapus",
+      "field-edit-aria": "Edit",
+      "field-add": "Tambah",
+      "field-choose-file": "Pilih file",
+      "field-drop-hint": "atau lepas di sini",
+      "field-uploading": "Mengunggah…",
+      "field-upload-failed": "Gagal mengunggah",
+      "field-fetch": "Ambil",
+      "field-fetching": "Mengambil…",
+      "field-fetch-failed": "Opsi tidak dapat dimuat",
+      "field-fetch-empty": "Tidak ada opsi yang diterima"
+    },
+    "extensions": {
+      "configure": "Konfigurasi",
+      "default-theme": "Default",
+      "set-default-theme": "Jadikan default",
+      "built-in-theme-name": "Bawaan",
+      "built-in-theme-desc": "Tampilan asli Degoog.",
+      "builtin-badge": "Bawaan",
+      "group-transports": "Transport",
+      "group-builtin-transports": "Transport bawaan",
+      "group-autocomplete": "Penyedia pelengkapan otomatis",
+      "group-favicon": "Penyedia favicon",
+      "favicon-order-desc": "Degoog mencoba tiap penyedia dari atas ke bawah dan memakai ikon pertama yang ditemukan. Seret untuk mengubah urutan.",
+      "favicon-degoog-name": "Degoog",
+      "favicon-degoog-desc": "Ikon yang sudah disimpan instans ini. Diperiksa sebelum penyedia mana pun.",
+      "favicon-shape-label": "Bentuk favicon",
+      "favicon-shape-note": "Tema khusus bisa saja mengabaikan setelan ini.",
+      "favicon-shape-circle": "Lingkaran",
+      "favicon-shape-rounded": "Persegi bersudut bulat",
+      "favicon-shape-square": "Persegi",
+      "favicon-shape-squircle": "Squircle",
+      "favicon-shape-hexagon": "Segi enam",
+      "favicon-shape-star": "Bintang",
+      "favicon-shape-flower": "Bunga",
+      "group-themes": "Tema",
+      "save-defaults": "Simpan sebagai default instans",
+      "reset-defaults": "Kembalikan ke default instans",
+      "reset-confirm": "Pilihan mesin pencari Anda di browser ini akan diganti dengan default instans. Lanjutkan?",
+      "tabs-heading": "Tab pencarian",
+      "tabs-desc": "Mesin pencari yang aktif sejak awal, dan urutan tab hasil.",
+      "order-tabs": "Urutkan tab",
+      "drag-to-reorder": "Seret untuk mengubah urutan",
+      "exposure-exposed": "Browser bisa menghubungi layanan luar secara langsung",
+      "exposure-safe": "Permintaan browser dikirim lewat server",
+      "exposure-unknown": "Perilaku jaringan tidak dicantumkan",
+      "status-configured": "Sudah dikonfigurasi",
+      "status-needs-config": "Perlu dikonfigurasi",
+      "extra-types": "Jenis tambahan:",
+      "bang-on-title": "{bang} hanya mencari di mesin pencari ini. Klik untuk menonaktifkan.",
+      "bang-off-title": "{bang} nonaktif. Klik untuk mengaktifkan.",
+      "bang-only": "Nonaktif di pencarian biasa, tetap bisa dipakai dengan {bang}.",
+      "requires-newer-version": "Memerlukan versi Degoog yang lebih baru",
+      "no-engines": "Belum ada mesin pencari yang terpasang. Anda bisa menemukannya di tab {store}.",
+      "no-engines-store": "Toko",
+      "no-autocomplete": "Belum ada penyedia pelengkapan otomatis yang terpasang. Anda bisa menemukannya di tab {store}.",
+      "no-autocomplete-store": "Toko",
+      "no-favicon": "Belum ada penyedia favicon yang terpasang, jadi hasil menampilkan ikon pengganti. Tambahkan dari tab {store}.",
+      "no-favicon-store": "Toko",
+      "restart-required": "Mulai ulang server, jika tidak ekstensi ini tidak akan dimuat dengan benar.",
+      "compat-search": "Cari mesin pencari {layer} yang tersedia…",
+      "compat-install": "Pasang",
+      "compat-installed": "Terpasang",
+      "compat-uninstall": "Copot",
+      "compat-uninstall-title": "Copot {engine}?",
+      "compat-uninstall-message": "Mesin pencari ini akan dihapus dari server Anda beserta semua setelannya. Tindakan ini tidak dapat diurungkan.",
+      "compat-update": "Ambil kode terbaru dari {layer}",
+      "compat-installing": "Mengunduh mesin pencari…",
+      "compat-updating": "Mengambil kode terbaru mesin pencari…",
+      "compat-uninstalling": "Menghapus mesin pencari…",
+      "compat-restart": "Selesai. Daftar mesin pencari sudah disegarkan.",
+      "compat-add": "Tambah mesin pencari yang tidak ada di daftar ini",
+      "compat-add-placeholder": "Nama mesin pencari (misalnya seekninja) atau tautan ke file .py",
+      "compat-adding": "Mengunduh dan memeriksa mesin pencari…",
+      "compat-added": "Ditambahkan. Sekarang muncul di bawah dan di daftar mesin pencari Anda.",
+      "compat-updated": "Selesai. Mesin pencari ini sekarang memakai kode {layer} terbaru.",
+      "compat-updated-icon": "Diperbarui ke kode {layer} terbaru",
+      "compat-empty": "Tidak ada mesin pencari {layer} yang cocok dengan pencarian itu.",
+      "compat-types-label": "jenis tambahan",
+      "compat-types-hint": "Jenis pencarian lain yang dilayani mesin pencari ini.",
+      "compat-missing": "Tidak ada di host ini",
+      "compat-shared-label": "ikut memasang",
+      "compat-shared-hint": "File bersama {layer} yang ikut dipasang",
+      "compat-deps-title": "Perlu file dependensi",
+      "compat-deps-body": "{engine} memakai kode dari mesin pencari {layer} lain, jadi Degoog juga akan mengunduh \"{deps}\". File itu tetap menjadi kode bersama dan tidak muncul sebagai mesin pencari tersendiri. Tetap pasang?",
+      "compat-runtime-label": "perlu di host",
+      "compat-runtime-hint": "Yang harus terpasang di server untuk mesin pencari ini",
+      "compat-runtime-title": "Tidak ada di server ini",
+      "compat-runtime-body": "{engine} memerlukan sesuatu yang tidak ada di server ini: \"{packages}\". Pasang lalu mulai ulang Degoog, jika tidak mesin pencari ini akan gagal dimuat. Tetap pasang?",
+      "compat-experimental": "Eksperimental",
+      "compat-heading": "Lapisan kompatibilitas",
+      "compat-desc": "Jalankan mesin pencari yang dibuat pengelola lain untuk agregator lain.",
+      "compat-open": "Jelajahi mesin pencari {layer}",
+      "compat-title": "Mesin pencari {layer}",
+      "compat-intro-searx": "{link} adalah mesin metapencarian internet gratis yang mengumpulkan hasil dari berbagai layanan pencarian dan basis data. Pengguna tidak dilacak dan tidak dibuatkan profil.",
+      "compat-intro-4get": "{link} adalah mesin pencari proxy yang tidak payah.",
+      "compat-intro-link-searx": "SearXNG",
+      "compat-intro-link-4get": "4get",
+      "compat-notes-label": "Perhatian",
+      "compat-notes-hint": "Baca ini sebelum memasang.",
+      "compat-note-needs-api-key": "perlu kunci API",
+      "compat-note-custom": "ditambahkan sendiri, bukan dari daftar yang sudah diuji",
+      "compat-note-wants-impersonation": "perlu sidik jari TLS browser",
+      "compat-note-native": "Setelah dipasang, cara kerjanya sama seperti mesin pencari lain. Skor, pencarian aman, bang, proxy, dan transport semuanya berlaku.",
+      "compat-note-upstream": "Mesin pencari ini dibuat oleh proyek asalnya, bukan oleh Degoog. Mesin ini bisa rusak jika situs yang diambil datanya berubah.",
+      "compat-note-updates": "File diunduh saat diperlukan. Perbarui mengambil kode terbaru dari proyek asalnya.",
+      "compat-note-needs": "Sebagian mesin pencari perlu kunci API atau perangkat lunak tambahan di server. Keterangannya ada di daftar.",
+      "docs-button": "Dokumentasi",
+      "docs-loading": "Memuat…",
+      "docs-empty": "(README kosong)",
+      "docs-error": "Gagal memuat dokumentasi."
+    },
+    "errors": {
+      "load-extensions": "Gagal memuat ekstensi.",
+      "load-transports": "Gagal memuat transport.",
+      "load-autocomplete": "Gagal memuat penyedia pelengkapan otomatis.",
+      "load-favicon": "Gagal memuat penyedia favicon.",
+      "load-themes": "Gagal memuat tema.",
+      "load-engines": "Gagal memuat mesin pencari."
+    },
+    "gate": {
+      "desc": "Setelan terkunci. Masukkan kata sandi.",
+      "password-placeholder": "Kata sandi",
+      "unlock": "Buka kunci",
+      "incorrect-password": "Kata sandi salah.",
+      "network-error": "Terjadi kesalahan. Coba lagi.",
+      "misconfigured": "Gerbang setelan mengarah ke middleware yang tidak dimuat. Perbaiki setelan gerbangnya, atau isi DEGOOG_SETTINGS_PASSWORDS.",
+      "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS belum diisi, jadi Degoog membuat kata sandi sementara untuk sesi ini. Lihat kata sandinya di log server. Jika memang ingin mematikan gerbang ini, isi DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
+    },
+    "public": {
+      "engines-heading": "Mesin pencari",
+      "engines-desc": "Mesin pencari yang dipakai untuk pencarian Anda."
+    },
+    "indexer": {
+      "desc": "Hasil yang pernah dilihat orang, disajikan kembali sebagai mesin pencari Degoog.",
+      "filters-heading": "Filter pengindeksan",
+      "domain-allowlist": "Daftar domain yang diizinkan",
+      "domain-allowlist-desc": "Satu domain per baris. Jika diisi, hanya domain ini yang diindeks.",
+      "domain-blocklist": "Daftar domain yang diblokir",
+      "domain-blocklist-desc": "Satu domain per baris. Tidak pernah diindeks.",
+      "word-blocklist": "Daftar kata yang diblokir",
+      "word-blocklist-desc": "Satu kata per baris. Hasil yang memuat kata itu di judul, cuplikan, atau URL tidak pernah diindeks.",
+      "oversized": "<terlalu besar untuk ditampilkan> {lines} entri ({size}). Edit daftar ini langsung di data/indexer/indexer-config.json.",
+      "storage-heading": "Penyimpanan dan batas",
+      "max-per-search": "Hasil yang disimpan per pencarian",
+      "max-per-search-desc": "Hanya hasil teratas dari tiap pencarian. 0 berarti tanpa batas.",
+      "max-urls": "Maksimum halaman unik",
+      "max-urls-desc": "0 berarti tanpa batas.",
+      "max-hits": "Maksimum hasil tersimpan",
+      "max-hits-desc": "0 berarti tanpa batas.",
+      "max-age-days": "Usia maksimum hasil",
+      "max-age-days-desc": "Hapus hasil yang tidak muncul selama waktu ini. 0 berarti disimpan selamanya.",
+      "prune-enabled": "Pangkas saat melebihi batas",
+      "prune-enabled-desc": "Hapus baris terlama saat batas halaman atau hasil tercapai.",
+      "fuzzy-enabled": "Pencocokan longgar",
+      "fuzzy-enabled-desc": "Pencarian yang mirip dengan pencarian sebelumnya tetap bisa memunculkan halamannya.",
+      "query-limit": "Hasil yang ditampilkan per pencarian",
+      "query-limit-desc": "Jumlah hasil yang bisa ditambahkan indeks ke satu pencarian.",
+      "search-workers": "Maksimum pekerja paralel",
+      "search-workers-desc": "Jumlah pencarian indeks yang bisa berjalan bersamaan, paling banyak jumlah inti CPU dikurangi satu.",
+      "ranking-window": "Memori peringkat",
+      "ranking-window-desc": "Jumlah kemunculan terakhir yang dihitung untuk peringkat. Nilai kecil lebih cepat menyesuaikan, nilai besar lebih stabil.",
+      "favicon-store-heading": "Favicon tersimpan",
+      "favicon-store-desc": "Ikon disimpan di indeks supaya pencarian berulang tidak perlu ke penyedia lagi. Matikan di tab Favicon.",
+      "favicon-store-max-age-days": "Usia maksimum favicon",
+      "favicon-store-max-age-days-desc": "Ikon yang lebih lama akan diambil lagi. Situs tanpa ikon dicoba lagi setelah sehari.",
+      "stats-heading": "Indeks",
+      "total-hits": "Hasil tersimpan",
+      "total-urls": "Halaman unik",
+      "total-queries": "Pencarian yang diingat",
+      "db-size": "Ukuran basis data",
+      "by-type": "Menurut jenis mesin pencari",
+      "export-btn": "Unduh indeks (.db)",
+      "export-modal-title": "Unduh indeks",
+      "export-modal-desc": "Pilih jenis mesin pencari yang ingin diekspor.",
+      "export-memory-warning": "Browser ini tidak bisa menulis unduhan langsung ke disk, jadi seluruh file ditampung di memori sampai selesai. Indeks yang besar akan membuat tab ini mati. Firefox dan Safari tidak punya API simpan file, dan sebagian browser Chromium mematikannya.",
+      "export-insecure-warning": "Halaman ini tidak memakai HTTPS, jadi browser menyembunyikan API simpan file dan seluruh unduhan ditampung di memori sampai selesai. Indeks yang besar akan membuat tab ini mati. Sajikan instans lewat HTTPS, atau buka di localhost.",
+      "export-preparing": "Menyiapkan file, jangan tutup halaman ini",
+      "export-done": "Unduhan selesai.",
+      "import-btn": "Impor file indeks",
+      "import-modal-title": "Impor data indeks",
+      "import-modal-desc": "Impor dump .db (SQLite) atau .sql ke backend indeks yang sedang dipakai. Pilih jenis mesin pencari, lalu pilih file yang akan diunggah.",
+      "import-type-custom": "Jenis khusus...",
+      "import-choose-file": "Pilih file",
+      "import-drop-hint": "atau lepas di sini",
+      "import-missing": "Pilih jenis dan file.",
+      "import-progress": "Mengimpor...",
+      "import-processing": "Mengimpor. File besar perlu waktu.",
+      "import-close": "Tutup",
+      "import-done": "Selesai. {urls} URL dan {hits} tautan diimpor sebagai jenis: {type}.",
+      "compress-btn": "Kompres",
+      "uncompress-btn": "Batalkan kompresi",
+      "compress-progress": "Mengompres di latar belakang, {percent}% selesai. Pengguna Anda tetap bisa mencari seperti biasa selama proses ini",
+      "uncompress-progress": "Membatalkan kompresi di latar belakang, {percent}% selesai. Pengguna Anda tetap bisa mencari seperti biasa selama proses ini",
+      "compress-kept-by-others": "Degoog lain di basis data ini mengaktifkan kompresi, jadi indeksnya tetap terkompresi. Matikan juga di sana untuk membatalkan kompresinya.",
+      "manage-btn": "Kelola indeks",
+      "manage-title": "Kelola hasil terindeks",
+      "manage-search-placeholder": "Cari hasil terindeks...",
+      "manage-type-all": "Semua jenis",
+      "manage-col-query": "Kueri",
+      "manage-col-type": "Jenis",
+      "manage-col-title": "Hasil",
+      "manage-col-score": "Skor",
+      "manage-delete": "Hapus",
+      "manage-delete-selected": "Hapus yang dipilih",
+      "manage-select-all-aria": "Pilih semua hasil terindeks di halaman ini",
+      "manage-select-row-aria": "Pilih hasil terindeks ini",
+      "manage-empty": "Tidak ada hasil terindeks.",
+      "manage-prev": "Sebelumnya",
+      "manage-next": "Berikutnya",
+      "manage-page": "Halaman {page} dari {pages}",
+      "clear-btn": "Kosongkan indeks",
+      "clear-modal-title": "Kosongkan indeks?",
+      "clear-modal-desc": "Semua baris di indeks lokal Anda akan dihapus permanen. Ketik CLEAR untuk mengonfirmasi.",
+      "clear-confirm": "Kosongkan",
+      "clear-failed": "Indeks gagal dikosongkan",
+      "disabled": "Pengindeks nonaktif. Aktifkan di setelan Server.",
+      "filters-desc": "Pilih hasil mana yang boleh masuk ke indeks.",
+      "storage-desc": "Seberapa banyak yang disimpan indeks dan seberapa banyak yang ditambahkannya ke tiap pencarian.",
+      "ranking-window-unit": "kemunculan"
+    },
+    "store": {
+      "repos-heading": "Repositori",
+      "repos-desc": "Ekstensi berasal dari repo git. Repo komunitas tidak ditinjau, dan memasangnya berarti menjalankan kodenya di server Anda.",
+      "attention-aria": "Perlu perhatian Anda",
+      "views-aria": "Tampilan Toko",
+      "view-browse": "Jelajahi",
+      "view-installed": "Terpasang",
+      "view-repos": "Repositori",
+      "view-repos-short": "Repo",
+      "repo-error-aria": "Ada repositori yang gagal disegarkan",
+      "updates-one": "1 pembaruan tersedia",
+      "updates-many": "{count} pembaruan tersedia",
+      "updating": "Memperbarui",
+      "update-all": "Perbarui semua",
+      "update-failed-message": "Gagal memperbarui: {message}",
+      "show-all": "Tampilkan semua {count}",
+      "restart-desc-one": "{names} baru berfungsi setelah server dimulai ulang.",
+      "restart-desc-many": "{names} baru berfungsi setelah server dimulai ulang.",
+      "restart-failed": "Server tidak kembali aktif. Periksa lognya.",
+      "restarted-flash": "Server sudah dimulai ulang. Semuanya sudah dimuat.",
+      "repo-failed": "{name} gagal disegarkan",
+      "repo-failed-desc": "Menampilkan data terakhir yang berhasil diambil {ago}.",
+      "repos-failed-desc": "{names}. Menampilkan data terakhir yang berhasil diambil.",
+      "manage": "Kelola",
+      "retry": "Coba lagi",
+      "retrying": "Mencoba lagi…",
+      "behind-title-one": "{name} punya 1 commit baru",
+      "behind-title-many": "{name} punya {count} commit baru",
+      "behind-repos": "{count} repo punya commit baru",
+      "behind-desc-one": "Segarkan untuk melihat versi baru dari repo ini.",
+      "behind-desc-many": "{names}. Segarkan untuk melihat versi baru.",
+      "refresh": "Segarkan",
+      "refreshing": "Menyegarkan…",
+      "refreshing-lower": "menyegarkan…",
+      "refresh-all": "Segarkan semua",
+      "search-placeholder": "Cari ekstensi",
+      "search-clear-aria": "Hapus pencarian",
+      "filters": "Filter",
+      "kind-aria": "Jenis ekstensi",
+      "status-aria": "Status",
+      "status-any": "Semua status",
+      "status-installed": "Terpasang ({count})",
+      "status-available": "Belum terpasang ({count})",
+      "status-updates": "Ada pembaruan ({count})",
+      "status-orphaned": "Tanpa repo ({count})",
+      "engine-type-aria": "Jenis mesin pencari",
+      "plugin-type-aria": "Jenis plugin",
+      "all-engine-types": "Semua jenis mesin pencari",
+      "all-plugin-types": "Semua jenis plugin",
+      "all-repos": "Semua repo",
+      "n-repos": "{count} repo",
+      "repos-aria": "Repositori: {label}",
+      "repo-pop-aria": "Tampilkan ekstensi dari",
+      "find-repo": "Cari repo",
+      "repo-no-match": "Tidak ada repo yang cocok dengan “{q}”.",
+      "n-selected": "{count} dipilih",
+      "every-repo": "Menampilkan semua repo",
+      "clear": "Hapus pilihan",
+      "extensions-one": "1 ekstensi",
+      "extensions-many": "{count} ekstensi",
+      "sub-matching": "yang cocok dengan “{q}”",
+      "sub-of-type": "berjenis {type}",
+      "sub-from": "dari",
+      "sub-installed": "terpasang",
+      "sub-available": "belum terpasang",
+      "sub-updates": "dengan pembaruan",
+      "sub-orphaned": "tanpa repo",
+      "and": "dan",
+      "and-more": "dan {count} lagi",
+      "list-and": "{list} dan {last}",
+      "list-more": "{list} dan {count} lagi",
+      "n-installed": "{count} terpasang",
+      "nothing-installed": "Belum ada yang terpasang.",
+      "no-match-query": "Tidak ada ekstensi yang cocok dengan “{q}”.",
+      "no-match-filters": "Tidak ada ekstensi yang cocok dengan filter ini.",
+      "clear-filters": "Hapus filter",
+      "filter-all": "Semua",
+      "filter-plugins": "Plugin",
+      "filter-themes": "Tema",
+      "filter-engines": "Mesin pencari",
+      "filter-transports": "Transport",
+      "filter-autocomplete": "Pelengkapan otomatis",
+      "filter-favicon": "Favicon",
+      "filter-shortcuts": "Pintasan",
+      "type-plugin": "Plugin",
+      "type-engine": "Mesin pencari",
+      "type-transport": "Transport",
+      "type-theme": "Tema",
+      "type-autocomplete": "Pelengkapan otomatis",
+      "type-favicon": "Favicon",
+      "type-shortcut": "Pintasan",
+      "plugin-type-bang": "Bang",
+      "plugin-type-slot": "Slot",
+      "plugin-type-search-tab": "Tab pencarian",
+      "plugin-type-search-bar": "Bilah pencarian",
+      "view-shot": "Lihat tangkapan layar {name}",
+      "view-shots-one": "Lihat 1 tangkapan layar {name}",
+      "view-shots-many": "Lihat {count} tangkapan layar {name}",
+      "busy-installing": "Memasang…",
+      "busy-updating": "Memperbarui…",
+      "busy-deleting": "Menghapus…",
+      "busy-waiting": "Menunggu…",
+      "install-failed": "Gagal memasang",
+      "update-failed": "Gagal memperbarui",
+      "delete-failed": "Gagal menghapus",
+      "installed": "Terpasang",
+      "loads-after-restart": "dimuat setelah mulai ulang",
+      "by-author": "oleh {author}",
+      "show-more": "Selengkapnya",
+      "show-less": "Lebih sedikit",
+      "show-more-named": "Tampilkan selengkapnya tentang {name}",
+      "show-less-named": "Tampilkan lebih sedikit tentang {name}",
+      "not-in-repo": "Tidak ada di repo mana pun",
+      "needs-newer": "Perlu degoog {min} atau yang lebih baru. Versi Anda {current}, jadi sebagian fungsinya mungkin tidak berjalan.",
+      "untracked-note": "Ditemukan di folder {kind}. Toko tidak bisa memperbaruinya.",
+      "orphaned-note": "Reponya tidak lagi mencantumkan ekstensi ini, jadi tidak bisa diperbarui.",
+      "install": "Pasang",
+      "update": "Perbarui",
+      "install-aria": "Pasang {name}",
+      "update-aria": "Perbarui {name}",
+      "delete-aria": "Hapus {name}",
+      "delete": "Hapus",
+      "install-plugin-title": "Pasang plugin?",
+      "install-plugin-message": "Plugin ini akan menjalankan kode di server Anda. Pasang hanya dari sumber yang Anda percayai.",
+      "delete-title": "Hapus?",
+      "delete-message": "Hapus {name} secara permanen dari server Anda beserta semua setelannya? Tindakan ini tidak dapat diurungkan.",
+      "installed-flash": "{name} dipasang",
+      "updated-flash": "{name} diperbarui ke v{version}",
+      "deleted-flash": "{name} dihapus",
+      "updated-all-flash-one": "1 ekstensi diperbarui",
+      "updated-all-flash-many": "{count} ekstensi diperbarui",
+      "update-all-failed-one": "1 pembaruan gagal",
+      "update-all-failed-many": "{count} pembaruan gagal",
+      "add-label": "Tambah repositori",
+      "placeholder-url": "https://github.com/user/repo.git",
+      "add-repo": "Tambah repositori",
+      "adding": "Menambahkan…",
+      "add-invalid": "Itu sepertinya bukan URL git. Gunakan https://... atau ssh://...",
+      "add-duplicate": "Repo itu sudah ditambahkan.",
+      "failed-add-repo": "Gagal menambah repositori",
+      "repo-image-before": "Pembuat repo: isi ",
+      "repo-image-after": " di package.json untuk menampilkan gambar di sini.",
+      "repositories-one": "1 repositori",
+      "repositories-many": "{count} repositori",
+      "n-did-not-refresh": "{count} gagal disegarkan",
+      "n-behind": "{count} tertinggal",
+      "did-not-refresh": "Gagal disegarkan",
+      "new-commits-one": "1 commit baru",
+      "new-commits-many": "{count} commit baru",
+      "beta-aria": "Aktifkan atau nonaktifkan branch develop untuk {name}",
+      "beta-label": "Gunakan branch develop",
+      "beta-global-note": "Branch develop aktif untuk semua repo (DEGOOG_BETA_STORE)",
+      "beta-on-note": "Sekarang mengikuti branch develop.",
+      "beta-off-note": "Kembali ke branch default.",
+      "beta-failed": "Gagal berpindah branch.",
+      "official": "Resmi",
+      "repo-details-aria": "Rincian {name}",
+      "fetched-ago": "diambil {ago}",
+      "last-refresh-failed": "Penyegaran terakhir gagal:",
+      "showing-last-fetch": "Menampilkan data terakhir yang berhasil diambil.",
+      "upstream-commits-one": "Ada 1 commit baru di repo asal. Segarkan untuk mengambilnya.",
+      "upstream-commits-many": "Ada {count} commit baru di repo asal. Segarkan untuk mengambilnya.",
+      "browse-extensions-one": "Jelajahi 1 ekstensi",
+      "browse-extensions-many": "Jelajahi {count} ekstensi",
+      "refresh-aria": "Segarkan {name}",
+      "remove": "Hapus",
+      "remove-aria": "Hapus {name}",
+      "remove-repo-title": "Hapus {name}?",
+      "remove-repo-message": "Ekstensinya akan hilang dari katalog. Hapus dulu semua yang Anda pasang dari repo ini.",
+      "failed-remove-repo": "Gagal menghapus repositori",
+      "still-failing": "Masih gagal. Periksa URL-nya, atau hapus repo ini.",
+      "up-to-date": "Sudah yang terbaru.",
+      "up-to-date-updates-one": "Sudah disegarkan. Ada 1 pembaruan.",
+      "up-to-date-updates-many": "Sudah disegarkan. Ada {count} pembaruan.",
+      "cant-remove-one": "Belum bisa dihapus. Hapus dulu 1 ekstensinya yang terpasang.",
+      "cant-remove-many": "Belum bisa dihapus. Hapus dulu {count} ekstensinya yang terpasang.",
+      "show-them": "Tampilkan",
+      "added-note-one": "Ditambahkan. Ditemukan 1 ekstensi.",
+      "added-note-many": "Ditambahkan. Ditemukan {count} ekstensi.",
+      "added-flash": "{name} ditambahkan",
+      "removed-flash": "{name} dihapus",
+      "did-not-refresh-flash": "{name} gagal disegarkan",
+      "up-to-date-flash": "{name} sudah yang terbaru",
+      "repos-failed-flash-one": "1 repo gagal disegarkan",
+      "repos-failed-flash-many": "{count} repo gagal disegarkan",
+      "all-refreshed": "Semua repo sudah disegarkan",
+      "time-just-now": "baru saja",
+      "time-min-ago": "{n} menit lalu",
+      "time-hours-ago-one": "1 jam lalu",
+      "time-hours-ago-many": "{count} jam lalu",
+      "time-days-ago-one": "1 hari lalu",
+      "time-days-ago-many": "{count} hari lalu",
+      "lightbox-aria": "Galeri tangkapan layar",
+      "close-aria": "Tutup",
+      "prev-aria": "Sebelumnya",
+      "next-aria": "Berikutnya",
+      "shot-alt": "{name}, tangkapan layar {n}",
+      "shot-counter": "{name} · {n} dari {total}",
+      "failed-load-store": "Gagal memuat Toko."
+    },
+    "wizard": {
+      "next": "Berikutnya",
+      "back": "Kembali",
+      "done": "Selesai",
+      "skip": "Lewati tur",
+      "progress": "{current} / {total}",
+      "welcome-title": "Selamat datang di Degoog",
+      "welcome-body": "Panduan singkat untuk penyiapan awal. Anda bisa melewatinya kapan saja.",
+      "search-title": "Ini bilah pencarian Anda",
+      "search-body": "Ketik kueri lalu tekan Enter. Setelah Anda memasang mesin pencari, hasilnya muncul dari sini.",
+      "goto-settings-title": "Buka setelan",
+      "goto-settings-body": "Setelan ada di balik ikon ini. Tombol Berikutnya membawa Anda ke Toko untuk memasang mesin pencari.",
+      "store-repos-title": "1. Tambah repositori",
+      "store-repos-body": "Repositori adalah URL git yang berisi mesin pencari, pelengkapan otomatis, tema, plugin, dan transport. Tambahkan di sini, lalu ekstensinya muncul di Jelajahi. Kembali lagi ke sini jika Anda menemukan repositori lain.",
+      "store-repos-link": "Jelajahi daftar ekstensi komunitas",
+      "store-engines-title": "2. Pasang mesin pencari pertama Anda",
+      "store-engines-body": "Degoog tidak menyertakan mesin pencari apa pun. Pencarian tidak akan memberi hasil sampai Anda memasang setidaknya satu. Katalog di bawah sudah difilter ke mesin pencari. Pilih yang Anda inginkan.",
+      "store-engines-hint": "{count} mesin pencari terpasang. Perlu setidaknya satu untuk melanjutkan.",
+      "store-autocomplete-title": "3. Pasang penyedia pelengkapan otomatis",
+      "store-autocomplete-body": "Saran di bawah bilah pencarian berasal dari penyedia pelengkapan otomatis. Secara default tidak ada yang disertakan. Katalognya sudah difilter. Pasang satu jika Anda ingin saran langsung saat mengetik.",
+      "store-autocomplete-hint": "{count} penyedia pelengkapan otomatis terpasang.",
+      "store-themes-title": "4. Tema (opsional)",
+      "store-themes-body": "Tema mengubah seluruh tampilan. Pasang beberapa, atau lewati dan tetap pakai yang default.",
+      "store-plugins-title": "5. Plugin (opsional)",
+      "store-plugins-body": "Plugin menambahkan perintah, slot, middleware, dan rute tambahan. Plugin menjalankan kode di server Anda, jadi pasang hanya yang Anda percayai.",
+      "store-transports-title": "6. Transport (opsional)",
+      "store-transports-body": "Transport menentukan cara Degoog mengirim permintaan keluar: langsung, lewat proxy, atau dengan klien HTTP khusus. Pasang jika yang default belum cukup.",
+      "engines-title": "7. Aktifkan dan konfigurasi mesin pencari",
+      "engines-body": "Aktifkan mesin pencari yang sudah Anda pasang, kelompokkan, dan atur opsinya. Semua yang aktif di sini dijalankan di setiap pencarian.",
+      "autocomplete-title": "8. Pilih pelengkapan otomatis",
+      "autocomplete-body": "Pilih penyedia yang mengisi kotak saran. Saran kaya menambahkan gambar kecil dan deskripsi.",
+      "server-title": "9. Setelan server",
+      "server-body": "Batas permintaan, bahasa, honeypot, proxy, kunci API. Nilai default sudah cukup untuk server pribadi. Kembali ke sini jika Anda ingin membukanya ke internet.",
+      "security-title": "Satu hal lagi",
+      "security-body": "Jika orang asing bisa membuka instans ini, amankan dulu. Isi DEGOOG_SETTINGS_PASSWORDS, atau DEGOOG_PUBLIC_INSTANCE=true. Tanpa keduanya, siapa pun yang bisa membuka halaman ini dapat memasang ekstensi, dan ekstensi menjalankan kode di server Anda.",
+      "security-link": "Cara mengisi DEGOOG_SETTINGS_PASSWORDS",
+      "done-title": "Semua siap",
+      "done-body": "Tur selesai. Anda bisa menjalankannya lagi dari tab Umum kapan saja.",
+      "restart-heading": "Tur penyiapan",
+      "restart-desc": "Ikuti lagi panduan pencarian, setelan, Toko, dan mesin pencari.",
+      "restart-button": "Mulai ulang tur"
+    },
+    "schema": {
+      "natural-language": {
+        "label": "Bahasa alami",
+        "description": "Ketik pemicu atau frasanya tanpa ! dan perintah tetap dijalankan, dengan hasil pencarian di bawahnya."
+      },
+      "score": {
+        "label": "Skor",
+        "description": "Pengali peringkat untuk mesin pencari ini. Angka yang lebih tinggi mengutamakan hasilnya."
+      },
+      "outgoing-transport": {
+        "label": "Klien HTTP keluar",
+        "description": "Klien HTTP yang dipakai mesin pencari ini untuk permintaan keluar."
+      },
+      "timeout": {
+        "label": "Batas waktu (ms)",
+        "description": "Waktu maksimum dalam milidetik untuk menunggu mesin pencari ini sebelum menyerah. Kosongkan untuk memakai nilai default."
+      },
+      "slot-position": {
+        "label": "Posisi",
+        "description": "Letak slot ini di halaman."
+      },
+      "slot-search-types": {
+        "label": "Jenis pencarian",
+        "description": "Tab hasil tempat slot ini ditampilkan. Gambar tidak didukung."
+      }
+    },
+    "shortcuts": {
+      "heading": "Pintasan keyboard",
+      "desc": "Klik pintasan untuk merekam kombinasi tombol baru. Tekan Escape saat merekam untuk membatalkan.",
+      "reset": "Kembalikan ke default",
+      "reset-all": "Kembalikan semua ke default",
+      "add": "Tambah pintasan",
+      "delete": "Hapus pintasan",
+      "file-name": "Nama file",
+      "source": "Kode sumber JavaScript",
+      "recording": "Tekan tombol...",
+      "recording-numeric": "Tekan tombol pengubah + tombol apa saja...",
+      "enable-aria": "Aktifkan atau nonaktifkan pintasan ini",
+      "actions": {
+        "focus-search": {
+          "label": "Fokus ke pencarian",
+          "desc": "Pindahkan kursor ke kotak pencarian."
+        },
+        "next-tab": {
+          "label": "Tab berikutnya",
+          "desc": "Pindah ke tab hasil berikutnya."
+        },
+        "prev-tab": {
+          "label": "Tab sebelumnya",
+          "desc": "Pindah ke tab hasil sebelumnya."
+        },
+        "tab-by-number": {
+          "label": "Pindah tab dengan angka",
+          "desc": "Tahan tombol pengubah yang direkam dan tekan 1-9 untuk pindah ke tab itu."
+        },
+        "go-home": {
+          "label": "Ke halaman utama",
+          "desc": "Kembali ke halaman utama Degoog."
+        },
+        "go-settings": {
+          "label": "Ke setelan",
+          "desc": "Buka halaman setelan."
+        },
+        "result-down": {
+          "label": "Sorot hasil berikutnya",
+          "desc": "Pindahkan fokus ke tautan hasil berikutnya."
+        },
+        "result-up": {
+          "label": "Sorot hasil sebelumnya",
+          "desc": "Pindahkan fokus ke tautan hasil sebelumnya."
+        },
+        "result-open": {
+          "label": "Buka hasil yang disorot",
+          "desc": "Buka hasil yang sedang difokuskan."
+        }
+      }
+    },
+    "restart": {
+      "heading": "Perlu mulai ulang",
+      "modal-intro": "Ekstensi ini baru berfungsi setelah server dimulai ulang:",
+      "modal-note": "Saat dimulai ulang, degoog berhenti selama beberapa detik. Anda juga bisa melakukannya nanti dari sini atau dari Server.",
+      "later": "Nanti saja",
+      "button": "Mulai ulang server",
+      "restarting": "Memulai ulang…"
+    },
+    "about": {
+      "heading": "Tentang"
+    },
+    "ext-filter": {
+      "search-engines": "Cari mesin pencari",
+      "search-plugins": "Cari plugin",
+      "search-transports": "Cari transport",
+      "search-clear-aria": "Hapus pencarian",
+      "filters": "Filter",
+      "status-aria": "Status",
+      "status-any": "Semua status",
+      "status-on": "Aktif ({count})",
+      "status-off": "Nonaktif ({count})",
+      "types-aria": "Jenis",
+      "all": "Semua",
+      "engines-one": "1 mesin pencari",
+      "engines-many": "{count} mesin pencari",
+      "sub-matching": "yang cocok dengan “{q}”",
+      "sub-on": "aktif",
+      "sub-off": "nonaktif",
+      "clear": "Hapus pilihan",
+      "clear-filters": "Hapus filter",
+      "plugins-one": "1 plugin",
+      "plugins-many": "{count} plugin",
+      "transports-one": "1 transport",
+      "transports-many": "{count} transport",
+      "no-match-query": "Tidak ada yang cocok dengan “{q}”.",
+      "no-match-filters": "Tidak ada yang cocok dengan filter ini."
+    }
+  },
+  "leak-guard": {
+    "title": "Diblokir untuk melindungi IP Anda",
+    "intro": "Instans ini tidak mengizinkan browser Anda terhubung langsung ke situs lain. Permintaan berikut dihentikan:",
+    "kind-img-src": "Gambar",
+    "kind-media-src": "Media",
+    "kind-font-src": "Font",
+    "kind-script-src": "Skrip",
+    "kind-script-src-elem": "Skrip",
+    "kind-style-src": "Lembar gaya",
+    "kind-style-src-elem": "Lembar gaya",
+    "kind-connect-src": "Koneksi",
+    "kind-frame-src": "Halaman tersemat",
+    "kind-child-src": "Halaman tersemat",
+    "kind-worker-src": "Worker",
+    "kind-default-src": "Permintaan",
+    "from": "diminta oleh {source}",
+    "from-page": "diminta oleh halaman ini",
+    "outro": "Jika ini berasal dari ekstensi, nonaktifkan ekstensinya atau hubungi pengembangnya. Jika berasal dari degoog sendiri, mohon laporkan.",
+    "report": "Laporkan",
+    "close": "Mengerti",
+    "console-reported": "[degoog] {url} ({kind}) dimuat langsung dari {host}, sehingga alamat IP Anda terlihat oleh host itu. Jika ini berasal dari ekstensi, nonaktifkan ekstensinya atau hubungi pengembangnya. Jika berasal dari degoog sendiri, mohon laporkan di {reportUrl}.",
+    "console-blocked": "[degoog] {url} ({kind}) dari {host} diblokir agar tidak bisa melihat alamat IP Anda.",
+    "continue": "Tetap lanjutkan",
+    "continue-hint": "Tetap lanjutkan mengizinkan permintaan ini selama sesi browser ini berlangsung dan memuat ulang halaman.",
+    "kind-webrtc": "Koneksi peer-to-peer (WebRTC)",
+    "webrtc-no-servers": "koneksi langsung yang bisa mengungkap alamat IP Anda"
+  },
+  "privacy-policy": {
+    "title": "Kebijakan privasi",
+    "loading": "Memuat…",
+    "error": "Kebijakan privasi tidak dapat dimuat."
+  },
+  "search-image": {
+    "title": "Pencarian gambar",
+    "pick": "Cari dengan gambar",
+    "remove": "Hapus gambar",
+    "refine": "Tambahkan kata untuk mempersempit",
+    "drop-title": "Lepas gambar di sini untuk mencari dengannya",
+    "drop-hint": "Atau tempelkan gambar, atau gunakan tombol lensa",
+    "not-image": "File itu bukan gambar",
+    "read-failed": "Gambar itu tidak dapat dibaca, coba yang lain",
+    "crop": "Pangkas gambar",
+    "crop-title": "Cari sebagian gambar",
+    "crop-hint": "Seret sudutnya, pindahkan kotaknya, atau gambar kotak baru. Tombol panah memindahkannya, Shift dan panah mengubah ukurannya.",
+    "crop-area": "Area pangkas",
+    "crop-reset": "Seluruh gambar",
+    "crop-cancel": "Batal",
+    "crop-search": "Cari"
+  },
+  "daily-logo": {
+    "credit-prefix": "Dedoodle hari ini oleh:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Semua endpoint HTTP yang dilayani degoog {version}, termasuk yang ditambahkan ekstensi Anda. Permintaannya sungguhan: dikirim ke instans ini dengan sesi setelan Anda, jadi perintah hapus benar-benar menghapus.",
+      "options-heading": "Opsi",
+      "options-desc": "Filter daftarnya dan pilih atas nama siapa permintaan dikirim.",
+      "filter": "Filter",
+      "filter-placeholder": "Jalur, metode, ringkasan, ekstensi",
+      "source": "Sumber",
+      "source-all": "Semuanya",
+      "source-core": "Inti",
+      "source-plugin": "Plugin",
+      "source-engine": "Mesin pencari",
+      "source-plugin-desc": "Rute yang didaftarkan plugin {id}.",
+      "source-engine-desc": "Rute yang didaftarkan mesin pencari {id}.",
+      "source-uovadipasqua-desc": "Rute yang didaftarkan easter egg {id}.",
+      "paesant-test": "Kirim sebagai pengunjung",
+      "paesant-test-desc": "Tidak menyertakan sesi setelan dan kunci API Anda, untuk melihat apa yang diterima orang tanpa keduanya.",
+      "use-api-key": "Kirim kunci API",
+      "use-api-key-desc": "Tambahkan kunci API sebagai token Bearer pada rute yang menerimanya.",
+      "access-public": "Publik",
+      "access-public-desc": "Siapa saja bisa memanggilnya.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Perlu sesi setelan.",
+      "access-api-key": "Kunci API",
+      "access-api-key-desc": "Terbuka, kecuali kunci API diwajibkan untuk jenis rute ini.",
+      "destructive": "Merusak",
+      "destructive-title": "Kirim permintaan ini?",
+      "destructive-confirm": "{method} {path} menghapus atau menimpa data di instans ini dan tidak dapat diurungkan.",
+      "disabled": "Nonaktif",
+      "undocumented": "Tanpa skema",
+      "undocumented-desc": "Ekstensi ini belum menjelaskan rute ini, isi permintaannya sendiri.",
+      "extra-query": "String kueri tambahan",
+      "extra-query-desc": "Ditambahkan apa adanya, untuk parameter yang tidak ada di formulir.",
+      "body": "Isi permintaan",
+      "copy-curl": "Salin sebagai curl",
+      "curl-copied": "Perintah curl disalin, data rahasia diganti dengan teks pengganti",
+      "curl-copy-failed": "Perintah curl tidak dapat disalin",
+      "send": "Kirim",
+      "stop": "Hentikan",
+      "no-matches": "Tidak ada yang cocok dengan filter itu.",
+      "no-content-type": "tanpa jenis konten",
+      "truncated": "Dipotong, respons aslinya lebih panjang.",
+      "stream-closed": "Stream ditutup.",
+      "stream-stopped": "Stream dihentikan.",
+      "request-cancelled": "Permintaan dibatalkan.",
+      "request-failed": "Permintaan tidak mendapat respons.",
+      "redirect-opaque": "Server menjawab dengan pengalihan. Browser menyembunyikan tujuannya.",
+      "empty-response": "Tidak ada konten.",
+      "binary-response": "{size} byte data biner.",
+      "download": "Unduh",
+      "load-disabled": "Uji coba API dimatikan. Aktifkan di Server, di bagian kunci API.",
+      "load-failed": "Katalog API tidak dapat dimuat.",
+      "eggs-unlocked": "Easter egg terbuka"
+    },
+    "groups": {
+      "search": {
+        "title": "Pencarian",
+        "desc": "Pencarian, percobaan ulang, streaming, saran, tab, dan panel slot."
+      },
+      "commands": {
+        "title": "Perintah",
+        "desc": "Perintah bang, seperti !help, !ip, dan !uuid."
+      },
+      "extensions": {
+        "title": "Ekstensi",
+        "desc": "Ekstensi terpasang, setelannya, tema, pintasan, dan lapisan kompatibilitas."
+      },
+      "store": {
+        "title": "Toko",
+        "desc": "Repo, pemasangan, pembaruan, dan pencopotan."
+      },
+      "indexer": {
+        "title": "Pengindeks",
+        "desc": "Statistik, penjelajahan, ekspor, impor, dan pengosongan indeks lokal."
+      },
+      "settings": {
+        "title": "Setelan",
+        "desc": "Setelan server, autentikasi, cadangan, proxy, pintasan, dan mulai ulang."
+      },
+      "media": {
+        "title": "Media",
+        "desc": "Proxy gambar dan favicon bertanda tangan, serta logo harian."
+      },
+      "misc": {
+        "title": "Lainnya",
+        "desc": "Semua yang tidak masuk ke kelompok lain."
+      },
+      "easter-eggs": {
+        "title": "Easter egg",
+        "desc": "Anda menemukannya. Hebat."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Fakta Chuck Norris acak. Mungkin benar."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Hapus pintasan khusus buatan Anda"
+      },
+      "delete-store-repos": {
+        "summary": "Hapus repo Toko komunitas"
+      },
+      "delete-store-untracked": {
+        "summary": "Hapus folder ekstensi yang tidak dilacak Toko"
+      },
+      "get-command": {
+        "summary": "Jalankan perintah bang"
+      },
+      "get-commands": {
+        "summary": "Daftar semua perintah bang dan aliasnya"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Daftar mesin pencari yang bisa dipasang lapisan kompatibilitas"
+      },
+      "get-docs": {
+        "summary": "Jelaskan semua rute API yang bisa dipakai pemanggil ini"
+      },
+      "get-engines": {
+        "summary": "Daftar mesin pencari beserta default dan default bang-nya"
+      },
+      "get-extensions": {
+        "summary": "Daftar ekstensi terpasang, dikelompokkan menurut jenis"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Baca README ekstensi"
+      },
+      "get-indexer-export": {
+        "summary": "Unduh satu jenis indeks sebagai file basis data"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Unduh satu potongan dari ekspor pengindeks yang sedang berjalan"
+      },
+      "get-indexer-export-status": {
+        "summary": "Periksa apakah ekspor pengindeks siap diunduh"
+      },
+      "get-indexer-rows": {
+        "summary": "Jelajahi baris terindeks"
+      },
+      "get-indexer-sample": {
+        "summary": "Ambil beberapa contoh baris dari satu jenis indeks"
+      },
+      "get-indexer-stats": {
+        "summary": "Total pengindeks dan ukuran basis data"
+      },
+      "get-indexer-types": {
+        "summary": "Daftar jenis hasil yang terindeks"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Sajikan gambar logo harian dari cache"
+      },
+      "get-lucky": {
+        "summary": "Langsung ke hasil pertama"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Gabungan lembar gaya dari semua plugin yang aktif"
+      },
+      "get-privacy-policy": {
+        "summary": "Kebijakan privasi instans dalam format Markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Sajikan favicon bertanda tangan lewat proxy"
+      },
+      "get-proxy-image": {
+        "summary": "Sajikan gambar bertanda tangan lewat proxy"
+      },
+      "get-rate-limit-test": {
+        "summary": "Periksa status batas permintaan Anda saat ini (hanya saat log debug aktif)"
+      },
+      "get-search": {
+        "summary": "Cari di semua mesin pencari yang aktif dan terima hasil gabungannya"
+      },
+      "get-search-bar-actions": {
+        "summary": "Tombol yang ditambahkan ekstensi ke bilah pencarian"
+      },
+      "get-search-retry": {
+        "summary": "Coba lagi satu mesin pencari untuk sebuah kueri"
+      },
+      "get-search-stream": {
+        "summary": "Cari dengan hasil streaming begitu tiap mesin pencari menjawab"
+      },
+      "get-search-tabs": {
+        "summary": "Daftar tab yang ditampilkan di halaman hasil"
+      },
+      "get-server-settings": {
+        "summary": "Apakah panduan penyiapan perlu ditampilkan"
+      },
+      "get-settings-api-key": {
+        "summary": "Baca kunci API dan apa saja yang dibukanya"
+      },
+      "get-settings-api-playground": {
+        "summary": "Katalog yang menjadi dasar halaman uji coba ini"
+      },
+      "get-settings-appearance": {
+        "summary": "Tema default instans"
+      },
+      "get-settings-auth": {
+        "summary": "Apakah setelan memerlukan kata sandi dan apakah Anda sudah masuk"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Titik kembali untuk alur masuk lewat middleware"
+      },
+      "get-settings-default-engines": {
+        "summary": "Baca mesin pencari yang aktif secara default di instans"
+      },
+      "get-settings-export": {
+        "summary": "Unduh cadangan semua setelan"
+      },
+      "get-settings-general": {
+        "summary": "Baca semua setelan server"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IP yang diblokir honeypot"
+      },
+      "get-settings-languages": {
+        "summary": "Bahasa yang tersedia di filter pencarian"
+      },
+      "get-settings-logos": {
+        "summary": "Status logo harian hari ini"
+      },
+      "get-settings-restart-state": {
+        "summary": "Apakah perlu mulai ulang dan alasannya"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Tombol pintasan keyboard dan pintasan khusus"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Kode awal untuk pintasan khusus baru"
+      },
+      "get-settings-streaming": {
+        "summary": "Setelan streaming dan gulir tanpa batas"
+      },
+      "get-settings-tab-order": {
+        "summary": "Urutan tab hasil"
+      },
+      "get-settings-update-check": {
+        "summary": "Rilis degoog terbaru di GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Status koneksi Valkey"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Sajikan modul pintasan ke browser"
+      },
+      "get-store-installed": {
+        "summary": "Ekstensi yang dipasang lewat Toko"
+      },
+      "get-store-items": {
+        "summary": "Semua item dari semua repo Toko"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Item dari satu repo Toko"
+      },
+      "get-store-repos": {
+        "summary": "Daftar repo Toko"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Segarkan semua repo dengan progres streaming"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Sajikan gambar dari repo Toko"
+      },
+      "get-store-repos-status": {
+        "summary": "Repo yang punya pembaruan"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Sajikan tangkapan layar item Toko"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Perbarui semua ekstensi dengan progres streaming"
+      },
+      "get-suggest": {
+        "summary": "Saran pelengkapan otomatis dari semua penyedia"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Pelengkapan otomatis dalam format OpenSearch yang dipakai browser"
+      },
+      "get-tab-search": {
+        "summary": "Cari di satu tab plugin"
+      },
+      "get-themes": {
+        "summary": "Daftar tema dan default instans"
+      },
+      "get-themes-id-thumbnail": {
+        "summary": "Sajikan gambar pratinjau tema yang terpasang"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Easter egg yang menyimpan status di browser"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Easter egg yang dipicu sebuah kueri"
+      },
+      "get-version": {
+        "summary": "Versi Degoog yang dijalankan instans ini"
+      },
+      "get-whodis": {
+        "summary": "Siapa ini?"
+      },
+      "patch-server-settings": {
+        "summary": "Aktifkan atau nonaktifkan panduan penyiapan"
+      },
+      "post-cache-clear": {
+        "summary": "Kosongkan satu cakupan cache"
+      },
+      "post-command": {
+        "summary": "Jalankan perintah bang, dari isi JSON"
+      },
+      "post-compat-layer-add": {
+        "summary": "Tambahkan mesin pencari ke lapisan kompatibilitas dari kode sumber"
+      },
+      "post-compat-layer-install": {
+        "summary": "Pasang mesin pencari dari lapisan kompatibilitas"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Copot mesin pencari lapisan kompatibilitas"
+      },
+      "post-compat-layer-update": {
+        "summary": "Perbarui mesin pencari lapisan kompatibilitas"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Muat opsi untuk setelan ekstensi yang dinamis"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Simpan setelan ekstensi"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Unggah file untuk setelan ekstensi"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Uji transport ke example.com"
+      },
+      "post-favicon-refresh": {
+        "summary": "Ambil ulang favicon untuk sebuah domain"
+      },
+      "post-indexer-clear": {
+        "summary": "Hapus seluruh indeks"
+      },
+      "post-indexer-export-end": {
+        "summary": "Tutup sesi ekspor pengindeks"
+      },
+      "post-indexer-export-start": {
+        "summary": "Mulai ekspor pengindeks per potongan"
+      },
+      "post-indexer-import": {
+        "summary": "Impor file basis data pengindeks sekaligus"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Kirim satu potongan dari impor per potongan"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Selesaikan impor per potongan dan gabungkan"
+      },
+      "post-indexer-import-start": {
+        "summary": "Mulai impor pengindeks per potongan"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Hapus baris terindeks tertentu"
+      },
+      "post-lucky": {
+        "summary": "Langsung ke hasil pertama, dari formulir"
+      },
+      "post-search": {
+        "summary": "Cari di semua mesin pencari yang aktif, dari isi JSON atau formulir"
+      },
+      "post-search-retry": {
+        "summary": "Coba lagi satu mesin pencari, dari isi JSON"
+      },
+      "post-search-stream": {
+        "summary": "Pencarian streaming, dari isi JSON"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Buat kunci API baru"
+      },
+      "post-settings-auth": {
+        "summary": "Masuk ke setelan dengan kata sandi"
+      },
+      "post-settings-default-engines": {
+        "summary": "Simpan mesin pencari yang aktif secara default di instans"
+      },
+      "post-settings-domain-action": {
+        "summary": "Blokir, alihkan, atau beri skor domain"
+      },
+      "post-settings-field": {
+        "summary": "Simpan satu setelan server"
+      },
+      "post-settings-general": {
+        "summary": "Simpan beberapa setelan server sekaligus"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Blokir IP"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Cabut blokir IP"
+      },
+      "post-settings-import": {
+        "summary": "Pulihkan setelan dari cadangan"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Ambil lagi logo harian hari ini"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Ping proxy dan laporkan IP keluarnya"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Uji konfigurasi proxy sebelum disimpan"
+      },
+      "post-settings-restart": {
+        "summary": "Mulai ulang server"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Simpan tombol pintasan keyboard"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Simpan kode sumber pintasan khusus"
+      },
+      "post-settings-sync": {
+        "summary": "Terbitkan default instans untuk pengunjung"
+      },
+      "post-settings-tab-order": {
+        "summary": "Simpan urutan tab hasil"
+      },
+      "post-slots": {
+        "summary": "Panel yang ditampilkan plugin di sekitar hasil"
+      },
+      "post-slots-glance": {
+        "summary": "Panel sekilas di atas hasil"
+      },
+      "post-store-install": {
+        "summary": "Pasang ekstensi dari Toko"
+      },
+      "post-store-repos": {
+        "summary": "Tambah repo Toko komunitas"
+      },
+      "post-store-repos-beta": {
+        "summary": "Ikuti atau tinggalkan branch beta sebuah repo"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Segarkan satu repo atau semuanya"
+      },
+      "post-store-uninstall": {
+        "summary": "Copot ekstensi Toko"
+      },
+      "post-store-update": {
+        "summary": "Perbarui ekstensi Toko"
+      },
+      "post-store-update-all": {
+        "summary": "Perbarui semua ekstensi Toko"
+      },
+      "post-suggest": {
+        "summary": "Saran pelengkapan otomatis, dari isi JSON"
+      },
+      "post-tab-search": {
+        "summary": "Cari di satu tab plugin, dari isi JSON"
+      },
+      "post-theme-active": {
+        "summary": "Ganti tema default instans"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Easter egg yang dipicu sebuah kueri, dari isi JSON"
+      }
+    },
+    "fields": {
+      "bangs": "ID mesin pencari yang boleh dipakai sebagai bang, dipisahkan koma",
+      "cache-scope": "Cache yang akan dikosongkan",
+      "chunk-end": "Offset byte akhir, tidak termasuk byte itu",
+      "chunk-start": "Offset byte awal",
+      "command": "Perintah lengkap, termasuk bang-nya",
+      "compat-code": "Kode mesin pencari dari daftar lapisan kompatibilitas",
+      "compat-layer": "Lapisan kompatibilitas",
+      "compat-source": "Kode sumber atau URL mesin pencari",
+      "confirm": "Harus true, sebagai pengaman",
+      "date-from": "Awal rentang tanggal khusus",
+      "date-to": "Akhir rentang tanggal khusus",
+      "default-engines": "ID mesin pencari ke status aktif, atau pemetaan jenis pencarian ke status aktif",
+      "domain": "Hostname",
+      "domain-action": "Tindakan untuk domain ini",
+      "domain-score": "Skor untuk domain, jika tindakannya score",
+      "domain-target": "Domain tujuan, jika tindakannya replace",
+      "engine-name": "Nama atau ID mesin pencari",
+      "engine-toggle": "ID mesin pencari yang diberi nilai false akan dinonaktifkan untuk permintaan ini",
+      "engines": "ID mesin pencari yang dipakai, kosongkan untuk memakai default instans",
+      "extension-id": "ID kanonis ekstensi, yaitu folder ditambah jenisnya",
+      "extension-settings": "Kunci dan nilai setelan, sesuai skema ekstensi",
+      "extension-type": "Hanya kembalikan ekstensi jenis ini",
+      "folder-name": "Nama folder di dalam direktori data",
+      "fresh": "Isi 1 untuk melewati jawaban dari cache",
+      "image": "Gambar untuk pencarian, sebagai data URL",
+      "image-query": "Deskripsi teks gambar, melewati pembuat deskripsi otomatis",
+      "img-color": "Filter warna gambar",
+      "img-layout": "Filter tata letak gambar",
+      "img-size": "Filter ukuran gambar",
+      "img-type": "Filter jenis gambar",
+      "index-chunk": "Byte mentah potongan ini",
+      "index-file": "File basis data hasil ekspor pengindeks",
+      "index-filter": "Teks yang dicocokkan di kueri, URL, dan judul",
+      "index-row-id": "ID baris",
+      "index-rows": "Baris yang akan dihapus",
+      "index-session": "ID sesi dari panggilan awal",
+      "index-type": "Jenis hasil terindeks",
+      "ip": "Alamat IPv4 atau IPv6",
+      "item-folder": "Nama folder item",
+      "item-path": "Jalur item di dalam repo",
+      "lang": "Kode bahasa",
+      "limit": "Jumlah baris yang dikembalikan",
+      "logo-date": "Tanggal logo",
+      "logo-id": "ID logo",
+      "page": "Halaman hasil",
+      "password": "Salah satu kata sandi setelan",
+      "proxy-enabled": "Apakah proxy aktif, berupa true atau false",
+      "proxy-signature": "Tanda tangan yang diterbitkan server untuk URL ini",
+      "proxy-url": "URL yang diambil lewat proxy",
+      "proxy-url-lines": "URL proxy, satu per baris",
+      "proxy-urls": "URL proxy yang akan di-ping",
+      "q": "Kueri pencarian",
+      "region": "Kode wilayah",
+      "repo-asset-path": "Jalur file di dalam repo",
+      "repo-beta": "Ikuti branch beta",
+      "repo-slug": "Slug repo, seperti yang ditampilkan di daftar repo",
+      "repo-url": "URL git repo",
+      "safe-mode": "Tingkat pencarian aman",
+      "screenshot-file": "Nama file tangkapan layar",
+      "sealed-results": "Hasil dari respons pencarian, dengan segel yang masih utuh",
+      "search-type": "Jenis pencarian, sekaligus nama tabnya",
+      "searx-format": "Jawab dalam format JSON SearXNG, jika API SearX aktif",
+      "setting-key": "Kunci setelan dari skema ekstensi",
+      "setting-name": "Kunci setelan server",
+      "setting-value": "Nilai berupa string",
+      "settings-backup": "File cadangan hasil ekspor",
+      "settings-map": "Kunci dan nilai setelan server",
+      "shortcut-bindings": "ID pintasan ke kombinasi tombolnya",
+      "shortcut-id": "ID pintasan khusus",
+      "shortcut-module": "File modul pintasan, ID ditambah .js",
+      "shortcut-name": "Nama pintasan",
+      "shortcut-source": "Kode sumber modul JavaScript",
+      "slots-accept": "Minta JSON atau stream panel",
+      "store-type": "Jenis ekstensi",
+      "synced-defaults": "Kunci preferensi pengunjung dan default instansnya",
+      "tab-id": "ID tab dari daftar tab pencarian",
+      "tab-order": "ID tab sesuai urutan tampil",
+      "theme-id": "ID tema, null untuk tema bawaan",
+      "installed-theme-id": "ID tema yang terpasang, seperti di daftar tema",
+      "time": "Rentang waktu",
+      "transport-name": "ID transport",
+      "transport-settings": "Setelan transport yang belum disimpan untuk diuji",
+      "upload-file": "Filenya",
+      "version": "Versi Degoog yang dijalankan instans ini",
+      "wizard": "Tampilkan panduan penyiapan"
+    }
+  }
+}
