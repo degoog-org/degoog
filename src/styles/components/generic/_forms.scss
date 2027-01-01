@@ -157,6 +157,14 @@ select.degoog-input {
     }
   }
 
+  :where([dir="rtl"]) &::after {
+    left: calc(100% - #{$space-6});
+  }
+
+  :where([dir="rtl"]) input:checked + &::after {
+    left: calc(45% - #{$space-6});
+  }
+
   input:focus-visible + & {
     outline: 2px solid $primary;
     outline-offset: 2px;
