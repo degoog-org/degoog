@@ -7,9 +7,11 @@ import { withTimeout } from "../utils/net/with-timeout";
 import { isDisabled } from "../utils/settings/plugin-settings";
 import { HOME_CARDS_ATTR } from "../../shared/home-cards";
 import { expectHomeCards } from "./home-cards";
+import { toolkitScriptTag } from "./toolkit-scripts";
 
 const HOME = "#main-home";
 const TIMEOUT_MS = 1000;
+const ROW = /class="degoog-strip\b/;
 
 interface HomeVisitor {
   authenticated: boolean;
@@ -35,8 +37,9 @@ export const placeHomeSlots = async (html: string, visitor: HomeVisitor): Promis
   if (slots.length === 0) return html;
   const shown = (await Promise.all(slots.map((slot) => _show(slot, visitor)))).join("");
   if (!shown) return html;
+  const script = !visitor.nojs && ROW.test(shown) ? await toolkitScriptTag() : "";
   const placed = new HTMLRewriter()
-    .on(HOME, { element: (home) => void home.append(shown, { html: true }) })
+    .on(HOME, { element: (home) => void home.append(shown + script, { html: true }) })
     .transform(html);
   return visitor.nojs || placed.includes(`<html ${HOME_CARDS_ATTR}=`) ? placed : expectHomeCards(placed);
 };

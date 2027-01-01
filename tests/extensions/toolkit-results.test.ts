@@ -138,4 +138,22 @@ describe("Card with a picture and a link", () => {
     }
     expect(draw({ image: jsx("i", { class: "own" }) })).toContain(`<div class="degoog-card-picture"><i class="own"></i></div>`);
   });
+
+  test("the favicon fills in for a missing picture, and only then", () => {
+    const favicon = "/f.ico";
+    const site = `<div class="degoog-card-picture"><img class="degoog-card-favicon" src="/f.ico"`;
+    for (const props of [{ favicon }, { favicon, image: undefined }, { favicon, image: "" }]) expect(draw(props)).toContain(site);
+    expect(draw({ favicon, image: "/a.png" })).not.toContain("degoog-card-favicon");
+  });
+
+  test("a card that ends with its title has no gap below it", () => {
+    expect(draw({ title: "Tom" })).toContain("degoog-card--short");
+    expect(draw({ title: "Tom", children: false })).toContain("degoog-card--short");
+    expect(draw({ title: "Tom", children: "Cat" })).not.toContain("degoog-card--short");
+  });
+
+  test("the line above comes before the title", () => {
+    expect(draw({ above: "BBC", title: "Tom" })).toContain(`<small class="degoog-card-above">BBC</small><h3`);
+    expect(draw({ above: "", title: "Tom" })).not.toContain("<small");
+  });
 });

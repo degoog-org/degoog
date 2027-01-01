@@ -15,6 +15,7 @@ import {
   getInterceptorMeta,
   getInterceptorBySettingsId,
 } from "./interceptors/registry";
+import { fieldOptionsIn } from "./toolkit/parts";
 import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
@@ -187,7 +188,10 @@ const liveTargets = (resolved: ResolvedExtension): LiveTarget[] => {
 
 const bindOptionsProvider = (
   host: OptionsHost | null | undefined,
+  locale?: string,
 ): GetFieldOptions | null => {
+  const inWords = host && fieldOptionsIn(host, locale);
+  if (inWords) return inWords;
   if (typeof host?.getFieldOptions === "function") {
     return host.getFieldOptions.bind(host);
   }
@@ -203,14 +207,14 @@ const _hasField = (host: { settingsSchema?: SettingField[] } | undefined, key: s
 const _declares = (target: LiveTarget, key: string): boolean =>
   "settingsSchema" in target && _hasField(target, key);
 
-export const findOptionsProvider = (id: string, key: string): GetFieldOptions | null => {
+export const findOptionsProvider = (id: string, key: string, locale?: string): GetFieldOptions | null => {
   const targets = liveTargets(resolveExtension(id));
   const owners = targets.filter((target) => _declares(target, key));
   const manifests = targets
     .map((target: OptionsHost) => target.pluginManifest)
     .filter((manifest) => _hasField(manifest, key));
   for (const target of [...owners, ...manifests, ...targets]) {
-    const provider = bindOptionsProvider(target);
+    const provider = bindOptionsProvider(target, locale);
     if (provider) return provider;
   }
   return null;

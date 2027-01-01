@@ -5,6 +5,7 @@ import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
 import type { PluginType } from "../../../shared/extension-meta";
 import type {
   BangCommand,
+  GetFieldOptions,
   PartlessExtension,
   PluginRoute,
   QueryInterceptor,
@@ -34,6 +35,7 @@ const HTML_TYPE = "text/html; charset=utf-8";
 
 const _homes = new WeakMap<object, ExtensionHome>();
 const _homeSlots = new WeakSet<object>();
+const _options = new WeakMap<object, (locale?: string) => GetFieldOptions>();
 
 export const isToolkitPart = (part: object): boolean => _homes.has(part);
 
@@ -45,6 +47,9 @@ export const tabName = (tab: SearchResultTab, locale?: string): string => {
   return home && !home.definition.tab?.name ? home.nameIn(locale) : tab.name;
 };
 
+export const fieldOptionsIn = (part: object, locale?: string): GetFieldOptions | undefined =>
+  _options.get(part)?.(locale);
+
 export const isHomeSlot = (slot: object): boolean => _homeSlots.has(slot);
 
 const _visitor = (given?: Partial<Visitor>): Visitor => ({
@@ -55,6 +60,7 @@ const _visitor = (given?: Partial<Visitor>): Visitor => ({
 
 const _toCore = <T extends object>(home: ExtensionHome, part: Partial<Part>, changes: Partial<T>): T => {
   const { definition, manifest, schema } = home;
+  const ask = part.getFieldOptions ?? definition.getFieldOptions;
   const core = Object.create(
     part,
     Object.getOwnPropertyDescriptors({
@@ -63,7 +69,7 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Partial<Part>, cha
       isClientExposed: part.isClientExposed ?? definition.isClientExposed,
       needsAppRestart: part.needsAppRestart ?? definition.needsAppRestart,
       settingsSchema: manifest ? [] : schema,
-      getFieldOptions: part.getFieldOptions ?? definition.getFieldOptions,
+      getFieldOptions: ask && ((...given: Parameters<GetFieldOptions>) => fieldOptionsIn(core)?.(...given)),
       init: hidingAddresses(async (): Promise<void> => {
         await home.start();
         await part.init?.call(core, await home.context({}));
@@ -77,6 +83,11 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Partial<Part>, cha
   ) as T;
   home.parts.push(core);
   _homes.set(core as object, home);
+  if (ask) {
+    _options.set(core as object, (locale) =>
+      hidingAddresses(async (key, values, signal) =>
+        ask.call(core, key, values, signal, await home.context({ locale }))));
+  }
   return core;
 };
 

@@ -396,7 +396,7 @@ router.post(
     const field = _optionsFieldByKey(ext.settingsSchema, key);
     if (!field) return c.json({ error: "Field has no options source" }, 400);
 
-    const provider = findOptionsProvider(id, key);
+    const provider = findOptionsProvider(id, key, await getLocale(c));
     if (!provider) return c.json({ error: "Extension cannot list options" }, 400);
 
     const stored = await getSettings(id);

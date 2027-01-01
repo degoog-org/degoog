@@ -7,6 +7,7 @@
 
 :where([data-ext]:not(button)) {
   --degoog-tint: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --degoog-quiet: var(--text-secondary);
   container: ext / inline-size;
   font-size: $font-size-base;
   line-height: 1.5;
@@ -37,7 +38,7 @@ button:where([data-ext]) > i {
 :where([data-ext]) :where(small) {
   font-size: $font-size-small;
   font-weight: 400;
-  color: var(--text-secondary);
+  color: var(--degoog-quiet);
 }
 
 :where([data-ext]) :where(code) {
@@ -68,6 +69,10 @@ button:where([data-ext]) > i {
   > .degoog-panel--slot-title {
     padding: 0;
     margin-block-end: var(--degoog-gap);
+  }
+
+  &--short > .degoog-panel--slot-title {
+    margin-block-end: 0;
   }
 }
 
@@ -106,7 +111,51 @@ button:where([data-ext]) > i {
   }
 }
 
-.degoog-card-link {
+:where(.results-slot-panel, .degoog-card) .degoog-card {
+  --degoog-quiet: color-mix(in srgb, var(--text-secondary) 50%, var(--text-primary));
+  border-color: transparent;
+  background: var(--degoog-tint);
+  box-shadow: none;
+
+  a:where(:not([class])) {
+    color: var(--text-link);
+  }
+}
+
+.degoog-card-favicon {
+  width: 3rem;
+  opacity: 0.6;
+}
+
+.degoog-card-above {
+  display: block;
+  margin-block-end: $space-1;
+}
+
+.degoog-card--waiting {
+  > :is(small, span) {
+    display: block;
+    height: 1rem;
+    border-radius: var(--degoog-radius);
+    background: var(--degoog-tint);
+  }
+
+  > small {
+    width: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: degoog-waiting 0.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes degoog-waiting {
+  to {
+    opacity: 0.5;
+  }
+}
+
+a.degoog-card-link {
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -190,7 +239,6 @@ button:where([data-ext]) > i {
   > div {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
     gap: var(--degoog-gap);
     inline-size: max-content;
     min-inline-size: 100%;
@@ -200,6 +248,29 @@ button:where([data-ext]) > i {
     mask-image: none;
     outline: 2px solid $primary;
     outline-offset: 2px;
+  }
+
+  &--desktop > div {
+    @media (max-width: 767px) {
+      grid-auto-flow: row;
+      grid-auto-columns: minmax(0, 1fr);
+      inline-size: auto;
+    }
+  }
+
+  [data-wide] > &--desktop > div,
+  [data-wide] > degoog-part > &--desktop > div {
+    @media (min-width: 768px) {
+      padding-inline: $space-6;
+    }
+  }
+}
+
+:where(.degoog-strip) > :where(div) {
+  grid-auto-columns: 1fr;
+
+  &:where(:has(> .degoog-card)) {
+    grid-auto-columns: 17.5rem;
   }
 }
 
@@ -237,7 +308,7 @@ button:where([data-ext]) > i {
     margin-inline-end: $space-2;
     min-width: 1.5em;
     text-align: center;
-    color: var(--text-secondary);
+    color: var(--degoog-quiet);
   }
 
   > :not(i) {
@@ -246,7 +317,7 @@ button:where([data-ext]) > i {
 
   &-label {
     font-size: $font-size-small;
-    color: var(--text-secondary);
+    color: var(--degoog-quiet);
   }
 
   &-value {

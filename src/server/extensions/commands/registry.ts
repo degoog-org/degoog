@@ -162,6 +162,7 @@ const registry = createRegistry<CommandEntry>({
     commandSourceMap.set(entry.id, source);
     entry.instance.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);
+    if (isToolkitPart(entry.instance)) lockinSettingsId(folderName, entry.id);
     if (!(await isDisabled(entry.id))) {
       const template = await loadPluginAssets(
         entryPath,

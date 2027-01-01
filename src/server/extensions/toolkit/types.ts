@@ -76,10 +76,18 @@ export interface ToolkitResult extends Partial<Omit<CommandResult, "html">> {
   html?: unknown;
 }
 
-type OwnedByExtension = "settingsSchema" | "init" | "pluginManifest" | "t";
+type OwnedByExtension = "settingsSchema" | "getFieldOptions" | "init" | "pluginManifest" | "t";
+
+export type ToolkitFieldOptions = (
+  key: string,
+  values: Record<string, SettingValue>,
+  signal: AbortSignal | undefined,
+  ctx: ToolkitContext,
+) => ReturnType<GetFieldOptions>;
 
 interface PartHooks {
   settingsSchema?: ToolkitField[];
+  getFieldOptions?: ToolkitFieldOptions;
   init?(ctx: ToolkitContext): void | Promise<void>;
 }
 
@@ -146,7 +154,7 @@ export interface ExtensionDefinition {
   settingsSchema?: ToolkitField[];
   init?(ctx: ToolkitContext): void | Promise<void>;
   configure?(settings: Record<string, SettingValue>): void;
-  getFieldOptions?: GetFieldOptions;
+  getFieldOptions?: ToolkitFieldOptions;
   command?: ToolkitCommand;
   slot?: ToolkitSlot;
   tab?: ToolkitTab;

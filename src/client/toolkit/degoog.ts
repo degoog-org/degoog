@@ -1,6 +1,7 @@
 import type { Props } from "../../shared/ui/tribute/types";
 import { clear } from "../../shared/ui/tribute/dom";
 import type { ExtensionSource } from "./context";
+import { startHomeWheel } from "./home-wheel";
 import { INSIDE, insideOf, takeInside, type Inside } from "./inside";
 import { PART_TAG } from "./part-tag";
 import { runPart, type PartModule, type RunningPart } from "./run-part";
@@ -94,3 +95,4 @@ class PartElement extends HTMLElement {
 }
 
 customElements.define(PART_TAG, PartElement);
+startHomeWheel();

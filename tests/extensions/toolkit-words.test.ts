@@ -5,7 +5,7 @@ import { browserContext } from "../../src/client/toolkit/context";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import { initPluginRoutes, listPluginRouteEntries } from "../../src/server/extensions/plugin-routes/registry";
-import { getExtensionMetaGroups } from "../../src/server/extensions/resolve";
+import { findOptionsProvider, getExtensionMetaGroups } from "../../src/server/extensions/resolve";
 import { initSearchResultTabs } from "../../src/server/extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { registerSearchTabsRoutes } from "../../src/server/routes/search/search-tabs-route";
@@ -90,6 +90,8 @@ beforeAll(async () => {
     "named/locales/fr.json": fr({ "own-id": long, hi }),
     "listens/index.jsx": extension("listens", `interceptor: { intercept: async (query) => ({ query }) }`),
     "listens/locales/fr.json": fr(SHORT),
+    "asks/index.jsx": extension("asks", COMMAND("asks"), `getFieldOptions: (key, values, signal, ctx) => ({ options: [], notice: [key, values.city, signal?.aborted, ctx.t("hi"), ctx.settings.city].join("|") }),`),
+    "asks/locales/fr.json": fr({ "asks-command": SHORT }),
     "looks/index.jsx": extension("looks", `tab: { executeSearch: async () => ({ results: [] }) }`),
     "looks/locales/fr.json": fr(SHORT),
     "shelf/index.jsx": extension("shelf", `tab: { name: "Books", executeSearch: async () => ({ results: [] }) }`),
@@ -187,6 +189,13 @@ describe("in the browser", () => {
     for (const key of keys) expect(t(key)).toBe(SHORT.hi);
     for (const key of ["nothing.here", `${keys[1]}.nope`, "other-command.hi"]) expect(t(key)).toBe(key);
   });
+});
+
+test("a setting that asks for its choices gets ctx too, in the admin's language", async () => {
+  const ask = async (locale?: string) =>
+    (await findOptionsProvider("asks-command", "city", locale)?.("city", { city: "Rome" }, AbortSignal.timeout(900)))?.notice;
+  expect(await ask("fr")).toBe("city|Rome|false|Bonjour|");
+  expect(await ask()).toBe("city|Rome|false|Bonjour|");
 });
 
 test("the texts of a route", () => {

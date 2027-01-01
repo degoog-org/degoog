@@ -34,11 +34,14 @@ export async function buildForBrowser(folder: string): Promise<void> {
 const _tag = (path: string, version: string): string =>
   `<script type="module" src="${path}?v=${version}"></script>`;
 
+export const toolkitScriptTag = async (): Promise<string> =>
+  _tag(TOOLKIT_SCRIPT_PATH, (await toolkitScript()).version);
+
 export const toolkitScriptTags = async (): Promise<string[]> => {
   const extensions = await getToolkitFolders();
   const folders = [...extensions.keys()];
   const shared = [...extensions.values()].some((dir) => partNames(dir).length > 0)
-    ? [_tag(TOOLKIT_SCRIPT_PATH, (await toolkitScript()).version)]
+    ? [await toolkitScriptTag()]
     : [];
   const pages = await Promise.all(folders.map((folder) => findClientScript(folder, PAGE_SCRIPT)));
   return [

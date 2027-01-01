@@ -44,7 +44,7 @@ const place = (): Element => append(new FakeElement("div")) as unknown as Elemen
 
 beforeAll(async () => {
   restoreDom = installFakeDom();
-  Object.assign(globals.document as object, { body: append(body), documentElement: { lang: "en" } });
+  Object.assign(globals.document as object, { body: append(body), documentElement: { lang: "en" }, querySelector: () => null });
   globals.HTMLElement = FakeHtmlElement;
   globals.customElements = {
     define: (tag: string, element: unknown) => elements.set(tag, element),
