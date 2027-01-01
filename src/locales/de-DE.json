@@ -44,7 +44,7 @@
       "inline-gif-playback": "GIF-Animationen in Bildergebnissen deaktivieren",
       "jpeg-xl-images": "JPEG-XL-Bilder von Websites anfordern",
       "jpeg-xl-images-desc": "Kleinere Bilder, wenn die Website sie anbietet. Sie kann erkennen, dass dein Browser das Format unterstützt, deine IP bleibt verborgen.",
-      "post-method": "POST-Methode für Suchanfragen verwenden (funktioniert nicht mit gestreamten Ergebnissen)",
+      "post-method": "POST-Methode für Suchanfragen verwenden",
       "sticky-sidebar": "Seitenleiste der Ergebnisse beim Scrollen mitlaufen lassen",
       "show-logos": "Dedoodles anzeigen",
       "show-logos-desc": "An besonderen Tagen wird das degoog-Logo durch eines aus der Community ersetzt.",
@@ -63,7 +63,7 @@
       "engine-origins-desc": "Das Symbol neben jeder Suchmaschine in der Seitenleiste der Ergebnisse.",
       "region-desc": "Suchmaschinen, die das unterstützen, bevorzugen lokale Ergebnisse.",
       "show-result-dates-desc": "Nur, wenn die Suchmaschine eines meldet.",
-      "post-method-desc": "Schaltet das Streaming ab, beides gleichzeitig geht nicht."
+      "post-method-desc": "Der Suchtext wird in der Anfrage statt in der Adresse gesendet und landet so nicht in Proxy-Logs."
     },
     "sync": {
       "heading": "Instanz-Standardwerte",

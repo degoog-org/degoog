@@ -34,12 +34,14 @@ import {
 import {
   fullAppHref,
   nojsFormMethod,
+  nojsPostsSearches,
   nojsHome,
   nojsSearchAction,
   searchParams,
   type NojsQuery,
 } from "./links";
 import { renderNojsDailyLogoMini } from "./daily-logo";
+import { PostForm } from "./post-form";
 import { ResultsForm } from "./results-form";
 import { buildNojsDocument, loadNojsPartial, loadNojsShell } from "./render";
 import { NOJS_SLOT_CONTAINER_IDS } from "./slots";
@@ -51,6 +53,23 @@ const NEW_QUERY_DROPPED_PARAMS = new Set(["q", "page"]);
 
 const _carriedFilters = (query: NojsQuery): [string, string][] =>
   [...searchParams(query)].filter(([name]) => !NEW_QUERY_DROPPED_PARAMS.has(name));
+
+const TABS_FORM_ID = "nojs-tabs-form";
+const PAGES_FORM_ID = "nojs-pages-form";
+
+const _postForm = (
+  c: Context,
+  id: string,
+  query: NojsQuery,
+  chosenByButton: string[],
+): string =>
+  renderHtml(
+    <PostForm
+      id={id}
+      action={nojsSearchAction(c)}
+      fields={[...searchParams(query)].filter(([name]) => !chosenByButton.includes(name))}
+    />,
+  );
 
 const _searchLabel = (t: Translate, locale: string): string =>
   escapeAttribute(String(t("nojs.search-label", undefined, locale)));
@@ -79,7 +98,7 @@ export const renderNojsHomeSearch = async (
   let html = await removeElementById(template, "btn-lucky");
   html = await setAttributesById(html, "search-form-home", {
     action: escapeAttribute(nojsSearchAction(c)),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
     role: "search",
   });
   return await setAttributesById(html, "search-input", {
@@ -118,7 +137,7 @@ export const renderNojsResultsHeader = async (
   const form = renderHtml(
     <ResultsForm
       action={nojsSearchAction(c)}
-      method={await nojsFormMethod()}
+      method={await nojsFormMethod(c)}
       hidden={_carriedFilters(query)}
     >
       {RESULTS_FORM_SLOT}
@@ -189,12 +208,14 @@ export const renderNojsTabRow = async (
   const tabs = await listNojsTabs(
     String(t("search-templates.tabs.web", undefined, view.locale)),
   );
-  return renderTemplateString(template, {
+  const post = await nojsPostsSearches(c);
+  const html = renderTemplateString(template, {
     ...tools,
-    ...buildTabsContext(c, tabs, query, currentType, !!tools.open),
+    ...buildTabsContext(c, tabs, query, currentType, !!tools.open, post ? TABS_FORM_ID : ""),
     search_action: nojsSearchAction(c),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
   });
+  return post ? html + _postForm(c, TABS_FORM_ID, query, ["type", "page"]) : html;
 };
 
 export const renderNojsPagination = async (
@@ -208,10 +229,12 @@ export const renderNojsPagination = async (
   if (totalPages <= 1) return "";
   const template = await loadNojsPartial("pagination", t, view);
   if (!template) return "";
-  return renderTemplateString(
+  const post = await nojsPostsSearches(c);
+  const html = renderTemplateString(
     template,
-    buildPaginationContext(c, query, activePage, totalPages),
+    buildPaginationContext(c, query, activePage, totalPages, post ? PAGES_FORM_ID : ""),
   );
+  return post ? html + _postForm(c, PAGES_FORM_ID, query, ["page"]) : html;
 };
 
 export interface ResultsPageParts {

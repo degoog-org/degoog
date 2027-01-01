@@ -6,7 +6,6 @@ import {
   HIDE_URL_PARAMS,
   INLINE_GIF_PLAYBACK,
   OPEN_IN_NEW_TAB_KEY,
-  POST_METHOD_ENABLED,
   POST_PAGE_KEY,
   POST_QUERY_KEY,
   POST_TYPE_KEY,
@@ -48,6 +47,12 @@ import { initResultActions } from "./result-actions";
 import { exposeResultsApi } from "./renderer/media/result-ranking";
 import { initHomeWizard } from "./wizard/wizard";
 import { getBase } from "../utils/net/base-url";
+import { takeCaughtSearch } from "../utils/net/caught-search";
+import {
+  hideSearchFromAddress,
+  loadPostMethod,
+  refreshPostMethod,
+} from "../utils/net/post-method";
 import {
   RESULTS_CLEAR_BUTTON_ID,
   syncResultsClearButton,
@@ -127,6 +132,7 @@ export async function init(): Promise<void> {
   initLeakWatch();
   exposeThemesApi();
   await applyDefaults();
+  await loadPostMethod();
 
   const dailyLogo = await readDailyLogo();
   renderPageTemplates();
@@ -312,9 +318,6 @@ export async function init(): Promise<void> {
     });
   });
 
-  const postMethodEnabled = await idbGet<boolean>(POST_METHOD_ENABLED);
-  if (postMethodEnabled !== null) state.postMethodEnabled = postMethodEnabled;
-
   state.currentRegion = normalizeRegion(await idbGet<string>(REGION_KEY));
 
   const hideUrlParams = await idbGet<boolean>(HIDE_URL_PARAMS);
@@ -324,7 +327,7 @@ export async function init(): Promise<void> {
   void initSearchImage();
   const restoredImage = restoreSearchImage(_historyImageId());
 
-  const params = new URLSearchParams(window.location.search);
+  const params = (await takeCaughtSearch()) ?? new URLSearchParams(window.location.search);
   const q = params.get("q");
   const postQuery = sessionStorage.getItem(POST_QUERY_KEY);
   const postType = sessionStorage.getItem(POST_TYPE_KEY);
@@ -345,6 +348,19 @@ export async function init(): Promise<void> {
     : Math.max(page, loadedPage);
 
   if (isImageSearchType(type)) state.imageFilter = readImageFilter(params);
+
+  if (state.postMethodEnabled && q) {
+    state.currentQuery = q;
+    hideSearchFromAddress({
+      ...(history.state as DegoogHistoryState | null),
+      degoog: true,
+      query: q,
+      type,
+      page,
+      loaded: loadedPage,
+      imageFilter: isImageSearchType(type) ? { ...state.imageFilter } : undefined,
+    } satisfies DegoogHistoryState);
+  }
 
   if (restoredImage) {
     state.isInitialLoad = true;
@@ -375,7 +391,12 @@ export async function init(): Promise<void> {
     }
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refreshPostMethod();
+  });
+
   window.addEventListener("pageshow", async () => {
+    await refreshPostMethod();
     state.currentRegion = normalizeRegion(await idbGet<string>(REGION_KEY));
     const restoredParams = new URLSearchParams(window.location.search);
     const restoredQ = restoredParams.get("q");

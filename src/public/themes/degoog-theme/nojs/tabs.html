@@ -1,7 +1,12 @@
 <details{{#if tools_open}} open{{/if tools_open}}>
   <summary id="results-tabs">
     {{#each tabs}}
+    {{#if post_form}}
+    <button type="submit" class="results-tab degoog-tab {{ active_class }}" form="{{ post_form }}" name="type" value="{{ type }}">{{ name }}</button>
+    {{/if post_form}}
+    {{^if post_form}}
     <a class="results-tab degoog-tab {{ active_class }}" href="{{ href }}">{{ name }}</a>
+    {{/if post_form}}
     {{/each tabs}}
     <div class="tools-wrap" id="tools-bar">
       <span class="tools-toggle" id="tools-toggle">

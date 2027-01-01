@@ -63,7 +63,7 @@
       "engine-origins-desc": "结果侧边栏中每个引擎旁边的图标。",
       "region-desc": "支持该功能的引擎会优先返回本地结果。",
       "show-result-dates-desc": "仅在引擎提供发布日期时显示。",
-      "post-method-desc": "会关闭流式返回，两者不能同时使用。"
+      "post-method-desc": "搜索内容放在请求中发送，不会出现在网址里，因此不会留在代理日志中。"
     },
     "sync": {
       "heading": "实例默认值",
@@ -233,7 +233,7 @@
       "api-playground-desc": "在设置里加一个 API 标签页，可以试调用每个端点，包括扩展添加的端点。默认关闭。",
       "search-options-heading": "搜索选项",
       "search-options-desc": "流式返回、语言，以及结果的分页方式。",
-      "streaming-desc": "每个引擎一响应就显示结果，不用等最慢的那个。与 POST 搜索不兼容。",
+      "streaming-desc": "每个引擎一响应就显示结果，不用等最慢的那个。",
       "streaming-enable": "流式返回结果",
       "streaming-auto-retry": "自动重试失败的引擎",
       "streaming-max-retries-label": "每个引擎的重试次数",
