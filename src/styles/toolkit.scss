@@ -611,6 +611,20 @@ details.degoog-accordion {
   }
 }
 
+:where([data-ext]) .degoog-accordion:not(:is(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal, .degoog-list, .degoog-accordion) *) {
+  margin-block-end: var(--degoog-gap);
+  border-radius: var(--degoog-radius);
+  background: var(--degoog-tint);
+
+  &:last-child {
+    margin-block-end: 0;
+  }
+
+  > .degoog-accordion-body {
+    --degoog-tint: var(--bg);
+  }
+}
+
 degoog-part {
   display: block;
 
