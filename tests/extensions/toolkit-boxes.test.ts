@@ -2,6 +2,8 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { Hono } from "hono";
 import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
 import { onSide } from "../../src/server/extensions/deprecated/side";
+import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
+import { placeHomeSlots } from "../../src/server/render/home-slots";
 import extensionRoutes from "../../src/server/routes/extensions/extensions";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
 import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
@@ -18,10 +20,16 @@ const run = (query: string): Promise<string> =>
     return (await match.command.execute(match.args, { authenticated: false })).html;
   });
 
+const onHome = (name: string, more: string): string => `
+import { extension } from "degoog";
+export default extension({ name: "${name}", slot: { position: "home", ${more} execute: () => <p>${name}</p> } });`;
+
 beforeAll(async () => {
   folders = await openPluginFolders();
   clearPluginSettingsCache();
   await folders.write({
+    "column/index.jsx": onHome("column", ""),
+    "row/index.jsx": onHome("row", "wide: true,"),
     "rows/index.jsx": `
 import { extension } from "degoog";
 import Rows from "./rows.client.jsx";
@@ -38,6 +46,7 @@ export const mount = async () => { await import("../lib/big.client.js"); };`,
     "rows/lib/big.client.js": `export const big = "a big library";`,
   });
   await initPlugins();
+  await initSlotPlugins();
 });
 
 afterAll(() => folders.close());
@@ -54,4 +63,10 @@ test("a library behind import() stays a file of its own", async () => {
   expect(code).not.toContain("a big library");
   expect(code).toContain('import("./lib/big.client.js")');
   expect(await codeOf("rows/lib/big.client.js")).toContain("a big library");
+});
+
+test("a slot on the home page is as wide as the search box, unless it asks for the whole width", async () => {
+  const html = await onSide("new", () => placeHomeSlots(`<html><body><main id="main-home"></main></body></html>`, { authenticated: false }));
+  expect(html).toContain('<div data-ext="column"><p>column</p></div>');
+  expect(html).toMatch(/<div data-ext="row" data-wide(="")?><p>row<\/p><\/div>/);
 });

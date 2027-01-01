@@ -2,7 +2,7 @@
   @include flex-center;
   flex-direction: column;
   width: 100%;
-  max-width: 36.5rem;
+  max-width: $search-width;
   margin: 0 auto;
 
   .search-form {

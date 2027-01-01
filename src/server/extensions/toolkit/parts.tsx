@@ -111,6 +111,7 @@ const ONLY_ON_HOME = { position: SlotPanelPosition.AboveResults, trigger: () => 
 
 export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
   const isOnHome = part.position === HOME_POSITION;
+  const isWide = part.position === HOME_POSITION && part.wide === true;
   const show: SlotPlugin["execute"] = hidingAddresses(async (query, given) => {
     const ctx = await home.context({
       ..._visitor(given),
@@ -123,7 +124,7 @@ export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
     const inside = await toHtml(html, ctx);
     return {
       title,
-      html: inside && renderHtml(<div data-ext={home.folder}><RawDogIt html={inside} /></div>),
+      html: inside && renderHtml(<div data-ext={home.folder} data-wide={isWide}><RawDogIt html={inside} /></div>),
     };
   });
   const isToldByCore = isOnHome || part.position === SlotPanelPosition.AtAGlance;

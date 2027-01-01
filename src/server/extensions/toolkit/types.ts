@@ -87,7 +87,7 @@ export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | O
 };
 
 type SlotPlace =
-  | { position: typeof HOME_POSITION; trigger?: undefined }
+  | { position: typeof HOME_POSITION; trigger?: undefined; wide?: boolean }
   | { position: `${SlotPanelPosition}`; trigger: SlotPlugin["trigger"] };
 
 export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & SlotPlace & {

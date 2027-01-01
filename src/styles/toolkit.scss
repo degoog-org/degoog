@@ -237,7 +237,11 @@ degoog-part {
 
 #main-home > [data-ext] {
   width: 100%;
-  margin-block-start: $space-6;
+  margin: $space-6 auto 0;
+
+  &:not([data-wide]) {
+    max-width: $search-width;
+  }
 }
 
 #main-home:has(> [data-ext] > :not(degoog-part:empty, noscript)) {
