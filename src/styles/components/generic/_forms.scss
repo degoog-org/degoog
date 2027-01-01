@@ -182,7 +182,7 @@ select.degoog-input {
   transition: background $transition-fast;
 
   &--drag {
-    background: rgba($primary, 0.15);
+    background: color-mix(in srgb, $primary 15%, transparent);
   }
 
   &-trigger {
