@@ -16,7 +16,10 @@ import { isBang } from "./lib/words.client.js";
 export default ({ onSearch, routeUrl, t }) => {
   onSearch(({ query, redirect }) => {
     if (isBang(query)) redirect(routeUrl("go?q=" + encodeURIComponent(query)));
-    if (query === "script") redirect("javascript:alert(1)");
+    if (query === "script") {
+      try { redirect("javascript:alert(1)"); } catch (err) { heard.push(err.message); }
+    }
+    if (query === "app") redirect("notes://search?q=cats");
   });
   onSearch(({ query }) => { heard.push(query + t("bye")); });
 };`;
@@ -121,6 +124,15 @@ describe("page.client.jsx", () => {
       "instead https://search.example/api/plugin/~both/go?q=!!wiki%20dogs",
     ]);
     expect(heard).toEqual(["cats bye"]);
+  });
+
+  test("can open another app, but runs no script", async () => {
+    const [src] = scripts(await page("new"));
+    const { search, visited, heard } = open(await codeOf(src));
+    expect(search("app")).toBe(false);
+    expect(search("script")).toBe(true);
+    expect(visited).toEqual(["open notes://search?q=cats"]);
+    expect(heard[0]).toStartWith("redirect() takes web addresses");
   });
 
   test("can't import what stays on the server", async () => {

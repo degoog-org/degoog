@@ -5,7 +5,7 @@ import { isOwnBlock } from "../../shared/own-words";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
 import { showFor, type Show } from "./show";
 
-const WEB_PROTOCOL = /^https?:$/;
+const RUNS_CODE = /^(?:javascript|vbscript|data|blob|filesystem|view-source|about|file):$/;
 const JSON_TYPE = { "Content-Type": "application/json" };
 
 type RouteQuery = Record<string, string | number | boolean | null | undefined>;
@@ -43,7 +43,7 @@ const _search = (event: CustomEvent<SearchStart>): PageSearch => {
     type,
     redirect: (url) => {
       const { href, protocol } = new URL(url, location.href);
-      if (!WEB_PROTOCOL.test(protocol)) throw new TypeError("redirect() only takes http and https addresses");
+      if (RUNS_CODE.test(protocol)) throw new TypeError("redirect() takes web addresses and links to other apps, and no scripts or files");
       event.preventDefault();
       if (replace) location.replace(href);
       else location.assign(href);
