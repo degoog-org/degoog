@@ -104,6 +104,7 @@ interface PartHooks {
 
 export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | OwnedByExtension>> & PartHooks & {
   trigger: string;
+  wide?: boolean;
   execute(args: string, ctx: CommandToolkitContext): unknown;
 };
 

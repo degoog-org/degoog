@@ -115,7 +115,7 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
         html:
           inside &&
           renderHtml(
-            <CommandResult extension={home.folder}><RawDogIt html={inside} /></CommandResult>,
+            <CommandResult extension={home.folder} wide={part.wide}><RawDogIt html={inside} /></CommandResult>,
           ),
       };
     }),

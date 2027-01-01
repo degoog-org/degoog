@@ -525,3 +525,19 @@ dialog.ext-modal {
     bottom: 0;
   }
 }
+
+#results-layout:has(.command-result[data-wide]) {
+  #sidebar-col {
+    display: none;
+  }
+
+  #results-main,
+  .command-result {
+    width: 100%;
+    max-width: none;
+  }
+
+  .command-result {
+    padding: 0;
+  }
+}

@@ -30,6 +30,9 @@ beforeAll(async () => {
   await folders.write({
     "column/index.jsx": onHome("column", ""),
     "row/index.jsx": onHome("row", "wide: true,"),
+    "table/index.jsx": `
+import { extension } from "degoog";
+export default extension({ name: "table", command: { trigger: "table", wide: true, execute: () => <p>table</p> } });`,
     "rows/index.jsx": `
 import { extension } from "degoog";
 import Rows from "./rows.client.jsx";
@@ -69,4 +72,9 @@ test("a slot on the home page is as wide as the search box, unless it asks for t
   const html = await onSide("new", () => placeHomeSlots(`<html><body><main id="main-home"></main></body></html>`, { authenticated: false }));
   expect(html).toContain('<div data-ext="column"><p>column</p></div>');
   expect(html).toMatch(/<div data-ext="row" data-wide(="")?><p>row<\/p><\/div>/);
+});
+
+test("a command takes the whole width only when it asks for it", async () => {
+  expect(await run("!table")).toMatch(/^<div class="command-result" data-ext="table" data-wide(="")?><p>table<\/p><\/div>$/);
+  expect(await run("!rows")).not.toContain("data-wide");
 });
