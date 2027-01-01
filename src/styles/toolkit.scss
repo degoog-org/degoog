@@ -751,3 +751,37 @@ dialog.ext-modal {
     padding: 0;
   }
 }
+
+[data-degoog-copied] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+
+  &::after {
+    content: "\f00c";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: "Font Awesome 7 Free";
+    font-weight: 900;
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  &[data-degoog-copied="no"]::after {
+    content: "\f00d";
+  }
+}
+
+.degoog-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.degoog-btn[aria-busy] > .store-spinner {
+  margin-inline-end: 0.5em;
+  vertical-align: -0.125em;
+}

@@ -1,6 +1,6 @@
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
-import { Spinner } from "../spinner";
+import { Spinner } from "../../../../../shared/ui/components/feedback/spinner";
 import { REPO_DETAIL_ID } from "./repo-tile";
 import { isOfficial, repoBehind, repoItems, repoKey } from "../../model";
 import { ago, counted, st } from "../../format";

@@ -2,7 +2,7 @@ import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { UpdateRow } from "./update-row";
 import { BusyLabel } from "../busy-label";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
-import { Spinner } from "../spinner";
+import { Spinner } from "../../../../../shared/ui/components/feedback/spinner";
 import { hasUpdate, itemId, sortByName } from "../../model";
 import { counted, st } from "../../format";
 import type { StoreActions, StoreState } from "../../../../types/store-tab";

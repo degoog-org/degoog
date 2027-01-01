@@ -1,4 +1,6 @@
+import { Spinner } from "../feedback/spinner";
 import { attributesWithClass } from "./attributes";
+import { COPY_ATTR } from "./copy-attribute";
 import type { Child, EventHandler, Props } from "../../tribute/types";
 
 const LOOKS = {
@@ -33,6 +35,8 @@ interface SharedButtonProps {
   href?: string;
   title?: string;
   disabled?: boolean;
+  copy?: string | number;
+  busy?: boolean;
   onClick?: EventHandler;
   children?: Child;
   [attribute: string]: unknown;
@@ -54,14 +58,23 @@ const _defaults = ({ type, href }: CoreButtonProps): Props => {
   return href === undefined ? { class: "", type: "button" } : { class: "" };
 };
 
+const _extras = ({ copy, busy }: CoreButtonProps): Props => ({
+  ...(copy === undefined ? {} : { [COPY_ATTR]: String(copy) }),
+  ...(busy ? { "aria-busy": "true", disabled: true } : {}),
+});
+
 const _attributes = (props: CoreButtonProps): Props => ({
   ..._defaults(props),
   ...attributesWithClass(props, buttonClass(props.variant ?? "secondary", props.class), ["variant", "class"]),
 });
 
-export const Button = (props: CoreButtonProps): JSX.Element =>
-  props.href === undefined ? (
-    <button {..._attributes(props)}>{props.children}</button>
-  ) : (
-    <a {..._attributes(props)}>{props.children}</a>
+export const Button = ({ copy, busy, ...props }: CoreButtonProps): JSX.Element => {
+  const attributes = { ..._attributes(props), ..._extras({ copy, busy }) };
+  if (props.href !== undefined) return <a {...attributes}>{props.children}</a>;
+  return (
+    <button {...attributes}>
+      {busy ? <Spinner key="busy" /> : null}
+      {props.children}
+    </button>
   );
+};

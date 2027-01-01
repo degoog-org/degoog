@@ -36,6 +36,7 @@ import { initPressKeys } from "../utils/dom/press-keys";
 import { initSwitchTabs } from "../utils/dom/switch-tabs";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
+import { initCopyButtons } from "../utils/dom/copy-buttons";
 import { initInstallPrompt } from "../utils/app/install-prompt";
 import { initLeakWatch } from "../utils/app/leak-watch";
 import { initPrivacyPolicyLink } from "./modals/privacy-modal/privacy-modal";
@@ -144,6 +145,7 @@ export async function init(): Promise<void> {
   initHomeCards();
   initPressKeys();
   initSwitchTabs();
+  initCopyButtons();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);
   initPrivacyPolicyLink();
   void applyUovaStorage();
