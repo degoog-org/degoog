@@ -52,6 +52,11 @@
   }
 }
 
+@mixin field-line {
+  outline: 0.0625rem solid $field-line;
+  outline-offset: -0.0625rem;
+}
+
 @mixin button-reset($ring-offset: 0.125rem) {
   background: none;
   border: none;

@@ -1,4 +1,5 @@
 @import "variables";
+@import "mixins";
 
 :root {
   --degoog-radius: var(--store-control-radius, #{$radius-md});
@@ -469,8 +470,7 @@ button:where([data-ext]) > i {
     font-family: inherit;
 
     &:focus-visible {
-      outline: 2px solid $primary;
-      outline-offset: -2px;
+      @include field-line;
     }
 
     &:disabled {

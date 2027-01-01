@@ -788,8 +788,7 @@ button.store-thumb:focus-visible {
 }
 
 .store-repos .degoog-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .store-group-head {
@@ -1552,8 +1551,7 @@ button.store-thumb {
 }
 
 .store-repo-pop-head .degoog-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .store-repo-pop-list {
