@@ -1244,6 +1244,12 @@ dialog.ext-modal {
     inset: auto;
     margin-inline: 0;
   }
+
+  @media (max-width: 480px) {
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
+    justify-self: center;
+  }
 }
 
 .degoog-header-tools {
