@@ -24,7 +24,7 @@ export const jsx = (tag: Tag, props: Props, key?: string | number): Part => ({
 export const isPart = (value: unknown): value is Part =>
   typeof value === "object" && value !== null && PART in value;
 
-const _holdsPart = (value: unknown): boolean => isPart(value) || (Array.isArray(value) && value.some(isPart));
+const _holdsPart = (value: unknown): boolean => isPart(value) || (Array.isArray(value) && value.some(_holdsPart));
 
 export const isEntry = (value: unknown): value is Props =>
   isRecord(value) && !isNode(value) && Object.values(value).some(_holdsPart);

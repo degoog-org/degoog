@@ -56,3 +56,17 @@ test("an extension's own components open inside a tab, on the server and in the 
     expect(shown).toContain("<b>Heat</b> and more</div>");
   }
 });
+
+test("an address that runs code never gets into a link", () => {
+  const tabs = ["javascript:alert(1)", " java\nscript:alert(1)", "https://films.example/?a=1"].map((href) => ({ label: "x", href }));
+  const shown = [...renderHtml(<Tabs label="Films" tabs={tabs} />).matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
+  expect(shown).toEqual(["", "", "https://films.example/?a=1"]);
+});
+
+test("a component in a list inside a list opens too", async () => {
+  const Row = ({ name }: { name?: string }) => jsx("li", { children: name });
+  const content = [undefined, [jsx(Row, { name: "Alien" })]];
+  const films = jsx(Tabs as never, { label: "Films", tabs: [{ label: "All", content }] } as never);
+  expect(renderHtml(await toNode(films, { pluginId: "films" } as ToolkitContext))).toContain("<li>Alien</li></div>");
+  expect(renderHtml(expand(films, {}) as JSX.Element)).toContain("<li>Alien</li></div>");
+});
