@@ -202,6 +202,10 @@ button:where([data-ext]) > i {
   line-height: normal;
 }
 
+:where([data-ext]) .degoog-badge {
+  background: var(--degoog-tint);
+}
+
 :where([data-ext]) .degoog-result--engines > .degoog-badge {
   border: 1px solid transparent;
   border-radius: $radius-xs;
