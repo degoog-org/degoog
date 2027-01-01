@@ -6,11 +6,16 @@
 }
 
 :where([data-ext]:not(button)) {
-  --degoog-tint: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --degoog-tint: var(--bg-light);
   --degoog-quiet: var(--text-secondary);
   container: ext / inline-size;
   font-size: $font-size-base;
   line-height: 1.5;
+}
+
+:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal),
+:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal) :where([data-ext]) {
+  --degoog-tint: var(--bg);
 }
 
 button:where([data-ext]) > i {
@@ -48,18 +53,24 @@ button:where([data-ext]) > i {
   overflow-wrap: anywhere;
 }
 
-:where([data-ext]) :is(.degoog-btn--secondary, .degoog-btn--danger) {
-  background: color-mix(in srgb, currentcolor 14%, transparent);
+:where([data-ext]) .degoog-btn--secondary {
+  background: var(--degoog-tint);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, currentcolor 16%, var(--degoog-tint));
+  }
 }
 
 :where([data-ext]) .degoog-btn--danger {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+
   &,
   &:hover:not(:disabled) {
-    color: color-mix(in srgb, $danger 55%, var(--text-primary));
+    color: color-mix(in srgb, $danger 50%, var(--text-primary));
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, currentcolor 24%, transparent);
+    background: color-mix(in srgb, currentcolor 20%, transparent);
   }
 }
 
@@ -91,7 +102,6 @@ button:where([data-ext]) > i {
   aspect-ratio: 16 / 9;
   margin: calc(var(--degoog-gap) * -4 / 3) calc(var(--degoog-gap) * -4 / 3) var(--degoog-gap);
   overflow: hidden;
-  background: var(--degoog-tint);
 }
 
 .degoog-card-photo {
@@ -111,10 +121,11 @@ button:where([data-ext]) > i {
   }
 }
 
-:where(.results-slot-panel, .degoog-card, .ext-modal) .degoog-card {
+:where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal) .degoog-card {
+  --degoog-tint: var(--bg-light);
   --degoog-quiet: color-mix(in srgb, var(--text-secondary) 50%, var(--text-primary));
   border-color: transparent;
-  background: var(--degoog-tint);
+  background: var(--bg);
   box-shadow: none;
 
   a:where(:not([class])) {
@@ -137,7 +148,7 @@ button:where([data-ext]) > i {
     display: block;
     height: 1rem;
     border-radius: var(--degoog-radius);
-    background: var(--degoog-tint);
+    background: color-mix(in srgb, currentcolor 6%, transparent);
   }
 
   > small {
