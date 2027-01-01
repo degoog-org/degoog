@@ -1,3 +1,4 @@
+import { Table } from "../../../../shared/ui/components/layout/table";
 import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
@@ -21,25 +22,18 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
         ))}
       </select>
     </div>
-    <table class="degoog-manage-table">
-      <thead>
-        <tr>
-          <th>
-            <Checkbox
-              id="indexer-manage-selectall"
-              class="settings-toggle"
-              aria-label={tr("manage-select-all-aria")}
-            />
-          </th>
-          <th data-col="query">{tr("manage-col-query")}</th>
-          <th data-col="type">{tr("manage-col-type")}</th>
-          <th data-col="title">{tr("manage-col-title")}</th>
-          <th data-col="score">{tr("manage-col-score")}</th>
-          <th data-col="actions"></th>
-        </tr>
-      </thead>
-      <tbody id="indexer-manage-tbody"></tbody>
-    </table>
+    <Table
+      variant="manage"
+      bodyId="indexer-manage-tbody"
+      columns={[
+        <Checkbox id="indexer-manage-selectall" class="settings-toggle" aria-label={tr("manage-select-all-aria")} />,
+        { "data-col": "query", label: tr("manage-col-query") },
+        { "data-col": "type", label: tr("manage-col-type") },
+        { "data-col": "title", label: tr("manage-col-title") },
+        { "data-col": "score", label: tr("manage-col-score") },
+        { "data-col": "actions" },
+      ]}
+    />
     <p id="indexer-manage-empty" class="settings-desc" hidden={true}></p>
     <div class="degoog-action-row degoog-manage-pager">
       <Button

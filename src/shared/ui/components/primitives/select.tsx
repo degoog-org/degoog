@@ -1,13 +1,16 @@
+import { Field, splitTexts } from "../forms/field";
+import type { FieldTexts } from "../forms/field-text";
 import { attributesWithClass } from "./attributes";
 import { FIELD_LOOKS, fieldClass, type FieldVariant } from "./field-look";
 import type { Child, EventHandler } from "../../tribute/types";
 
 export type SelectVariant = FieldVariant | "filter" | "block";
 
-export interface SelectProps {
+export interface SelectProps extends FieldTexts {
   id?: string;
   class?: string;
   wrapClass?: string;
+  value?: string | number;
   disabled?: boolean;
   onChange?: EventHandler;
   children?: Child;
@@ -27,20 +30,21 @@ const _selectClass = (variant: SelectVariant, extra?: string): string => {
   return fieldClass("settings", extra);
 };
 
-export const Select = ({
-  wrapClass,
-  ...props
-}: SelectProps & { variant?: SelectVariant }): JSX.Element => {
-  const variant = props.variant ?? "settings";
+export const Select = (props: SelectProps & { variant?: SelectVariant }): JSX.Element => {
+  const { texts, control } = splitTexts(props);
+  const { wrapClass, ...field } = control;
+  const variant = field.variant ?? "settings";
   const wrap = wrapClass ? `${WRAP_CLASSES[variant]} ${wrapClass}` : WRAP_CLASSES[variant];
   const select = (
-    <select {...attributesWithClass(props, _selectClass(variant, props.class), FIELD_LOOKS)}>
-      {props.children}
+    <select {...attributesWithClass(field, _selectClass(variant, field.class), FIELD_LOOKS)}>
+      {field.children}
     </select>
   );
-  return variant === "dialog" || variant === "block" ? (
-    <div class={wrap}>{select}</div>
-  ) : (
-    <span class={wrap}>{select}</span>
-  );
+  const box =
+    variant === "dialog" || variant === "block" ? (
+      <div class={wrap}>{select}</div>
+    ) : (
+      <span class={wrap}>{select}</span>
+    );
+  return texts ? <Field texts={texts}>{box}</Field> : box;
 };

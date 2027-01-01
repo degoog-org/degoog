@@ -7,7 +7,7 @@ import { browserContext, type ExtensionSource, type PageContext } from "./contex
 import { dressLikeCog } from "./header-look";
 import { boxesIn } from "./inside";
 import { watchedState, type State } from "./state";
-import { warnOnce } from "./warn-once";
+import { warnOnce } from "../../shared/utils/warn-once";
 
 type Cleanup = () => void;
 

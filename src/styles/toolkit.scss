@@ -22,7 +22,7 @@ button:where([data-ext]) > i {
   font-size: $font-size-lg;
 }
 
-:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip, .degoog-tabs) {
+:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip, .degoog-tabs, .degoog-field, .settings-filter, .degoog-checkbox-wrap, .degoog-toggle-wrap, .degoog-table, .degoog-notice) {
   margin-block: 0 var(--degoog-gap);
 }
 
@@ -245,7 +245,8 @@ button:where([data-ext]) > i {
 }
 
 .degoog-strip,
-.degoog-tabs {
+.degoog-tabs,
+.degoog-table {
   overflow-x: auto;
   mask-image: linear-gradient(to right, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
   animation: degoog-strip-edges linear;
@@ -341,6 +342,202 @@ button:where([data-ext]) > i {
 
     &:last-child {
       padding-block-end: 0;
+    }
+  }
+}
+
+:where([data-ext]) {
+  .degoog-input,
+  select.degoog-input,
+  .settings-num,
+  .degoog-checkbox {
+    background: var(--degoog-tint);
+  }
+
+  .settings-num-input.degoog-input {
+    background: none;
+  }
+
+  .degoog-input {
+    font-family: inherit;
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+
+  .settings-num,
+  .degoog-input:not(textarea, .settings-num-input) {
+    min-height: 2.25rem;
+  }
+
+  .settings-filter,
+  .degoog-field > .degoog-select-wrap {
+    width: 100%;
+  }
+
+  .settings-filter > i {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .degoog-checkbox-wrap,
+  .degoog-toggle-wrap {
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0;
+  }
+
+  .degoog-toggle {
+    order: 0;
+  }
+
+  :checked + :is(.degoog-toggle, .degoog-checkbox) {
+    background: $primary;
+  }
+
+  :disabled ~ :is(.degoog-toggle, .degoog-checkbox, .degoog-field-text) {
+    opacity: 0.6;
+  }
+}
+
+.degoog-field {
+  display: grid;
+  justify-items: start;
+  gap: $space-1;
+
+  &-text {
+    display: grid;
+  }
+
+  &-label {
+    font-weight: 600;
+
+    .degoog-field-text > & {
+      font-weight: inherit;
+    }
+  }
+
+  &-error:is(small) {
+    color: color-mix(in srgb, $danger 50%, var(--text-primary));
+  }
+}
+
+.degoog-table {
+  border-radius: var(--degoog-radius);
+
+  &:focus-visible {
+    mask-image: none;
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+
+  > table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  :is(th, td) {
+    padding: $space-2 $space-3;
+    text-align: start;
+  }
+
+  th {
+    font-size: $font-size-small;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--degoog-quiet);
+  }
+
+  tbody > tr:nth-child(odd) {
+    background: var(--degoog-tint);
+  }
+
+  .degoog-table-center {
+    text-align: center;
+  }
+
+  .degoog-table-end {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.degoog-notice {
+  display: flex;
+  gap: $space-3;
+  padding: var(--degoog-gap);
+  border-radius: var(--degoog-radius);
+  background: var(--degoog-tint);
+
+  > i {
+    flex: none;
+    margin-block-start: 0.25em;
+    color: $primary;
+  }
+
+  > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--warning > i {
+    color: $warning;
+  }
+
+  &--error > i {
+    color: $danger;
+  }
+}
+
+.degoog-image {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow: hidden;
+  border-radius: var(--degoog-radius);
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > img {
+    max-width: 100%;
+
+    &[data-failed] {
+      visibility: hidden;
+    }
+
+    &:not([data-failed]) + span {
+      display: none;
+    }
+  }
+
+  &[style] > img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
+
+  > span {
+    display: grid;
+    place-content: center;
+    min-height: 2em;
+    min-width: 2em;
+    text-align: center;
+    color: var(--degoog-quiet);
+    background: var(--degoog-tint);
+
+    > i {
+      font-size: 1.5em;
     }
   }
 }

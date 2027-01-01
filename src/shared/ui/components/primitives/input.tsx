@@ -1,18 +1,22 @@
+import { Field, splitTexts } from "../forms/field";
+import type { FieldTexts } from "../forms/field-text";
 import { attributesWithClass } from "./attributes";
 import { FIELD_LOOKS, fieldClass, type FieldVariant } from "./field-look";
+import { Icon } from "./icon";
 import type { EventHandler } from "../../tribute/types";
 
-export interface InputProps {
+export interface InputProps extends FieldTexts {
   type?: string;
   id?: string;
   class?: string;
-  value?: string;
+  value?: string | number;
   placeholder?: string;
   disabled?: boolean;
   min?: number | string;
   max?: number | string;
   step?: number | string;
   unit?: string;
+  icon?: string;
   onInput?: EventHandler;
   onChange?: EventHandler;
   onKeyDown?: EventHandler;
@@ -47,8 +51,22 @@ const _NumberInput = ({
   </span>
 );
 
-export const Input = (props: InputProps & { variant?: FieldVariant }): JSX.Element => {
+const _Control = (props: InputProps & { variant?: FieldVariant }): JSX.Element => {
   const { variant, ...field } = props;
   if (field.type === "number" && variant !== "dialog") return <_NumberInput {...field} />;
   return <input {...attributesWithClass(props, fieldClass(variant, field.class), FIELD_LOOKS)} />;
+};
+
+export const Input = (props: InputProps & { variant?: FieldVariant }): JSX.Element => {
+  const { texts, control } = splitTexts(props);
+  const { icon, ...field } = control;
+  const input = icon ? (
+    <span class="settings-filter">
+      <Icon name={icon} hidden={true} />
+      <_Control {...field} />
+    </span>
+  ) : (
+    <_Control {...field} />
+  );
+  return texts ? <Field texts={texts}>{input}</Field> : input;
 };
