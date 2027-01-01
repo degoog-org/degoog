@@ -1,3 +1,4 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engine-origins";
 import { RESULT_COMPRESSION_VALUES } from "../../../../../shared/result-compression";
@@ -7,16 +8,16 @@ import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingSelect } from "../../../shared/rows/setting-select";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const SearchOptionsSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-search-options"
-    heading="settings-page.server.search-options-heading"
+    heading={t("settings-page.server.search-options-heading")}
     icon="fa-solid fa-arrow-down-1-9"
-    desc="settings-page.server.search-options-desc"
+    desc={t("settings-page.server.search-options-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -128,5 +129,5 @@ export const SearchOptionsSection = (): JSX.Element => (
         </SettingSelect>
       </SettingRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

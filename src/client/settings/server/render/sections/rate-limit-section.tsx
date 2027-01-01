@@ -1,18 +1,19 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { RateRow } from "../rate-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const RateLimitSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-rate-limit"
-    heading="settings-page.server.rate-limit-heading"
+    heading={t("settings-page.server.rate-limit-heading")}
     icon="fa-solid fa-clock"
-    desc="settings-page.server.rate-limit-desc"
+    desc={t("settings-page.server.rate-limit-desc")}
+    collapsible={true}
   >
     <SettingGroup id="settings-rate-limit-options">
       <SettingSwitchRow
@@ -78,5 +79,5 @@ export const RateLimitSection = (): JSX.Element => (
         <SettingNum id="settings-request-body-max-kb" saveKey="requestBodyMaxKb" min={0} max={131072} unit="KB" />
       </SettingRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

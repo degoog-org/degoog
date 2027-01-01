@@ -1,15 +1,16 @@
-import { ServerSection } from "./server-section";
+import { Section } from "../../../../shared/ui/components/layout/section";
+
+const t = window.scopedT("core");
 
 export const VALKEY_ALERT_ID = "settings-server-valkey-alert";
 
 export const ValkeyAlert = (): JSX.Element => (
   <div id={VALKEY_ALERT_ID} role="alert" hidden={true}>
-    <ServerSection
+    <Section
       class="settings-server-alert"
-      collapsible={false}
-      heading="settings-page.server.valkey-unreachable-title"
+      heading={t("settings-page.server.valkey-unreachable-title")}
       icon="fa-solid fa-triangle-exclamation"
-      desc="settings-page.server.valkey-unreachable-body"
+      desc={t("settings-page.server.valkey-unreachable-body")}
     />
   </div>
 );

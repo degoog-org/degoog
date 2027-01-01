@@ -1,3 +1,4 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingNum } from "../../../shared/rows/setting-num";
@@ -5,16 +6,16 @@ import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { PROXY_LIST_ID } from "../../proxies/proxy-state";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const ProxySection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-proxy"
-    heading="settings-page.server.proxy-heading"
+    heading={t("settings-page.server.proxy-heading")}
     icon="fa-solid fa-network-wired"
-    desc="settings-page.server.proxy-desc"
+    desc={t("settings-page.server.proxy-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow id="settings-proxy-enabled" label={t("settings-page.server.proxy-enable")} main={true} />
@@ -85,5 +86,5 @@ export const ProxySection = (): JSX.Element => (
         ></textarea>
       </SettingStackRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

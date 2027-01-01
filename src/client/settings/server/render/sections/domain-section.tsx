@@ -1,16 +1,17 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const DomainSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-domain-management"
-    heading="settings-page.server.domain-management-heading"
+    heading={t("settings-page.server.domain-management-heading")}
     icon="fa-solid fa-globe"
-    desc="settings-page.server.domain-management-desc"
+    desc={t("settings-page.server.domain-management-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -92,5 +93,5 @@ export const DomainSection = (): JSX.Element => (
         dep="settings-domain-score-enabled"
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

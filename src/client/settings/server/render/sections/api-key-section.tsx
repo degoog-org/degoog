@@ -1,8 +1,8 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
@@ -17,11 +17,12 @@ const API_KEY_ACTIONS = [
 ] as const;
 
 export const ApiKeySection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-api-key"
-    heading="settings-page.server.api-key-heading"
+    heading={t("settings-page.server.api-key-heading")}
     icon="fa-solid fa-key"
-    desc="settings-page.server.api-key-desc"
+    desc={t("settings-page.server.api-key-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingStackRow label={t("settings-page.server.api-key-label")}>
@@ -66,5 +67,5 @@ export const ApiKeySection = (): JSX.Element => (
         desc={t("settings-page.server.api-playground-desc")}
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

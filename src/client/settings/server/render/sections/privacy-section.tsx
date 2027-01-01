@@ -1,16 +1,17 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const PrivacySection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-privacy"
-    heading="settings-page.server.privacy-heading"
+    heading={t("settings-page.server.privacy-heading")}
     icon="fa-solid fa-user-shield"
-    desc="settings-page.server.privacy-desc"
+    desc={t("settings-page.server.privacy-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -66,5 +67,5 @@ export const PrivacySection = (): JSX.Element => (
         ></textarea>
       </SettingStackRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

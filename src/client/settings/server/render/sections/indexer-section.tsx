@@ -1,15 +1,16 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const IndexerSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-indexer"
-    heading="settings-page.server.indexer-heading"
+    heading={t("settings-page.server.indexer-heading")}
     icon="fa-solid fa-database"
-    desc="settings-page.server.indexer-desc"
+    desc={t("settings-page.server.indexer-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -19,5 +20,5 @@ export const IndexerSection = (): JSX.Element => (
         main={true}
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

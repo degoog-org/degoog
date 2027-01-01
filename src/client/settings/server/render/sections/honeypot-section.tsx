@@ -1,19 +1,20 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const HoneypotSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-honeypot"
-    heading="settings-page.server.honeypot-heading"
+    heading={t("settings-page.server.honeypot-heading")}
     icon="fa-solid fa-spider"
-    desc="settings-page.server.honeypot-desc"
+    desc={t("settings-page.server.honeypot-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -65,5 +66,5 @@ export const HoneypotSection = (): JSX.Element => (
         <div id="settings-honeypot-blocklist-rows" class="settings-ban-list"></div>
       </SettingStackRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

@@ -1,16 +1,17 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const CompatSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-searx"
-    heading="settings-page.server.compat-heading"
+    heading={t("settings-page.server.compat-heading")}
     icon="fa-solid fa-flask"
-    desc="settings-page.server.compat-desc"
-    badge="settings-page.extensions.compat-experimental"
+    desc={t("settings-page.server.compat-desc")}
+    badge={t("settings-page.extensions.compat-experimental")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingSwitchRow
@@ -29,5 +30,5 @@ export const CompatSection = (): JSX.Element => (
         desc={t("settings-page.server.4get-enable-desc")}
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

@@ -1,4 +1,4 @@
-import { ServerSection } from "../../server/render/server-section";
+import { Section } from "../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../shared/rows/setting-group";
 import { SettingStackRow } from "../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../shared/rows/setting-switch-row";
@@ -6,7 +6,6 @@ import { IndexerNumRow } from "./indexer-num-row";
 import { StatsBlock } from "./stats-block";
 import { tr } from "../i18n";
 
-const KEY = "settings-page.indexer";
 const TEXT_FILTERS = ["domain-allowlist", "domain-blocklist", "word-blocklist"] as const;
 
 const t = window.scopedT("core");
@@ -16,22 +15,24 @@ export const IndexerShell = (): JSX.Element => (
     <p id="indexer-disabled-note" class="settings-desc" hidden={true}>
       {tr("disabled")}
     </p>
-    <ServerSection
+    <Section
       id="indexer-stats-wrap"
-      heading={`${KEY}.stats-heading`}
+      heading={tr("stats-heading")}
       icon="fa-solid fa-chart-simple"
-      desc={`${KEY}.desc`}
+      desc={tr("desc")}
       open={true}
       hidden={true}
+      collapsible={true}
     >
       <StatsBlock />
-    </ServerSection>
-    <ServerSection
+    </Section>
+    <Section
       id="indexer-filters-wrap"
-      heading={`${KEY}.filters-heading`}
+      heading={tr("filters-heading")}
       icon="fa-solid fa-filter"
-      desc={`${KEY}.filters-desc`}
+      desc={tr("filters-desc")}
       hidden={true}
+      collapsible={true}
     >
       <SettingGroup>
         {TEXT_FILTERS.map((key) => (
@@ -45,13 +46,14 @@ export const IndexerShell = (): JSX.Element => (
           </SettingStackRow>
         ))}
       </SettingGroup>
-    </ServerSection>
-    <ServerSection
+    </Section>
+    <Section
       id="indexer-storage-wrap"
-      heading={`${KEY}.storage-heading`}
+      heading={tr("storage-heading")}
       icon="fa-solid fa-hard-drive"
-      desc={`${KEY}.storage-desc`}
+      desc={tr("storage-desc")}
       hidden={true}
+      collapsible={true}
     >
       <SettingGroup>
         <IndexerNumRow name="max-per-search" min={0} max={500} />
@@ -66,13 +68,14 @@ export const IndexerShell = (): JSX.Element => (
         <SettingSwitchRow id="indexer-fuzzy-enabled" label={tr("fuzzy-enabled")} desc={tr("fuzzy-enabled-desc")} />
         <IndexerNumRow name="ranking-window" min={2} max={10000} unit={tr("ranking-window-unit")} />
       </SettingGroup>
-    </ServerSection>
-    <ServerSection
+    </Section>
+    <Section
       id="indexer-favicon-store-wrap"
-      heading={`${KEY}.favicon-store-heading`}
+      heading={tr("favicon-store-heading")}
       icon="fa-solid fa-icons"
-      desc={`${KEY}.favicon-store-desc`}
+      desc={tr("favicon-store-desc")}
       hidden={true}
+      collapsible={true}
     >
       <SettingGroup>
         <IndexerNumRow
@@ -82,6 +85,6 @@ export const IndexerShell = (): JSX.Element => (
           unit={t("settings-page.server.unit-days")}
         />
       </SettingGroup>
-    </ServerSection>
+    </Section>
   </>
 );

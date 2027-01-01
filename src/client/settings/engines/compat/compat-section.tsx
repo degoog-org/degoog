@@ -1,6 +1,5 @@
-import { Badge } from "../../../../shared/ui/components/primitives/badge";
 import { Button } from "../../../../shared/ui/components/primitives/button";
-import { Icon } from "../../../../shared/ui/components/primitives/icon";
+import { Section } from "../../../../shared/ui/components/layout/section";
 import type { CompatLayerView } from "./compat-api";
 
 const t = window.scopedT("core");
@@ -21,17 +20,12 @@ export const CompatSection = ({
   layers: CompatLayerView[];
   onOpen: (layer: CompatLayerView) => void;
 }): JSX.Element => (
-  <section class="settings-section ext-card degoog-panel degoog-panel--ext-card">
-    <div class="setting-section-heading-wrapper">
-      <h2 class="settings-section-heading">
-        {t("settings-page.extensions.compat-heading")}
-        <Badge modifier="experimental">{t("settings-page.extensions.compat-experimental")}</Badge>
-      </h2>
-      <div class="floating-section-icon">
-        <Icon name="fa-solid fa-flask" />
-      </div>
-    </div>
-    <p class="settings-desc">{t("settings-page.extensions.compat-desc")}</p>
+  <Section
+    icon="fa-solid fa-flask"
+    heading={t("settings-page.extensions.compat-heading")}
+    badge={t("settings-page.extensions.compat-experimental")}
+    desc={t("settings-page.extensions.compat-desc")}
+  >
     <div class="compat-note">
       <ul class="compat-note-list">
         {COMPAT_NOTES.map((key) => (
@@ -46,5 +40,5 @@ export const CompatSection = ({
         </Button>
       ))}
     </div>
-  </section>
+  </Section>
 );

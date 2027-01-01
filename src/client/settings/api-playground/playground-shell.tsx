@@ -1,5 +1,5 @@
+import { Section } from "../../../shared/ui/components/layout/section";
 import { Desc } from "../../../shared/ui/components/forms/desc";
-import { ServerSection } from "../server/render/server-section";
 import { SettingGroup } from "../shared/rows/setting-group";
 import { SettingRow } from "../shared/rows/setting-row";
 import { SettingSelect } from "../shared/rows/setting-select";
@@ -24,11 +24,10 @@ const SOURCE_FILTERS = ["all", "core", "plugin", "engine"] as const;
 export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]; version: string }): JSX.Element => (
   <>
     <Desc text={t("api-playground.ui.intro", { version })} />
-    <ServerSection
-      heading="api-playground.ui.options-heading"
+    <Section
+      heading={t("api-playground.ui.options-heading")}
       icon="fa-solid fa-sliders"
-      desc="api-playground.ui.options-desc"
-      collapsible={false}
+      desc={t("api-playground.ui.options-desc")}
     >
       <SettingGroup>
         <SettingStackRow label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
@@ -63,7 +62,7 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
           />
         </div>
       </SettingGroup>
-    </ServerSection>
+    </Section>
     <div id={PLAYGROUND_IDS.groups}>
       {groups.map((group) => (
         <GroupSection group={group} />

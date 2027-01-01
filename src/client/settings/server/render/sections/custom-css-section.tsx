@@ -1,15 +1,16 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const CustomCssSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-custom-css"
-    heading="settings-page.server.custom-css-heading"
+    heading={t("settings-page.server.custom-css-heading")}
     icon="fa-solid fa-code"
-    desc="settings-page.server.custom-css-desc"
+    desc={t("settings-page.server.custom-css-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <SettingStackRow>
@@ -24,5 +25,5 @@ export const CustomCssSection = (): JSX.Element => (
         ></textarea>
       </SettingStackRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );
