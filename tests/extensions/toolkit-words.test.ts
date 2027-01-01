@@ -49,6 +49,43 @@ export default hello;
 export const routes = [{ method: "get", path: "/hi", doc: { summary: "api.hello" }, handler: () => new Response() }];`;
 
 const fr = (words: object): string => JSON.stringify(words);
+const CHOICES = {
+  key: "sort",
+  label: "Sort",
+  type: "select",
+  options: ["n", "d", "t"],
+  optionLabels: ["name", "date", "description"],
+};
+const GROUPED = {
+  key: "device",
+  label: "Device",
+  type: "select",
+  options: ["wasm", "q8"],
+  optionLabels: ["options.device.wasm", "q8"],
+  fieldset: "fieldsets.ranking",
+  optionsFrom: { dependsOn: ["sort"], refreshLabel: "options.find", emptyHint: "options.empty" },
+};
+const SORTING = {
+  name: "Tri",
+  description: "Cherche",
+  date: "Jour",
+  fieldsets: { ranking: "Classement" },
+  options: { device: { wasm: "Processeur" }, find: "Chercher", empty: "Rien ici" },
+};
+const OLD_SORTING = `
+export default {
+  name: "old-sorting", description: "Sorts", trigger: "oldsorting",
+  settingsSchema: ${JSON.stringify([CHOICES, GROUPED])},
+  execute: async () => ({ title: "", html: "" }),
+};`;
+const NEW_SORTING = `
+import { extension } from "degoog";
+export default extension({
+  name: "sorting",
+  settingsSchema: ${JSON.stringify([CHOICES, GROUPED])},
+  command: { trigger: "sorting", execute: () => null },
+});`;
+
 const tabs = new Hono();
 registerSearchTabsRoutes(tabs);
 
@@ -76,6 +113,10 @@ beforeAll(async () => {
   folders = await openPluginFolders();
   clearPluginSettingsCache();
   await folders.write({
+    "sorting/index.jsx": NEW_SORTING,
+    "sorting/locales/fr.json": fr(SORTING),
+    "old-sorting/index.js": OLD_SORTING,
+    "old-sorting/locales/fr.json": fr(SORTING),
     "short/index.jsx": extension("short", `${COMMAND("short")}, ${ROUTE}`),
     "short/locales/fr.json": fr(SHORT),
     "both/index.jsx": extension("both", `${COMMAND("both")}, ${SLOT}`),
@@ -207,4 +248,19 @@ test("an old plugin still has to write the long form", async () => {
   expect(await shown("old-command")).toEqual(["old", "Old hello", "City", "Where", "London"]);
   expect(await say("!old old-command.api.hello")).toBe("old-command.api.hello");
   expect(await say("!old api.hello")).toBe(SHORT.api.hello);
+});
+
+test("choices written as keys are translated in new extensions only, and a word without a dot never is", async () => {
+  const fields = async (id: string) =>
+    (await metaOf(id))?.settingsSchema.filter(({ key }) => key === "sort" || key === "device");
+
+  expect(await fields("sorting-command")).toMatchObject([
+    { optionLabels: ["name", "date", "description"] },
+    {
+      optionLabels: ["Processeur", "q8"],
+      fieldset: "Classement",
+      optionsFrom: { refreshLabel: "Chercher", emptyHint: "Rien ici" },
+    },
+  ]);
+  expect(await fields("old-sorting-command")).toMatchObject([CHOICES, GROUPED]);
 });

@@ -1,7 +1,7 @@
 import type { SettingField } from "../../../shared/settings/setting-field";
 import type { PluginManifest, Translate } from "../../types/extension";
 import { makeExtID } from "../../utils/extension-support/extension-id";
-import { metaTranslator, translateSchema } from "../extension-meta";
+import { metaTranslator, translateChoices, translateSchema } from "../extension-meta";
 import { buildContext, type Given } from "./context";
 import { openWords } from "./words";
 import type { ExtensionDefinition, ToolkitContext, ToolkitField } from "./types";
@@ -101,7 +101,7 @@ export const openHome = async (
         ...meta,
         displayName: say("name", meta.displayName),
         description: meta.description && say("description", meta.description),
-        schema: translateSchema(settingsId(), meta.schema, t, locale),
+        schema: translateChoices(translateSchema(settingsId(), meta.schema, t, locale), say),
       };
     },
     context,
