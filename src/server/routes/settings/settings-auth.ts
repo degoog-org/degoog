@@ -274,8 +274,9 @@ async function getSelectedMiddlewareForSettingsGate(): Promise<
   if (!value.startsWith("plugin:")) return null;
   const id = value.slice(7);
   const m = getMiddleware(id);
-  if (!m || (await isDisabled(m.settingsId ?? id))) return null;
-  return m;
+  if (!m) return null;
+  const switchId = m.login?.cardId() ?? m.settingsId ?? id;
+  return (await isDisabled(switchId)) ? null : m;
 }
 
 async function isAuthRequired(): Promise<boolean> {
@@ -308,7 +309,7 @@ router.get(
       if (isPasswordRequired()) return c.json({ required: true, valid: false });
       logger.warn(
         "settings-auth",
-        "settingsGate references a middleware that is not loaded; refusing to grant access",
+        "the login for Settings is not loaded or switched off, so nobody can log in",
       );
       return c.json({
         required: true,

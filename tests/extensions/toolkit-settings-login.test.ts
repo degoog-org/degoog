@@ -321,9 +321,53 @@ describe("settingsLogin", () => {
     }
   });
 
-  test("only the switch itself turns it off, not another setting and not disabling the extension", async () => {
-    await save({ priority: "1" });
+  test("with its card switched off nobody gets in with it, and a password opens Settings", async () => {
+    const callback = async (): Promise<string | null> =>
+      (await ask(`${CALLBACK}?code=yes`)).headers.get("set-cookie");
+    const state = async (): Promise<unknown> =>
+      (await ask("/api/settings/auth")).json();
+    const post = (password: string): Promise<Response> =>
+      ask("/api/settings/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+
     await save({ disabled: "true" });
+    expect(await gate()).toBe("plugin:login-middleware");
+    expect(await callback()).toBeNull();
+    expect(await state()).toMatchObject({
+      valid: false,
+      error: "auth-misconfigured",
+    });
+    expect((await save({ server: "https://evil.example" }, "")).status).toBe(
+      401,
+    );
+
+    process.env.DEGOOG_SETTINGS_PASSWORDS = "opensesame";
+    delete process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD;
+    try {
+      const page = await ask("/settings");
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain("settings-auth-form");
+      expect(await state()).toEqual({ required: true, valid: false });
+      expect(await callback()).toBeNull();
+      expect((await post("wrong")).status).toBe(401);
+      expect((await post("opensesame")).headers.get("set-cookie")).toContain(
+        "settings-token=",
+      );
+    } finally {
+      process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD = "true";
+      delete process.env.DEGOOG_SETTINGS_PASSWORDS;
+    }
+
+    await save({ disabled: "" });
+    expect((await ask("/settings")).status).toBe(302);
+    expect(await callback()).toContain("settings-token=");
+  });
+
+  test("another setting leaves it on, and its own switch turns it off", async () => {
+    await save({ priority: "1" });
     expect(await gate()).toBe("plugin:login-middleware");
     expect((await ask("/settings")).status).toBe(302);
     expect((await cardOf("login-command"))!.settings.useAsSettingsGate).toBe(
@@ -378,6 +422,10 @@ test("an old login starts when somebody opens Settings, not a password form", as
   const back = await ask(`${CALLBACK}?code=yes`);
   expect(back.headers.get("set-cookie")).toContain("settings-token=");
   expect(await back.text()).toContain(`content="0;url=/settings?a=1&amp;b=2"`);
+  await setSettings("gate-command", { disabled: "true" });
+  expect(
+    (await ask(`${CALLBACK}?code=yes`)).headers.get("set-cookie"),
+  ).toContain("settings-token=");
   const refused = await ask(CALLBACK);
   expect(refused.headers.get("location")).toBe("/settings?login=refused");
   expect((await ask("/settings?login=refused")).status).toBe(403);
