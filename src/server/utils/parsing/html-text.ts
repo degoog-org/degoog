@@ -1,7 +1,7 @@
 
 export const stripHtml = (text: string): string =>
   text
-    .replace(/<[^>]+>/g, "")
+    .replace(/<[a-zA-Z!?/][^>]*>/g, "")
     .replace(/\s+/g, " ")
     .trim();
 

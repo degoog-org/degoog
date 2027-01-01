@@ -64,6 +64,15 @@ describe("result text with entities", () => {
     expect(result.snippet).toBe('Books · "Learning Python" by Mark Lutz\'s team');
   });
 
+  test("keeps numeric comparisons beside highlighted text", () => {
+    const result = scoreOne(
+      "Reject values when x < 0 or x > 100",
+      "For p<0.05 the <b>difference</b> is significant.",
+    );
+    expect(result.title).toBe("Reject values when x < 0 or x > 100");
+    expect(result.snippet).toBe("For p<0.05 the difference is significant.");
+  });
+
   test("keeps escaped markup as text instead of stripping it", () => {
     const result = scoreOne(
       "How to center a &lt;div&gt;",
