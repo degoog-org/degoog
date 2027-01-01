@@ -72,7 +72,7 @@ const PLUGINS = {
   "throws/index.jsx": plugin("throws", "(way, words, ctx) => ask(way, words, ctx.fetch)"),
   "global/index.jsx": plugin(
     "global",
-    `async (way, words) => { try { return await ask(way, words, fetch); } catch (err) { throw new Error("no answer from " + WAYS[way] + "?q=" + words.split(" ")[0], { cause: err }); } }`,
+    `async (way, words) => { try { return await ask(way, words, fetch); } catch (err) { throw new Error("no answer from " + WAYS[way] + "?q=" + words, { cause: err }); } }`,
   ),
 };
 

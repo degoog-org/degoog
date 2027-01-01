@@ -1,7 +1,7 @@
 import { inspect } from "bun";
 import { isRecord } from "../../../shared/utils/is-record";
 
-const ADDRESS = /\b[a-z][a-z\d+.-]*:\/+[^\s"'<>]+/gi;
+const ADDRESS = /\b[a-z][a-z\d+.-]*:\/+[^\n]+/gi;
 const HIDDEN = "<address>";
 
 const _named = (err: unknown, message: string): Error => {
@@ -13,7 +13,9 @@ const _hide = (text: string): string => text.replace(ADDRESS, HIDDEN);
 
 export const requestError = (err: unknown): Error => {
   const { name, code } = _named(err, "") as Error & { code?: string };
-  return _named(err, `The request failed (${code ?? name})`);
+  const shown = _named(err, `The request failed (${code ?? name})`);
+  const reason = _hide(err instanceof Error ? err.message : String(err));
+  return Object.defineProperty(shown, "reason", { value: reason });
 };
 
 export const withoutAddresses = (err: unknown): unknown => {

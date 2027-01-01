@@ -1,3 +1,4 @@
+import { inspect } from "bun";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
@@ -61,18 +62,21 @@ describe("ctx.fetch", () => {
 });
 
 describe("ctx.fetch through a transport", () => {
-  test("says why the transport failed, without the address", async () => {
+  test("says why the transport failed in reason, which no log prints", async () => {
     await mkdir(join(dir, "transports/picky"), { recursive: true });
     await writeFile(
       join(dir, "transports/picky/index.js"),
       `export default { name: "picky", available: () => true, fetch: async (url) => {
-        if (url.endsWith("/closed")) throw new Error("no browser for " + url);
+        if (url.includes("closed")) throw new Error("no browser for the cats at " + url);
         return new Response("from picky");
       } };`,
     );
     await initTransports(true);
     expect(await (await ctx.fetch(site.url.href, { transport: "picky-transport" })).text()).toBe("from picky");
-    expect(ctx.fetch(`${site.url.href}closed`, { transport: "picky-transport" })).rejects.toThrow("no browser for <address>");
+    const failed = await ctx.fetch(`${site.url.href}closed?q=it's "two words"`, { transport: "picky-transport" }).catch((err) => err);
+    expect(failed.reason).toBe("no browser for the cats at <address>");
+    expect(failed.message).toBe("The request failed (Error)");
+    expect(inspect(failed)).not.toMatch(/cats|words/);
     expect(ctx.fetch(site.url.href, { transport: "gone" })).rejects.toThrow("there is no transport called gone");
   });
 });
