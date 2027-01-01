@@ -7,7 +7,7 @@ const LOCK_SUFFIX = ".lock";
 const RETRY_MS = 25;
 const TIMEOUT_MS = 3_000;
 
-const _isBusy = (err: unknown): boolean =>
+export const isBusy = (err: unknown): boolean =>
   err instanceof Error && "code" in err && String(err.code).startsWith("SQLITE_BUSY");
 
 const _acquire = async (db: Database): Promise<void> => {
@@ -17,7 +17,7 @@ const _acquire = async (db: Database): Promise<void> => {
       db.exec("BEGIN IMMEDIATE");
       return;
     } catch (err) {
-      if (!_isBusy(err) || Date.now() >= deadline) throw err;
+      if (!isBusy(err) || Date.now() >= deadline) throw err;
       await Bun.sleep(RETRY_MS);
     }
   }
