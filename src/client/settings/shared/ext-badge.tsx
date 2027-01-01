@@ -1,4 +1,4 @@
-import { Badge } from "../../../shared/ui/components/primitives/badge";
+import { badgeClass } from "../../../shared/ui/components/primitives/badge";
 import { Icon } from "../../../shared/ui/components/primitives/icon";
 
 const t = window.scopedT("core");
@@ -25,9 +25,16 @@ export const ExtBadge = ({
   variant: ExtBadgeVariant;
 }): JSX.Element => {
   const { key, icon } = VARIANTS[variant];
+  const text = t(`settings-page.extensions.${key}`);
   return (
-    <Badge modifier={variant} tooltip={t(`settings-page.extensions.${key}`)}>
-      <Icon name={icon} />
-    </Badge>
+    <span
+      class={badgeClass(variant)}
+      data-tooltip={text}
+      role="img"
+      aria-label={text}
+      tabindex="0"
+    >
+      <Icon name={icon} hidden={true} />
+    </span>
   );
 };
