@@ -46,4 +46,32 @@ describe("Tabs", () => {
       ["all", true],
     ]);
   });
+
+  test("the arrow keys switch the views of the Store, an empty one too", () => {
+    const onSelect = mock();
+    const views = Tabs({
+      variant: "views",
+      label: "Views",
+      tabs: TABS,
+      value: "all",
+      onSelect,
+    }) as unknown as ElementNode;
+    const buttons = views.children as ElementNode[];
+    expect(buttons.map(({ props }) => props.tabindex)).toEqual([
+      "0",
+      "-1",
+      "-1",
+    ]);
+    expect(buttons.map(({ props }) => props.disabled)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    _press(buttons[0], "ArrowRight");
+    _press(buttons[0], "ArrowLeft");
+    expect(onSelect.mock.calls).toEqual([
+      ["none", true],
+      ["web", true],
+    ]);
+  });
 });
