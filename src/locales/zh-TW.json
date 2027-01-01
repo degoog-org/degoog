@@ -523,6 +523,7 @@
       "exposure-exposed": "瀏覽器可能直接連線外部服務",
       "exposure-safe": "瀏覽器請求經由伺服器轉發",
       "exposure-unknown": "未宣告網路行為",
+      "old-extension-system": "此外掛使用舊的擴充套件系統，我們計劃在 2027 年 3 月移除該系統。請查看是否有新版本，或向作者詢問。",
       "status-configured": "已配置",
       "status-needs-config": "需要配置",
       "extra-types": "額外型別：",
@@ -603,6 +604,8 @@
       "unlock": "解鎖",
       "incorrect-password": "密碼錯誤。",
       "network-error": "出了點問題，請重試。",
+      "refused": "登入未通過。",
+      "try-again": "重試",
       "misconfigured": "設定入口指向了一個未載入的中介軟體。請修正該入口設定，或設定 DEGOOG_SETTINGS_PASSWORDS。",
       "generated-password-note": "未設定 DEGOOG_SETTINGS_PASSWORDS，因此 Degoog 為本次執行生成了一個臨時密碼。請在伺服器日誌中檢視它。如果想主動關閉此入口，請設定 DEGOOG_DANGEROUSLY_NO_PASSWORD=true。"
     },
@@ -941,6 +944,10 @@
       "restart-button": "重新開始引導"
     },
     "schema": {
+      "settings-gate": {
+        "label": "用它登入設定",
+        "description": "開啟設定的人需要先透過此擴充功能登入。關閉此視窗前，請先在私密視窗中試一下。"
+      },
       "natural-language": {
         "label": "自然語言",
         "description": "不帶 ! 直接輸入觸發詞或短語，命令仍然會執行，並在下方顯示搜尋結果。"
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "搜尋型別",
         "description": "該插槽在哪些結果標籤頁上渲染。不支援圖片。"
+      },
+      "ignore-proxy": {
+        "label": "忽略代理",
+        "description": "直接連線到伺服器。如果伺服器在你自己的網路中，請開啟此項。"
       }
     },
     "shortcuts": {

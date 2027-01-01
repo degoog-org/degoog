@@ -523,6 +523,7 @@
       "exposure-exposed": "Browser may contact external services directly",
       "exposure-safe": "Browser requests go through the server",
       "exposure-unknown": "Network behaviour not declared",
+      "old-extension-system": "This plugin uses the old extension system, which we plan on removing in March 2027. Please check if there's a newer version, or ask its author for one.",
       "status-configured": "Configured",
       "status-needs-config": "Needs configuration",
       "extra-types": "Extra types:",
@@ -603,6 +604,8 @@
       "unlock": "Unlock",
       "incorrect-password": "Incorrect password.",
       "network-error": "Something broke. Try again.",
+      "refused": "The login didn't let you in.",
+      "try-again": "Try again",
       "misconfigured": "The settings gate points at middleware that is not loaded. Fix the gate setting, or set DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS is not set, so Degoog generated a temporary password for this run. Check the server logs for it. To intentionally disable this gate, set DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
@@ -941,6 +944,10 @@
       "restart-button": "Restart tour"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Use it to log in to Settings",
+        "description": "Whoever opens Settings logs in with this extension first. Try it in a private window before you close this one."
+      },
       "natural-language": {
         "label": "Natural language",
         "description": "Type the trigger or phrase without ! and the command still runs, with search results underneath."
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "Search types",
         "description": "Which result tabs this slot renders on. Images are not supported."
+      },
+      "ignore-proxy": {
+        "label": "Ignore proxy",
+        "description": "Connects to the server directly. Turn this on if it's in your own network."
       }
     },
     "shortcuts": {

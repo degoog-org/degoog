@@ -20,6 +20,7 @@ import {
   getPluginScriptFolders,
   getPluginSettingsIds,
   PLUGIN_SCRIPT,
+  getToolkitTranslators,
 } from "../../utils/extension-support/plugin-assets";
 import { assetVersion, fillVersions, pluginScriptVersion } from "../../utils/net/asset-version";
 import { cssVersion } from "../../utils/net/cache-control";
@@ -33,6 +34,11 @@ import {
   syncVortexSignal,
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
+import { toolkitScriptTags } from "../../render/toolkit-scripts";
+import {
+  linkToolkitStyles,
+  toolkitPageStyles,
+} from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
 import { logger } from "../../utils/logger";
@@ -111,6 +117,8 @@ async function pluginAssetsPlaceholder(): Promise<string> {
     parts.push(
       `<link rel="stylesheet" href="/api/plugins/styles.css?v=${cssVersion(css)}">`,
     );
+  const pageStyles = await toolkitPageStyles();
+  if (pageStyles) parts.push(pageStyles);
   for (const folder of getPluginScriptFolders()) {
     const settingsIds = getPluginSettingsIds(folder);
     let disabled = false;
@@ -127,6 +135,7 @@ async function pluginAssetsPlaceholder(): Promise<string> {
       `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
+  parts.push(...(await toolkitScriptTags()));
   return parts.join("\n  ");
 }
 
@@ -161,6 +170,11 @@ export async function applyPagePlaceholders(
     });
   }
 
+  const known = new Set(entries.map(({ namespace }) => namespace));
+  entries.push(
+    ...getToolkitTranslators().filter(({ namespace }) => !known.has(namespace)),
+  );
+
   const clientTranslations = compileLexicons(entries, resolvedLocale);
   const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion(theme)}"></script>`;
 
@@ -180,6 +194,7 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
+  result = await linkToolkitStyles(result);
   result = layerCoreCss(result, theme);
   result = await fillVersions(result, theme);
 
@@ -271,20 +286,28 @@ export async function getLayout(theme: LoadedTheme | null): Promise<string> {
   return Bun.file(`${DEFAULT_THEME_DIR}/layout.html`).text();
 }
 
+export async function placeInLayout(
+  content: string,
+  view: PageView,
+  t: Translate,
+  bodyClass?: string,
+): Promise<string> {
+  const layout = await getLayout(view.theme);
+  const html = subFirst(
+    subFirst(layout, "__PAGE_CONTENT__", content),
+    "__BODY_CLASS__",
+    bodyClass ? `class="${bodyClass}"` : "",
+  );
+  return applyPagePlaceholders(html, t, view);
+}
+
 export async function buildLayoutPage(
   pageName: string,
   view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout(view.theme);
-  const pageContent = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
-  const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", pageContent),
-    "__BODY_CLASS__",
-    bodyClass ? `class="${bodyClass}"` : "",
-  );
-  const t = await getTranslator();
-  return applyPagePlaceholders(html, t, view);
+  const content = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
+  return placeInLayout(content, view, await getTranslator(), bodyClass);
 }
 
 export async function buildThemedLayoutPage(
@@ -292,14 +315,12 @@ export async function buildThemedLayoutPage(
   view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout(view.theme);
-  const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", themePageHtml),
-    "__BODY_CLASS__",
-    bodyClass ? `class="${bodyClass}"` : "",
+  return placeInLayout(
+    themePageHtml,
+    view,
+    await getTranslator(view.theme),
+    bodyClass,
   );
-  const t = await getTranslator(view.theme);
-  return applyPagePlaceholders(html, t, view);
 }
 
 export async function buildPage(

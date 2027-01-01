@@ -21,6 +21,8 @@ $space-8: 2.5rem;
 $space-9: 3rem;
 $space-10: 4rem;
 
+$search-width: 36.5rem;
+
 $radius-xs: 0.1875rem;
 $radius-sm: 0.25rem;
 $radius-md: 0.375rem;
@@ -53,6 +55,7 @@ $transition-med: 0.3s ease;
 $primary: var(--primary);
 $primary-hover: var(--primary-hover);
 $btn-secondary-hover: color-mix(in srgb, var(--text-primary) 26%, var(--bg));
+$field-line: color-mix(in srgb, var(--text-primary) 35%, transparent);
 $danger: var(--danger);
 $warning: var(--warning);
 $success: var(--success);

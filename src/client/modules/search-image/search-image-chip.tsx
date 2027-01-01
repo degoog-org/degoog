@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import type { EventHandler } from "../../../shared/ui/tribute/types";
 
 interface SearchImageChipProps {
@@ -25,7 +26,7 @@ export const SearchImageChip = ({
     >
       <img class="degoog-search-image-chip-img" src={src} alt="" />
       <span class="degoog-search-image-chip-crop-icon">
-        <i class="fa-solid fa-crop-simple"></i>
+        <Icon name="fa-solid fa-crop-simple" />
       </span>
     </button>
     <button
@@ -35,7 +36,7 @@ export const SearchImageChip = ({
       aria-label={removeLabel}
       onClick={onRemove}
     >
-      <i class="fa-solid fa-xmark"></i>
+      <Icon name="fa-solid fa-xmark" />
     </button>
   </span>
 );

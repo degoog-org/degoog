@@ -64,7 +64,7 @@
 }
 
 .tools-toggle {
-  @include button-reset;
+  @include button-reset(-0.125rem);
   display: inline-flex;
   align-items: center;
   gap: $space-2;

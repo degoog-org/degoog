@@ -18,4 +18,5 @@ degoog-cli
 .DS_Store
 __pycache__
 src/public/nojs.css
+src/public/toolkit.css
 /worktrees/

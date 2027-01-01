@@ -523,6 +523,7 @@
       "exposure-exposed": "浏览器可能直接连接外部服务",
       "exposure-safe": "浏览器请求经由服务器转发",
       "exposure-unknown": "未声明网络行为",
+      "old-extension-system": "此插件使用旧的扩展系统，我们计划在 2027 年 3 月移除该系统。请查看是否有新版本，或向作者询问。",
       "status-configured": "已配置",
       "status-needs-config": "需要配置",
       "extra-types": "额外类型：",
@@ -603,6 +604,8 @@
       "unlock": "解锁",
       "incorrect-password": "密码错误。",
       "network-error": "出了点问题，请重试。",
+      "refused": "登录未通过。",
+      "try-again": "重试",
       "misconfigured": "设置入口指向了一个未加载的中间件。请修正该入口设置，或设置 DEGOOG_SETTINGS_PASSWORDS。",
       "generated-password-note": "未设置 DEGOOG_SETTINGS_PASSWORDS，因此 Degoog 为本次运行生成了一个临时密码。请在服务器日志中查看它。如果想主动关闭此入口，请设置 DEGOOG_DANGEROUSLY_NO_PASSWORD=true。"
     },
@@ -941,6 +944,10 @@
       "restart-button": "重新开始引导"
     },
     "schema": {
+      "settings-gate": {
+        "label": "用它登录设置",
+        "description": "打开设置的人需要先通过此扩展登录。关闭此窗口前，请先在隐私窗口中试一下。"
+      },
       "natural-language": {
         "label": "自然语言",
         "description": "不带 ! 直接输入触发词或短语，命令仍然会执行，并在下方显示搜索结果。"
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "搜索类型",
         "description": "该插槽在哪些结果标签页上渲染。不支持图片。"
+      },
+      "ignore-proxy": {
+        "label": "忽略代理",
+        "description": "直接连接服务器。如果服务器在你自己的网络中，请开启此项。"
       }
     },
     "shortcuts": {

@@ -35,11 +35,21 @@ import { getBase } from "../../utils/net/base-url";
 import { buildSearchBody, buildSearchParams } from "../../utils/net/url";
 import { appendSearchAuthParams, searchAuthHeaders } from "../../utils/net/request";
 import { getEngines } from "../../utils/search/engines";
+import { isSearchTaken } from "../../utils/search/search-start";
 import { prepareResultsUi } from "../../utils/search/actions/search-actions-render";
 
 const t = window.scopedT("themes/degoog");
 
 export async function performTabSearch(
+  query: string,
+  tabId: string,
+  page = 1,
+): Promise<void> {
+  if (!query.trim() || isSearchTaken(query, toTabType(tabId))) return;
+  return runTabSearch(query, tabId, page);
+}
+
+export async function runTabSearch(
   query: string,
   tabId: string,
   page = 1,

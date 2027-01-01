@@ -2,7 +2,7 @@ import { TransText } from "../../../shared/ui/components/primitives/trans-text";
 import { StoreLinkButton } from "../shared/store-link-button";
 import { render } from "../../../shared/ui/tribute/dom";
 import { Button } from "../../../shared/ui/components/primitives/button";
-import { Icon } from "../../../shared/ui/components/primitives/icon";
+import { Section } from "../../../shared/ui/components/layout/section";
 import { ExtGroup } from "../../../shared/ui/components/extensions/ext-group";
 import { CompatSection } from "./compat/compat-section";
 import { EngineCard } from "./engine-card";
@@ -226,18 +226,11 @@ export async function initEnginesTab(
     render(
       <>
         {allowConfigure ? (
-          <section class="settings-section ext-card degoog-panel degoog-panel--ext-card">
-            <div class="setting-section-heading-wrapper">
-              <h2 class="settings-section-heading">
-                {t("settings-page.extensions.tabs-heading")}
-              </h2>
-              <div class="floating-section-icon">
-                <Icon name="fa-solid fa-table-columns" />
-              </div>
-            </div>
-            <p class="settings-desc">
-              {t("settings-page.extensions.tabs-desc")}
-            </p>
+          <Section
+            icon="fa-solid fa-table-columns"
+            heading={t("settings-page.extensions.tabs-heading")}
+            desc={t("settings-page.extensions.tabs-desc")}
+          >
             <div class="settings-page-actions">
               <Button
                 variant="secondary"
@@ -261,7 +254,7 @@ export async function initEnginesTab(
                 {t("settings-page.extensions.reset-defaults")}
               </Button>
             </div>
-          </section>
+          </Section>
         ) : (
           <PublicEnginesHeader />
         )}

@@ -1,8 +1,8 @@
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { UpdateRow } from "./update-row";
 import { BusyLabel } from "../busy-label";
-import { FaIcon } from "../fa-icon";
-import { Spinner } from "../spinner";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
+import { Spinner } from "../../../../../shared/ui/components/feedback/spinner";
 import { hasUpdate, itemId, sortByName } from "../../model";
 import { counted, st } from "../../format";
 import type { StoreActions, StoreState } from "../../../../types/store-tab";
@@ -34,15 +34,19 @@ export const UpdatesMenu = ({
         onClick={actions.toggleUpdates}
       >
         <span class="store-updates-icon" aria-hidden="true">
-          {state.updatingAll ? <Spinner /> : <FaIcon name="fa-arrow-up" />}
+          {state.updatingAll ? (
+            <Spinner />
+          ) : (
+            <Icon name="fa-solid fa-arrow-up" hidden={true} />
+          )}
         </span>
         {updates.length ? (
           <span class="store-updates-n">{updates.length.toLocaleString()}</span>
         ) : null}
         <span class="store-updates-label">{label}</span>
-        <FaIcon
-          name="fa-chevron-down"
-          class={open ? "store-updates-chevron store-updates-chevron--open" : "store-updates-chevron"}
+        <Icon
+          name={`fa-solid fa-chevron-down store-updates-chevron${open ? " store-updates-chevron--open" : ""}`}
+          hidden={true}
         />
       </button>
       {open ? (
@@ -64,9 +68,13 @@ export const UpdatesMenu = ({
             ))}
           </div>
           {updates.length > shown.length ? (
-            <button type="button" class="store-show-all" onClick={actions.showAllUpdates}>
+            <Button
+              type="button"
+              variant="store-show-all"
+              onClick={actions.showAllUpdates}
+            >
               {st("show-all", { count: String(updates.length) })}
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}

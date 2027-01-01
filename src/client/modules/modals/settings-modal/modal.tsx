@@ -1,3 +1,4 @@
+import { buttonClass } from "../../../../shared/ui/components/primitives/button";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { onBackdropClick } from "../../../../shared/ui/components/overlay/shell";
 import { AdvancedSection } from "./fields/advanced-section";
@@ -23,7 +24,7 @@ import {
   FORM_FIELD_SELECTOR,
   focusableIn,
   wrapTab,
-} from "../../../utils/dom/focus-trap";
+} from "../../../../shared/ui/components/overlay/focus-trap";
 
 const t = window.scopedT("core");
 
@@ -96,8 +97,7 @@ function _ensureDocsButton(): HTMLButtonElement | null {
   if (docsBtn) return docsBtn;
   docsBtn = document.createElement("button");
   docsBtn.type = "button";
-  docsBtn.className =
-    "btn btn--secondary degoog-btn degoog-btn--secondary ext-docs-btn";
+  docsBtn.className = buttonClass("secondary", "ext-docs-btn");
   docsBtn.textContent = t("settings-page.extensions.docs-button");
   docsBtn.style.display = "none";
   footerEl.insertBefore(docsBtn, footerEl.firstChild);

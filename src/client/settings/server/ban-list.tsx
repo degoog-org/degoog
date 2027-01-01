@@ -1,3 +1,4 @@
+import { Button } from "../../../shared/ui/components/primitives/button";
 import { BanEntry } from "./ban-entry";
 
 const t = window.scopedT("core");
@@ -32,9 +33,9 @@ export const BanList = ({ entries, showAll, limit, onUnban, onShowAll }: BanList
         />
       ))}
       {shown.length < entries.length ? (
-        <button type="button" class="settings-show-all" onClick={onShowAll}>
+        <Button type="button" variant="show-all" onClick={onShowAll}>
           {t("settings-page.server.show-all", { count: String(entries.length) })}
-        </button>
+        </Button>
       ) : null}
     </>
   );

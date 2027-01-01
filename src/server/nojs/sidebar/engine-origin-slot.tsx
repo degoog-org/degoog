@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import { EngineOriginDisplay, type EngineOrigin } from "../../../shared/engines/engine-origins";
 
 interface EngineOriginSlotProps {
@@ -23,7 +24,7 @@ export const EngineOriginSlot = ({
   const artwork = src ? (
     <img class="engine-origin-icon" src={src} alt="" loading="lazy" />
   ) : origin.glyph ? (
-    <i class={`fa-solid ${origin.glyph} engine-origin-glyph`}></i>
+    <Icon name={`fa-solid ${origin.glyph} engine-origin-glyph`} />
   ) : null;
   if (!artwork) return null;
   return (

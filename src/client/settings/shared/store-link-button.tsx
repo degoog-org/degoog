@@ -1,3 +1,5 @@
+import { Button } from "../../../shared/ui/components/primitives/button";
+
 const STORE_TAB = "store";
 
 const _openStoreTab = (): void => {
@@ -5,7 +7,12 @@ const _openStoreTab = (): void => {
 };
 
 export const StoreLinkButton = ({ label }: { label: string }): JSX.Element => (
-  <button class="degoog-link-btn" type="button" data-switch-tab={STORE_TAB} onClick={_openStoreTab}>
+  <Button
+    variant="link"
+    type="button"
+    data-switch-tab={STORE_TAB}
+    onClick={_openStoreTab}
+  >
     {label}
-  </button>
+  </Button>
 );

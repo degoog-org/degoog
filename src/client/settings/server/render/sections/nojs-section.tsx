@@ -1,25 +1,32 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
 export const NojsSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-nojs"
-    heading="settings-page.server.nojs-heading"
+    heading={t("settings-page.server.nojs-heading")}
     icon="fa-solid fa-file-code"
-    badge="settings-page.extensions.compat-experimental"
-    desc="settings-page.server.nojs-desc"
+    badge={t("settings-page.extensions.compat-experimental")}
+    desc={t("settings-page.server.nojs-desc")}
+    collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow id="settings-nojs-enabled" label={t("settings-page.server.nojs-enable")} main={true} />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
+        id="settings-nojs-enabled"
+        label={t("settings-page.server.nojs-enable")}
+        main={true}
+      />
+      <SettingRow
+        variant="switch"
         id="settings-nojs-css-check"
         label={t("settings-page.server.nojs-css-check-enable")}
         desc={t("settings-page.server.nojs-css-check-desc")}
         dep="settings-nojs-enabled"
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

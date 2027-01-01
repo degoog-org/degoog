@@ -11,6 +11,7 @@ import { publicBodyLimit } from "../_guards";
 import { gandalfAtTheGate } from "../settings/settings-auth";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { TAB_SEARCH_BODY, TAB_SEARCH_QUERY } from "../../utils/api-docs/shapes/search";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 type TabSearchBody = SearchBody & { tab?: string };
 
@@ -33,7 +34,7 @@ const _runTabSearch = async (
     if (!result) return c.json({ error: "Tab not found" }, 404);
     return c.json(result);
   } catch (err) {
-    logger.error("tab-search", "tab search failed", err);
+    logger.error("tab-search", "tab search failed", await withoutSearches(err));
     return c.json({ error: "Tab search failed" }, 500);
   }
 };

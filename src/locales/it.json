@@ -523,6 +523,7 @@
       "exposure-exposed": "Il browser può contattare servizi esterni direttamente",
       "exposure-safe": "Le richieste del browser passano per il server",
       "exposure-unknown": "Comportamento di rete non dichiarato",
+      "old-extension-system": "Questo plugin usa il vecchio sistema di estensioni, che abbiamo in programma di rimuovere a marzo 2027. Controlla se c'è una versione più recente o chiedila all'autore.",
       "status-configured": "Configurato",
       "status-needs-config": "Configurazione necessaria",
       "extra-types": "Tipi aggiuntivi:",
@@ -603,6 +604,8 @@
       "unlock": "Sblocca",
       "incorrect-password": "Password errata.",
       "network-error": "Qualcosa si è rotto. Riprova.",
+      "refused": "L'accesso non ti ha fatto entrare.",
+      "try-again": "Riprova",
       "misconfigured": "Il gate delle impostazioni punta a un middleware che non è caricato. Sistema l'impostazione del gate, oppure imposta DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS non è impostato, quindi Degoog ha generato una password temporanea per questa esecuzione. Cercala nei log del server. Per disattivare intenzionalmente questo blocco, imposta DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
@@ -941,6 +944,10 @@
       "restart-button": "Riavvia il tour"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Usala per accedere alle impostazioni",
+        "description": "Chi apre le impostazioni accede prima con questa estensione. Provala in una finestra privata prima di chiudere questa."
+      },
       "natural-language": {
         "label": "Linguaggio naturale",
         "description": "Scrivi il trigger o la frase senza ! e il comando parte lo stesso, con i risultati sotto."
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "Tipi di ricerca",
         "description": "Su quali schede di risultati viene mostrato questo slot. Le immagini non sono supportate."
+      },
+      "ignore-proxy": {
+        "label": "Ignora il proxy",
+        "description": "Si collega direttamente al server. Attivalo se il server è nella tua rete."
       }
     },
     "shortcuts": {

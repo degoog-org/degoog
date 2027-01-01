@@ -60,7 +60,7 @@ export class SqliteFaviconStore implements FaviconStore {
     const db = new Database(faviconDbPath(), { create: true });
     applySqliteJournal(db);
     try {
-      db.transaction(() => _migrate(db))();
+      db.transaction(() => _migrate(db)).immediate();
     } catch (err) {
       logger.error(LOG_TAG, "sqlite schema init failed", err);
       db.close();

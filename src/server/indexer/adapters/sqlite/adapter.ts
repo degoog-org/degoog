@@ -23,7 +23,11 @@ import { createRowImporter, urlParams } from "./import-rows";
 import { dropHits, runSqlitePrune } from "./prune";
 import { migrateHits } from "./migrate-hits";
 import { ExportHolds, setAutoCheck } from "./export-holds";
-import { applySqliteJournal, isSqliteWalEnabled } from "./journal";
+import {
+  applySqliteJournal,
+  BUSY_TIMEOUT_MS,
+  isSqliteWalEnabled,
+} from "./journal";
 import type { ReadResult } from "../../reads/read-worker";
 import { ReadPool } from "../../reads/read-pool";
 import type { ReadRequest } from "./reader";
@@ -31,9 +35,10 @@ import { removeSegmentFile, segmentFile, segmentIdsOnDisk } from "./word-files";
 import { FreshWords, markForBuild, prepareWords, wordsNeedWork } from "./word-upkeep";
 import type { WordJobTarget } from "../../words/job-worker";
 
-type SearchRequest = Exclude<ReadRequest, ScanRequest | CheckRequest | PickRequest>;
-
-const BUSY_TIMEOUT_MS = 5_000;
+type SearchRequest = Exclude<
+  ReadRequest,
+  ScanRequest | CheckRequest | PickRequest
+>;
 
 export class SqliteAdapter implements IndexerAdapter {
   private readonly _dbs = new Map<string, Database>();
@@ -63,7 +68,6 @@ export class SqliteAdapter implements IndexerAdapter {
     const db = new Database(indexerDbForType(key), { create: true });
     applySqliteJournal(db);
     db.exec("PRAGMA foreign_keys = OFF");
-    db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     if (this._holds.isHeld(key)) setAutoCheck(db, 0);
     try {
       db.transaction(() => {
@@ -71,7 +75,7 @@ export class SqliteAdapter implements IndexerAdapter {
         if (!isHalfMoved(db)) for (const sql of FTS_TRIGGERS_DDL) db.exec(sql);
         migrateHits(db);
         prepareWords(db, indexerDbForType(key));
-      })();
+      }).immediate();
     } catch (err) {
       logger.error("indexer", `schema init failed for type=${key}`, err);
       throw err;

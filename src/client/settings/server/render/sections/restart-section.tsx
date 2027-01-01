@@ -1,16 +1,17 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const RestartSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-restart"
-    heading="settings-page.server.restart-heading"
+    heading={t("settings-page.server.restart-heading")}
     icon="fa-solid fa-power-off"
-    desc="settings-page.server.restart-desc"
+    desc={t("settings-page.server.restart-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       <div class="settings-server-restart-pending" id="settings-server-restart-pending" hidden={true}>
@@ -23,5 +24,5 @@ export const RestartSection = (): JSX.Element => (
         </Button>
       </SettingRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

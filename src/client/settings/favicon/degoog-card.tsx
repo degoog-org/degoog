@@ -1,7 +1,7 @@
 import { ExtCard } from "../../../shared/ui/components/extensions/ext-card";
 import { ExtCardDesc } from "../../../shared/ui/components/extensions/ext-card-desc";
 import { ExtCardName } from "../../../shared/ui/components/extensions/ext-card-name";
-import { ExtToggle } from "../../../shared/ui/components/extensions/ext-toggle";
+import { Switch } from "../../../shared/ui/components/primitives/switch";
 import { saveField } from "../../utils/settings/settings-api";
 import { getStoredToken } from "../../utils/settings/settings-token";
 import { flashError, flashSuccess } from "../shared/flash-msg";
@@ -38,10 +38,10 @@ export const DegoogFaviconCard = ({ enabled }: { enabled: boolean }): JSX.Elemen
     ]}
     info={[<ExtCardDesc html={t("settings-page.extensions.favicon-degoog-desc")} />]}
     actions={[
-      <ExtToggle
+      <Switch
+        class="favicon-toggle-input"
         id={TOGGLE_ID}
-        inputClass="favicon-toggle-input"
-        dataId={DEGOOG_CARD_ID}
+        data-id={DEGOOG_CARD_ID}
         checked={enabled}
         onChange={_onToggle}
       />,

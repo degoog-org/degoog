@@ -1,3 +1,4 @@
+import { Input } from "../../../shared/ui/components/primitives/input";
 import { clear, render } from "../../../shared/ui/tribute/dom";
 import { onBackdropClick } from "../../../shared/ui/components/overlay/shell";
 import { getBase } from "../../utils/net/base-url";
@@ -58,8 +59,8 @@ export const ShortcutEditorFields = ({
       <span class="ext-field-label">
         {t("settings-page.shortcuts.file-name")}
       </span>
-      <input
-        class="ext-field-input degoog-input"
+      <Input
+        variant="dialog"
         id="shortcut-file-name"
         value="my shortcut"
         autocomplete="off"

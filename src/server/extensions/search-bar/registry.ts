@@ -11,13 +11,16 @@ import {
 } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { pluginsDir } from "../../utils/paths";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
+import type { ShowSearchButtons } from "../toolkit/search-buttons";
 import { getCommandSettingsId } from "../commands/registry";
 import { buildExtensionMeta } from "../extension-meta";
 
 interface PluginActions {
   pluginId: string;
   actions: SearchBarAction[];
+  show?: ShowSearchButtons;
 }
 
 function isSearchBarAction(val: unknown): val is SearchBarAction {
@@ -38,12 +41,20 @@ function isSearchBarActionArray(val: unknown): val is SearchBarAction[] {
 const registry = createRegistry<PluginActions>({
   dirs: () => [{ dir: pluginsDir() }],
   match: (mod) => {
+    if (mod.searchButtons) {
+      return {
+        pluginId: "",
+        actions: [],
+        show: mod.searchButtons as ShowSearchButtons,
+      };
+    }
     const actions =
       mod.searchBarActions ??
       (mod.default as Record<string, unknown>)?.searchBarActions;
     return isSearchBarActionArray(actions) ? { pluginId: "", actions } : null;
   },
   onLoad: async (item, { entryPath, folderName }) => {
+    if (item.show) return;
     const t = await bootCircuitFromPath(entryPath);
     item.pluginId = folderName;
     item.actions = item.actions.map((action) => ({
@@ -59,9 +70,15 @@ export async function initSearchBarActions(): Promise<void> {
   await registry.init();
 }
 
-export async function getSearchBarActions(): Promise<SearchBarAction[]> {
+export async function getSearchBarActions(
+  locale?: string,
+): Promise<SearchBarAction[]> {
   const out: SearchBarAction[] = [];
-  for (const { pluginId, actions } of registry.items()) {
+  for (const { pluginId, actions, show } of registry.items()) {
+    if (show) {
+      out.push(...(await show(locale)));
+      continue;
+    }
     const pluginSettingsId = getCommandSettingsId(pluginId);
     if (await isDisabled(pluginSettingsId)) continue;
     const settings = await getSettings(pluginSettingsId);
@@ -81,7 +98,8 @@ export async function getSearchBarActionExtensionMeta(): Promise<
   ExtensionMeta[]
 > {
   const out: ExtensionMeta[] = [];
-  for (const { pluginId, actions } of registry.items()) {
+  for (const item of registry.items()) {
+    const { pluginId, actions } = item;
     if (actions.length === 0) continue;
     const action = actions[0];
     const schema =
@@ -109,6 +127,8 @@ export async function getSearchBarActionExtensionMeta(): Promise<
           pluginType: "searchBarAction",
           source: "plugin",
           isClientExposed: action.isClientExposed,
+          /** @deprecated old extension system */
+          usesOldSystem: isOldOnly(item),
         },
       }),
     );

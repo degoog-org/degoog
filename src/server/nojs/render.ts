@@ -17,6 +17,7 @@ import {
   textDirection,
   themeCssLink,
 } from "../render/theme-assets";
+import { linkToolkitStyles, toolkitPageStyles } from "../render/toolkit-styles";
 import { sub } from "../render/substitute";
 import { fillVersions } from "../utils/net/asset-version";
 import { isNojsCssCheckOn } from "./settings";
@@ -94,8 +95,9 @@ const applyNojsPlaceholders = async (
   result = sub(result, "__RTL_SUPPORT__", `dir="${textDirection(locale)}"`);
   result = sub(result, "__THEME_CSS__", await themeCssLink(theme));
   result = sub(result, "__CUSTOM_CSS__", await customCssTag());
-  result = sub(result, "__PLUGIN_ASSETS__", "");
+  result = sub(result, "__PLUGIN_ASSETS__", await toolkitPageStyles());
   result = sub(result, "__THEME_TEMPLATES__", "");
+  result = await linkToolkitStyles(result);
   result = layerCoreCss(result, theme);
   result = await fillVersions(result, theme);
 

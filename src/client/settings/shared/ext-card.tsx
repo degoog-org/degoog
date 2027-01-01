@@ -1,9 +1,8 @@
 import { getConfigStatus } from "../../utils/dom/dom";
-import { Badge } from "../../../shared/ui/components/primitives/badge";
 import { Button } from "../../../shared/ui/components/primitives/button";
-import { Icon } from "../../../shared/ui/components/primitives/icon";
 import type { EventHandler, VNode } from "../../../shared/ui/tribute/types";
 import type { ExtensionMeta } from "../../types/extension";
+import { ExtBadge } from "./ext-badge";
 
 const t = window.scopedT("core");
 
@@ -51,11 +50,4 @@ export const extCardVersionWarningNode = (ext: ExtensionMeta): VNode | null =>
   ) : null;
 
 export const extCardRestartWarningNode = (ext: ExtensionMeta): VNode | null =>
-  ext.needsAppRestart ? (
-    <Badge
-      modifier="restart-required"
-      tooltip={t("settings-page.extensions.restart-required")}
-    >
-      <Icon name="fa-solid fa-triangle-exclamation" />
-    </Badge>
-  ) : null;
+  ext.needsAppRestart ? <ExtBadge variant="restart-required" /> : null;

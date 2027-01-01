@@ -3,9 +3,12 @@ import type { SettingField } from "../../shared/settings/setting-field";
 import { maskSecrets, type SettingValue } from "../utils/settings/plugin-settings";
 import { extensionReadmeExists } from "../utils/extension-support/extension-docs";
 import { tuneCircuit } from "../utils/extension-support/translation-circuit";
+import { metaInWords } from "./toolkit/parts";
 import { proxyMarkdownImages } from "../utils/net/proxy-sign";
 
 interface BuildMetaInput {
+  part?: object;
+  locale?: string;
   id: string;
   displayName: string;
   description: string;
@@ -17,8 +20,11 @@ interface BuildMetaInput {
 }
 
 export const buildExtensionMeta = async (
-  input: BuildMetaInput,
+  given: BuildMetaInput,
 ): Promise<ExtensionMeta> => {
+  const input = given.part
+    ? metaInWords(given.part, given, given.locale)
+    : given;
   const { id, schema, rawSettings, checkDocs = true } = input;
   const settings = maskSecrets(rawSettings, schema);
   if (rawSettings["disabled"]) settings["disabled"] = rawSettings["disabled"];
@@ -81,6 +87,37 @@ export const translateSchema = (
         : {}),
       ...(placeholder !== undefined
         ? { placeholder: say(`settings.${key}.placeholder`, placeholder) }
+        : {}),
+    };
+  });
+};
+
+export const translateChoices = (
+  schema: SettingField[],
+  say: (path: string, fallback: string) => string,
+): SettingField[] => {
+  const named = (text: string): string =>
+    text.includes(".") ? say(text, text) : text;
+  return schema.map((field) => {
+    const { fieldset, optionLabels, optionsFrom } = field;
+    return {
+      ...field,
+      ...(fieldset !== undefined ? { fieldset: named(fieldset) } : {}),
+      ...(optionLabels !== undefined
+        ? { optionLabels: optionLabels.map(named) }
+        : {}),
+      ...(optionsFrom
+        ? {
+            optionsFrom: {
+              ...optionsFrom,
+              ...(optionsFrom.refreshLabel !== undefined
+                ? { refreshLabel: named(optionsFrom.refreshLabel) }
+                : {}),
+              ...(optionsFrom.emptyHint !== undefined
+                ? { emptyHint: named(optionsFrom.emptyHint) }
+                : {}),
+            },
+          }
         : {}),
     };
   });

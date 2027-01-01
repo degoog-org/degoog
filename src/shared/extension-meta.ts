@@ -5,7 +5,10 @@ export type PluginType =
   | "slot"
   | "interceptor"
   | "search-result-tab"
-  | "searchBarAction";
+  | "searchBarAction"
+  | "login"
+  | "route"
+  | "page";
 
 export interface ExtensionMeta<
   TType extends string = string,
@@ -30,6 +33,8 @@ export interface ExtensionMeta<
   bangShortcut?: string;
   defaultFeedUrls?: string[];
   isClientExposed?: boolean;
+  /** @deprecated old extension system */
+  usesOldSystem?: boolean;
   requiresNewerVersion?: boolean;
   needsAppRestart?: boolean;
 }
@@ -40,7 +45,10 @@ export interface SearchBarAction {
   id: string;
   label: string;
   icon?: string;
+  iconName?: string;
   type: SearchBarActionType;
   url?: string;
   trigger?: string;
+  title?: string;
+  extension?: string;
 }

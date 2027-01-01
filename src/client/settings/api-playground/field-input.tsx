@@ -1,3 +1,6 @@
+import { Select } from "../../../shared/ui/components/primitives/select";
+import { Textarea } from "../../../shared/ui/components/primitives/textarea";
+import { Input } from "../../../shared/ui/components/primitives/input";
 import type { ApiSchema } from "../../../shared/api-doc";
 import { isBinary, sampleText } from "./schema";
 
@@ -26,36 +29,34 @@ const _isStructured = (schema: ApiSchema): boolean =>
 export const FieldInput = ({ id, location, name, schema, required }: FieldInputProps): JSX.Element => {
   const data = { "data-api-in": location, "data-api-name": name };
   if (isBinary(schema)) {
-    return <input type="file" id={id} class="degoog-input api-playground-file" {...data} />;
+    return <Input type="file" id={id} class="api-playground-file" {...data} />;
   }
   const choices = _choices(schema);
   if (choices) {
     const initial = required ? sampleText(schema) : "";
     return (
-      <span class="degoog-select-wrap settings-select-wrap">
-        <select id={id} class="degoog-input" {...data}>
-          {required ? null : <option value=""></option>}
-          {choices.map((choice) => (
-            <option value={choice} selected={choice === initial}>
-              {choice}
-            </option>
-          ))}
-        </select>
-      </span>
+      <Select id={id} variant="settings" {...data}>
+        {required ? null : <option value=""></option>}
+        {choices.map((choice) => (
+          <option value={choice} selected={choice === initial}>
+            {choice}
+          </option>
+        ))}
+      </Select>
     );
   }
   if (_isStructured(schema)) {
     return (
-      <textarea id={id} class="degoog-input settings-textarea settings-textarea--mono" rows={3} spellcheck="false" {...data}>
+      <Textarea id={id} mono={true} rows={3} spellcheck="false" {...data}>
         {sampleText(schema)}
-      </textarea>
+      </Textarea>
     );
   }
   return (
-    <input
+    <Input
       type={schema.format === "password" ? "password" : "text"}
       id={id}
-      class="degoog-input"
+      variant="settings"
       autocomplete="off"
       spellcheck="false"
       value={required ? sampleText(schema) : ""}

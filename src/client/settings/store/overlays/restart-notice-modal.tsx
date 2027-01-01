@@ -40,14 +40,14 @@ export const RestartNoticeModal = ({
       <h2 class="ext-modal-title" id="store-restart-title">
         {t("settings-page.restart.heading")}
       </h2>
-      <button
-        class="ext-modal-close degoog-icon-btn"
+      <Button
+        variant="close"
         type="button"
         aria-label={t("settings-page.restart.later")}
         onClick={onClose}
       >
         <RawDogIt html={"&times;"} />
-      </button>
+      </Button>
     </div>
     <div class="ext-modal-body">
       <div>

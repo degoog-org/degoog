@@ -1,16 +1,15 @@
 import { render } from "../../../../shared/ui/tribute/dom";
-import { IndexerProgressBar } from "./progress-bar";
+import { ProgressBar } from "../../../../shared/ui/components/feedback/progress-bar";
+import { percentOf } from "../../../../shared/utils/percent";
+
 export interface ProgressUi {
   set: (done: number, total: number) => void;
   label: (text: string) => void;
   finish: (failed?: boolean) => void;
 }
 
-const pct = (done: number, total: number): number =>
-  total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-
 export const mountProgress = (host: HTMLElement): ProgressUi => {
-  render(<IndexerProgressBar />, host);
+  render(<ProgressBar />, host);
 
   const bar = host.querySelector<HTMLElement>(".degoog-progress");
   const fill = host.querySelector<HTMLElement>(".degoog-progress-fill");
@@ -18,7 +17,7 @@ export const mountProgress = (host: HTMLElement): ProgressUi => {
 
   return {
     set: (done, total) => {
-      const value = pct(done, total);
+      const value = percentOf(done, total);
       if (fill) fill.style.width = `${value}%`;
       if (bar) bar.setAttribute("aria-valuenow", String(value));
     },

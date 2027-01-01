@@ -69,8 +69,7 @@
 
 .filter-bar .degoog-input:focus-visible,
 .filter-bar select:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .filter-search-clear {

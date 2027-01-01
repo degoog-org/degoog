@@ -17,6 +17,7 @@ import { initPluginRoutes } from "./extensions/plugin-routes/registry";
 import { initSearchBarActions } from "./extensions/search-bar/registry";
 import { initSearchResultTabs } from "./extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "./extensions/slots/registry";
+import { pickVersion } from "./extensions/deprecated/pick-version";
 import { getPageView, pickTheme } from "./extensions/themes/page-view";
 import { initThemes } from "./extensions/themes/registry";
 import { initTransports } from "./extensions/transports/registry";
@@ -46,6 +47,8 @@ import { logger } from "./utils/logger";
 import { impersonateAvailable } from "./utils/net/impersonate";
 import { dropStrayNoProxy } from "./utils/net/curl-proxy";
 import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
+import { tellLoaded } from "./extensions/toolkit/news";
+import { watchSaves } from "./extensions/toolkit/watch";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
 import {
   ANSI_BLUE,
@@ -83,6 +86,7 @@ app.use("*", async (c, next) => {
 });
 
 app.use(`${BASE_PATH}/public/*`, compress());
+app.use(`${BASE_PATH}/extensions/*`, compress());
 app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
   const type = c.res.headers.get("content-type") ?? "";
@@ -101,6 +105,8 @@ app.use(
       : undefined,
   }),
 );
+/** @deprecated old extension system */
+app.use("*", pickVersion);
 app.route(BASE_PATH || "/", globalRouter);
 
 app.notFound(async (c) => c.html(await build404(await getPageView(c)), 404));
@@ -203,6 +209,7 @@ const initExtensionRegistries = async (): Promise<void> => {
    */
   await initPlugins();
   await initPluginRoutes();
+  tellLoaded();
 };
 
 const shutdown = (signal: string): void => {
@@ -213,7 +220,7 @@ const shutdown = (signal: string): void => {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
-Promise.all([initServerKey(), initExtensionRegistries()])
+Promise.all([initServerKey(), watchSaves(initExtensionRegistries())])
   .then(async () => {
     const settings = await getInstanceSettings();
     if (asBoolean(settings.degoogIndexerEnabled))

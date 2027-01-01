@@ -6,6 +6,7 @@ import {
   loadPluginAssets,
   lockinNameSpace,
   lockinSettingsId,
+  noteOldCommand,
 } from "../../utils/extension-support/plugin-assets";
 import {
   asString,
@@ -15,10 +16,14 @@ import {
   moveSettings,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
+import { claimPerSide } from "../deprecated/side";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
+import { noteTaken, noteTrigger } from "../toolkit/news";
+import { isToolkitPart } from "../toolkit/parts";
 import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
 import { isEngineBangAllowed } from "../../search/engine-bang";
@@ -63,6 +68,7 @@ function isBangCommand(val: unknown): val is BangCommand {
 
 const commandSourceMap = new Map<string, "builtin" | "plugin">();
 const seenTriggers = new Set<string>();
+const triggerOwners = new Map<string, string>();
 
 const _ownId = (entry: CommandEntry): string => makeExtID(entry.folder, "command");
 
@@ -137,17 +143,29 @@ const registry = createRegistry<CommandEntry>({
       instance,
     };
   },
-  reset: () => seenTriggers.clear(),
+  reset: () => {
+    seenTriggers.clear();
+    triggerOwners.clear();
+  },
   onLoad: async (entry, { entryPath, folderName, source }) => {
-    if (seenTriggers.has(entry.trigger)) return false;
-    seenTriggers.add(entry.trigger);
+    /** @deprecated old extension system */
+    if (!claimPerSide(seenTriggers, entry.trigger)) {
+      if (isToolkitPart(entry.instance)) {
+        noteTaken(folderName, entry.trigger, triggerOwners.get(entry.trigger));
+      }
+      return false;
+    }
+    triggerOwners.set(entry.trigger, folderName);
+    noteTrigger(folderName);
     entry.folder = folderName;
     entry.id = _ownId(entry);
     const sharedId = entry.instance.pluginManifest?.id;
     if (sharedId) await _joinManifest(entry, sharedId);
     commandSourceMap.set(entry.id, source);
-    entry.instance.t = await bootCircuitFromPath(entryPath);
+    entry.instance.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);
+    if (isToolkitPart(entry.instance)) lockinSettingsId(folderName, entry.id);
+    else noteOldCommand(folderName, entry.id);
     if (!(await isDisabled(entry.id))) {
       const template = await loadPluginAssets(
         entryPath,
@@ -457,6 +475,8 @@ export async function getPluginExtensionMeta(
     }
     const say = _metaTranslator(entry, locale);
     const meta = await buildExtensionMeta({
+      part: entry.instance,
+      locale,
       id: entry.id,
       displayName: manifest?.name ?? say("name", entry.displayName),
       description: manifest?.description ?? say("description", entry.instance.description),
@@ -468,6 +488,8 @@ export async function getPluginExtensionMeta(
         trigger: entry.trigger,
         source: commandSourceMap.get(entry.id) ?? "plugin",
         isClientExposed: entry.instance.isClientExposed,
+        /** @deprecated old extension system */
+        usesOldSystem: isOldOnly(entry),
         needsAppRestart: isExtensionRestartFlagVisible(
           entry.instance.needsAppRestart,
         ),

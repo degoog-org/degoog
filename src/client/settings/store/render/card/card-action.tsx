@@ -1,4 +1,5 @@
-import { FaIcon } from "../fa-icon";
+import { Button } from "../../../../../shared/ui/components/primitives/button";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 
 export const CardAction = ({
   icon,
@@ -15,15 +16,16 @@ export const CardAction = ({
   disabled: boolean;
   onClick: () => void;
 }): JSX.Element => (
-  <button
+  <Button
     type="button"
-    class={`store-icon-btn ${extra}`}
+    variant="store"
+    class={extra}
     data-tooltip={tooltip}
     data-tooltip-end=""
     aria-label={label}
     disabled={disabled}
     onClick={onClick}
   >
-    <FaIcon name={icon} />
-  </button>
+    <Icon name={`fa-solid ${icon}`} hidden={true} />
+  </Button>
 );

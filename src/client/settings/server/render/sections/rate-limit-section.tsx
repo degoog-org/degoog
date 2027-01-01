@@ -1,21 +1,22 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { RateRow } from "../rate-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const RateLimitSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-rate-limit"
-    heading="settings-page.server.rate-limit-heading"
+    heading={t("settings-page.server.rate-limit-heading")}
     icon="fa-solid fa-clock"
-    desc="settings-page.server.rate-limit-desc"
+    desc={t("settings-page.server.rate-limit-desc")}
+    collapsible={true}
   >
     <SettingGroup id="settings-rate-limit-options">
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-rate-limit-enabled"
         label={t("settings-page.server.rate-limit-enable")}
         desc={t("settings-page.server.rate-limit-defaults")}
@@ -39,7 +40,8 @@ export const RateLimitSection = (): JSX.Element => (
       />
     </SettingGroup>
     <SettingGroup id="settings-rate-limit-suggest-options">
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-rate-limit-suggest-enabled"
         label={t("settings-page.server.rate-limit-suggest-enable")}
         desc={t("settings-page.server.rate-limit-suggest-defaults")}
@@ -68,15 +70,30 @@ export const RateLimitSection = (): JSX.Element => (
         desc={t("settings-page.server.ac-debounce-desc")}
         forId="settings-ac-debounce-ms"
       >
-        <SettingNum id="settings-ac-debounce-ms" saveKey="acDebounceMs" min={0} max={2000} placeholder="150" unit="ms" />
+        <Input
+          type="number"
+          id="settings-ac-debounce-ms"
+          data-save-key="acDebounceMs"
+          min={0}
+          max={2000}
+          placeholder="150"
+          unit="ms"
+        />
       </SettingRow>
       <SettingRow
         label={t("settings-page.server.request-body-max")}
         desc={t("settings-page.server.request-body-max-desc")}
         forId="settings-request-body-max-kb"
       >
-        <SettingNum id="settings-request-body-max-kb" saveKey="requestBodyMaxKb" min={0} max={131072} unit="KB" />
+        <Input
+          type="number"
+          id="settings-request-body-max-kb"
+          data-save-key="requestBodyMaxKb"
+          min={0}
+          max={131072}
+          unit="KB"
+        />
       </SettingRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

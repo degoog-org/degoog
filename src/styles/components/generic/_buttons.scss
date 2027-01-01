@@ -12,7 +12,7 @@
   transition: color $transition-fast, background $transition-fast,
     opacity $transition-fast;
 
-  &:hover {
+  &:where(:not(:disabled)):hover {
     background: var(--bg-light);
     color: var(--text-primary);
   }
@@ -32,7 +32,7 @@
     color: var(--text-primary);
     padding: $space-2 $space-4;
 
-    &:hover {
+    &:where(:not(:disabled)):hover {
       color: var(--text-primary);
       background: $btn-secondary-hover;
     }
@@ -42,19 +42,19 @@
     background: $primary;
     color: var(--white);
 
-    &:hover {
+    &:where(:not(:disabled)):hover {
       color: var(--white);
       background: var(--primary-hover);
     }
   }
 
   &--danger {
-    background: rgba($danger, 0.14);
-    color: $danger;
+    background: color-mix(in srgb, $danger 14%, transparent);
+    color: color-mix(in srgb, $danger 50%, var(--text-primary));
 
     &:hover:not(:disabled) {
-      background: rgba($danger, 0.2);
-      color: $danger;
+      background: color-mix(in srgb, $danger 20%, transparent);
+      color: color-mix(in srgb, $danger 50%, var(--text-primary));
     }
   }
 

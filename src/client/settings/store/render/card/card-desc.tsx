@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { RawDogIt } from "../../../../../shared/ui/tribute/rawdogit";
 import { renderMdInline } from "../../../../utils/dom/md";
 import { itemId } from "../../model";
@@ -42,15 +43,16 @@ export const CardDesc = ({
         <RawDogIt html={renderMdInline(item.description)} />
       </p>
       {open || state.descClamped.has(id) ? (
-        <button
+        <Button
           type="button"
-          class="store-show-all store-desc-toggle"
+          variant="store-show-all"
+          class="store-desc-toggle"
           aria-expanded={String(open)}
           aria-label={st(open ? "show-less-named" : "show-more-named", { name: item.name })}
           onClick={() => actions.toggleDesc(item)}
         >
           {st(open ? "show-less" : "show-more")}
-        </button>
+        </Button>
       ) : null}
     </>
   );

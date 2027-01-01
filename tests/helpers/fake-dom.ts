@@ -86,6 +86,10 @@ export class FakeElement extends FakeNode {
     this.attributes.delete(name);
   }
 
+  matches(_selector: string): boolean {
+    return false;
+  }
+
   addEventListener(type: string, fn: (event: unknown) => void): void {
     this.listeners.push({ type, fn });
   }

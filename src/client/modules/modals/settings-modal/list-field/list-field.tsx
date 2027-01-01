@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { render } from "../../../../../shared/ui/tribute/dom";
 import { initDragOrder } from "../../../../utils/dom/drag-order";
 import { initFileUpload } from "../../../../utils/file-upload/file-upload";
@@ -51,7 +52,7 @@ export const ListField = ({
             <ListFieldRow key={String(at)} row={row} itemSchema={itemSchema} />
           ))}
         </div>
-        <button type="button" class="settings-show-all" hidden={true} />
+        <Button type="button" variant="show-all" hidden={true} />
         <button
           type="button"
           class="ext-list-add btn btn--secondary degoog-btn degoog-btn--secondary"

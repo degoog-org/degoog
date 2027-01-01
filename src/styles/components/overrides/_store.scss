@@ -200,6 +200,7 @@
 }
 
 .store-lightbox-img {
+  background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-light));
   max-width: 100%;
   max-height: 85vh;
   width: auto;
@@ -787,8 +788,7 @@ button.store-thumb:focus-visible {
 }
 
 .store-repos .degoog-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .store-group-head {
@@ -1551,8 +1551,7 @@ button.store-thumb {
 }
 
 .store-repo-pop-head .degoog-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .store-repo-pop-list {

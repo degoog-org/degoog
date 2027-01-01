@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { render } from "../../../../../shared/ui/tribute/dom";
 import { ExtField } from "./ext-field";
 import { fieldDesc } from "./field-desc";
@@ -55,9 +56,10 @@ export const UrlListField = ({
         ))}
       </ul>
       <div class="ext-field-urllist-add">
-        <input
+        <Input
           type="url"
-          class="ext-field-input ext-field-urllist-input degoog-input"
+          variant="dialog"
+          class="ext-field-urllist-input"
           placeholder={field.placeholder || "https://example.com/feed.xml"}
           autocomplete="off"
         />

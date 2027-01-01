@@ -1,8 +1,9 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
+import { REFUSED_LOGIN_PLACE, RefusedLogin } from "./refused-login";
 import { TakeoverResultItem } from "./takeover-result";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { SETTINGS_TABS } from "../../../shared/settings/settings-tabs";
 import {
   getDefaultEngineBangConfig,
@@ -15,10 +16,12 @@ import * as cache from "../../utils/cache/cache";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
+  adminSettingsPath,
   gandalfAtTheGate,
   hasGeneratedDefaultSettingsPassword,
   isPasswordRequired,
   shouldServeSettingsGate,
+  startSettingsLogin,
 } from "../settings/settings-auth";
 import { ping, verifyToken } from "../../utils/security/link-token";
 import { getClientIp } from "../../utils/net/request";
@@ -29,6 +32,9 @@ import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { settingsAuth } from "../_guards";
 import { hasFaviconProviders } from "../../extensions/favicon/registry";
 import { hasFaviconSource } from "../../extensions/favicon/source";
+import { placeHeaderSlots } from "../../render/header-slots";
+import { placeHomeSlots } from "../../render/home-slots";
+import { pageVisitor } from "../../render/page-slots";
 import { DEFAULT_THEME_DIR, getCoreTranslator } from "../../render/theme-assets";
 import {
   beforeHeadEnd,
@@ -46,6 +52,7 @@ import {
   getLayout,
   getTranslator,
   isFullDocument,
+  placeInLayout,
 } from "./render";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import {
@@ -58,6 +65,7 @@ import {
 const BASE_URL = getBaseUrl();
 const BASE_PATH = getBasePath();
 const ADMIN_PATH = getAdminPath();
+const GANDALF_END = "</pre>";
 
 const router = new Hono();
 
@@ -101,9 +109,13 @@ router.get("/", async (c) => {
     );
   }
   const view = await getPageView(c);
+  const visitor = pageVisitor(c, view.locale, await gandalfAtTheGate(c));
   const html = _injectIntoHead(
-    await _buildHomePage(view),
-    _buildAuthScript(await gandalfAtTheGate(c)),
+    await placeHeaderSlots(
+      await placeHomeSlots(await _buildHomePage(view), visitor),
+      visitor,
+    ),
+    _buildAuthScript(visitor.authenticated),
   );
   return c.html(await _withDailyLogo(html, view.locale));
 });
@@ -179,11 +191,20 @@ router.get("/search", async (c) => {
     html = await buildLayoutPage("search.html", view, "has-results");
   }
   const withScripts = _injectIntoHead(
-    html,
+    await placeHeaderSlots(html, pageVisitor(c, view.locale, authenticated)),
     `${_buildAuthScript(authenticated)}\n${actionsScript}\n${_buildFaviconsScript()}`,
   );
   return c.html(await _withDailyLogo(withScripts, view.locale));
 });
+
+const _settingsPage = async (c: Context, view: PageView): Promise<Response> => {
+  if (!(await shouldServeSettingsGate(c)))
+    return c.html(await buildPage("settings.html", view));
+  const login = await startSettingsLogin(c);
+  if (login instanceof Response) return login;
+  if (login === "refused") return c.html(await _buildRefusedLogin(view), 403);
+  return c.html(await _buildSettingsGatePage(view));
+};
 
 router.get("/settings/", (c) =>
   c.redirect(`${BASE_URL || BASE_PATH}/settings`, 301),
@@ -192,10 +213,7 @@ router.get("/settings", async (c) => {
   const view = await getPageView(c);
   if (isPublicInstance() || ADMIN_PATH !== "settings")
     return c.html(await buildPage("settings-public.html", view));
-  if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(view));
-  }
-  return c.html(await buildPage("settings.html", view));
+  return _settingsPage(c, view);
 });
 
 router.get("/settings/:tab", async (c) => {
@@ -206,10 +224,7 @@ router.get("/settings/:tab", async (c) => {
     return c.redirect(`${BASE_URL || BASE_PATH}/settings`, 302);
   }
   const view = await getPageView(c);
-  if (await shouldServeSettingsGate(c)) {
-    return c.html(await _buildSettingsGatePage(view));
-  }
-  return c.html(await buildPage("settings.html", view));
+  return _settingsPage(c, view);
 });
 
 const _adminPaths = [ADMIN_PATH].filter((p) => p !== "settings");
@@ -223,10 +238,7 @@ for (const ap of _adminPaths) {
     if (isPublicInstance() && !isPasswordRequired())
       return c.notFound();
     const view = await getPageView(c);
-    if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(view));
-    }
-    return c.html(await buildPage("settings.html", view));
+    return _settingsPage(c, view);
   });
 
   router.get(`/${ap}/:tab`, async (c) => {
@@ -237,10 +249,7 @@ for (const ap of _adminPaths) {
       return c.redirect(`${BASE_URL || BASE_PATH}/${ap}`, 302);
     }
     const view = await getPageView(c);
-    if (await shouldServeSettingsGate(c)) {
-      return c.html(await _buildSettingsGatePage(view));
-    }
-    return c.html(await buildPage("settings.html", view));
+    return _settingsPage(c, view);
   });
 }
 
@@ -322,10 +331,38 @@ export const build404 = async (view: PageView): Promise<string> => {
   return buildLayoutPage("404.html", view);
 };
 
-export const buildGandalf = async (view: PageView): Promise<string> => {
+const _ownGandalf = async (): Promise<string> => {
+  const page = await Bun.file(
+    `${DEFAULT_THEME_DIR}/easter-eggs/gandalf.html`,
+  ).text();
+  return subFirst(page, GANDALF_END, `${GANDALF_END}${REFUSED_LOGIN_PLACE}`);
+};
+
+const _withRefusedPlace = (page: string): string =>
+  page.includes(REFUSED_LOGIN_PLACE) ? page : `${page}${REFUSED_LOGIN_PLACE}`;
+
+const _gandalfPage = async (view: PageView, note: string): Promise<string> => {
   const override = await getThemeHtml(view.theme, "gandalf");
-  if (override) return buildThemedLayoutPage(override, view);
-  return buildLayoutPage("easter-eggs/gandalf.html", view);
+  const page = override ? _withRefusedPlace(override) : await _ownGandalf();
+  const t = await getTranslator(override ? view.theme : null);
+  return subFirst(
+    await placeInLayout(page, view, t),
+    REFUSED_LOGIN_PLACE,
+    note,
+  );
+};
+
+export const buildGandalf = (view: PageView): Promise<string> =>
+  _gandalfPage(view, "");
+
+const _buildRefusedLogin = async (view: PageView): Promise<string> => {
+  const t = await getCoreTranslator();
+  return _gandalfPage(
+    view,
+    renderHtml(
+      <RefusedLogin t={t} locale={view.locale} href={adminSettingsPath()} />,
+    ),
+  );
 };
 
 export default router;

@@ -1,6 +1,7 @@
+import { Facts } from "../../../../shared/ui/components/layout/facts";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../shared/rows/setting-group";
-import { SettingStackRow } from "../../shared/rows/setting-stack-row";
+import { SettingRow } from "../../shared/rows/setting-row";
 import { tr } from "../i18n";
 
 const STATS = [
@@ -15,19 +16,15 @@ const ACTIONS = ["manage", "export", "import"] as const;
 export const StatsBlock = (): JSX.Element => (
   <>
     <SettingGroup>
-      <dl class="settings-stats">
-        {STATS.map((stat) => (
-          <div>
-            <dt>{tr(stat.key)}</dt>
-            <dd id={stat.id}>{stat.initial}</dd>
-          </div>
-        ))}
-      </dl>
+      <Facts
+        variant="stats"
+        items={STATS.map(({ key, initial, id }) => [tr(key), initial, id])}
+      />
     </SettingGroup>
     <SettingGroup>
-      <SettingStackRow label={tr("by-type")}>
-        <dl id="indexer-by-type" class="settings-type-counts"></dl>
-      </SettingStackRow>
+      <SettingRow variant="stack" label={tr("by-type")}>
+        <Facts variant="counts" id="indexer-by-type" />
+      </SettingRow>
     </SettingGroup>
     <SettingGroup>
       <div class="settings-actions-row">

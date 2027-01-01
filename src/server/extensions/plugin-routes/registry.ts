@@ -1,20 +1,21 @@
-import { readdir, stat } from "fs/promises";
-import { join } from "path";
-import { pathToFileURL } from "url";
 import type { PluginRoute } from "../../types/extension";
-import { logger } from "../../utils/logger";
 import { pluginsDir } from "../../utils/paths";
 import { normalizePath } from "../../utils/net/route-path";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
-import { INDEX_FILES } from "../registry-factory";
+import { loadWords } from "../toolkit/words";
+import { joinRoutes } from "../deprecated/versions";
+import { loadFolders, whileLoading } from "../folder-loader";
+import { initPartless } from "../toolkit/partless";
 
 export interface RouteEntry {
   pluginId: string;
   routes: PluginRoute[];
+  /** @deprecated old extension system */
+  newRoutes?: PluginRoute[];
 }
 
-let _entries: RouteEntry[] = [];
+const DEBUG_TAG = "plugin-routes";
 
+let _entries: RouteEntry[] = [];
 
 function isPluginRoute(val: unknown): val is PluginRoute {
   if (typeof val !== "object" || val === null) return false;
@@ -43,20 +44,6 @@ export const extractRoutes = (mod: Record<string, unknown>): PluginRoute[] => {
   }));
 };
 
-async function resolvePluginEntry(
-  rootDir: string,
-  entryName: string,
-): Promise<{ fullPath: string; base: string } | null> {
-  const fullEntry = join(rootDir, entryName);
-  const entryStat = await stat(fullEntry).catch(() => null);
-  if (!entryStat?.isDirectory()) return null;
-  for (const f of INDEX_FILES) {
-    const s = await stat(join(fullEntry, f)).catch(() => null);
-    if (s?.isFile()) return { fullPath: join(fullEntry, f), base: entryName };
-  }
-  return null;
-}
-
 export const listPluginRouteEntries = (): readonly RouteEntry[] => _entries;
 
 export const clearPluginRoutes = (): void => {
@@ -70,17 +57,20 @@ const _routeEntry = async (
 ): Promise<RouteEntry | null> => {
   const routes = extractRoutes(mod);
   if (routes.length === 0) return null;
-  const t = await bootCircuitFromPath(entryPath);
+  const t = await loadWords(entryPath);
   for (const route of routes) {
     route.t = t;
   }
   return { pluginId: folderName, routes };
 };
 
-const _addEntry = (into: RouteEntry[], entry: RouteEntry | null): void => {
-  if (!entry || into.some((e) => e.pluginId === entry.pluginId)) return;
+function _addEntry(into: RouteEntry[], entry: RouteEntry | null): void {
+  if (!entry) return;
+  const known = into.find((e) => e.pluginId === entry.pluginId);
+  /** @deprecated old extension system */
+  if (known) return joinRoutes(known, entry.routes);
   into.push(entry);
-};
+}
 
 export const registerPluginRoutesFromModule = async (
   folderName: string,
@@ -92,27 +82,18 @@ export const registerPluginRoutesFromModule = async (
 };
 
 export async function initPluginRoutes(): Promise<void> {
-  const dir = pluginsDir();
-  let entries: string[];
-  try {
-    entries = (await readdir(dir)).sort((a, b) => a.localeCompare(b));
-  } catch (err) {
-    logger.debug("plugin-routes", `plugins dir read failed ${dir}`, err);
-    return;
-  }
   const next: RouteEntry[] = [];
-  for (const entryName of entries) {
-    const resolved = await resolvePluginEntry(dir, entryName);
-    if (!resolved) continue;
-    try {
-      const url = pathToFileURL(resolved.fullPath).href;
-      const mod = (await import(url)) as Record<string, unknown>;
-      _addEntry(next, await _routeEntry(resolved.base, join(dir, resolved.base), mod));
-    } catch (err) {
-      logger.debug("plugin-routes", `Failed to import: ${entryName}`, err);
-    }
+  for (const extension of await loadFolders(pluginsDir(), {
+    debugTag: DEBUG_TAG,
+  })) {
+    const { base, entryPath, mod } = extension;
+    _addEntry(
+      next,
+      await whileLoading(extension, () => _routeEntry(base, entryPath, mod)),
+    );
   }
   _entries = next;
+  await initPartless();
 }
 
 export function resolvePluginFolderId(requestedId: string): string {
@@ -125,15 +106,18 @@ export function findPluginRoute(
   pluginId: string,
   method: string,
   path: string,
+  isNewVersion = false,
 ): PluginRoute | null {
   const resolved = resolvePluginFolderId(pluginId);
   const entry = _entries.find((e) => e.pluginId === resolved);
   if (!entry) return null;
   const normalized = path.replace(/^\/+/, "").replace(/\/+$/, "") || "";
   const want = normalized ? `/${normalized}` : "/";
+  const routes = isNewVersion
+    ? [...(entry.newRoutes ?? []), ...entry.routes]
+    : entry.routes;
   return (
-    entry.routes.find(
-      (r) => r.method === method.toLowerCase() && r.path === want,
-    ) ?? null
+    routes.find((r) => r.method === method.toLowerCase() && r.path === want) ??
+    null
   );
 }

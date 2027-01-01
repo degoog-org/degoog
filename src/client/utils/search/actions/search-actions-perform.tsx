@@ -59,6 +59,7 @@ import {
   abortStreamingSearch,
   performStreamingSearch,
 } from "../streaming/streaming-search";
+import { isSearchTaken } from "../search-start";
 import { fetchCommand, fetchSearch } from "../../net/url";
 import { getBase } from "../../net/base-url";
 import { onWindowEvent } from "../../dom/window-event";
@@ -105,6 +106,7 @@ export async function performSearch(
   const resolvedType = type || state.currentType || DEFAULT_SEARCH_TYPE;
   const image = currentSearchImage();
   if (!query.trim() && !image) return;
+  if (!image && isSearchTaken(query, resolvedType)) return;
   destroyMediaObserver();
   teardownInfinite();
   abortStreamingSearch();
@@ -135,16 +137,16 @@ export async function performSearch(
       const knownTypes = await getKnownSearchTypePrefixes();
       if (!isCurrentSearch(seq)) return;
       if (knownTypes.has(prefix)) {
-        const { performTabSearch } =
+        const { runTabSearch } =
           await import("../../../modules/tabs/tab-search");
-        return performTabSearch(actualQuery, toEngineTabId(prefix), page);
+        return runTabSearch(actualQuery, toEngineTabId(prefix), page);
       }
     }
   }
 
   if (!image && isTabType(resolvedType)) {
-    const { performTabSearch } = await import("../../../modules/tabs/tab-search");
-    return performTabSearch(query, stripTabTypePrefix(resolvedType), page);
+    const { runTabSearch } = await import("../../../modules/tabs/tab-search");
+    return runTabSearch(query, stripTabTypePrefix(resolvedType), page);
   }
 
   state.isInitialLoad = false;

@@ -1,10 +1,16 @@
+import type { NODE } from "./mark";
+
 export type VNode =
   | ElementNode
   | TextNode
   | RawNode
   | FragmentNode;
 
-export interface ElementNode {
+interface Marked {
+  [NODE]: true;
+}
+
+export interface ElementNode extends Marked {
   k: "el";
   tag: string;
   props: Props;
@@ -14,18 +20,18 @@ export interface ElementNode {
   static?: boolean;
 }
 
-export interface TextNode {
+export interface TextNode extends Marked {
   k: "text";
   value: string;
 }
 
 /** Pre-rendered trusted HTML. Never escaped, never diffed. */
-export interface RawNode {
+export interface RawNode extends Marked {
   k: "raw";
   html: string;
 }
 
-export interface FragmentNode {
+export interface FragmentNode extends Marked {
   k: "frag";
   children: VNode[];
   key?: string;

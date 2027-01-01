@@ -523,6 +523,7 @@
       "exposure-exposed": "Webbläsaren kan kontakta externa tjänster direkt",
       "exposure-safe": "Webbläsarens förfrågningar går via servern",
       "exposure-unknown": "Nätverksbeteende inte deklarerat",
+      "old-extension-system": "Det här insticksprogrammet använder det gamla tilläggssystemet, som vi planerar att ta bort i mars 2027. Kolla om det finns en nyare version, eller be utvecklaren om en.",
       "status-configured": "Konfigurerad",
       "status-needs-config": "Behöver konfiguration",
       "extra-types": "Extra typer:",
@@ -603,6 +604,8 @@
       "unlock": "Lås upp",
       "incorrect-password": "Fel lösenord.",
       "network-error": "Något gick fel. Försök igen.",
+      "refused": "Inloggningen släppte inte in dig.",
+      "try-again": "Försök igen",
       "misconfigured": "Inställningslåset pekar på mellanprogram som inte är laddat. Fixa låsinställningen, eller sätt DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS är inte satt, så Degoog genererade ett tillfälligt lösenord för den här körningen. Kolla serverns loggar efter det. För att avsiktligt stänga av detta lås, sätt DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
@@ -941,6 +944,10 @@
       "restart-button": "Starta om guiden"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Använd den för att logga in i inställningarna",
+        "description": "Den som öppnar inställningarna loggar först in med det här tillägget. Prova i ett privat fönster innan du stänger det här."
+      },
       "natural-language": {
         "label": "Naturligt språk",
         "description": "Skriv triggern eller frasen utan ! så körs kommandot ändå, med sökresultat under."
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "Söktyper",
         "description": "Vilka resultatflikar den här panelen renderas på. Bilder stöds inte."
+      },
+      "ignore-proxy": {
+        "label": "Ignorera proxyn",
+        "description": "Ansluter direkt till servern. Slå på det här om den finns i ditt eget nätverk."
       }
     },
     "shortcuts": {

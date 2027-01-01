@@ -42,7 +42,20 @@ const withRegistry = (interceptors: QueryInterceptor[]) => {
   }));
 };
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const LAST_ID = "observer-last";
+
+const reportAndWait = async (
+  interceptors: QueryInterceptor[],
+): Promise<void> => {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  const last = stubInterceptor({
+    settingsId: LAST_ID,
+    observe: () => resolve(),
+  });
+  withRegistry([...interceptors, last]);
+  reportEngineRun(REPORT);
+  await promise;
+};
 
 afterAll(async () => {
   mock.module(REGISTRY_MOD, () => registryReal);
@@ -55,13 +68,10 @@ afterAll(async () => {
 describe("reportEngineRun", () => {
   test("delivers the report to interceptors exposing observe", async () => {
     const seen: EngineRunReport[] = [];
-    withRegistry([
+    await reportAndWait([
       stubInterceptor({ settingsId: "observer-on", observe: (r) => void seen.push(r) }),
       stubInterceptor({ settingsId: "observer-plain" }),
     ]);
-
-    reportEngineRun(REPORT);
-    await settle();
 
     expect(seen).toHaveLength(1);
     expect(seen[0].engine).toBe("brave");
@@ -71,19 +81,16 @@ describe("reportEngineRun", () => {
   test("skips interceptors disabled in settings", async () => {
     const seen: EngineRunReport[] = [];
     await setSettings(DISABLED_ID, { disabled: "true" });
-    withRegistry([
+    await reportAndWait([
       stubInterceptor({ settingsId: DISABLED_ID, observe: (r) => void seen.push(r) }),
     ]);
-
-    reportEngineRun(REPORT);
-    await settle();
 
     expect(seen).toHaveLength(0);
   });
 
   test("a throwing observer does not stop the next one", async () => {
     const seen: string[] = [];
-    withRegistry([
+    await reportAndWait([
       stubInterceptor({
         settingsId: "observer-boom",
         observe: () => {
@@ -95,9 +102,6 @@ describe("reportEngineRun", () => {
         observe: () => void seen.push("fine"),
       }),
     ]);
-
-    expect(() => reportEngineRun(REPORT)).not.toThrow();
-    await settle();
 
     expect(seen).toEqual(["fine"]);
   });

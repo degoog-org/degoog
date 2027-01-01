@@ -1,34 +1,29 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
-import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
+import { SlotPanel } from "../../../shared/ui/components/search/slot-panel";
 import { CommandNotice } from "./command-notice";
-import { CommandPanel } from "./command-panel";
 import type { BangMatch } from "../../extensions/commands/registry";
 import type { CommandContext, Translate } from "../../types/extension";
+import { isToolkitPart } from "../../extensions/toolkit/parts";
+import { ResultsMeta } from "../results-meta";
 import { logger } from "../../utils/logger";
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { proxyHtmlImages, buildSignedProxyUrl } from "../../utils/net/proxy-sign";
 import { syncVortexSignal } from "../../utils/extension-support/translation-circuit";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 type NojsCommandMatch = Extract<BangMatch, { type: "command" }>;
 
 interface NojsCommandRender {
   html: string;
+  meta?: string;
   totalPages: number;
 }
 
-const _panel = (id: string, title: string, body: string): string =>
-  renderHtml(
-    <CommandPanel id={id} title={title}>
-      <RawDogIt html={body} />
-    </CommandPanel>,
-  );
+const _panel = (id: string, title: string, html: string): string =>
+  renderHtml(<SlotPanel variant="command" id={id} title={title} html={html} />);
 
 const _notice = (id: string, message: string): string =>
-  renderHtml(
-    <CommandPanel id={id} title="">
-      <CommandNotice message={message} />
-    </CommandPanel>,
-  );
+  _panel(id, "", renderHtml(<CommandNotice message={message} />));
 
 export const renderNojsCommand = async (
   match: NojsCommandMatch,
@@ -70,13 +65,23 @@ export const renderNojsCommand = async (
         ? syncVortexSignal(result.html, match.command.t, locale)
         : result.html,
     );
-    return {
-      html: _panel(match.commandId, result.title ?? "", html),
-      totalPages:
-        result.totalPages && result.totalPages > 0 ? result.totalPages : 1,
-    };
+    const title = result.title ?? "";
+    const totalPages =
+      result.totalPages && result.totalPages > 0 ? result.totalPages : 1;
+    if (isToolkitPart(match.command)) {
+      return {
+        html,
+        meta: renderHtml(<ResultsMeta text={title} />),
+        totalPages,
+      };
+    }
+    return { html: _panel(match.commandId, title, html), totalPages };
   } catch (err) {
-    logger.error("nojs", `command ${match.commandId} failed`, err);
+    logger.error(
+      "nojs",
+      `command ${match.commandId} failed`,
+      await withoutSearches(err),
+    );
     return notice("nojs.command-failed");
   }
 };

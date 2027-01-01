@@ -1,10 +1,9 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
+import { initialOf } from "../../../../shared/utils/initial";
 import { repoImageSrc } from "./repo-url";
 import type { RepoInfo } from "../../../types/store-tab";
 
 const RETRY_DELAY_MS = 1500;
-
-const _initial = (label: string): string =>
-  Array.from(label.replace(/[^\p{L}\p{N}]/gu, ""))[0]?.toUpperCase() ?? "";
 
 const _hue = (label: string): number => {
   let hash = 0;
@@ -32,7 +31,7 @@ const _showLoaded = (event: Event): void => {
 
 export const RepoAvatar = ({ repo }: { repo: RepoInfo }): JSX.Element => {
   const label = repo.name || "";
-  const initial = _initial(label);
+  const initial = initialOf(label);
   const src = repoImageSrc(repo);
   return (
     <span class="store-repo-img store-avatar" style={`--repo-hue: ${_hue(label)}`}>
@@ -41,7 +40,10 @@ export const RepoAvatar = ({ repo }: { repo: RepoInfo }): JSX.Element => {
           {initial}
         </span>
       ) : (
-        <i class="fa-solid fa-puzzle-piece store-repo-img-icon" aria-hidden="true"></i>
+        <Icon
+          name="fa-solid fa-puzzle-piece store-repo-img-icon"
+          hidden={true}
+        />
       )}
       {src ? (
         <img

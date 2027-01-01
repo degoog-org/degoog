@@ -1,3 +1,4 @@
+import { NODE } from "./mark";
 import type { RawNode } from "./types";
 
 /**
@@ -7,6 +8,7 @@ import type { RawNode } from "./types";
  * @description DO NOT USE THIS FOR UNTRUSTED HTML, MAY AS WELL BE CALLED "DANGEROUSLYRENDERHTML"
  */
 export const raw = (html: string | null | undefined): RawNode => ({
+  [NODE]: true,
   k: "raw",
   html: html ?? "",
 });

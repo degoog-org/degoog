@@ -33,13 +33,18 @@ import { initRegions } from "./layout/regions";
 import { initRegionEvents } from "./layout/region-events";
 import { initHomeCards } from "./layout/home-cards";
 import { initPressKeys } from "../utils/dom/press-keys";
+import { initSwitchTabs } from "../utils/dom/switch-tabs";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
+import { initChartKeys } from "../utils/dom/chart-keys";
+import { initCopyButtons } from "../utils/dom/copy-buttons";
+import { initPluginFields } from "../utils/dom/plugin-fields";
 import { initInstallPrompt } from "../utils/app/install-prompt";
 import { initLeakWatch } from "../utils/app/leak-watch";
 import { initPrivacyPolicyLink } from "./modals/privacy-modal/privacy-modal";
 import { initKeyboardShortcuts } from "../shortcuts/keyboard-shortcuts";
 import { initShortcuts } from "../shortcuts/init";
+import { isSearchTaken } from "../utils/search/search-start";
 import { initSearchBarActions } from "../utils/search/search-bar-actions";
 import { renderPageTemplates } from "./renderer/render-page";
 import { readDailyLogo, renderDailyLogo } from "./daily-logo";
@@ -89,6 +94,11 @@ type DegoogHistoryState = {
 };
 
 const _navigateToSearch = (query: string, type?: string): void => {
+  if (
+    type !== IMAGE_SEARCH_TYPE &&
+    isSearchTaken(query, type ?? DEFAULT_SEARCH_TYPE)
+  )
+    return;
   if (state.postMethodEnabled) {
     // Little hack to ensure we do not send the query in the URL
     sessionStorage.setItem(POST_QUERY_KEY, query);
@@ -140,6 +150,10 @@ export async function init(): Promise<void> {
   initRegionEvents();
   initHomeCards();
   initPressKeys();
+  initSwitchTabs();
+  initChartKeys();
+  initCopyButtons();
+  initPluginFields();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);
   initPrivacyPolicyLink();
   void applyUovaStorage();

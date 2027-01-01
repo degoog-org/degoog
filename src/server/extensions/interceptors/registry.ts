@@ -13,6 +13,7 @@ import {
   asString,
 } from "../../utils/settings/plugin-settings";
 import { isSameExtID } from "../../utils/extension-support/extension-id";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
 import { buildExtensionMeta } from "../extension-meta";
 import { isPluginManifest } from "../plugin-manifest";
@@ -75,7 +76,9 @@ export const getInterceptors = (): QueryInterceptor[] =>
 export const getInterceptorBySettingsId = (id: string): QueryInterceptor | null =>
   registry.items().find((i) => isSameExtID(i.settingsId, id)) ?? null;
 
-export const getInterceptorMeta = async (): Promise<ExtensionMeta[]> => {
+export const getInterceptorMeta = async (
+  locale?: string,
+): Promise<ExtensionMeta[]> => {
   const out: ExtensionMeta[] = [];
   for (const interceptor of registry.items()) {
     if (interceptor.pluginManifest) continue;
@@ -84,6 +87,8 @@ export const getInterceptorMeta = async (): Promise<ExtensionMeta[]> => {
     const schema: SettingField[] = interceptor.settingsSchema ?? [];
     out.push(
       await buildExtensionMeta({
+        part: interceptor,
+        locale,
         id: settingsId,
         displayName: interceptor.name,
         description: interceptor.description,
@@ -94,6 +99,8 @@ export const getInterceptorMeta = async (): Promise<ExtensionMeta[]> => {
           pluginType: "interceptor",
           source: "plugin",
           isClientExposed: interceptor.isClientExposed,
+          /** @deprecated old extension system */
+          usesOldSystem: isOldOnly(interceptor),
           needsAppRestart: isExtensionRestartFlagVisible(
             interceptor.needsAppRestart,
           ),

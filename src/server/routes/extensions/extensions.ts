@@ -1,5 +1,5 @@
 import { proxyMarkdownImages } from "../../utils/net/proxy-sign";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { canBalrogPass, gandalf } from "../settings/settings-auth";
 import {
@@ -8,7 +8,21 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { getEnabledPluginCss, getPluginSettingsIds } from "../../utils/extension-support/plugin-assets";
+import { toolkitScript } from "../../extensions/toolkit/browser-toolkit";
+import {
+  CLIENT_SCRIPT_PATH,
+  findClientScript,
+  TOOLKIT_SCRIPT_PATH,
+} from "../../render/toolkit-scripts";
+import {
+  TOOLKIT_PAGE_STYLES_PATH,
+  TOOLKIT_STYLES_PATH,
+} from "../../render/toolkit-styles";
+import {
+  getEnabledPluginCss,
+  getPluginSettingsIds,
+  getToolkitStyles,
+} from "../../utils/extension-support/plugin-assets";
 import {
   cssVersion,
   versionedCacheControl,
@@ -21,6 +35,11 @@ import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
 import { makeExtID } from "../../utils/extension-support/extension-id";
 import { getCommandFolder } from "../../extensions/commands/registry";
+import { getLoginByCard } from "../../extensions/middleware/registry";
+import {
+  GATE_SWITCH,
+  switchSettingsGate,
+} from "../../extensions/middleware/settings-gate";
 import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
@@ -194,8 +213,11 @@ router.get(
   "/api/extensions",
   apiDoc({ access: "public", query: EXTENSIONS_QUERY, response: "json" }),
   async (c) => {
+    const authenticated = await gandalf(canBalrogPass(c));
     const [groups, installedItems] = await Promise.all([
-      getLocale(c).then(getExtensionMetaGroups),
+      getLocale(c).then((locale) =>
+        getExtensionMetaGroups(locale, authenticated),
+      ),
       getInstalledItems(),
     ]);
     const {
@@ -205,6 +227,7 @@ router.get(
       interceptors,
       searchBar,
       tabs,
+      partless,
       themes,
       transports,
       autocomplete,
@@ -244,13 +267,19 @@ router.get(
       }
     }
 
-    const authenticated = await gandalf(canBalrogPass(c));
     const redact = (items: ExtensionMeta[]): ExtensionMeta[] =>
       authenticated ? items : items.map((m) => ({ ...m, settings: {} }));
 
     const full = {
       engines: redact(engines),
-      plugins: redact([...plugins, ...slots, ...interceptors, ...searchBar, ...tabs]),
+      plugins: redact([
+        ...plugins,
+        ...slots,
+        ...interceptors,
+        ...searchBar,
+        ...tabs,
+        ...partless,
+      ]),
       themes: redact(themes),
       transports: redact(transports),
       autocomplete: redact(autocomplete),
@@ -335,8 +364,14 @@ router.post(
       }
     }
 
+    const gate = getLoginByCard(id)?.id;
+    if (gate && GATE_SWITCH in filtered) {
+      await switchSettingsGate(gate, filtered[GATE_SWITCH] === "true");
+    }
+
     const commandFolder = getCommandFolder(id);
     if (
+      !gate &&
       commandFolder &&
       ext.settingsSchema.some((f) => f.key === "useAsSettingsGate")
     ) {
@@ -380,7 +415,7 @@ router.post(
     const field = _optionsFieldByKey(ext.settingsSchema, key);
     if (!field) return c.json({ error: "Field has no options source" }, 400);
 
-    const provider = findOptionsProvider(id, key);
+    const provider = findOptionsProvider(id, key, await getLocale(c));
     if (!provider) return c.json({ error: "Extension cannot list options" }, 400);
 
     const stored = await getSettings(id);
@@ -524,18 +559,50 @@ router.get(
   },
 );
 
+const _sendCss = (c: Context, css: string): Response => {
+  c.header("Content-Type", "text/css");
+  c.header(
+    "Cache-Control",
+    versionedCacheControl(c.req.query("v"), cssVersion(css)),
+  );
+  return c.body(css);
+};
+
 router.get(
   "/api/plugins/styles.css",
   apiDoc({ access: "public", response: "css" }),
   async (c) => {
-    const css = await getEnabledPluginCss();
-    c.header("Content-Type", "text/css");
-    c.header(
-      "Cache-Control",
-      versionedCacheControl(c.req.query("v"), cssVersion(css)),
-    );
-    return c.body(css);
+    return _sendCss(c, await getEnabledPluginCss());
   },
 );
+
+router.get(TOOLKIT_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.own ?? ""),
+);
+
+router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.page ?? ""),
+);
+
+const _sendScript = (
+  c: Context,
+  { code, version }: { code: string; version: string },
+): Response => {
+  c.header("Content-Type", "application/javascript");
+  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), version));
+  return c.body(code);
+};
+
+router.get(TOOLKIT_SCRIPT_PATH, async (c) =>
+  _sendScript(c, await toolkitScript()),
+);
+
+router.get(CLIENT_SCRIPT_PATH, async (c) => {
+  const script = await findClientScript(
+    c.req.param("folder"),
+    c.req.param("name"),
+  );
+  return script ? _sendScript(c, script) : c.notFound();
+});
 
 export default router;

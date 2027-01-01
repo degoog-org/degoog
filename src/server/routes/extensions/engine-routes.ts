@@ -9,6 +9,7 @@ import { isDisabled } from "../../utils/settings/plugin-settings";
 import { routeSuffix } from "../../utils/net/route-path";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { openRouteGate } from "../_guards";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 const router = new Hono();
 
@@ -42,7 +43,10 @@ router.all(`${ENGINE_ROUTE_PREFIX}/:engineFolder/*`, async (c) => {
       headers: res.headers,
     });
   } catch (err) {
-    logger.error(`Engine route error [${entry.id}] ${method} ${suffix}:`, err);
+    logger.error(
+      `Engine route error [${entry.id}] ${method} ${suffix}:`,
+      await withoutSearches(err),
+    );
     return c.json({ error: "Engine route failed" }, 500);
   }
 });

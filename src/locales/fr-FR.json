@@ -523,6 +523,7 @@
       "exposure-exposed": "Le navigateur peut contacter des services externes directement",
       "exposure-safe": "Les requêtes du navigateur passent par le serveur",
       "exposure-unknown": "Comportement réseau non déclaré",
+      "old-extension-system": "Ce plugin utilise l'ancien système d'extensions, que nous prévoyons de supprimer en mars 2027. Vérifiez s'il existe une version plus récente, ou demandez-en une à son auteur.",
       "status-configured": "Configuré",
       "status-needs-config": "Configuration requise",
       "extra-types": "Types supplémentaires :",
@@ -603,6 +604,8 @@
       "unlock": "Déverrouiller",
       "incorrect-password": "Mot de passe incorrect.",
       "network-error": "Quelque chose a cassé. Réessayez.",
+      "refused": "La connexion ne vous a pas laissé entrer.",
+      "try-again": "Réessayer",
       "misconfigured": "La porte des paramètres pointe vers un middleware qui n'est pas chargé. Corrigez le réglage de la porte, ou définissez DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS n'est pas défini. Degoog a donc généré un mot de passe temporaire pour cette exécution. Consultez les journaux du serveur pour le retrouver. Pour désactiver volontairement cette protection, définissez DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
@@ -941,6 +944,10 @@
       "restart-button": "Relancer la visite"
     },
     "schema": {
+      "settings-gate": {
+        "label": "L'utiliser pour se connecter aux paramètres",
+        "description": "Toute personne qui ouvre les paramètres se connecte d'abord avec cette extension. Essayez dans une fenêtre privée avant de fermer celle-ci."
+      },
       "natural-language": {
         "label": "Langage naturel",
         "description": "Tapez le déclencheur ou la phrase sans ! et la commande part quand même, avec les résultats en dessous."
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "Types de recherche",
         "description": "Les onglets de résultats sur lesquels ce slot s'affiche. Les images ne sont pas prises en charge."
+      },
+      "ignore-proxy": {
+        "label": "Ignorer le proxy",
+        "description": "Se connecte directement au serveur. Activez cette option s'il se trouve sur votre propre réseau."
       }
     },
     "shortcuts": {

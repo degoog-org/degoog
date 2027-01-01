@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import { ENGINE_PANEL_ID, GROUPS_ID } from "./ids";
 
 export interface ImgSidebarShellProps {
@@ -10,7 +11,7 @@ export const ImgSidebarShell = ({ title, closeLabel }: ImgSidebarShellProps): JS
     <div class="degoog-img-sidebar-head">
       <span class="degoog-img-sidebar-title">{title}</span>
       <button type="button" class="degoog-img-sidebar-close" aria-label={closeLabel}>
-        <i class="fa-solid fa-xmark"></i>
+        <Icon name="fa-solid fa-xmark" />
       </button>
     </div>
     <div class="degoog-img-sidebar-body">

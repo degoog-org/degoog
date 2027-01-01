@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import type { Child } from "../../../../shared/ui/tribute/types";
 
 export const FilterSummary = ({
@@ -11,8 +12,8 @@ export const FilterSummary = ({
 }): JSX.Element => (
   <div class="filter-summary">
     <span class="filter-summary-text">{children}</span>
-    <button type="button" class="settings-linkish" onClick={onClear}>
+    <Button type="button" variant="linkish" onClick={onClear}>
       {clearLabel}
-    </button>
+    </Button>
   </div>
 );

@@ -14,6 +14,9 @@ await Bun.write(
 
 const nojsResult = sass.compile("src/styles/nojs.scss", SASS_OPTIONS);
 await Bun.write("src/public/nojs.css", nojsResult.css);
+
+const toolkitResult = sass.compile("src/styles/toolkit.scss", SASS_OPTIONS);
+await Bun.write("src/public/toolkit.css", toolkitResult.css);
 console.log("SCSS compiled successfully.");
 
 const LOCALE_DIRS = ["src/locales", "src/public/themes/degoog-theme/locales"];

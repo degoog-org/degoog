@@ -33,6 +33,7 @@ import {
   PROXY_OVERRIDE_ENABLED_FIELD,
   PROXY_OVERRIDE_URLS_FIELD,
 } from "../engines/setting-fields";
+import { withoutSearches } from "../known-secrets";
 
 interface PluginEntry {
   id: string;
@@ -122,7 +123,7 @@ export async function getSuggestionsFromProviders(query: string): Promise<
   if (cached) {
     logger.debug(
       "autocomplete",
-      `cache hit key="${cacheKey}" qLen=${query.length} suggestions=${cached.length}`,
+      `cache hit qLen=${query.length} suggestions=${cached.length}`,
     );
     return signSuggestionThumbnails(cached);
   }
@@ -173,20 +174,23 @@ export async function getSuggestionsFromProviders(query: string): Promise<
     }),
   );
 
-  const providerResults = settled.map((result, i) => {
-    if (result.status === "rejected") {
-      logger.warn("autocomplete", `${active[i].name} failed`, result.reason);
-      return { results: [], name: active[i].name };
-    }
-    return result.value;
-  });
+  const providerResults = await Promise.all(
+    settled.map(async (result, i) => {
+      if (result.status === "rejected") {
+        logger.warn(
+          "autocomplete",
+          `${active[i].name} failed`,
+          await withoutSearches(result.reason),
+        );
+        return { results: [], name: active[i].name };
+      }
+      return result.value;
+    }),
+  );
 
   const merged = mergeSuggestions(providerResults, query);
 
-  logger.debug(
-    "autocomplete",
-    `merged ${merged.length} suggestion(s) for "${query}"`,
-  );
+  logger.debug("autocomplete", `merged ${merged.length} suggestion(s)`);
 
   if (merged.length > 0) await autocompleteCache.set(cacheKey, merged);
   return signSuggestionThumbnails(merged);

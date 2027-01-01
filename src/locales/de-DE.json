@@ -523,6 +523,7 @@
       "exposure-exposed": "Der Browser kann externe Dienste direkt kontaktieren",
       "exposure-safe": "Browser-Anfragen laufen über den Server",
       "exposure-unknown": "Netzwerkverhalten nicht angegeben",
+      "old-extension-system": "Dieses Plugin nutzt das alte Erweiterungssystem, das wir im März 2027 entfernen wollen. Bitte sieh nach, ob es eine neuere Version gibt, oder frag den Autor danach.",
       "status-configured": "Konfiguriert",
       "status-needs-config": "Konfiguration erforderlich",
       "extra-types": "Zusätzliche Typen:",
@@ -603,6 +604,8 @@
       "unlock": "Entsperren",
       "incorrect-password": "Falsches Passwort.",
       "network-error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "refused": "Die Anmeldung hat dich nicht hereingelassen.",
+      "try-again": "Erneut versuchen",
       "misconfigured": "Die Authentifizierung der Einstellungen ist falsch konfiguriert: Das konfigurierte Gate verweist auf eine Middleware, die nicht geladen ist. Wende dich an den Administrator, um die Gate-Einstellung zu korrigieren oder DEGOOG_SETTINGS_PASSWORDS zu setzen.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS ist nicht gesetzt, daher hat Degoog für diesen Lauf ein temporäres Passwort erzeugt. Du findest es in den Server-Logs. Um dieses Gate bewusst zu deaktivieren, setze DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
@@ -941,6 +944,10 @@
       "restart-button": "Tour neu starten"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Für die Anmeldung bei den Einstellungen verwenden",
+        "description": "Wer die Einstellungen öffnet, meldet sich zuerst über diese Erweiterung an. Teste es in einem privaten Fenster, bevor du dieses schließt."
+      },
       "natural-language": {
         "label": "Natürliche Sprache",
         "description": "Wenn aktiviert, führt die Eingabe des Auslösers oder der Wendung ohne ! den Befehl aus und zeigt darunter Suchergebnisse an."
@@ -964,6 +971,10 @@
       "slot-search-types": {
         "label": "Suchtypen",
         "description": "Auf welchen Ergebnis-Tabs dieser Slot dargestellt wird. Bilder werden nicht unterstützt."
+      },
+      "ignore-proxy": {
+        "label": "Proxy ignorieren",
+        "description": "Verbindet sich direkt mit dem Server. Schalte das ein, wenn er in deinem eigenen Netzwerk steht."
       }
     },
     "shortcuts": {

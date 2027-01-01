@@ -129,7 +129,6 @@ html:has(.settings-page-body) {
 
   &:focus {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba($primary, 0.15);
   }
 }
 
@@ -479,21 +478,18 @@ html:has(.settings-page-body) {
   }
 
   &--ok {
-    background: rgba($success, 0.1);
-    color: $success;
-    border: 1px solid rgba($success, 0.25);
+    background: color-mix(in srgb, $success 10%, transparent);
+    color: color-mix(in srgb, $success 50%, var(--text-primary));
   }
 
   &--warn {
-    background: rgba($warning, 0.1);
-    color: $warning;
-    border: 1px solid rgba($warning, 0.25);
+    background: color-mix(in srgb, $warning 10%, transparent);
+    color: color-mix(in srgb, $warning 50%, var(--text-primary));
   }
 
   &--error {
-    background: rgba($danger, 0.1);
-    color: $danger;
-    border: 1px solid rgba($danger, 0.25);
+    background: color-mix(in srgb, $danger 10%, transparent);
+    color: color-mix(in srgb, $danger 50%, var(--text-primary));
   }
 }
 
@@ -562,7 +558,6 @@ html:has(.settings-page-body) {
 
   &:focus {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba($primary, 0.15);
   }
 
   &::placeholder {

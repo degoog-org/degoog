@@ -1,3 +1,4 @@
+import { Badge } from "../../../shared/ui/components/primitives/badge";
 import type { Child } from "../../../shared/ui/tribute/types";
 import { linkHref } from "../../../shared/utils/url";
 
@@ -31,9 +32,9 @@ export const MediaPreviewInfo = ({
     {sources?.length ? (
       <div class="media-preview-engines">
         {sources.map((source) => (
-          <span key={source} class="result-engine-tag degoog-badge">
+          <Badge key={source} class="result-engine-tag">
             {source}
-          </span>
+          </Badge>
         ))}
       </div>
     ) : null}
