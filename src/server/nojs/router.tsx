@@ -32,6 +32,7 @@ import { logger } from "../utils/logger";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
 import { placeHeaderSlots } from "../render/header-slots";
+import { showHomeCards } from "../render/home-cards";
 import { placeHomeSlots } from "../render/home-slots";
 import { pageVisitor } from "../render/page-slots";
 import { gandalfAtTheGate } from "../routes/settings/settings-auth";
@@ -253,10 +254,10 @@ router.get("/nojs", async (c) => {
   content = await fillById(content, "home-footer", `${await renderNojsFooter(t, view)}${credit}`);
 
   const visitor = { ...pageVisitor(c, locale, await gandalfAtTheGate(c)), nojs: true };
-  content = await placeHeaderSlots(await placeHomeSlots(content, visitor), visitor);
-  const html = await buildNojsDocument(content, view, HOME_BODY_CLASS);
+  const withCards = await placeHomeSlots(content, visitor);
+  const html = await buildNojsDocument(await placeHeaderSlots(withCards, visitor), view, HOME_BODY_CLASS);
   if (!html) return _notFound(c);
-  return c.html(html);
+  return c.html(withCards === content ? html : showHomeCards(html));
 });
 
 router.on(["GET", "POST"], "/nojs/search", async (c) => {

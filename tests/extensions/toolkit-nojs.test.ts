@@ -1,11 +1,14 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, mock, test } from "bun:test";
 import { initPlugins, matchBangCommand } from "../../src/server/extensions/commands/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { placeHomeSlots } from "../../src/server/render/home-slots";
 import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
-import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
+import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/settings/plugin-settings";
 import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
+
+const SERVER_SETTINGS = "../../src/server/utils/settings/server-settings";
+const realSettings = { ...(await import(SERVER_SETTINGS)) };
 
 const WRITTEN = [
   `<b onclick="a()" OnMouseOver=b() title="onclick">one</b>`,
@@ -43,6 +46,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await folders.close();
   prunePluginAssets(folders.dir);
+  mock.module(SERVER_SETTINGS, () => realSettings);
 });
 
 test("a page without scripts has no script and no handler from a new extension", async () => {
@@ -58,4 +62,14 @@ test("a page without scripts has no script and no handler from a new extension",
 test("every other page keeps them", async () => {
   expect(await run("!raw", false)).toContain(WRITTEN);
   expect(await run("!card", false)).toContain("onerror=");
+});
+
+test("a theme hears that the home page has cards, with and without scripts", async () => {
+  mock.module(SERVER_SETTINGS, () => ({ ...realSettings, getInstanceSettings: async () => ({ nojsEnabled: "true" }) }));
+  const router = (await import("../../src/server/nojs/router")).default;
+  const home = async (): Promise<string> => (await router.request("/nojs")).text();
+  expect(await onSide("new", home)).toContain('<html data-home-cards="shown"');
+  expect(await onSide("new", () => placeHomeSlots(PAGE, { authenticated: false }))).toContain('<html data-home-cards="expected"');
+  await setSettings("raw-command", { disabled: "true" });
+  expect(await onSide("new", home)).not.toContain("data-home-cards");
 });

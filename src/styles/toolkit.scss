@@ -485,8 +485,10 @@ dialog.ext-modal {
     container: none;
   }
 
-  :where([data-ext], degoog-part) > .degoog-icon-btn {
+  :where(&) :where([data-ext], degoog-part) > .degoog-icon-btn {
     display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: $font-size-small;
 
     > i {

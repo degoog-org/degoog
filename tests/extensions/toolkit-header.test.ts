@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
+import { dressLikeCog } from "../../src/client/toolkit/header-look";
 import { onSide } from "../../src/server/extensions/deprecated/side";
 import { getSlotPlugins, initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { placeOf } from "../../src/server/extensions/toolkit/parts";
@@ -80,6 +81,26 @@ test("a page without scripts only gets the ones made for it", async () => {
   );
 });
 
+test("the browser gives the buttons of a component the same classes", () => {
+  const button = (name: string) => {
+    const classes = new Set([name]);
+    return { classes, classList: { contains: (each: string) => classes.has(each), add: (...more: string[]) => more.forEach((each) => classes.add(each)) } };
+  };
+  const icon = button("degoog-icon-btn");
+  const plain = button("degoog-btn");
+  const part = (isInHeader: boolean) =>
+    ({
+      matches: () => isInHeader,
+      closest: () => ({ getAttribute: () => "header-link theme-tool" }),
+      children: [icon, plain],
+    }) as unknown as Element;
+  dressLikeCog(part(false));
+  expect([...icon.classes]).toEqual(["degoog-icon-btn"]);
+  dressLikeCog(part(true));
+  expect([...icon.classes]).toEqual(["degoog-icon-btn", "header-link", "theme-tool"]);
+  expect([...plain.classes]).toEqual(["degoog-btn"]);
+});
+
 test("a page without a cog stays as it is", async () => {
   expect(await place(WITHOUT_COG)).toBe(WITHOUT_COG);
 });
@@ -93,4 +114,26 @@ test("they never show on the home page or between the results", async () => {
 test("with all of them off the page is the same", async () => {
   for (const name of ["first", "second", "broken", "slow"]) await setSettings(`${name}-slot`, { disabled: "true" });
   expect(await place(IN_A_ROW)).toBe(IN_A_ROW);
+});
+
+test("icon buttons look like the cog of the theme, and keep what is only for the cog off", async () => {
+  await folders.write({
+    "buttons/index.jsx": `
+import { extension, Button, Popover } from "degoog";
+export default extension({ name: "buttons", slot: { position: "header", execute: () => (
+  <><Button variant="icon" class="own">a</Button><Button>b</Button><Popover icon="x" label="c"><Button variant="icon">d</Button></Popover></>
+) } });`,
+  });
+  await initSlotPlugins();
+  const cog = (classes: string): string => `<div class="header-right"><a class="${classes}" id="nav-settings-top">cog</a></div>`;
+  const classesIn = (html: string): string[] =>
+    [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, classes]) => classes);
+  const dressed = await place(cog("header-link  settings-gear theme-tool degoog-icon-btn--results-gear"));
+  expect(classesIn(dressed)).toEqual([
+    "degoog-icon-btn own header-link theme-tool",
+    "btn btn--secondary degoog-btn degoog-btn--secondary",
+    "degoog-icon-btn header-link theme-tool",
+    "degoog-icon-btn",
+  ]);
+  expect(dressed).toContain('<div class="degoog-header-tools" data-cog-look="header-link theme-tool">');
 });

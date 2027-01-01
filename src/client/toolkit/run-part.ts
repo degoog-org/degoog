@@ -4,6 +4,7 @@ import { normalizeChildren } from "../../shared/ui/jsx-runtime";
 import { expand } from "../../shared/ui/toolkit/part";
 import { dropUnsafeLinks } from "../../shared/ui/toolkit/safe-links";
 import { browserContext, type ExtensionSource, type PageContext } from "./context";
+import { dressLikeCog } from "./header-look";
 import { boxesIn } from "./inside";
 import { watchedState, type State } from "./state";
 import { warnOnce } from "./warn-once";
@@ -52,6 +53,7 @@ export function runPart(
       dropUnsafeLinks(shown, (text) => warnOnce(`${source.folder}: ${text}`));
       if (isFirst) clear(box);
       render(shown, box);
+      dressLikeCog(box);
     } finally {
       isDrawing = false;
     }
