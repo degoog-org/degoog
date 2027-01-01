@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoAvatar } from "../repo-avatar";
 import type { RepoInfo } from "../../../../types/store-tab";
 
@@ -19,7 +20,7 @@ export const RepoOption = ({
       onChange={(event) => onToggle((event.currentTarget as HTMLInputElement).checked)}
     />
     <span class="degoog-checkbox">
-      <i class="fa-solid fa-check"></i>
+      <Icon name="fa-solid fa-check" />
     </span>
     <RepoAvatar repo={repo} />
     <span class="store-repo-opt-name">{repo.name}</span>

@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { inCatalog } from "../model";
 import { st } from "../format";
 import type { StoreActions, StoreState, StoreView } from "../../../types/store-tab";
@@ -40,10 +41,7 @@ export const ViewsSwitch = ({
           <span class="store-view-label">{_label(view)}</span>
           <span class="store-view-count">{counts[view].toLocaleString()}</span>
           {view === "repos" && failing ? (
-            <i
-              class="fa-solid fa-circle-exclamation store-view-err"
-              aria-label={st("repo-error-aria")}
-            ></i>
+            <Icon name="fa-solid fa-circle-exclamation store-view-err" label={st("repo-error-aria")} />
           ) : null}
         </button>
       ))}

@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { repoImageSrc } from "./repo-url";
 import type { RepoInfo } from "../../../types/store-tab";
 
@@ -41,7 +42,7 @@ export const RepoAvatar = ({ repo }: { repo: RepoInfo }): JSX.Element => {
           {initial}
         </span>
       ) : (
-        <i class="fa-solid fa-puzzle-piece store-repo-img-icon" aria-hidden="true"></i>
+        <Icon name="fa-solid fa-puzzle-piece store-repo-img-icon" hidden={true} />
       )}
       {src ? (
         <img

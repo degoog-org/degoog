@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import type { SettingsNavItem } from "../../../shared/settings/settings-tabs";
 
 export const SettingsNavButton = ({ item }: { item: SettingsNavItem }): JSX.Element => (
@@ -9,7 +10,7 @@ export const SettingsNavButton = ({ item }: { item: SettingsNavItem }): JSX.Elem
       ? { [`data-${item.id}-nav`]: true, style: "display: none" }
       : {})}
   >
-    <i class={`fa-solid ${item.icon} fa-lg`}></i>
+    <Icon name={`fa-solid ${item.icon} fa-lg`} />
     {` {{t:settings-page.nav.${item.id}}}`}
   </button>
 );

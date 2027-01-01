@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { Badge } from "../../../../shared/ui/components/primitives/badge";
 import { matchKindOf } from "../../../../shared/redirects/redirect-match";
 import { redirectProblemText } from "./redirect-problems";
@@ -30,7 +31,7 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
           title={reorder}
           aria-label={reorder}
         >
-          <i class="fa-solid fa-grip-vertical"></i>
+          <Icon name="fa-solid fa-grip-vertical" />
         </span>
         <span class="settings-redirect-position">{position}</span>
         <div class="settings-redirect-side settings-redirect-side--tagged">
@@ -56,7 +57,7 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
             </Badge>
           ) : null}
         </div>
-        <i class="fa-solid fa-arrow-right settings-redirect-arrow" aria-hidden="true"></i>
+        <Icon name="fa-solid fa-arrow-right settings-redirect-arrow" hidden={true} />
         <div class="settings-redirect-side">
           <input
             type="text"

@@ -1,3 +1,5 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
+
 export interface FilterTab {
   value: string;
   label: string;
@@ -68,7 +70,7 @@ export const FilterTabs = ({
           onKeyDown={(event) => _step(event as KeyboardEvent, tabs, value, onSelect)}
         >
           {tab.icon ? (
-            <i class={`fa-solid ${tab.icon} filter-tab-icon`} aria-hidden="true"></i>
+            <Icon name={`fa-solid ${tab.icon} filter-tab-icon`} hidden={true} />
           ) : null}
           {tab.label}
           <span class="filter-tab-count">{tab.count.toLocaleString()}</span>

@@ -1,4 +1,4 @@
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import type { Child } from "../../../../../shared/ui/tribute/types";
 
 export const AttentionLabel = ({
@@ -13,9 +13,9 @@ export const AttentionLabel = ({
   children?: Child;
 }): JSX.Element => (
   <span class="settings-row-label store-att-label">
-    <FaIcon
-      name={icon}
-      class={danger ? "store-att-icon store-att-icon--danger" : "store-att-icon"}
+    <Icon
+      name={`fa-solid ${icon} store-att-icon${danger ? " store-att-icon--danger" : ""}`}
+      hidden={true}
     />
     {children}
     {text}

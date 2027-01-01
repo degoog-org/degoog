@@ -1,4 +1,4 @@
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { KIND_ICONS } from "../labels";
 import { retryImageOnce } from "../repo-avatar";
 import { ShortcutKeycaps } from "./shortcut-keycaps";
@@ -40,7 +40,7 @@ export const CardThumb = ({
   const keys = item.type === "shortcut" ? ShortcutKeycaps({ item }) : null;
   return (
     <div class="store-thumb" aria-hidden="true">
-      {keys ?? <FaIcon name={KIND_ICONS[item.type]} />}
+      {keys ?? <Icon name={`fa-solid ${KIND_ICONS[item.type]}`} hidden={true} />}
     </div>
   );
 };

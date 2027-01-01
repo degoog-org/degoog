@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { tr } from "../i18n";
 import type { IndexerHitRow } from "../../../../shared/indexer";
 import { linkHref } from "../../../../shared/utils/url";
@@ -14,7 +15,7 @@ export const ManageRow = ({ row }: { row: IndexerHitRow }): JSX.Element => (
           aria-label={tr("manage-select-row-aria")}
         />
         <span class="degoog-checkbox">
-          <i class="fa-solid fa-check"></i>
+          <Icon name="fa-solid fa-check" />
         </span>
       </label>
     </td>
@@ -36,7 +37,7 @@ export const ManageRow = ({ row }: { row: IndexerHitRow }): JSX.Element => (
         data-type={row.engine_type}
         aria-label={tr("manage-delete")}
       >
-        <i class="fa-solid fa-trash"></i>
+        <Icon name="fa-solid fa-trash" />
       </button>
     </td>
   </tr>

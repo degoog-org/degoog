@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import type { ProxyPingResult, ProxyRow } from "../../types/settings-proxy";
 
 const t = window.scopedT("core");
@@ -33,7 +34,7 @@ export const ProxyTestReport = ({ directIp, rows, results }: ProxyTestReportProp
         <li key={row.id}>
           <code>{row.url.replace(USERINFO_RE, "//***@")}</code>
           {" "}
-          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <Icon name="fa-solid fa-arrow-right" hidden={true} />
           {" "}
           {_outcome(results[i], directIp)}
         </li>

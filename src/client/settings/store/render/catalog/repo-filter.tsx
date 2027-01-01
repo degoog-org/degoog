@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoOption } from "./repo-option";
 import { findRepo, repoKey, scopeItems } from "../../model";
 import { st } from "../../format";
@@ -86,7 +87,7 @@ export const RepoFilter = ({
         hidden={!state.repoPopOpen}
       >
         <div class="store-repo-pop-head">
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
           <input
             type="text"
             class="degoog-input"

@@ -1,5 +1,5 @@
 import { BusyLabel } from "../busy-label";
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { itemId } from "../../model";
 import { st } from "../../format";
 import type { StoreItem, StoreState } from "../../../../types/store-tab";
@@ -25,7 +25,7 @@ export const CardState = ({
   if (!state.justInstalled.has(id)) return null;
   return (
     <span key="state" class="store-state">
-      <FaIcon name="fa-check" class="store-ok" />
+      <Icon name="fa-solid fa-check store-ok" hidden={true} />
       {st("installed")}
     </span>
   );

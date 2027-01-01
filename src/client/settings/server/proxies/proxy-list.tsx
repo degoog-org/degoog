@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import type { ProxyRow as ProxyRowState, ProxyRowActions } from "../../../types/settings-proxy";
 import { ProxyRow } from "./proxy-row";
 
@@ -40,7 +41,7 @@ export const ProxyList = ({ rows, limit, noneValid, actions }: ProxyListProps): 
           aria-label={bulk}
           onClick={actions.openBulk}
         >
-          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+          <Icon name="fa-regular fa-file-lines" hidden={true} />
         </button>
       </div>
     </>

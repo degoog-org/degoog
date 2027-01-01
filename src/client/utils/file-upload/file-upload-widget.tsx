@@ -1,3 +1,5 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
+
 export interface FileUploadWidgetProps {
   inputId: string;
   buttonLabel: string;
@@ -29,7 +31,7 @@ export const FileUploadWidget = ({
           hidden={true}
         />
         <button type="button" class="degoog-file-trigger degoog-btn degoog-btn--secondary">
-          <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+          <Icon name="fa-solid fa-arrow-up-from-bracket" hidden={true} />
           <span>{buttonLabel}</span>
         </button>
         <span class="degoog-file-name" hidden={!hasName}>

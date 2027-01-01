@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engine-origins";
 import { RESULT_COMPRESSION_VALUES } from "../../../../../shared/result-compression";
 import { SettingGroup } from "../../../shared/rows/setting-group";
@@ -75,7 +76,7 @@ export const SearchOptionsSection = (): JSX.Element => (
         dep="settings-streaming-enabled"
       >
         <span class="settings-filter" id="settings-streaming-types-filter-wrap" hidden={true}>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
           <input
             type="search"
             class="degoog-input"

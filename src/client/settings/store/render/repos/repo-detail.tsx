@@ -1,5 +1,5 @@
 import { Button } from "../../../../../shared/ui/components/primitives/button";
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { Spinner } from "../spinner";
 import { REPO_DETAIL_ID } from "./repo-tile";
 import { isOfficial, repoBehind, repoItems, repoKey } from "../../model";
@@ -107,7 +107,7 @@ export const RepoDetail = ({
           disabled={busy || state.refreshingAll}
           onClick={() => actions.refreshRepo(repo.url)}
         >
-          {busy ? <Spinner /> : <FaIcon name="fa-rotate-right" />}
+          {busy ? <Spinner /> : <Icon name="fa-solid fa-rotate-right" hidden={true} />}
         </button>
         <button
           type="button"
@@ -118,7 +118,7 @@ export const RepoDetail = ({
           disabled={busy || state.refreshingAll || state.globalBeta}
           onClick={() => actions.setRepoBeta(repo.url, !beta)}
         >
-          <FaIcon name="fa-code-branch" />
+          <Icon name="fa-solid fa-code-branch" hidden={true} />
         </button>
         {official ? null : (
           <button
@@ -129,7 +129,7 @@ export const RepoDetail = ({
             disabled={busy}
             onClick={() => actions.removeRepo(repo.url)}
           >
-            <FaIcon name="fa-trash-can" />
+            <Icon name="fa-solid fa-trash-can" hidden={true} />
           </button>
         )}
       </div>

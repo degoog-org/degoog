@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { ListSubField } from "./list-sub-field";
 import { rowSummary, type ListRow } from "./list-field-data";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
@@ -24,7 +25,7 @@ export const ListFieldRow = ({
           title={reorder}
           aria-label={reorder}
         >
-          <i class="fa-solid fa-grip-vertical"></i>
+          <Icon name="fa-solid fa-grip-vertical" />
         </span>
         <span class="ext-list-row-summary">{rowSummary(row, itemSchema)}</span>
         <button
@@ -32,14 +33,14 @@ export const ListFieldRow = ({
           class="ext-list-row-edit"
           aria-label={t("settings-page.modal.field-edit-aria")}
         >
-          <i class="fa-solid fa-pen-to-square"></i>
+          <Icon name="fa-solid fa-pen-to-square" />
         </button>
         <button
           type="button"
           class="ext-list-row-remove"
           aria-label={t("settings-page.modal.field-remove-aria")}
         >
-          <i class="fa-solid fa-trash"></i>
+          <Icon name="fa-solid fa-trash" />
         </button>
       </div>
       <div class="ext-list-row-editor" hidden={true}>

@@ -1,3 +1,5 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
+
 export const FaviconMissing = ({ tip }: { tip: string }): JSX.Element => (
   <span
     class="result-favicon-missing degoog-result--favicon-missing"
@@ -6,6 +8,6 @@ export const FaviconMissing = ({ tip }: { tip: string }): JSX.Element => (
     aria-label={tip}
     role="img"
   >
-    <i class="fa-solid fa-ghost" aria-hidden="true"></i>
+    <Icon name="fa-solid fa-ghost" hidden={true} />
   </span>
 );

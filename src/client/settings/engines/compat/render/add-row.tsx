@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { copy } from "./copy";
 
@@ -18,7 +19,7 @@ export const CompatAddRow = ({ layer }: { layer: string }): JSX.Element => (
       aria-label={copy("compat-add", layer)}
       data-tooltip={copy("compat-add", layer)}
     >
-      <i class="fa-solid fa-plus" aria-hidden="true"></i>
+      <Icon name="fa-solid fa-plus" hidden={true} />
     </Button>
   </form>
 );

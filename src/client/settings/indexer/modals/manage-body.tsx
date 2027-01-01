@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { tr } from "../i18n";
 
 export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
@@ -30,7 +31,7 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
                 aria-label={tr("manage-select-all-aria")}
               />
               <span class="degoog-checkbox">
-                <i class="fa-solid fa-check"></i>
+                <Icon name="fa-solid fa-check" />
               </span>
             </label>
           </th>

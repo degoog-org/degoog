@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { copy } from "./copy";
 import type { CompatCatalogItem } from "../../../../../shared/engines/compat-layers";
 
@@ -57,7 +58,7 @@ export const CompatUpdateButton = ({
       disabled={busy}
       aria-busy={busy ? "true" : undefined}
     >
-      <i class={icon}></i>
+      <Icon name={icon} />
     </button>
   );
 };

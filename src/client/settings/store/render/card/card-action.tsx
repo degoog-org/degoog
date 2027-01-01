@@ -1,4 +1,4 @@
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 
 export const CardAction = ({
   icon,
@@ -24,6 +24,6 @@ export const CardAction = ({
     disabled={disabled}
     onClick={onClick}
   >
-    <FaIcon name={icon} />
+    <Icon name={`fa-solid ${icon}`} hidden={true} />
   </button>
 );

@@ -1,4 +1,4 @@
-import { FaIcon } from "./fa-icon";
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { st } from "../format";
 import type { StoreActions, StoreLightbox } from "../../../types/store-tab";
 
@@ -38,7 +38,7 @@ export const Lightbox = ({
         hidden={n < 2}
         onClick={() => actions.stepLightbox(-1)}
       >
-        <FaIcon name="fa-arrow-left" />
+        <Icon name="fa-solid fa-arrow-left" hidden={true} />
       </button>
       <div class="store-lightbox-img-wrap">
         <img
@@ -54,7 +54,7 @@ export const Lightbox = ({
         hidden={n < 2}
         onClick={() => actions.stepLightbox(1)}
       >
-        <FaIcon name="fa-arrow-right" />
+        <Icon name="fa-solid fa-arrow-right" hidden={true} />
       </button>
       <div class="store-lightbox-counter">
         {n > 1 ? st("shot-counter", { name, n: String(index + 1), total: String(n) }) : name}
