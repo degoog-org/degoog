@@ -33,6 +33,7 @@ import { initRegions } from "./layout/regions";
 import { initRegionEvents } from "./layout/region-events";
 import { initHomeCards } from "./layout/home-cards";
 import { initPressKeys } from "../utils/dom/press-keys";
+import { initSwitchTabs } from "../utils/dom/switch-tabs";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
 import { initInstallPrompt } from "../utils/app/install-prompt";
@@ -142,6 +143,7 @@ export async function init(): Promise<void> {
   initRegionEvents();
   initHomeCards();
   initPressKeys();
+  initSwitchTabs();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);
   initPrivacyPolicyLink();
   void applyUovaStorage();

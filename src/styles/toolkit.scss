@@ -17,7 +17,7 @@ button:where([data-ext]) > i {
   font-size: $font-size-lg;
 }
 
-:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip) {
+:where([data-ext]) :where(h2, h3, h4, p, ul, ol, pre, .degoog-columns, .degoog-strip, .degoog-tabs) {
   margin-block: 0 var(--degoog-gap);
 }
 
@@ -233,7 +233,8 @@ button:where([data-ext]) > i {
   }
 }
 
-.degoog-strip {
+.degoog-strip,
+.degoog-tabs {
   overflow-x: auto;
   mask-image: linear-gradient(to right, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
   animation: degoog-strip-edges linear;
@@ -242,7 +243,9 @@ button:where([data-ext]) > i {
   &:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, #000 var(--degoog-strip-before), #000 calc(100% - var(--degoog-strip-after)), transparent);
   }
+}
 
+.degoog-strip {
   > div {
     display: grid;
     grid-auto-flow: column;
@@ -278,6 +281,21 @@ button:where([data-ext]) > i {
 
   &:where(:has(> .degoog-card)) {
     grid-auto-columns: 17.5rem;
+  }
+}
+
+.degoog-tabs {
+  display: flex;
+  gap: $space-1;
+  scrollbar-width: none;
+
+  > .degoog-tab {
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: -2px;
+    }
   }
 }
 

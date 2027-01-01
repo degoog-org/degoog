@@ -1,3 +1,4 @@
+import { freshId } from "../../../utils/fresh-id";
 import type { Child } from "../../tribute/types";
 import { Button } from "../primitives/button";
 import { Icon } from "../primitives/icon";
@@ -9,10 +10,8 @@ export interface PopoverProps {
   children?: Child;
 }
 
-const _freshId = (): string => `popover-${Math.random().toString(36).slice(2)}`;
-
 export const Popover = ({ label, icon, class: extra, children }: PopoverProps): JSX.Element => {
-  const id = _freshId();
+  const id = freshId("popover");
   const name = icon ? label : undefined;
   return (
     <>
