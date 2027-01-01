@@ -3,6 +3,7 @@ import { isRecord } from "../../../shared/utils/is-record";
 import { logger } from "../../utils/logger";
 import { isPart } from "../../../shared/ui/toolkit/part";
 import { toNode } from "./nodes";
+import { privatePictures } from "./pictures";
 import { print } from "./print";
 import type { ToolkitContext, ToolkitResult } from "./types";
 
@@ -22,5 +23,5 @@ export const toHtml = async (value: unknown, ctx: ToolkitContext): Promise<strin
       `${ctx.pluginId} returned a string with HTML in it, so the tags show up as text. Return a component, or wrap the string in raw()`,
     );
   }
-  return print(await toNode(value, ctx));
+  return privatePictures(print(await toNode(value, ctx)), ctx.pluginId);
 };
