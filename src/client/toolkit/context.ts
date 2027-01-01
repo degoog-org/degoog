@@ -3,9 +3,9 @@ import { SEARCH_BAR_ACTION_EVENT, searchButtonId, type SearchBarActionClick } fr
 import { ago, type Moment } from "../../shared/utils/ago";
 import { isOwnBlock } from "../../shared/own-words";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
+import { isUnsafeAddress } from "../../shared/utils/unsafe-address";
 import { showFor, type Show } from "./show";
 
-const RUNS_CODE = /^(?:javascript|vbscript|data|blob|filesystem|view-source|about|file):$/;
 const JSON_TYPE = { "Content-Type": "application/json" };
 
 type RouteQuery = Record<string, string | number | boolean | null | undefined>;
@@ -42,8 +42,8 @@ const _search = (event: CustomEvent<SearchStart>): PageSearch => {
     query,
     type,
     redirect: (url) => {
-      const { href, protocol } = new URL(url, location.href);
-      if (RUNS_CODE.test(protocol)) throw new TypeError("redirect() takes web addresses and links to other apps, and no scripts or files");
+      const { href } = new URL(url, location.href);
+      if (isUnsafeAddress(href)) throw new TypeError("redirect() takes web addresses and links to other apps, and no scripts or files");
       event.preventDefault();
       if (replace) location.replace(href);
       else location.assign(href);

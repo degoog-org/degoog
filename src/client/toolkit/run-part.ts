@@ -2,9 +2,11 @@ import type { Props } from "../../shared/ui/tribute/types";
 import { clear, render } from "../../shared/ui/tribute/dom";
 import { normalizeChildren } from "../../shared/ui/jsx-runtime";
 import { expand } from "../../shared/ui/toolkit/part";
+import { dropUnsafeLinks } from "../../shared/ui/toolkit/safe-links";
 import { browserContext, type ExtensionSource, type PageContext } from "./context";
 import { boxesIn } from "./inside";
 import { watchedState, type State } from "./state";
+import { warnOnce } from "./warn-once";
 
 type Cleanup = () => void;
 
@@ -47,6 +49,7 @@ export function runPart(
     isDrawing = true;
     try {
       const shown = normalizeChildren(expand(Component(props(), ctx), ctx, openBox));
+      dropUnsafeLinks(shown, (text) => warnOnce(`${source.folder}: ${text}`));
       if (isFirst) clear(box);
       render(shown, box);
     } finally {
