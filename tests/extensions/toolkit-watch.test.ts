@@ -7,7 +7,7 @@ import { onSide } from "../../src/server/extensions/deprecated/side";
 import { initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import { tellLoaded } from "../../src/server/extensions/toolkit/news";
-import { pageScript } from "../../src/server/extensions/toolkit/page-script";
+import { pageScript } from "../../src/server/extensions/toolkit/client-script";
 import { watchSaves } from "../../src/server/extensions/toolkit/watch";
 import { getToolkitStyles } from "../../src/server/utils/extension-support/plugin-assets";
 import { logger } from "../../src/server/utils/logger";
@@ -45,8 +45,17 @@ const until = async (read: () => Promise<string>, wanted: string): Promise<void>
   expect(await read()).toBe(wanted);
 };
 
+const printed = new WeakMap<object, string>();
+
+const print = (arg: unknown): string => {
+  if (typeof arg !== "object" || arg === null) return String(arg);
+  const text = printed.get(arg) ?? Bun.inspect(arg);
+  printed.set(arg, text);
+  return text;
+};
+
 const lines = (from: { mock: { calls: unknown[][] } }): string[] =>
-  from.mock.calls.map((args) => args.map((arg) => (typeof arg === "string" ? arg : Bun.inspect(arg))).join(" "));
+  from.mock.calls.map((args) => args.map(print).join(" "));
 
 const untilTold = (text: string): Promise<void> =>
   until(async () => String(lines(warn).some((line) => line.includes(text))), "true");
@@ -58,7 +67,7 @@ const info = spyOn(logger, "info").mockImplementation(() => {});
 const watchBefore = process.env.DEGOOG_WATCH;
 
 const script = (): Promise<string> =>
-  pageScript({ folder: "live", dir: join(folders.dir, "live"), routes: "/x", namespace: "commands/live-command" });
+  pageScript(join(folders.dir, "live"), { base: "", folder: "live", namespace: "commands/live-command" });
 
 beforeAll(async () => {
   process.env.DEGOOG_WATCH = "true";
@@ -106,7 +115,9 @@ test("the entry, a helper and a locale", async () => {
   await until(answer, "two helper.");
   await folders.write({ "live/locales/en.json": `{ "end": "!" }` });
   await until(answer, "two helper!");
-  expect(lines(info).filter((line) => line.includes("Loaded live (!live)"))).toHaveLength(3);
+  const loaded = async (): Promise<string> =>
+    String(lines(info).filter((line) => line.includes("Loaded live (!live)")).length);
+  await until(loaded, "3");
   expect(lines(warn)).toEqual([]);
 }, 15000);
 
@@ -230,4 +241,10 @@ test("without the variable nobody looks", async () => {
   timers.mockRestore();
   process.env.DEGOOG_WATCH = "true";
   expect(lines(info)).toEqual([]);
+});
+
+test("a mistake in the page script is in the log at the save, not at the next visit", async () => {
+  await folders.write({ "live/page.client.js": "export default () => {;" });
+  await untilTold("page.client.js has a mistake in it");
+  expect(lines(warn).join("\n")).toContain("page.client.js:1");
 });

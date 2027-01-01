@@ -1,7 +1,8 @@
 import { isNode } from "../../../shared/ui/tribute/mark";
 import { isRecord } from "../../../shared/utils/is-record";
 import { logger } from "../../utils/logger";
-import { isPart, toNode } from "./nodes";
+import { isPart } from "../../../shared/ui/toolkit/part";
+import { toNode } from "./nodes";
 import { print } from "./print";
 import type { ToolkitContext, ToolkitResult } from "./types";
 

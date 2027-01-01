@@ -18,13 +18,25 @@ export interface ToolkitFile {
   entryPath: string;
 }
 
+const ONLY_IN_BROWSER = /^(window|document|navigator|location|localStorage|sessionStorage|HTMLElement|customElements)\b/;
+const IMPORT_LATER = "If a library needs the browser, load it inside mount(): await import(\"./chart.client.js\")";
+
 const _running = new Map<string, Promise<CoreModule>>();
 
 export const isWatching = (): boolean => envTruthy("DEGOOG_WATCH");
 
+const _importEntry = async (path: string): Promise<CoreModule> => {
+  try {
+    return (await import(pathToFileURL(path).href)) as CoreModule;
+  } catch (err) {
+    if (!(err instanceof ReferenceError) || !ONLY_IN_BROWSER.test(err.message)) throw err;
+    throw new Error(`${err.message} on the server, which draws .client files too. ${IMPORT_LATER}`, { cause: err });
+  }
+};
+
 const _import = async ({ fullPath, base, entryPath }: ToolkitFile): Promise<CoreModule> => {
   await openToolkitFolder(entryPath);
-  const mod = (await import(pathToFileURL(fullPath).href)) as CoreModule;
+  const mod = await _importEntry(fullPath);
   return translate(mod, base, entryPath);
 };
 

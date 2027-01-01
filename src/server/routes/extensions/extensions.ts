@@ -8,7 +8,8 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { findPageScript, PAGE_SCRIPT_PATH } from "../../render/toolkit-scripts";
+import { toolkitScript } from "../../extensions/toolkit/browser-toolkit";
+import { CLIENT_SCRIPT_PATH, findClientScript, TOOLKIT_SCRIPT_PATH } from "../../render/toolkit-scripts";
 import { TOOLKIT_PAGE_STYLES_PATH, TOOLKIT_STYLES_PATH } from "../../render/toolkit-styles";
 import {
   getEnabledPluginCss,
@@ -548,12 +549,17 @@ router.get(TOOLKIT_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles
 
 router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.page ?? ""));
 
-router.get(PAGE_SCRIPT_PATH, async (c) => {
-  const script = await findPageScript(c.req.param("folder"));
-  if (!script) return c.notFound();
+const _sendScript = (c: Context, { code, version }: { code: string; version: string }): Response => {
   c.header("Content-Type", "application/javascript");
-  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), script.version));
-  return c.body(script.code);
+  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), version));
+  return c.body(code);
+};
+
+router.get(TOOLKIT_SCRIPT_PATH, async (c) => _sendScript(c, await toolkitScript()));
+
+router.get(CLIENT_SCRIPT_PATH, async (c) => {
+  const script = await findClientScript(c.req.param("folder"), c.req.param("name"));
+  return script ? _sendScript(c, script) : c.notFound();
 });
 
 export default router;

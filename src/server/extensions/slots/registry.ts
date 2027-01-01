@@ -21,6 +21,7 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { createRegistry } from "../registry-factory";
+import { isHomeSlot } from "../toolkit/parts";
 import { metaTranslator, translateSchema } from "../extension-meta";
 import { getCommandSchema } from "../commands/registry";
 import { isPluginManifest } from "../plugin-manifest";
@@ -172,19 +173,23 @@ export const getSlotExtensionMeta = async (
       ...new Set([...slotDefaults, ...installedTypes]),
     ];
 
-    fullSchema.push({
-      key: SLOT_SEARCH_TYPES_KEY,
-      label: coreT
-        ? coreT("settings-page.schema.slot-search-types.label") || "Search types"
-        : "Search types",
-      type: "multiselect",
-      options: typeOptions,
-      default: slotDefaults.join(","),
-      description: coreT
-        ? coreT("settings-page.schema.slot-search-types.description") ||
-          "Which result tabs this slot renders on. Images are not supported."
-        : "Which result tabs this slot renders on. Images are not supported.",
-    });
+    const hasTypeChoice = !isHomeSlot(slot);
+
+    if (hasTypeChoice) {
+      fullSchema.push({
+        key: SLOT_SEARCH_TYPES_KEY,
+        label: coreT
+          ? coreT("settings-page.schema.slot-search-types.label") || "Search types"
+          : "Search types",
+        type: "multiselect",
+        options: typeOptions,
+        default: slotDefaults.join(","),
+        description: coreT
+          ? coreT("settings-page.schema.slot-search-types.description") ||
+            "Which result tabs this slot renders on. Images are not supported."
+          : "Which result tabs this slot renders on. Images are not supported.",
+      });
+    }
 
     const id = slot.settingsId ?? slot.id;
     const raw = await getSettings(id);
@@ -202,10 +207,12 @@ export const getSlotExtensionMeta = async (
         : slot.position;
     }
 
-    const storedTypes = raw[SLOT_SEARCH_TYPES_KEY];
-    settings[SLOT_SEARCH_TYPES_KEY] = (
-      storedTypes === undefined ? slotDefaults : parseTypeList(storedTypes)
-    ).filter((type) => typeOptions.includes(type));
+    if (hasTypeChoice) {
+      const storedTypes = raw[SLOT_SEARCH_TYPES_KEY];
+      settings[SLOT_SEARCH_TYPES_KEY] = (
+        storedTypes === undefined ? slotDefaults : parseTypeList(storedTypes)
+      ).filter((type) => typeOptions.includes(type));
+    }
 
     const { exists: docsExist } = await extensionReadmeExists(id);
 

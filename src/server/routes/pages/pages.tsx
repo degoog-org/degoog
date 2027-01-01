@@ -29,6 +29,7 @@ import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { settingsAuth } from "../_guards";
 import { hasFaviconProviders } from "../../extensions/favicon/registry";
 import { hasFaviconSource } from "../../extensions/favicon/source";
+import { placeHomeSlots } from "../../render/home-slots";
 import { DEFAULT_THEME_DIR, getCoreTranslator } from "../../render/theme-assets";
 import {
   beforeHeadEnd,
@@ -101,9 +102,14 @@ router.get("/", async (c) => {
     );
   }
   const view = await getPageView(c);
+  const authenticated = await gandalfAtTheGate(c);
   const html = _injectIntoHead(
-    await _buildHomePage(view),
-    _buildAuthScript(await gandalfAtTheGate(c)),
+    await placeHomeSlots(await _buildHomePage(view), {
+      authenticated,
+      clientIp: getClientIp(c),
+      locale: view.locale,
+    }),
+    _buildAuthScript(authenticated),
   );
   return c.html(await _withDailyLogo(html, view.locale));
 });

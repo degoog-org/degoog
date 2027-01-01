@@ -180,7 +180,7 @@ describe("ctx", () => {
   test("a command gets this, and nothing that is only for old plugins", async () => {
     expect((await inside("ctx")).split(" ")).toEqual(
       [
-        "apiBase", "authenticated", "bangs", "clientIp", "dir", "engines", "fetch", "id", "locale",
+        "apiBase", "authenticated", "bangs", "clientIp", "dir", "engines", "fetch", "file", "id", "locale",
         "nojs", "page", "pluginId", "proxies", "readFile", "routeUrl", "searchType", "searchTypes",
         "settings", "signFaviconUrl", "signProxyUrl", "t", "useCache",
       ].sort(),

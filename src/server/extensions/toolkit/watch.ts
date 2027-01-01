@@ -4,6 +4,7 @@ import { ExtensionStoreType } from "../../types/extension";
 import { reloadToolkitFolders } from "../../utils/extension-support/plugin-assets";
 import { logger } from "../../utils/logger";
 import { pluginsDir } from "../../utils/paths";
+import { buildForBrowser } from "../../render/toolkit-scripts";
 import { TOOLKIT_INDEX_FILES, firstFile } from "../entry-files";
 import { STORE_TYPE_SPECS } from "../store/store-types";
 import { isWatching, loadSaved } from "./load";
@@ -38,9 +39,11 @@ const _load = async (folder: string): Promise<boolean> => {
 
 async function _reload(folders: string[]): Promise<void> {
   const loaded = await Promise.all(folders.map(_load));
-  const dirs = folders.filter((_, index) => loaded[index]).map((folder) => join(pluginsDir(), folder));
-  if (dirs.length === 0) return;
+  const saved = folders.filter((_, index) => loaded[index]);
+  if (saved.length === 0) return;
+  const dirs = saved.map((folder) => join(pluginsDir(), folder));
   await reloadToolkitFolders(dirs, () => STORE_TYPE_SPECS[ExtensionStoreType.Plugin].reload(false));
+  await Promise.all(saved.map(buildForBrowser));
 }
 
 export async function watchSaves(

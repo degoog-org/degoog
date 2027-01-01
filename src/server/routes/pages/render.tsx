@@ -20,6 +20,7 @@ import {
   getPluginScriptFolders,
   getPluginSettingsIds,
   PLUGIN_SCRIPT,
+  getToolkitTranslators,
 } from "../../utils/extension-support/plugin-assets";
 import { assetVersion, fillVersions, pluginScriptVersion } from "../../utils/net/asset-version";
 import { cssVersion } from "../../utils/net/cache-control";
@@ -33,7 +34,7 @@ import {
   syncVortexSignal,
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
-import { pageScriptTags } from "../../render/toolkit-scripts";
+import { toolkitScriptTags } from "../../render/toolkit-scripts";
 import { linkToolkitStyles, toolkitPageStyles } from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
@@ -131,7 +132,7 @@ async function pluginAssetsPlaceholder(): Promise<string> {
       `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
-  parts.push(...(await pageScriptTags()));
+  parts.push(...(await toolkitScriptTags()));
   return parts.join("\n  ");
 }
 
@@ -165,6 +166,9 @@ export async function applyPagePlaceholders(
       translator: theme.t,
     });
   }
+
+  const known = new Set(entries.map(({ namespace }) => namespace));
+  entries.push(...getToolkitTranslators().filter(({ namespace }) => !known.has(namespace)));
 
   const clientTranslations = compileLexicons(entries, resolvedLocale);
   const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion(theme)}"></script>`;

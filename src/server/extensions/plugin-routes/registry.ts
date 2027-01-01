@@ -1,9 +1,12 @@
 import type { PluginRoute } from "../../types/extension";
 import { pluginsDir } from "../../utils/paths";
 import { normalizePath } from "../../utils/net/route-path";
+import { makeExtID } from "../../utils/extension-support/extension-id";
+import { loadPluginAssets, lockinNameSpace } from "../../utils/extension-support/plugin-assets";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { joinRoutes } from "../deprecated/versions";
-import { loadFolders } from "../folder-loader";
+import { loadFolders, whileLoading, type LoadedExtension } from "../folder-loader";
+import { hasParts } from "../toolkit/translate";
 
 export interface RouteEntry {
   pluginId: string;
@@ -80,10 +83,19 @@ export const registerPluginRoutesFromModule = async (
   _addEntry(_entries, await _routeEntry(folderName, entryPath, mod));
 };
 
+async function _loadWithoutParts({ toolkit, base, entryPath, mod }: LoadedExtension): Promise<void> {
+  if (!toolkit || hasParts(mod)) return;
+  const id = makeExtID(base, "command");
+  lockinNameSpace(base, `commands/${id}`);
+  await loadPluginAssets(entryPath, base, id);
+}
+
 export async function initPluginRoutes(): Promise<void> {
   const next: RouteEntry[] = [];
-  for (const { base, entryPath, mod } of await loadFolders(pluginsDir(), { debugTag: DEBUG_TAG })) {
+  for (const extension of await loadFolders(pluginsDir(), { debugTag: DEBUG_TAG })) {
+    const { base, entryPath, mod } = extension;
     _addEntry(next, await _routeEntry(base, entryPath, mod));
+    await whileLoading(extension, () => _loadWithoutParts(extension));
   }
   _entries = next;
 }

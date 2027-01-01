@@ -29,7 +29,8 @@ exports[`every mounted router exposes the routes it did before extensions route 
   "GET /api/extensions",
   "GET /api/extensions/:id/readme",
   "GET /api/plugins/styles.css",
-  "GET /extensions/:folder/page.client.js",
+  "GET /extensions/:folder/:name{.+\\.client\\.js}",
+  "GET /extensions/degoog.js",
   "GET /extensions/page.css",
   "GET /extensions/styles.css",
   "POST /api/extensions/:id/options/:key",
@@ -432,7 +433,7 @@ exports[`the admin path is operator-defined, not hardcoded DEGOOG_SETTINGS_PATH 
 
 exports[`route shape invariants the mounted surface totals stay put 1`] = `
 {
-  "totalHandlers": 462,
-  "unique": 267,
+  "totalHandlers": 463,
+  "unique": 268,
 }
 `;

@@ -1,7 +1,7 @@
 import { SlotPanelPosition } from "../../../shared/search-types";
-import type { ExtensionDefinition } from "./types";
+import { HOME_POSITION, type ExtensionDefinition } from "./types";
 
-const POSITIONS: string[] = Object.values(SlotPanelPosition);
+const POSITIONS: string[] = [...Object.values(SlotPanelPosition), HOME_POSITION];
 
 const EXTRA_EXPORTS = ["middleware", "searchBarActions"];
 
@@ -16,7 +16,7 @@ const CHECKS: ((definition: ExtensionDefinition) => string | false | undefined)[
   ({ slot }) =>
     slot && !POSITIONS.includes(slot.position) && `slot needs a position, one of ${POSITIONS.join(", ")}`,
   ({ slot }) =>
-    slot && !_isFunction(slot.trigger) && "slot needs a trigger function that says when to show it",
+    slot && slot.position !== HOME_POSITION && !_isFunction(slot.trigger) && "slot needs a trigger function that says when to show it",
   ({ slot }) => slot && !_isFunction(slot.execute) && "slot needs an execute function",
   ({ tab }) =>
     tab && !_isFunction(tab.executeSearch) && !_isText(tab.engineType) &&

@@ -31,6 +31,7 @@ import { normalizeRegion, REGION_PARAM } from "../../shared/region";
 import { logger } from "../utils/logger";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
+import { placeHomeSlots } from "../render/home-slots";
 import { gandalfAtTheGate } from "../routes/settings/settings-auth";
 import { applyRateLimit } from "../utils/security/rate-limit";
 import { isValidQuery } from "../search/valid-query";
@@ -249,6 +250,12 @@ router.get("/nojs", async (c) => {
   const credit = dailyLogo ? renderNojsDailyLogoCredit(dailyLogo, t, locale) : "";
   content = await fillById(content, "home-footer", `${await renderNojsFooter(t, view)}${credit}`);
 
+  content = await placeHomeSlots(content, {
+    authenticated: await gandalfAtTheGate(c),
+    clientIp: getClientIp(c),
+    locale,
+    nojs: true,
+  });
   const html = await buildNojsDocument(content, view, HOME_BODY_CLASS);
   if (!html) return _notFound(c);
   return c.html(html);

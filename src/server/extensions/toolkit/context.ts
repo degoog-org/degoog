@@ -11,7 +11,8 @@ import {
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { toolkitFetch } from "./fetch";
-import { toolkitRoutes } from "./route-address";
+import { toolkitFile, toolkitRoutes } from "./route-address";
+import { keepSecrets } from "./secrets";
 import type { ToolkitContext, ToolkitSetting } from "./types";
 
 interface ContextSource {
@@ -60,13 +61,11 @@ const _typed = (field: SettingField, value: SettingValue | undefined): ToolkitSe
   }
 };
 
-const _readSettings = async (
-  id: string,
+const _typeSettings = (
   schema: SettingField[],
-): Promise<Record<string, ToolkitSetting>> => {
-  const stored = mergeDefaults(await getSettings(id), schema);
-  return Object.fromEntries(schema.map((field) => [field.key, _typed(field, stored[field.key])]));
-};
+  stored: Record<string, SettingValue>,
+): Record<string, ToolkitSetting> =>
+  Object.fromEntries(schema.map((field) => [field.key, _typed(field, stored[field.key])]));
 
 export const cachePrefix = (folder: string): string => `toolkit:${folder}:`;
 
@@ -81,15 +80,19 @@ export const buildContext = async <T extends object>(
 ): Promise<ToolkitContext & T> => {
   const { createCache: _createCache, template: _template, ...core } = buildPluginContext(folder, dir);
   const apiBase = toolkitRoutes(folder);
-  return {
+  const stored = mergeDefaults(await getSettings(settingsId), schema);
+  const ctx = {
     ...core,
     ...given,
     apiBase,
     routeUrl: (path = "") => `${apiBase}/${path.replace(/^\/+/, "")}`,
+    file: (name) => toolkitFile(folder, name),
     fetch: toolkitFetch,
     useCache: _ownCache(folder),
     readFile: (name) => Bun.file(join(dir, name)).text(),
-    settings: await _readSettings(settingsId, schema),
+    settings: _typeSettings(schema, stored),
     t: (key, vars) => String(t(key, vars, given.locale)),
-  };
+  } satisfies ToolkitContext & T;
+  keepSecrets(ctx, schema, stored);
+  return ctx;
 };

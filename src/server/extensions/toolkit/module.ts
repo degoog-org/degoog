@@ -1,42 +1,24 @@
 import { realpath } from "fs/promises";
-import { extname, resolve } from "path";
+import { basename, extname, relative, resolve } from "path";
 import { plugin } from "bun";
-import { Accordion } from "../../../shared/ui/components/layout/accordion";
-import { Grid } from "../../../shared/ui/components/layout/grid";
-import { List } from "../../../shared/ui/components/layout/list";
-import { Badge } from "../../../shared/ui/components/primitives/badge";
-import { Button } from "../../../shared/ui/components/primitives/button";
-import { Card } from "../../../shared/ui/components/primitives/card";
-import { Icon } from "../../../shared/ui/components/primitives/icon";
-import { Stat } from "../../../shared/ui/components/primitives/stat";
-import { Fragment } from "../../../shared/ui/jsx-runtime";
-import { raw } from "../../../shared/ui/tribute/rawdogit";
+import * as COMPONENTS from "../../../shared/ui/toolkit/components";
+import { jsx } from "../../../shared/ui/toolkit/part";
+import { keepClientPart } from "./client-part";
+import { CLIENT_PART } from "./client-script";
 import { extension } from "./define";
-import { TOOLKIT_NAME } from "./name";
-import { jsx } from "./nodes";
+import { PART_MODULE, TOOLKIT_NAME } from "./name";
 
 const JSX_SOURCE = `/** @jsxImportSource ${TOOLKIT_NAME} */ `;
 
-const JSX_RUNTIME = { jsx, jsxs: jsx, jsxDEV: jsx, Fragment };
+const JSX_RUNTIME = { jsx, jsxs: jsx, jsxDEV: jsx, Fragment: COMPONENTS.Fragment };
 
-export const TOOLKIT = {
-  extension,
-  raw,
-  Fragment,
-  Accordion,
-  Badge,
-  Button,
-  Card,
-  Grid,
-  Icon,
-  List,
-  Stat,
-};
+export const TOOLKIT = { ...COMPONENTS, extension };
 
 export const MODULES: Record<string, Record<string, unknown>> = {
   [TOOLKIT_NAME]: TOOLKIT,
   [`${TOOLKIT_NAME}/jsx-runtime`]: JSX_RUNTIME,
   [`${TOOLKIT_NAME}/jsx-dev-runtime`]: JSX_RUNTIME,
+  [PART_MODULE]: { keepClientPart },
 };
 
 let _isOffered = false;
@@ -60,6 +42,15 @@ const _escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\
 const _jsxIn = (folders: string[]): RegExp =>
   new RegExp(`^(?:${folders.map(_escape).join("|")})[\\\\/].*\\.[jt]sx$`);
 
+const _keepPart = (path: string, dir: string, root: string): string => {
+  const name = relative(root, path).replace(/\\/g, "/").replace(/\.[jt]sx$/, ".js");
+  const place = JSON.stringify({ folder: basename(dir), dir, name });
+  return `
+import * as degoogPart from ${JSON.stringify(path)};
+import { keepClientPart as keepDegoogPart } from "${PART_MODULE}";
+keepDegoogPart(degoogPart, ${place});`;
+};
+
 export async function openToolkitFolder(dir: string): Promise<void> {
   const folder = resolve(dir);
   const folders = [folder, await realpath(folder)];
@@ -69,10 +60,14 @@ export async function openToolkitFolder(dir: string): Promise<void> {
   plugin({
     name: `${TOOLKIT_NAME}:${folder}`,
     setup(build) {
-      build.onLoad({ filter: _jsxIn(folders) }, async ({ path }) => ({
-        contents: JSX_SOURCE + (await Bun.file(path).text()),
-        loader: extname(path) === ".tsx" ? "tsx" : "jsx",
-      }));
+      build.onLoad({ filter: _jsxIn(folders) }, async ({ path }) => {
+        const root = folders.find((each) => path.startsWith(each)) ?? folder;
+        const keeps = CLIENT_PART.test(path) ? _keepPart(path, folder, root) : "";
+        return {
+          contents: JSX_SOURCE + (await Bun.file(path).text()) + keeps,
+          loader: extname(path) === ".tsx" ? "tsx" : "jsx",
+        };
+      });
     },
   });
 }

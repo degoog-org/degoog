@@ -1,25 +1,50 @@
-import { pageScript } from "../extensions/toolkit/page-script";
-import { toolkitRoutes } from "../extensions/toolkit/route-address";
+import { toolkitScript, TOOLKIT_SCRIPT } from "../extensions/toolkit/browser-toolkit";
+import { partNames } from "../extensions/toolkit/client-part";
+import { clientFile, pageScript } from "../extensions/toolkit/client-script";
 import { getPluginNamespace, getToolkitFolders } from "../utils/extension-support/plugin-assets";
 import { scriptVersion } from "../utils/net/asset-version";
+import { getBasePath } from "../utils/net/base-url";
 
-export const PAGE_SCRIPT_PATH = "/extensions/:folder/page.client.js";
+export const TOOLKIT_SCRIPT_PATH = `/extensions/${TOOLKIT_SCRIPT}`;
+export const CLIENT_SCRIPT_PATH = "/extensions/:folder/:name{.+\\.client\\.js}";
 
-const _script = (folder: string, dir: string): Promise<string> =>
-  pageScript({ folder, dir, routes: toolkitRoutes(folder), namespace: getPluginNamespace(folder) ?? "" });
+const PAGE_SCRIPT = "page.client.js";
 
-export const findPageScript = async (folder: string): Promise<{ code: string; version: string } | null> => {
+interface Script {
+  code: string;
+  version: string;
+}
+
+const _page = (folder: string, dir: string): Promise<string> =>
+  pageScript(dir, { base: getBasePath(), folder, namespace: getPluginNamespace(folder) ?? "" });
+
+export const findClientScript = async (folder: string, name: string): Promise<Script | null> => {
   const dir = (await getToolkitFolders()).get(folder);
-  const code = dir ? await _script(folder, dir) : "";
+  if (!dir) return null;
+  const code = await (name === PAGE_SCRIPT ? _page(folder, dir) : clientFile(dir, name));
   return code ? { code, version: scriptVersion(folder, code) } : null;
 };
 
-export const pageScriptTags = async (): Promise<string[]> => {
-  const folders = [...(await getToolkitFolders()).keys()];
-  const scripts = await Promise.all(folders.map(findPageScript));
-  return scripts.flatMap((script, i) =>
-    script
-      ? [`<script type="module" src="${PAGE_SCRIPT_PATH.replace(":folder", folders[i])}?v=${script.version}"></script>`]
-      : [],
-  );
+export async function buildForBrowser(folder: string): Promise<void> {
+  const dir = (await getToolkitFolders()).get(folder);
+  if (!dir) return;
+  await Promise.all([PAGE_SCRIPT, ...partNames(dir)].map((name) => findClientScript(folder, name)));
+}
+
+const _tag = (path: string, version: string): string =>
+  `<script type="module" src="${path}?v=${version}"></script>`;
+
+export const toolkitScriptTags = async (): Promise<string[]> => {
+  const extensions = await getToolkitFolders();
+  const folders = [...extensions.keys()];
+  const shared = [...extensions.values()].some((dir) => partNames(dir).length > 0)
+    ? [_tag(TOOLKIT_SCRIPT_PATH, (await toolkitScript()).version)]
+    : [];
+  const pages = await Promise.all(folders.map((folder) => findClientScript(folder, PAGE_SCRIPT)));
+  return [
+    ...shared,
+    ...pages.flatMap((script, i) =>
+      script ? [_tag(`/extensions/${folders[i]}/${PAGE_SCRIPT}`, script.version)] : [],
+    ),
+  ];
 };

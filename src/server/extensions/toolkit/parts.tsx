@@ -1,3 +1,4 @@
+import { SlotPanelPosition } from "../../../shared/search-types";
 import { CommandResult } from "../../../shared/ui/components/search/command-result";
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
@@ -11,15 +12,17 @@ import type {
 import type { SettingValue } from "../../utils/settings/plugin-settings";
 import { isPlainObject, toAnswer, toHtml } from "./answer";
 import { hidingAddresses } from "./errors";
+import { tellingFailure } from "./failed-slot";
 import { tellForgottenReturn } from "./forgotten-return";
 import type { ExtensionHome } from "./home";
-import type {
-  ToolkitCommand,
-  ToolkitInterceptor,
-  ToolkitRoute,
-  ToolkitSlot,
-  ToolkitTab,
-  Visitor,
+import {
+  HOME_POSITION,
+  type ToolkitCommand,
+  type ToolkitInterceptor,
+  type ToolkitRoute,
+  type ToolkitSlot,
+  type ToolkitTab,
+  type Visitor,
 } from "./types";
 
 type Part = ToolkitCommand | ToolkitSlot | ToolkitTab | ToolkitInterceptor;
@@ -27,8 +30,11 @@ type Part = ToolkitCommand | ToolkitSlot | ToolkitTab | ToolkitInterceptor;
 const HTML_TYPE = "text/html; charset=utf-8";
 
 const _parts = new WeakSet<object>();
+const _homeSlots = new WeakSet<object>();
 
 export const isToolkitPart = (part: object): boolean => _parts.has(part);
+
+export const isHomeSlot = (slot: object): boolean => _homeSlots.has(slot);
 
 const _visitor = (given?: Partial<Visitor>): Visitor => ({
   authenticated: given?.authenticated === true,
@@ -93,25 +99,34 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
   return core;
 };
 
+const ONLY_ON_HOME = { position: SlotPanelPosition.AboveResults, trigger: () => false };
+
 export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
-  const core: SlotPlugin = _toCore<SlotPlugin>(home, part, {
-    supportsNojs: part.supportsNojs ?? true,
-    execute: hidingAddresses(async (query, given) => {
-      const ctx = await home.context({
-        ..._visitor(given),
-        results: given?.results,
-        nojs: given?.nojs === true,
-      });
-      const answered = await part.execute.call(core, query, ctx);
-      tellForgottenReturn(answered, home.folder, "the slot");
-      const { title, html } = toAnswer(answered);
-      const inside = await toHtml(html, ctx);
-      return {
-        title,
-        html: inside && renderHtml(<div data-ext={home.folder}><RawDogIt html={inside} /></div>),
-      };
-    }),
+  const isOnHome = part.position === HOME_POSITION;
+  const show: SlotPlugin["execute"] = hidingAddresses(async (query, given) => {
+    const ctx = await home.context({
+      ..._visitor(given),
+      results: given?.results,
+      nojs: given?.nojs === true,
+    });
+    const answered = await part.execute.call(core, query, ctx);
+    tellForgottenReturn(answered, home.folder, "the slot");
+    const { title, html } = toAnswer(answered);
+    const inside = await toHtml(html, ctx);
+    return {
+      title,
+      html: inside && renderHtml(<div data-ext={home.folder}><RawDogIt html={inside} /></div>),
+    };
   });
+  const isToldByCore = isOnHome || part.position === SlotPanelPosition.AtAGlance;
+  const core: SlotPlugin = _toCore<SlotPlugin>(home, part, {
+    ...(isOnHome
+      ? ONLY_ON_HOME
+      : { trigger: tellingFailure(home.folder, "the slot's trigger", (query) => part.trigger!.call(core, query)) }),
+    supportsNojs: part.supportsNojs ?? true,
+    execute: isToldByCore ? show : tellingFailure(home.folder, "the slot", show),
+  });
+  if (isOnHome) _homeSlots.add(core);
   return core;
 };
 

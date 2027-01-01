@@ -86,6 +86,7 @@ app.use("*", async (c, next) => {
 });
 
 app.use(`${BASE_PATH}/public/*`, compress());
+app.use(`${BASE_PATH}/extensions/*`, compress());
 app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
   const type = c.res.headers.get("content-type") ?? "";

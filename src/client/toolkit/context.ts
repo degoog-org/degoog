@@ -1,0 +1,77 @@
+import { extensionFile, extensionRoutes } from "../../shared/extension-address";
+import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
+
+const WEB_PROTOCOL = /^https?:$/;
+const JSON_TYPE = { "Content-Type": "application/json" };
+
+type RouteQuery = Record<string, string | number | boolean | null | undefined>;
+
+export interface PageSearch {
+  query: string;
+  type: string;
+  redirect: (url: string) => void;
+}
+
+export interface PageContext {
+  onSearch: (listener: (search: PageSearch) => void) => void;
+  api: <T = unknown>(path: string, query?: RouteQuery) => Promise<T>;
+  post: <T = unknown>(path: string, body?: unknown) => Promise<T>;
+  routeUrl: (path?: string) => string;
+  file: (name: string) => string;
+  t: (key: string, vars?: Record<string, string>) => string;
+}
+
+export interface ExtensionSource {
+  base: string;
+  folder: string;
+  namespace: string;
+}
+
+const _search = (event: CustomEvent<SearchStart>): PageSearch => {
+  const { query, type, replace } = event.detail;
+  return {
+    query,
+    type,
+    redirect: (url) => {
+      const { href, protocol } = new URL(url, location.href);
+      if (!WEB_PROTOCOL.test(protocol)) throw new TypeError("redirect() only takes http and https addresses");
+      event.preventDefault();
+      if (replace) location.replace(href);
+      else location.assign(href);
+    },
+  };
+};
+
+const _asText = (query: RouteQuery): string => {
+  const given = Object.entries(query).filter(([, value]) => value !== undefined && value !== null);
+  return String(new URLSearchParams(given.map(([key, value]) => [key, String(value)])));
+};
+
+export const browserContext = (
+  { base, folder, namespace }: ExtensionSource,
+  signal?: AbortSignal,
+): PageContext => {
+  const routeUrl = (path = ""): string => `${extensionRoutes(base, folder)}/${path.replace(/^\/+/, "")}`;
+  const ask = async <T>(path: string, url: string, init: RequestInit): Promise<T> => {
+    const response = await fetch(url, { ...init, signal });
+    if (!response.ok) throw new Error(`${folder}: the route ${path} answered ${response.status}`);
+    const text = await response.text();
+    return (text ? JSON.parse(text) : null) as T;
+  };
+  return {
+    routeUrl,
+    file: (name) => extensionFile(base, folder, name),
+    api: (path, query = {}) => ask(path, `${routeUrl(path)}?${_asText(query)}`, {}),
+    post: (path, body = {}) =>
+      ask(path, routeUrl(path), { method: "POST", headers: JSON_TYPE, body: JSON.stringify(body) }),
+    onSearch: (listener) =>
+      window.addEventListener(
+        SEARCH_START_EVENT,
+        (event) => {
+          if (!event.defaultPrevented) listener(_search(event as CustomEvent<SearchStart>));
+        },
+        { signal },
+      ),
+    t: (key, vars) => window.scopedT(namespace)(key, vars),
+  };
+};

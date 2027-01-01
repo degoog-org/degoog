@@ -15,6 +15,8 @@ import type {
   TranslationVars,
 } from "../../types/extension";
 
+export const HOME_POSITION = "home";
+
 export type ToolkitSetting = string | number | boolean | string[] | undefined;
 
 export type ToolkitField = Omit<SettingField, "default" | "min" | "max" | "step"> & {
@@ -32,6 +34,7 @@ export type ToolkitFetch = (
 export interface ToolkitContext
   extends Omit<PluginContext, "createCache" | "template" | "fetch"> {
   fetch: ToolkitFetch;
+  file: (name: string) => string;
   settings: Record<string, ToolkitSetting>;
   t: (key: string, vars?: Record<string, TranslationVars>) => string;
 }
@@ -83,9 +86,11 @@ export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | O
   execute(args: string, ctx: CommandToolkitContext): unknown;
 };
 
-export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & {
-  position: `${SlotPanelPosition}`;
-  trigger: SlotPlugin["trigger"];
+type SlotPlace =
+  | { position: typeof HOME_POSITION; trigger?: undefined }
+  | { position: `${SlotPanelPosition}`; trigger: SlotPlugin["trigger"] };
+
+export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & SlotPlace & {
   execute(query: string, ctx: SlotToolkitContext): unknown;
 };
 

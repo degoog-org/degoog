@@ -211,3 +211,24 @@ details.degoog-accordion {
     }
   }
 }
+
+degoog-part {
+  display: block;
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+#main-home > [data-ext] {
+  width: 100%;
+  margin-block-start: $space-6;
+}
+
+#main-home:has(> [data-ext] > :not(degoog-part:empty, noscript)) {
+  @media (max-width: 767px) {
+    justify-content: flex-start;
+    margin-block-start: 0;
+    padding-block: 5rem $space-6;
+  }
+}

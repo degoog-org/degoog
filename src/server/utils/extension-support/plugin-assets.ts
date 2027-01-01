@@ -5,6 +5,7 @@ const scriptFolderSource = new SidedMap<"plugin" | "builtin">();
 interface ToolkitFolder extends ToolkitStyles {
   folder: string;
   dir: string;
+  t: Translate;
 }
 
 const toolkitFolders = new SidedMap<ToolkitFolder>();
@@ -82,6 +83,12 @@ export const getToolkitStyles = async (): Promise<ToolkitStyles | null> => {
 export const getToolkitFolders = async (): Promise<Map<string, string>> =>
   new Map((await _enabled(toolkitFolders)).map(({ folder, dir }) => [folder, dir]));
 
+export const getToolkitTranslators = (): { namespace: string; translator: Translate }[] =>
+  [...toolkitFolders].flatMap(([, { folder, t }]) => {
+    const namespace = getPluginNamespace(folder);
+    return namespace ? [{ namespace, translator: t }] : [];
+  });
+
 export async function reloadToolkitFolders(
   dirs: string[],
   reload: () => Promise<void>,
@@ -135,9 +142,10 @@ import { isLoadingToolkit } from "../../extensions/folder-loader";
 import { readToolkitStyles, type ToolkitStyles } from "../../extensions/toolkit/styles";
 import { pluginsDir, resolveContained } from "../paths";
 import { hookSchema } from "../../extensions/plugin-manifest";
-import type { PluginContext, PluginManifest } from "../../types/extension";
+import type { PluginContext, PluginManifest, Translate } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { createCache, useCache } from "../cache/cache";
+import { bootCircuitFromPath } from "./translation-circuit";
 import { proxyScoreboard } from "../net/proxy-scoreboard";
 import { getBasePath } from "../net/base-url";
 import { outgoingFetch } from "../net/outgoing";
@@ -179,7 +187,8 @@ export async function loadPluginAssets(
   registerExtensionDir(settingsId, entryPath);
   if (isLoadingToolkit()) {
     const styles = await readToolkitStyles(entryPath, folderName);
-    toolkitFolders.set(settingsId, { ...styles, folder: folderName, dir: entryPath });
+    const t = await bootCircuitFromPath(entryPath);
+    toolkitFolders.set(settingsId, { ...styles, folder: folderName, dir: entryPath, t });
     return "";
   }
   const { readFile, stat } = await import("fs/promises");

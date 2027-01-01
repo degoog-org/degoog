@@ -27,6 +27,9 @@ const _toCoreModule = async (
   };
 };
 
+export const hasParts = ({ default: command, slot, tab, interceptor, middleware }: CoreModule): boolean =>
+  [command, slot, tab, interceptor, middleware].some(Boolean);
+
 export const translate = async (
   mod: CoreModule,
   folder: string,
