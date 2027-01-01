@@ -33,6 +33,7 @@ import {
   syncVortexSignal,
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
+import { linkToolkitStyles, toolkitPageStyles } from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
 import { logger } from "../../utils/logger";
@@ -111,6 +112,8 @@ async function pluginAssetsPlaceholder(): Promise<string> {
     parts.push(
       `<link rel="stylesheet" href="/api/plugins/styles.css?v=${cssVersion(css)}">`,
     );
+  const pageStyles = await toolkitPageStyles();
+  if (pageStyles) parts.push(pageStyles);
   for (const folder of getPluginScriptFolders()) {
     const settingsIds = getPluginSettingsIds(folder);
     let disabled = false;
@@ -180,6 +183,7 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
+  result = await linkToolkitStyles(result);
   result = layerCoreCss(result, theme);
   result = await fillVersions(result, theme);
 

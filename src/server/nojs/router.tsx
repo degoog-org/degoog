@@ -289,7 +289,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
       {
         header: await renderNojsResultsHeader(c, query, t, view),
         tabs: "",
-        meta: "",
+        meta: command.meta ?? "",
         list: command.html,
         pagination: await renderNojsPagination(
           c,

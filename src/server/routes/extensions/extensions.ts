@@ -1,5 +1,5 @@
 import { proxyMarkdownImages } from "../../utils/net/proxy-sign";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { canBalrogPass, gandalf } from "../settings/settings-auth";
 import {
@@ -8,7 +8,12 @@ import {
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { getEnabledPluginCss, getPluginSettingsIds } from "../../utils/extension-support/plugin-assets";
+import { TOOLKIT_PAGE_STYLES_PATH, TOOLKIT_STYLES_PATH } from "../../render/toolkit-styles";
+import {
+  getEnabledPluginCss,
+  getPluginSettingsIds,
+  getToolkitStyles,
+} from "../../utils/extension-support/plugin-assets";
 import {
   cssVersion,
   versionedCacheControl,
@@ -524,18 +529,22 @@ router.get(
   },
 );
 
+const _sendCss = (c: Context, css: string): Response => {
+  c.header("Content-Type", "text/css");
+  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), cssVersion(css)));
+  return c.body(css);
+};
+
 router.get(
   "/api/plugins/styles.css",
   apiDoc({ access: "public", response: "css" }),
   async (c) => {
-    const css = await getEnabledPluginCss();
-    c.header("Content-Type", "text/css");
-    c.header(
-      "Cache-Control",
-      versionedCacheControl(c.req.query("v"), cssVersion(css)),
-    );
-    return c.body(css);
+    return _sendCss(c, await getEnabledPluginCss());
   },
 );
+
+router.get(TOOLKIT_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.own ?? ""));
+
+router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) => _sendCss(c, (await getToolkitStyles())?.page ?? ""));
 
 export default router;

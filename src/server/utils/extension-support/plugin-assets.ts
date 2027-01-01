@@ -2,6 +2,7 @@
 const pluginCss = new SidedMap<string>();
 /** @deprecated old extension system */
 const scriptFolderSource = new SidedMap<"plugin" | "builtin">();
+const toolkitStyles = new SidedMap<ToolkitStyles>();
 const folderSettingsIds = new Map<string, Set<string>>();
 /** @deprecated old extension system */
 const folderNamespaces = new SidedMap<string>();
@@ -50,14 +51,27 @@ export function getPluginSettingsIds(folderName: string): string[] {
   return [...(folderSettingsIds.get(folderName) ?? [])];
 }
 
-export const getEnabledPluginCss = async (): Promise<string> => {
-  const parts: string[] = [];
-  const entries = [...pluginCss].sort(([a], [b]) => a.localeCompare(b));
-  for (const [id, css] of entries) {
-    if (!css || (await isDisabled(id))) continue;
-    parts.push(css);
+const _enabled = async <T>(styles: SidedMap<T>): Promise<T[]> => {
+  const parts: T[] = [];
+  const entries = [...styles].sort(([a], [b]) => a.localeCompare(b));
+  for (const [id, style] of entries) {
+    if (!(await isDisabled(id))) parts.push(style);
   }
-  return parts.join("\n");
+  return parts;
+};
+
+const _joinCss = (parts: string[]): string => parts.filter(Boolean).join("\n");
+
+export const getEnabledPluginCss = async (): Promise<string> =>
+  _joinCss(await _enabled(pluginCss));
+
+export const getToolkitStyles = async (): Promise<ToolkitStyles | null> => {
+  const styles = await _enabled(toolkitStyles);
+  if (styles.length === 0) return null;
+  return {
+    own: _joinCss(styles.map(({ own }) => own)),
+    page: _joinCss(styles.map(({ page }) => page)),
+  };
 };
 
 export function getPluginScriptFolders(): string[] {
@@ -69,6 +83,7 @@ export function prunePluginAssets(pluginRoot: string): void {
     if (existsSync(dir)) continue;
     extensionDirs.delete(settingsId);
     pluginCss.delete(settingsId);
+    toolkitStyles.delete(settingsId);
   }
   /** @deprecated old extension system */
   for (const [folder, source] of everyVersion(() => [...scriptFolderSource])) {
@@ -97,6 +112,7 @@ import { oldFile } from "../../extensions/deprecated/files";
 import { everyVersion } from "../../extensions/deprecated/side";
 import { SidedMap } from "../../extensions/deprecated/sided-map";
 import { isLoadingToolkit } from "../../extensions/folder-loader";
+import { readToolkitStyles, type ToolkitStyles } from "../../extensions/toolkit/styles";
 import { pluginsDir, resolveContained } from "../paths";
 import { hookSchema } from "../../extensions/plugin-manifest";
 import type { PluginContext, PluginManifest } from "../../types/extension";
@@ -124,7 +140,6 @@ const _initedPlugins = new WeakSet<object>();
 
 export const PLUGIN_API_PREFIX = "/api/plugin";
 export const PLUGIN_SCRIPT = "script.js";
-const TOOLKIT_PAGE_STYLES = "page.css";
 
 const buildApiBase = (pluginId: string): string =>
   `${getBasePath()}${PLUGIN_API_PREFIX}/${pluginId}`;
@@ -142,12 +157,11 @@ export async function loadPluginAssets(
   source: "plugin" | "builtin" = "plugin",
 ): Promise<string> {
   registerExtensionDir(settingsId, entryPath);
-  const { readFile, stat } = await import("fs/promises");
   if (isLoadingToolkit()) {
-    const pageCss = await readFile(join(entryPath, TOOLKIT_PAGE_STYLES), "utf-8").catch(() => "");
-    addPluginCss(settingsId, pageCss);
+    toolkitStyles.set(settingsId, await readToolkitStyles(entryPath, folderName));
     return "";
   }
+  const { readFile, stat } = await import("fs/promises");
   /** @deprecated old extension system */
   const fileOf = (name: string): string => oldFile(entryPath, name);
   const template = await readFile(fileOf("template.html"), "utf-8").catch(() => "");

@@ -10,7 +10,7 @@ import { clearPluginSettingsCache, setSettings } from "../../src/server/utils/se
 import type { CommandResult, PluginRoute } from "../../src/server/types/extension";
 import { openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
 
-const COMMAND_OPEN = `<div class="command-result">`;
+const commandOpen = (folder: string): string => `<div class="command-result" data-ext="${folder}">`;
 
 const command = (trigger: string, execute: string, more = ""): string => `
 import { Badge, Button, Card, Icon, extension, raw } from "degoog";
@@ -29,8 +29,9 @@ const run = async (
 
 const inside = async (trigger: string, context?: Record<string, unknown>): Promise<string> => {
   const { html } = await run(trigger, context);
-  expect(html.startsWith(COMMAND_OPEN)).toBe(true);
-  return html.slice(COMMAND_OPEN.length, -"</div>".length);
+  const open = commandOpen(trigger);
+  expect(html.startsWith(open)).toBe(true);
+  return html.slice(open.length, -"</div>".length);
 };
 
 const call = (route: PluginRoute, url = "http://x/"): Promise<Response> =>
@@ -117,14 +118,13 @@ afterAll(async () => {
 describe("what a new extension returns", () => {
   test("components of degoog and of its own, in the language of the visitor", async () => {
     expect(await inside("parts", { locale: "it" })).toBe(
-      `<div class="degoog-panel degoog-panel--slot" id="c">` +
-        `<div class="degoog-panel--slot-title">Hi</div>` +
-        `<div class="degoog-panel--slot-body degoog-panel--slot-body-padded">` +
+      `<div class="degoog-panel degoog-card" id="c">` +
+        `<h3 class="degoog-panel--slot-title">Hi</h3>` +
         `<li>Di &lt;b&gt;x&lt;/b&gt;</li><i>slow</i>` +
         `<span class="degoog-badge degoog-badge--ok">1</span>` +
         `<i class="fa-solid fa-dice"></i>` +
         `<button class="btn btn--primary degoog-btn degoog-btn--primary" type="button">Vai</button>` +
-        `</div></div>`,
+        `</div>`,
     );
   });
 
@@ -180,7 +180,7 @@ describe("one extension with several parts", () => {
     expect(await inside("several")).toBe("Rome1");
     expect(getSlotPluginById("several-command")?.name).toBe("several");
     const [panel] = await runSlotPlugins("several");
-    expect(panel).toMatchObject({ id: "several-command", html: "<b>Rome</b>" });
+    expect(panel).toMatchObject({ id: "several-command", html: `<div data-ext="several"><b>Rome</b></div>` });
   });
 
   test("an interceptor doesn't know who is asking", async () => {

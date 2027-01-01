@@ -14,6 +14,7 @@ import pluginAssets from "../../src/server/routes/extensions/plugin-assets";
 import {
   getEnabledPluginCss,
   getPluginScriptFolders,
+  getToolkitStyles,
 } from "../../src/server/utils/extension-support/plugin-assets";
 import { clearPluginSettingsCache } from "../../src/server/utils/settings/plugin-settings";
 import { oldCommand, openPluginFolders, type PluginFolders } from "../helpers/plugin-folders";
@@ -98,7 +99,7 @@ describe("two versions of one plugin", () => {
     const answers = await Promise.all(asked.map((side) => answer(side, "!city")));
     expect(new Set(answers.filter((_, i) => asked[i] === "old"))).toEqual(new Set(["old "]));
     expect(new Set(answers.filter((_, i) => asked[i] === "new"))).toEqual(
-      new Set([`<div class="command-result"><b>new </b></div>`]),
+      new Set([`<div class="command-result" data-ext="city"><b>new </b></div>`]),
     );
   });
 
@@ -112,7 +113,7 @@ describe("two versions of one plugin", () => {
 
   test("each theme gets its own css and script", async () => {
     const oldCss = await onSide("old", getEnabledPluginCss);
-    const newCss = await onSide("new", getEnabledPluginCss);
+    const newCss = (await onSide("new", getToolkitStyles))!.page;
     expect(oldCss).toContain(".old-city");
     expect(oldCss).not.toContain(".new-city");
     expect(newCss).toContain(".new-city");

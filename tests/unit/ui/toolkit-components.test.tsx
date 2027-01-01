@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test";
+import { Accordion } from "../../../src/shared/ui/components/layout/accordion";
+import { CHEVRON_SVG } from "../../../src/shared/ui/components/layout/chevron";
+import { Grid } from "../../../src/shared/ui/components/layout/grid";
+import { List } from "../../../src/shared/ui/components/layout/list";
+import { Icon } from "../../../src/shared/ui/components/primitives/icon";
+import { Stat } from "../../../src/shared/ui/components/primitives/stat";
+import { renderHtml } from "../../../src/shared/ui/tribute/html";
+
+describe("components for extensions", () => {
+  test("Accordion opens without a script", () => {
+    expect(renderHtml(<Accordion title="Mon" open>rain</Accordion>)).toBe(
+      `<details class="degoog-accordion" open><summary class="degoog-accordion-toggle">Mon${CHEVRON_SVG}</summary><div class="degoog-accordion-body">rain</div></details>`,
+    );
+    expect(renderHtml(<Accordion title="Mon" />)).not.toContain(" open");
+  });
+
+  test("Grid takes a number of columns", () => {
+    expect(renderHtml(<Grid columns={4} class="now">a</Grid>)).toBe(
+      `<div class="degoog-columns now" style="--columns: 4">a</div>`,
+    );
+  });
+
+  test("a Grid that scrolls can be reached with the keyboard", () => {
+    expect(renderHtml(<Grid scroll label="Hours">a</Grid>)).toBe(
+      `<div class="degoog-strip degoog-scrollbar" role="region" aria-label="Hours" tabindex="0">a</div>`,
+    );
+  });
+
+  test("List prints nothing when there is nothing in it", () => {
+    expect(renderHtml(<p><List items={[]} /></p>)).toBe("<p></p>");
+    expect(renderHtml(<List items={["a", <b>b</b>]} />)).toBe(
+      `<ul class="degoog-list"><li>a</li><li><b>b</b></li></ul>`,
+    );
+  });
+
+  test("Stat shows a dash when the value is missing, and 0 as 0", () => {
+    expect(renderHtml(<Stat label="Wind" icon="wind" />)).toBe(
+      `<div class="degoog-stat"><i class="fa-solid fa-wind"></i><span class="degoog-stat-label">Wind</span><strong class="degoog-stat-value"><bdi>-</bdi></strong></div>`,
+    );
+    expect(renderHtml(<Stat label="Wind" value={0} />)).toContain("<bdi>0</bdi>");
+  });
+
+  test.each([
+    ["droplet", "fa-solid fa-droplet"],
+    ["fa-solid fa-check", "fa-solid fa-check"],
+    ["fa-brands fa-github", "fa-brands fa-github"],
+  ])("Icon %s", (name, full) => {
+    expect(renderHtml(<Icon name={name} />)).toBe(`<i class="${full}"></i>`);
+  });
+});

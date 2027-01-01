@@ -24,6 +24,10 @@ type Part = ToolkitCommand | ToolkitSlot | ToolkitTab | ToolkitInterceptor;
 
 const HTML_TYPE = "text/html; charset=utf-8";
 
+const _parts = new WeakSet<object>();
+
+export const isToolkitPart = (part: object): boolean => _parts.has(part);
+
 const _visitor = (given?: Partial<Visitor>): Visitor => ({
   authenticated: given?.authenticated === true,
   clientIp: given?.clientIp,
@@ -53,6 +57,7 @@ const _toCore = <T extends object>(home: ExtensionHome, part: Part, changes: Par
     }),
   ) as T;
   home.parts.push(core);
+  _parts.add(core as object);
   return core;
 };
 
@@ -73,7 +78,11 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
       return {
         ...answer,
         title: title ?? home.nameIn(ctx.locale),
-        html: inside && renderHtml(<CommandResult><RawDogIt html={inside} /></CommandResult>),
+        html:
+          inside &&
+          renderHtml(
+            <CommandResult extension={home.folder}><RawDogIt html={inside} /></CommandResult>,
+          ),
       };
     },
   });
@@ -90,7 +99,11 @@ export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
         nojs: given?.nojs === true,
       });
       const { title, html } = toAnswer(await part.execute.call(core, query, ctx));
-      return { title, html: await toHtml(html, ctx) };
+      const inside = await toHtml(html, ctx);
+      return {
+        title,
+        html: inside && renderHtml(<div data-ext={home.folder}><RawDogIt html={inside} /></div>),
+      };
     },
   });
   return core;

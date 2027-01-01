@@ -4,6 +4,8 @@ import { CommandNotice } from "./command-notice";
 import { CommandPanel } from "./command-panel";
 import type { BangMatch } from "../../extensions/commands/registry";
 import type { CommandContext, Translate } from "../../types/extension";
+import { isToolkitPart } from "../../extensions/toolkit/parts";
+import { ResultsMeta } from "../results-meta";
 import { logger } from "../../utils/logger";
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { proxyHtmlImages, buildSignedProxyUrl } from "../../utils/net/proxy-sign";
@@ -13,6 +15,7 @@ type NojsCommandMatch = Extract<BangMatch, { type: "command" }>;
 
 interface NojsCommandRender {
   html: string;
+  meta?: string;
   totalPages: number;
 }
 
@@ -70,11 +73,13 @@ export const renderNojsCommand = async (
         ? syncVortexSignal(result.html, match.command.t, locale)
         : result.html,
     );
-    return {
-      html: _panel(match.commandId, result.title ?? "", html),
-      totalPages:
-        result.totalPages && result.totalPages > 0 ? result.totalPages : 1,
-    };
+    const title = result.title ?? "";
+    const totalPages =
+      result.totalPages && result.totalPages > 0 ? result.totalPages : 1;
+    if (isToolkitPart(match.command)) {
+      return { html, meta: renderHtml(<ResultsMeta text={title} />), totalPages };
+    }
+    return { html: _panel(match.commandId, title, html), totalPages };
   } catch (err) {
     logger.error("nojs", `command ${match.commandId} failed`, err);
     return notice("nojs.command-failed");

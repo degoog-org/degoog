@@ -1,10 +1,14 @@
 import { realpath } from "fs/promises";
 import { extname, resolve } from "path";
 import { plugin } from "bun";
+import { Accordion } from "../../../shared/ui/components/layout/accordion";
+import { Grid } from "../../../shared/ui/components/layout/grid";
+import { List } from "../../../shared/ui/components/layout/list";
 import { Badge } from "../../../shared/ui/components/primitives/badge";
 import { Button } from "../../../shared/ui/components/primitives/button";
 import { Card } from "../../../shared/ui/components/primitives/card";
 import { Icon } from "../../../shared/ui/components/primitives/icon";
+import { Stat } from "../../../shared/ui/components/primitives/stat";
 import { Fragment } from "../../../shared/ui/jsx-runtime";
 import { raw } from "../../../shared/ui/tribute/rawdogit";
 import { extension } from "./define";
@@ -15,7 +19,19 @@ const JSX_SOURCE = `/** @jsxImportSource ${TOOLKIT_NAME} */ `;
 
 const JSX_RUNTIME = { jsx, jsxs: jsx, jsxDEV: jsx, Fragment };
 
-export const TOOLKIT = { extension, raw, Fragment, Badge, Button, Card, Icon };
+export const TOOLKIT = {
+  extension,
+  raw,
+  Fragment,
+  Accordion,
+  Badge,
+  Button,
+  Card,
+  Grid,
+  Icon,
+  List,
+  Stat,
+};
 
 const MODULES = {
   [TOOLKIT_NAME]: TOOLKIT,
