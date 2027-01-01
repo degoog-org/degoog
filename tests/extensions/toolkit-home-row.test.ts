@@ -55,16 +55,16 @@ test("a row on the home page brings the script for the mouse wheel, unless there
   expect(await home(true)).not.toContain("<script");
 });
 
-test("the routes of a new command stop when it's switched off, an old one's go on as they always did", async () => {
-  for (const [folder, address, after] of [
-    ["fresh", "~fresh", 403],
-    ["aged", "aged", 200],
+test("the routes of a command stop when it's switched off, new or old", async () => {
+  for (const [folder, address] of [
+    ["fresh", "~fresh"],
+    ["aged", "aged"],
   ] as const) {
     const ask = async (): Promise<number> =>
       (await app.request(`/api/plugin/${address}/hi`)).status;
     expect(await ask()).toBe(200);
     await setSettings(`${folder}-command`, { disabled: "true" });
-    expect(await ask()).toBe(after);
+    expect(await ask()).toBe(403);
     await setSettings(`${folder}-command`, { disabled: "" });
     expect(await ask()).toBe(200);
   }

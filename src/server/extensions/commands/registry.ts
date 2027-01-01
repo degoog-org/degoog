@@ -6,6 +6,7 @@ import {
   loadPluginAssets,
   lockinNameSpace,
   lockinSettingsId,
+  noteOldCommand,
 } from "../../utils/extension-support/plugin-assets";
 import {
   asString,
@@ -164,6 +165,7 @@ const registry = createRegistry<CommandEntry>({
     entry.instance.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `commands/${entry.id}`);
     if (isToolkitPart(entry.instance)) lockinSettingsId(folderName, entry.id);
+    else noteOldCommand(folderName, entry.id);
     if (!(await isDisabled(entry.id))) {
       const template = await loadPluginAssets(
         entryPath,
