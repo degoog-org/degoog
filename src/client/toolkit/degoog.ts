@@ -6,6 +6,7 @@ import { INSIDE, insideOf, takeInside, type Inside } from "./inside";
 import { PART_TAG } from "./part-tag";
 import { runPart, type PartModule, type RunningPart } from "./run-part";
 import type { Shown } from "./show";
+import "./dialog";
 
 export * from "../../shared/ui/toolkit/components";
 export { jsx, jsx as jsxs, jsx as jsxDEV } from "../../shared/ui/toolkit/part";

@@ -21,7 +21,7 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugin-settings";
 import { loadWords } from "../toolkit/words";
 import { createRegistry } from "../registry-factory";
-import { isHomeSlot, metaInWords } from "../toolkit/parts";
+import { metaInWords, placeOf } from "../toolkit/parts";
 import { metaTranslator, translateSchema } from "../extension-meta";
 import { getCommandSchema } from "../commands/registry";
 import { isPluginManifest } from "../plugin-manifest";
@@ -173,7 +173,7 @@ export const getSlotExtensionMeta = async (
       ...new Set([...slotDefaults, ...installedTypes]),
     ];
 
-    const hasTypeChoice = !isHomeSlot(slot);
+    const hasTypeChoice = !placeOf(slot);
 
     if (hasTypeChoice) {
       fullSchema.push({

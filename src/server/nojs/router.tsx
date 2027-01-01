@@ -31,7 +31,9 @@ import { normalizeRegion, REGION_PARAM } from "../../shared/region";
 import { logger } from "../utils/logger";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
+import { placeHeaderSlots } from "../render/header-slots";
 import { placeHomeSlots } from "../render/home-slots";
+import { pageVisitor } from "../render/page-slots";
 import { gandalfAtTheGate } from "../routes/settings/settings-auth";
 import { applyRateLimit } from "../utils/security/rate-limit";
 import { isValidQuery } from "../search/valid-query";
@@ -250,12 +252,8 @@ router.get("/nojs", async (c) => {
   const credit = dailyLogo ? renderNojsDailyLogoCredit(dailyLogo, t, locale) : "";
   content = await fillById(content, "home-footer", `${await renderNojsFooter(t, view)}${credit}`);
 
-  content = await placeHomeSlots(content, {
-    authenticated: await gandalfAtTheGate(c),
-    clientIp: getClientIp(c),
-    locale,
-    nojs: true,
-  });
+  const visitor = { ...pageVisitor(c, locale, await gandalfAtTheGate(c)), nojs: true };
+  content = await placeHeaderSlots(await placeHomeSlots(content, visitor), visitor);
   const html = await buildNojsDocument(content, view, HOME_BODY_CLASS);
   if (!html) return _notFound(c);
   return c.html(html);
@@ -280,6 +278,9 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
   const view = await getPageView(c);
   const { locale, theme } = view;
   const t = await getNojsTranslator(theme);
+
+  const withHeader = (page: string): Promise<string> =>
+    placeHeaderSlots(page, { ...pageVisitor(c, locale, authenticated), nojs: true });
 
   const bang = matchBangCommand(query.q);
   if (bang?.type === "command") {
@@ -314,7 +315,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
       view,
     );
     if (!commandPage) return _notFound(c);
-    return c.html(commandPage);
+    return c.html(await withHeader(commandPage));
   }
   if (bang?.type === "engine" && !bang.query.trim()) {
     return c.redirect(nojsHome(c), 302);
@@ -387,7 +388,7 @@ router.on(["GET", "POST"], "/nojs/search", async (c) => {
     view,
   );
   if (!html) return _notFound(c);
-  return c.html(html);
+  return c.html(await withHeader(html));
 });
 
 export default router;

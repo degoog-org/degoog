@@ -19,7 +19,9 @@ import { tellingFailure } from "./failed-part";
 import { tellForgottenReturn } from "./forgotten-return";
 import type { ExtensionHome, ShownMeta } from "./home";
 import {
+  HEADER_POSITION,
   HOME_POSITION,
+  type PagePlace,
   type ExtensionDefinition,
   type ToolkitCommand,
   type ToolkitInterceptor,
@@ -34,7 +36,7 @@ type Part = ToolkitCommand | ToolkitSlot | ToolkitTab | ToolkitInterceptor;
 const HTML_TYPE = "text/html; charset=utf-8";
 
 const _homes = new WeakMap<object, ExtensionHome>();
-const _homeSlots = new WeakSet<object>();
+const _places = new WeakMap<object, PagePlace>();
 const _options = new WeakMap<object, (locale?: string) => GetFieldOptions>();
 
 export const isToolkitPart = (part: object): boolean => _homes.has(part);
@@ -50,7 +52,7 @@ export const tabName = (tab: SearchResultTab, locale?: string): string => {
 export const fieldOptionsIn = (part: object, locale?: string): GetFieldOptions | undefined =>
   _options.get(part)?.(locale);
 
-export const isHomeSlot = (slot: object): boolean => _homeSlots.has(slot);
+export const placeOf = (slot: object): PagePlace | undefined => _places.get(slot);
 
 const _visitor = (given?: Partial<Visitor>): Visitor => ({
   authenticated: given?.authenticated === true,
@@ -122,10 +124,13 @@ export const toCommand = (home: ExtensionHome, part: ToolkitCommand): BangComman
 };
 
 const NO_PANEL = "there is no panel";
-const ONLY_ON_HOME = { position: SlotPanelPosition.AboveResults, trigger: () => false };
+const NOT_A_PANEL = { position: SlotPanelPosition.AboveResults, trigger: () => false };
+
+const _pagePlace = ({ position }: ToolkitSlot): PagePlace | undefined =>
+  position === HOME_POSITION || position === HEADER_POSITION ? position : undefined;
 
 export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
-  const isOnHome = part.position === HOME_POSITION;
+  const place = _pagePlace(part);
   const isWide = part.position === HOME_POSITION && part.wide === true;
   const show: SlotPlugin["execute"] = hidingAddresses(async (query, given) => {
     const ctx = await home.context({
@@ -142,15 +147,15 @@ export const toSlot = (home: ExtensionHome, part: ToolkitSlot): SlotPlugin => {
       html: inside && renderHtml(<div data-ext={home.folder} data-wide={isWide}><RawDogIt html={inside} /></div>),
     };
   });
-  const isToldByCore = isOnHome || part.position === SlotPanelPosition.AtAGlance;
+  const isToldByCore = place !== undefined || part.position === SlotPanelPosition.AtAGlance;
   const core: SlotPlugin = _toCore<SlotPlugin>(home, part, {
-    ...(isOnHome
-      ? ONLY_ON_HOME
+    ...(place
+      ? NOT_A_PANEL
       : { trigger: tellingFailure(home.folder, "the slot's trigger", NO_PANEL, (query) => part.trigger!.call(core, query)) }),
     supportsNojs: part.supportsNojs ?? true,
     execute: isToldByCore ? show : tellingFailure(home.folder, "the slot", NO_PANEL, show),
   });
-  if (isOnHome) _homeSlots.add(core);
+  if (place) _places.set(core, place);
   return core;
 };
 

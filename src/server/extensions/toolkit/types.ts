@@ -17,6 +17,9 @@ import type {
 } from "../../types/extension";
 
 export const HOME_POSITION = "home";
+export const HEADER_POSITION = "header";
+
+export type PagePlace = typeof HOME_POSITION | typeof HEADER_POSITION;
 
 export type ToolkitSetting = string | number | boolean | string[] | undefined;
 
@@ -98,6 +101,7 @@ export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | O
 
 type SlotPlace =
   | { position: typeof HOME_POSITION; trigger?: undefined; wide?: boolean }
+  | { position: typeof HEADER_POSITION; trigger?: undefined }
   | { position: `${SlotPanelPosition}`; trigger: SlotPlugin["trigger"] };
 
 export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & SlotPlace & {

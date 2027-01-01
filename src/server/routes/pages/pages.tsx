@@ -30,7 +30,9 @@ import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { settingsAuth } from "../_guards";
 import { hasFaviconProviders } from "../../extensions/favicon/registry";
 import { hasFaviconSource } from "../../extensions/favicon/source";
+import { placeHeaderSlots } from "../../render/header-slots";
 import { placeHomeSlots } from "../../render/home-slots";
+import { pageVisitor } from "../../render/page-slots";
 import { DEFAULT_THEME_DIR, getCoreTranslator } from "../../render/theme-assets";
 import {
   beforeHeadEnd,
@@ -103,14 +105,10 @@ router.get("/", async (c) => {
     );
   }
   const view = await getPageView(c);
-  const authenticated = await gandalfAtTheGate(c);
+  const visitor = pageVisitor(c, view.locale, await gandalfAtTheGate(c));
   const html = _injectIntoHead(
-    await placeHomeSlots(await _buildHomePage(view), {
-      authenticated,
-      clientIp: getClientIp(c),
-      locale: view.locale,
-    }),
-    _buildAuthScript(authenticated),
+    await placeHeaderSlots(await placeHomeSlots(await _buildHomePage(view), visitor), visitor),
+    _buildAuthScript(visitor.authenticated),
   );
   return c.html(await _withDailyLogo(html, view.locale));
 });
@@ -186,7 +184,7 @@ router.get("/search", async (c) => {
     html = await buildLayoutPage("search.html", view, "has-results");
   }
   const withScripts = _injectIntoHead(
-    html,
+    await placeHeaderSlots(html, pageVisitor(c, view.locale, authenticated)),
     `${_buildAuthScript(authenticated)}\n${actionsScript}\n${_buildFaviconsScript()}`,
   );
   return c.html(await _withDailyLogo(withScripts, view.locale));

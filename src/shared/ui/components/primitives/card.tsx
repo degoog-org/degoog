@@ -1,5 +1,5 @@
 import { linkHref } from "../../../utils/url";
-import type { Child } from "../../tribute/types";
+import type { Child, EventHandler } from "../../tribute/types";
 
 export interface CardProps {
   title?: Child;
@@ -7,19 +7,23 @@ export interface CardProps {
   favicon?: string;
   above?: Child;
   href?: string;
+  onClick?: EventHandler;
   class?: string;
   children?: Child;
   [attribute: string]: unknown;
 }
 
+const LINK_CLASS = "degoog-card-link";
 const CARD_CLASS = "degoog-panel degoog-card";
 const SHORT_CLASS = "degoog-card--short";
 const HIDE = "this.style.opacity = 0";
 const SHOW = "this.style.opacity = 1";
 
 export const Card = (props: CardProps): JSX.Element => {
-  const { title, image, favicon, above, href, class: extra, children, ...rest } = props;
-  if (href && !title) throw new TypeError("Card: href needs a title, because the title is the link");
+  const { title, image, favicon, above, href, onClick, class: extra, children, ...rest } = props;
+  if ((href || onClick) && !title) {
+    throw new TypeError(`Card: ${href ? "href" : "onClick"} needs a title, because the title is what you press`);
+  }
   const isShort = children === undefined || children === null || children === false;
   const classes = [CARD_CLASS, isShort && SHORT_CLASS, extra].filter(Boolean).join(" ");
   const isAddress = typeof image === "string" && image !== "";
@@ -38,7 +42,9 @@ export const Card = (props: CardProps): JSX.Element => {
       {title ? (
         <h3 class="degoog-panel--slot-title">
           {href ? (
-            <a class="degoog-card-link" href={linkHref(href)} target="_blank" rel="noopener noreferrer">{title}</a>
+            <a class={LINK_CLASS} href={linkHref(href)} target="_blank" rel="noopener noreferrer" onClick={onClick}>{title}</a>
+          ) : onClick ? (
+            <button class={LINK_CLASS} type="button" onClick={onClick}>{title}</button>
           ) : title}
         </h3>
       ) : null}
