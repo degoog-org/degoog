@@ -23,6 +23,15 @@ export const linkHref = (url: string | null | undefined): string => {
   return ALLOWED_URL_SCHEMES.has(scheme[1].toLowerCase()) ? normalized : "";
 };
 
+export const shortAddress = (url: string): string => {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return `${hostname}${pathname}`.replace(/\/$/, "");
+  } catch {
+    return url;
+  }
+};
+
 export const faviconHostname = (url: string): string => {
   try {
     return new URL(url).hostname;

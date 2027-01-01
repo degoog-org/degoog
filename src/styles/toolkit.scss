@@ -74,6 +74,20 @@
   margin-block-end: 0;
 }
 
+.command-result[data-ext]:has(> .degoog-result) {
+  padding-block: 0;
+}
+
+:where([data-ext]) .degoog-result {
+  line-height: normal;
+}
+
+:where([data-ext]) .degoog-result--engines > .degoog-badge {
+  border: 1px solid transparent;
+  border-radius: $radius-xs;
+  box-shadow: $box-shadow;
+}
+
 .degoog-columns {
   --column: calc((100% - (var(--columns) - 1) * var(--degoog-gap)) / var(--columns));
   display: grid;

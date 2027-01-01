@@ -6,5 +6,6 @@ export { Button } from "../components/primitives/button";
 export { Card } from "../components/primitives/card";
 export { Icon } from "../components/primitives/icon";
 export { Stat } from "../components/primitives/stat";
+export { Result } from "../components/search/result";
 export { Fragment } from "../jsx-runtime";
 export { raw } from "../tribute/rawdogit";

@@ -1,4 +1,5 @@
 import type { SearchResult, ScoredResult, SlotPanelPosition } from "../../../shared/search-types";
+import type { Moment } from "../../../shared/utils/ago";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import type { SettingValue } from "../../utils/settings/plugin-settings";
 import type { EngineConfig } from "../../types/search";
@@ -36,6 +37,7 @@ export interface ToolkitContext
   fetch: ToolkitFetch;
   file: (name: string) => string;
   settings: Record<string, ToolkitSetting>;
+  ago: (date: Moment) => string;
   t: (key: string, vars?: Record<string, TranslationVars>) => string;
 }
 

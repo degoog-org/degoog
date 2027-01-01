@@ -1,5 +1,6 @@
 import { join } from "path";
 import type { SettingField } from "../../../shared/settings/setting-field";
+import { ago } from "../../../shared/utils/ago";
 import type { PluginContext, Translate } from "../../types/extension";
 import { useCache, type AsyncTtlCache } from "../../utils/cache/cache";
 import { buildPluginContext } from "../../utils/extension-support/plugin-assets";
@@ -91,6 +92,7 @@ export const buildContext = async <T extends object>(
     useCache: _ownCache(folder),
     readFile: (name) => Bun.file(join(dir, name)).text(),
     settings: _typeSettings(schema, stored),
+    ago: (date) => ago(date, given.locale),
     t: (key, vars) => String(t(key, vars, given.locale)),
   } satisfies ToolkitContext & T;
   keepSecrets(ctx, schema, stored);

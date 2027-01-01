@@ -1,4 +1,5 @@
 import { extensionFile, extensionRoutes } from "../../shared/extension-address";
+import { ago, type Moment } from "../../shared/utils/ago";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
 
 const WEB_PROTOCOL = /^https?:$/;
@@ -18,6 +19,7 @@ export interface PageContext {
   post: <T = unknown>(path: string, body?: unknown) => Promise<T>;
   routeUrl: (path?: string) => string;
   file: (name: string) => string;
+  ago: (date: Moment) => string;
   t: (key: string, vars?: Record<string, string>) => string;
 }
 
@@ -72,6 +74,7 @@ export const browserContext = (
         },
         { signal },
       ),
+    ago: (date) => ago(date, document.documentElement.lang),
     t: (key, vars) => window.scopedT(namespace)(key, vars),
   };
 };

@@ -60,8 +60,9 @@ const _onlyInBrowser = (name: string) => (): never => {
   throw new TypeError(`${name}() only works in the browser. Call it in mount() or in onClick`);
 };
 
-const _context = ({ t, routeUrl, file }: ToolkitContext): object => ({
+const _context = ({ t, ago, routeUrl, file }: ToolkitContext): object => ({
   t,
+  ago,
   routeUrl,
   file,
   state: {},
