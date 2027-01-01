@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { rewriteThemePaths } from "../../src/server/utils/extension-support/extension-id";
+import {
+  rewriteThemePaths,
+  spellOutImports,
+} from "../../src/server/utils/extension-support/extension-id";
 
 const ID = "fccview-store-satan-theme";
 const BASE = `/themes/${ID}`;
@@ -73,5 +76,38 @@ describe("rewriteThemePaths", () => {
   test("a huge data uri does not choke the rewrite", () => {
     const uri = `url("data:image/webp;base64,${"A".repeat(4_000_000)}")`;
     expect(rewrite(`${uri} url(a.webp)`)).toBe(`${uri} url(${BASE}/a.webp)`);
+  });
+});
+
+describe("the short form of @import", () => {
+  const main = (css: string): string => rewrite(spellOutImports(css));
+
+  test.each([
+    [`@import "plugins/a.css";`, `@import url("${BASE}/plugins/a.css");`],
+    [`@import './plugins/a.css';`, `@import url('${BASE}/./plugins/a.css');`],
+    [`@import"a.css";`, `@import url("${BASE}/a.css");`],
+    [
+      `@import "a.css" layer(plugins) screen;`,
+      `@import url("${BASE}/a.css") layer(plugins) screen;`,
+    ],
+  ])("%s finds the file in the theme folder", (css, expected) => {
+    expect(main(css)).toBe(expected);
+  });
+
+  test("an address elsewhere still goes there", () => {
+    expect(main(`@import "https://example.com/a.css";`)).toBe(
+      `@import url("https://example.com/a.css");`,
+    );
+    expect(main(`@import "/public/a.css";`)).toBe(
+      `@import url("/public/a.css");`,
+    );
+  });
+
+  test.each([
+    `@import url("a.css");`,
+    `@import url(a.css) screen;`,
+    `a{background:url("data:image/svg+xml,%3Cstyle%3E@import 'a.css'%3C/style%3E")}`,
+  ])("nothing else changes: %s", (css) => {
+    expect(spellOutImports(css)).toBe(css);
   });
 });

@@ -58,7 +58,12 @@ import { themesDir } from "../../utils/paths";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { refreshModules } from "../../utils/cache/module-cache";
 import { buildExtensionMeta } from "../extension-meta";
-import { makeExtID, rewriteThemeCss, rewriteThemePaths } from "../../utils/extension-support/extension-id";
+import {
+  makeExtID,
+  rewriteThemeCss,
+  rewriteThemePaths,
+  spellOutImports,
+} from "../../utils/extension-support/extension-id";
 import { cssVersion } from "../../utils/net/cache-control";
 
 let themes: LoadedTheme[] = [];
@@ -75,7 +80,10 @@ async function compileThemeCss(
 
   const fullPath = join(theme.dir, cssFile);
   try {
-    return rewriteThemeCss(await readFile(fullPath, "utf-8"), theme.id);
+    return rewriteThemeCss(
+      spellOutImports(await readFile(fullPath, "utf-8")),
+      theme.id,
+    );
   } catch (err) {
     logger.debug("themes", `Failed to compile CSS for theme ${theme.id}`, err);
     return undefined;

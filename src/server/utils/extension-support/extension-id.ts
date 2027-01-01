@@ -82,6 +82,10 @@ const _DATA_URL =
   /url\(\s*(?:"data:[^"\\]*(?:\\[\s\S][^"\\]*)*"\s*|'data:[^'\\]*(?:\\[\s\S][^'\\]*)*'\s*|data:[^()\\]*(?:(?:\\[\s\S]|\([^()]*\))[^()\\]*)*)\)/;
 const _RELATIVE_URL = /url\(\s*(['"]?)(?!https?:|\/|data:|#)([^'"\s)]+)\1\s*\)/;
 const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g");
+const _SHORT_IMPORTS = new RegExp(
+  `${_DATA_URL.source}|@import\\s*(["'])([^"'\\n]+)\\1`,
+  "gi",
+);
 
 export const rewriteThemePaths = (content: string, id: string, basePath = ""): string => {
   const root = `${basePath}/themes/${id}`;
@@ -92,6 +96,11 @@ export const rewriteThemePaths = (content: string, id: string, basePath = ""): s
       path ? `url(${quote}${root}/${path}${quote})` : match,
     );
 };
+
+export const spellOutImports = (css: string): string =>
+  css.replace(_SHORT_IMPORTS, (match, quote: string, path?: string) =>
+    path ? `@import url(${quote}${path}${quote})` : match,
+  );
 
 export const rewriteThemeCss = (css: string, id: string): string =>
   rewriteThemePaths(css, id, getBasePath());
