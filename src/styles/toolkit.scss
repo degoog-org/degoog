@@ -42,6 +42,21 @@
   overflow-wrap: anywhere;
 }
 
+:where([data-ext]) :is(.degoog-btn--secondary, .degoog-btn--danger) {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
+:where([data-ext]) .degoog-btn--danger {
+  &,
+  &:hover:not(:disabled) {
+    color: color-mix(in srgb, $danger 55%, var(--text-primary));
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, currentcolor 24%, transparent);
+  }
+}
+
 .degoog-card {
   padding: calc(var(--degoog-gap) * 4 / 3);
 
