@@ -226,8 +226,11 @@ describe("what a failing engine tells people", () => {
       expect(new Set(told.map((t) => t.errorReason)).size).toBe(1);
       expect(told[0].errorReason).toBeTruthy();
       const everything = [stream, json, retry, JSON.stringify(reports)].join("\n");
-      for (const detail of [HOST, String(deadPort), String(silentPort), PASSWORD, "keeper", "undefined"]) {
+      for (const detail of [HOST, PASSWORD, "keeper", "undefined"]) {
         expect(everything).not.toContain(detail);
+      }
+      for (const port of [deadPort, silentPort]) {
+        expect(everything).not.toMatch(new RegExp(`\\b${port}\\b`));
       }
     });
   }
