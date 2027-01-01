@@ -24,7 +24,7 @@ import {
   FORM_FIELD_SELECTOR,
   focusableIn,
   wrapTab,
-} from "../../../utils/dom/focus-trap";
+} from "../../../../shared/ui/components/overlay/focus-trap";
 
 const t = window.scopedT("core");
 
