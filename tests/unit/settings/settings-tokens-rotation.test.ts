@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { createHash } from "crypto";
 import { tmpdir } from "os";
 import { join } from "path";
 
@@ -44,6 +45,9 @@ const restored = async (mod: TokensModule, token: string): Promise<number | unde
 
 const later = (): number => Date.now() + 60_000;
 
+const hashed = (token: string): string =>
+  `sha256:${createHash("sha256").update(token).digest("hex")}`;
+
 afterAll(() => {
   if (saved.file === undefined) delete process.env.DEGOOG_SETTINGS_TOKENS_FILE;
   else process.env.DEGOOG_SETTINGS_TOKENS_FILE = saved.file;
@@ -58,7 +62,7 @@ describe("persisted settings sessions and password rotation", () => {
   test("sessions survive a restart when the passwords are unchanged", async () => {
     const first = await boot("alpha,beta");
     first.tokenStore.set("keep-me", later());
-    await written((raw) => raw.includes("keep-me"));
+    await written((raw) => raw.includes(hashed("keep-me")));
 
     const second = await boot("beta, alpha");
     expect(await restored(second, "keep-me")).toBeDefined();
@@ -67,11 +71,13 @@ describe("persisted settings sessions and password rotation", () => {
   test("changing DEGOOG_SETTINGS_PASSWORDS signs every session out on the next boot", async () => {
     const first = await boot("alpha");
     first.tokenStore.set("old-session", later());
-    const before = JSON.parse(await written((raw) => raw.includes("old-session"))).__passwords;
+    const before = JSON.parse(
+      await written((raw) => raw.includes(hashed("old-session"))),
+    ).__passwords;
 
     const second = await boot("rotated");
     const raw = await written((text) => JSON.parse(text).__passwords !== before);
-    expect(raw).not.toContain("old-session");
+    expect(raw).not.toContain(hashed("old-session"));
     expect(second.tokenStore.get("old-session")).toBeUndefined();
   });
 
@@ -94,7 +100,7 @@ describe("persisted settings sessions and password rotation", () => {
   test("the generated one-off password mode keeps sessions across restarts as before", async () => {
     const first = await boot(undefined);
     first.tokenStore.set("dev-session", later());
-    await written((raw) => raw.includes("dev-session"));
+    await written((raw) => raw.includes(hashed("dev-session")));
 
     const second = await boot(undefined);
     expect(await restored(second, "dev-session")).toBeDefined();
