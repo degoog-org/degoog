@@ -190,8 +190,14 @@
   margin-left: $space-2;
 }
 
+:where(.search-bar, .results-search-bar)
+  .degoog-icon-btn:where(:focus-visible) {
+  outline: none;
+  outline-offset: 0;
+}
+
 .search-bar-action-btn {
-  @include button-reset;
+  @include button-reset(null);
   @include flex-center;
   gap: $space-1;
   padding: $space-1 $space-2;
