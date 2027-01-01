@@ -603,6 +603,8 @@
       "unlock": "Desbloquear",
       "incorrect-password": "Senha incorreta.",
       "network-error": "Ocorreu um erro. Tente novamente.",
+      "refused": "O login não deixou você entrar.",
+      "try-again": "Tentar novamente",
       "misconfigured": "A extensão escolhida para proteger o acesso às configurações não foi carregada. Reinicie o servidor, corrija essa escolha ou defina uma senha em DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "A variável de ambiente DEGOOG_SETTINGS_PASSWORDS não está definida; por isso, o Degoog gerou uma senha temporária, válida até a próxima reinicialização. A senha aparece no registro do servidor, isto é, nas mensagens que o Degoog grava ao iniciar (no Docker, comando docker logs seguido do nome do contêiner, que o comando docker ps exibe). Para desativar esta proteção intencionalmente, defina DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

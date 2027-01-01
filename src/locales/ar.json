@@ -603,6 +603,8 @@
       "unlock": "فتح القفل",
       "incorrect-password": "كلمة المرور غير صحيحة.",
       "network-error": "حدث خطأ ما. حاول مرة أخرى.",
+      "refused": "لم يسمح لك تسجيل الدخول بالمرور.",
+      "try-again": "حاول مرة أخرى",
       "misconfigured": "بوابة الإعدادات تشير إلى برمجية وسيطة غير محمّلة. أصلح إعداد البوابة، أو عيّن DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "لم يتم تعيين DEGOOG_SETTINGS_PASSWORDS، لذا أنشأ Degoog كلمة مرور مؤقتة لهذا التشغيل. تجدها في سجلات الخادم. لتعطيل هذه البوابة عمدًا، عيّن DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

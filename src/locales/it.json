@@ -603,6 +603,8 @@
       "unlock": "Sblocca",
       "incorrect-password": "Password errata.",
       "network-error": "Qualcosa si è rotto. Riprova.",
+      "refused": "L'accesso non ti ha fatto entrare.",
+      "try-again": "Riprova",
       "misconfigured": "Il gate delle impostazioni punta a un middleware che non è caricato. Sistema l'impostazione del gate, oppure imposta DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS non è impostato, quindi Degoog ha generato una password temporanea per questa esecuzione. Cercala nei log del server. Per disattivare intenzionalmente questo blocco, imposta DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

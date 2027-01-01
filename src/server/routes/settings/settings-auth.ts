@@ -107,7 +107,7 @@ const buildSessionCookie = (token: string, secure: boolean): string => {
   return attrs.join("; ");
 };
 
-const adminSettingsPath = (): string => {
+export const adminSettingsPath = (): string => {
   const base = getBasePath();
   const admin = getAdminPath();
   return base ? `${base}/${admin}` : `/${admin}`;

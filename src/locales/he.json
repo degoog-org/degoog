@@ -603,6 +603,8 @@
       "unlock": "שחרר נעילה",
       "incorrect-password": "סיסמה שגויה.",
       "network-error": "משהו נשבר. נסו שוב.",
+      "refused": "ההתחברות לא אישרה את הכניסה.",
+      "try-again": "נסו שוב",
       "misconfigured": "שער ההגדרות מצביע על מידלוור שלא טעון. תקנו את הגדרת השער, או הגדירו DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS לא מוגדר, לכן Degoog יצר סיסמה זמנית להרצה הזו. בדקו את לוגי השרת כדי למצוא אותה. כדי לכבות בכוונה את שער הסיסמה, הגדירו DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

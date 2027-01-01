@@ -603,6 +603,8 @@
       "unlock": "Unlock",
       "incorrect-password": "Incorrect password.",
       "network-error": "Something broke. Try again.",
+      "refused": "The login didn't let you in.",
+      "try-again": "Try again",
       "misconfigured": "The settings gate points at middleware that is not loaded. Fix the gate setting, or set DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS is not set, so Degoog generated a temporary password for this run. Check the server logs for it. To intentionally disable this gate, set DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

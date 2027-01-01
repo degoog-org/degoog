@@ -603,6 +603,8 @@
       "unlock": "Déverrouiller",
       "incorrect-password": "Mot de passe incorrect.",
       "network-error": "Quelque chose a cassé. Réessayez.",
+      "refused": "La connexion ne vous a pas laissé entrer.",
+      "try-again": "Réessayer",
       "misconfigured": "La porte des paramètres pointe vers un middleware qui n'est pas chargé. Corrigez le réglage de la porte, ou définissez DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS n'est pas défini. Degoog a donc généré un mot de passe temporaire pour cette exécution. Consultez les journaux du serveur pour le retrouver. Pour désactiver volontairement cette protection, définissez DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

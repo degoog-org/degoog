@@ -8,7 +8,7 @@ import { initMiddlewareRegistry, reloadMiddlewareRegistry } from "../../src/serv
 import { initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
 import extensionRoutes from "../../src/server/routes/extensions/extensions";
-import pages from "../../src/server/routes/pages/pages";
+import pages, { buildGandalf } from "../../src/server/routes/pages/pages";
 import settingsAuth from "../../src/server/routes/settings/settings-auth";
 import type { ExtensionMeta } from "../../src/server/types/extension";
 import { runIntercepts } from "../../src/server/utils/extension-support/run-interceptors";
@@ -136,6 +136,10 @@ describe("settingsLogin", () => {
     const refused = await ask("/settings?login=refused");
     expect(refused.status).toBe(403);
     expect(refused.headers.get("location")).toBeNull();
+    expect(await refused.text()).toContain(`The login didn't let you in. <a href="/settings">Try again</a></p>`);
+    const gandalf = await buildGandalf({ locale: "en", theme: null });
+    expect(gandalf).toContain("Gandalf");
+    expect(gandalf).not.toMatch(/REFUSED_LOGIN|class="refused-login"/);
     expect((await save({ server: "https://evil.example" }, "")).status).toBe(401);
   });
 

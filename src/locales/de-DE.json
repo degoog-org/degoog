@@ -603,6 +603,8 @@
       "unlock": "Entsperren",
       "incorrect-password": "Falsches Passwort.",
       "network-error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "refused": "Die Anmeldung hat dich nicht hereingelassen.",
+      "try-again": "Erneut versuchen",
       "misconfigured": "Die Authentifizierung der Einstellungen ist falsch konfiguriert: Das konfigurierte Gate verweist auf eine Middleware, die nicht geladen ist. Wende dich an den Administrator, um die Gate-Einstellung zu korrigieren oder DEGOOG_SETTINGS_PASSWORDS zu setzen.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS ist nicht gesetzt, daher hat Degoog für diesen Lauf ein temporäres Passwort erzeugt. Du findest es in den Server-Logs. Um dieses Gate bewusst zu deaktivieren, setze DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },

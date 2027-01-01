@@ -1,6 +1,7 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
 import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
+import { REFUSED_LOGIN_PLACE, RefusedLogin } from "./refused-login";
 import { TakeoverResultItem } from "./takeover-result";
 import { Hono, type Context } from "hono";
 import { SETTINGS_TABS } from "../../../shared/settings/settings-tabs";
@@ -15,6 +16,7 @@ import * as cache from "../../utils/cache/cache";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
 import {
+  adminSettingsPath,
   gandalfAtTheGate,
   hasGeneratedDefaultSettingsPassword,
   isPasswordRequired,
@@ -194,7 +196,7 @@ const _settingsPage = async (c: Context, view: PageView): Promise<Response> => {
   if (!(await shouldServeSettingsGate(c))) return c.html(await buildPage("settings.html", view));
   const login = await startSettingsLogin(c);
   if (login instanceof Response) return login;
-  if (login === "refused") return c.html(await buildGandalf(view), 403);
+  if (login === "refused") return c.html(await _buildRefusedLogin(view), 403);
   return c.html(await _buildSettingsGatePage(view));
 };
 
@@ -323,10 +325,22 @@ export const build404 = async (view: PageView): Promise<string> => {
   return buildLayoutPage("404.html", view);
 };
 
-export const buildGandalf = async (view: PageView): Promise<string> => {
+const _withRefusedPlace = (page: string): string =>
+  page.includes(REFUSED_LOGIN_PLACE) ? page : `${page}${REFUSED_LOGIN_PLACE}`;
+
+const _gandalfPage = async (view: PageView, note: string): Promise<string> => {
   const override = await getThemeHtml(view.theme, "gandalf");
-  if (override) return buildThemedLayoutPage(override, view);
-  return buildLayoutPage("easter-eggs/gandalf.html", view);
+  const html = override
+    ? await buildThemedLayoutPage(_withRefusedPlace(override), view)
+    : await buildLayoutPage("easter-eggs/gandalf.html", view);
+  return subFirst(html, REFUSED_LOGIN_PLACE, note);
+};
+
+export const buildGandalf = (view: PageView): Promise<string> => _gandalfPage(view, "");
+
+const _buildRefusedLogin = async (view: PageView): Promise<string> => {
+  const t = await getCoreTranslator();
+  return _gandalfPage(view, renderHtml(<RefusedLogin t={t} locale={view.locale} href={adminSettingsPath()} />));
 };
 
 export default router;

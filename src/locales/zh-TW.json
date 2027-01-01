@@ -603,6 +603,8 @@
       "unlock": "解鎖",
       "incorrect-password": "密碼錯誤。",
       "network-error": "出了點問題，請重試。",
+      "refused": "登入未通過。",
+      "try-again": "重試",
       "misconfigured": "設定入口指向了一個未載入的中介軟體。請修正該入口設定，或設定 DEGOOG_SETTINGS_PASSWORDS。",
       "generated-password-note": "未設定 DEGOOG_SETTINGS_PASSWORDS，因此 Degoog 為本次執行生成了一個臨時密碼。請在伺服器日誌中檢視它。如果想主動關閉此入口，請設定 DEGOOG_DANGEROUSLY_NO_PASSWORD=true。"
     },

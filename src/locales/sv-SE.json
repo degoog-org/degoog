@@ -603,6 +603,8 @@
       "unlock": "Lås upp",
       "incorrect-password": "Fel lösenord.",
       "network-error": "Något gick fel. Försök igen.",
+      "refused": "Inloggningen släppte inte in dig.",
+      "try-again": "Försök igen",
       "misconfigured": "Inställningslåset pekar på mellanprogram som inte är laddat. Fixa låsinställningen, eller sätt DEGOOG_SETTINGS_PASSWORDS.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS är inte satt, så Degoog genererade ett tillfälligt lösenord för den här körningen. Kolla serverns loggar efter det. För att avsiktligt stänga av detta lås, sätt DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
