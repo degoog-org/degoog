@@ -3,6 +3,7 @@ import { Icon } from "../primitives/icon";
 
 const ICONS = {
   info: "circle-info",
+  success: "circle-check",
   warning: "triangle-exclamation",
   error: "circle-xmark",
 } as const;

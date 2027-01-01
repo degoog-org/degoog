@@ -28,6 +28,10 @@ button:where([data-ext]) > i {
   margin-block: 0 var(--degoog-gap);
 }
 
+:where([data-ext]) > :where(.degoog-input, .degoog-select-wrap, .degoog-range) {
+  margin-block: 0 var(--degoog-gap);
+}
+
 :where([data-ext]) :where(h2, h3, h4) {
   font-size: $font-size-lg;
   font-weight: 600;
@@ -125,6 +129,7 @@ button:where([data-ext]) > i {
 
 :where(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal) .degoog-card {
   --degoog-tint: var(--bg-light);
+  --degoog-behind: var(--bg);
   --degoog-quiet: color-mix(in srgb, var(--text-secondary) 50%, var(--text-primary));
   border-color: transparent;
   background: var(--bg);
@@ -378,6 +383,10 @@ button:where([data-ext]) > i {
     min-height: 2.25rem;
   }
 
+  .settings-select-wrap {
+    width: fit-content;
+  }
+
   .settings-filter,
   .degoog-field > .degoog-select-wrap {
     width: 100%;
@@ -613,7 +622,14 @@ button:where([data-ext]) > i {
   }
 
   tbody > tr:nth-child(odd) {
+    --degoog-below: var(--degoog-tint);
+    --degoog-above: var(--degoog-behind);
     background: var(--degoog-tint);
+
+    > * {
+      --degoog-tint: var(--degoog-above);
+      --degoog-behind: var(--degoog-below);
+    }
   }
 
   .degoog-table-center {
@@ -628,7 +644,10 @@ button:where([data-ext]) > i {
 }
 
 .degoog-notice {
+  --degoog-below: var(--degoog-tint);
+  --degoog-above: var(--degoog-behind);
   display: flex;
+  align-items: baseline;
   gap: $space-3;
   padding: var(--degoog-gap);
   border-radius: var(--degoog-radius);
@@ -636,13 +655,18 @@ button:where([data-ext]) > i {
 
   > i {
     flex: none;
-    margin-block-start: 0.25em;
     color: $primary;
   }
 
   > div {
+    --degoog-tint: var(--degoog-above);
+    --degoog-behind: var(--degoog-below);
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  &--success > i {
+    color: $success;
   }
 
   &--warning > i {
@@ -841,6 +865,8 @@ details.degoog-accordion {
 }
 
 :where([data-ext]) .degoog-accordion:not(:is(.results-slot-panel, .degoog-card, .degoog-popover, .ext-modal, .degoog-list, .degoog-accordion) *) {
+  --degoog-below: var(--degoog-tint);
+  --degoog-above: var(--degoog-behind);
   margin-block-end: var(--degoog-gap);
   border-radius: var(--degoog-radius);
   background: var(--degoog-tint);
@@ -850,8 +876,8 @@ details.degoog-accordion {
   }
 
   > .degoog-accordion-body {
-    --degoog-tint: var(--bg);
-    --degoog-behind: var(--bg-light);
+    --degoog-tint: var(--degoog-above);
+    --degoog-behind: var(--degoog-below);
   }
 }
 
