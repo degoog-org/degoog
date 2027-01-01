@@ -19,7 +19,7 @@ const load = async (
   evict: boolean,
 ): Promise<Record<string, unknown>> => {
   const file = join(root, rel);
-  await refreshModules(file, join(root, scopeRel), evict);
+  await refreshModules([file], join(root, scopeRel), evict);
   return (await import(pathToFileURL(file).href)) as Record<string, unknown>;
 };
 
@@ -54,7 +54,7 @@ describe("utils/module-cache", () => {
       await symlink(join(home, "actual"), join(home, "extension"));
       const reload = async (body: string): Promise<unknown> => {
         await writeFile(actual, body);
-        await refreshModules(linked, join(home, "extension"), true);
+        await refreshModules([linked], join(home, "extension"), true);
         return ((await import(pathToFileURL(linked).href)) as Record<string, unknown>).v;
       };
 
@@ -101,7 +101,11 @@ describe("utils/module-cache", () => {
 
   test("ignores entries that no longer exist", async () => {
     await expect(
-      refreshModules(join(root, "missing/index.ts"), join(root, "missing"), true),
+      refreshModules(
+        [join(root, "missing/index.ts")],
+        join(root, "missing"),
+        true,
+      ),
     ).resolves.toBeUndefined();
   });
 });

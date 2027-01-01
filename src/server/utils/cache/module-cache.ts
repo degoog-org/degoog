@@ -65,24 +65,25 @@ export async function evictFolder(dir: string, files: string[]): Promise<void> {
 }
 
 export const refreshModules = async (
-  entryFile: string,
+  entryFiles: string[],
   scopePath: string,
   evict: boolean,
 ): Promise<void> => {
-  const current = await fingerprint(entryFile);
-  if (!current) return;
-
-  const key = normalizeKey(resolve(entryFile));
-  const previous = _fingerprints.get(key);
-
-  if (!previous) {
-    _fingerprints.set(key, current);
-    return;
+  const changed = new Map<string, string>();
+  for (const file of entryFiles) {
+    const current = await fingerprint(file);
+    if (!current) continue;
+    const key = normalizeKey(resolve(file));
+    const previous = _fingerprints.get(key);
+    if (!previous) _fingerprints.set(key, current);
+    else if (evict && previous !== current) changed.set(key, current);
   }
-  if (!evict || previous === current) return;
+  if (changed.size === 0) return;
 
-  const isDir = resolve(scopePath) !== resolve(entryFile);
+  const isDir = entryFiles.every(
+    (file) => resolve(scopePath) !== resolve(file),
+  );
   const removed = await obliviate(scopePath, isDir);
-  _fingerprints.set(key, current);
+  for (const [key, current] of changed) _fingerprints.set(key, current);
   logger.debug(NS, `evicted ${removed} cached modules for ${scopePath}`);
 };

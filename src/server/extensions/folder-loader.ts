@@ -145,15 +145,27 @@ const _import = async (
 
 const _load = async (
   file: ExtensionFile,
-  { debugTag, evict = false }: LoadOptions,
+  debugTag: string,
 ): Promise<LoadedExtension | null> => {
   try {
-    await refreshModules(file.fullPath, file.scope, evict);
     return { ...file, mod: await _import(file) };
   } catch (err) {
     _warnOnce(debugTag, file, err);
     return null;
   }
+};
+
+const _loadVersions = async (
+  versions: ExtensionFile[],
+  { debugTag, evict = false }: LoadOptions,
+): Promise<(LoadedExtension | null)[]> => {
+  if (versions.length === 0) return [];
+  await refreshModules(
+    versions.map(({ fullPath }) => fullPath),
+    versions[0].scope,
+    evict,
+  );
+  return Promise.all(versions.map((file) => _load(file, debugTag)));
 };
 
 export const loadFolders = async (
@@ -177,8 +189,10 @@ export const loadFolders = async (
     ),
   );
   const loaded = (
-    await Promise.all(files.flat().map((file) => _load(file, options)))
-  ).filter((extension) => extension !== null);
+    await Promise.all(files.map((versions) => _loadVersions(versions, options)))
+  )
+    .flat()
+    .filter((extension) => extension !== null);
   for (const extension of loaded) {
     /** @deprecated old extension system */
     extension.side = sideAmong(loaded, extension);
