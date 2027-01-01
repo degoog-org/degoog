@@ -1,6 +1,7 @@
 import type { SearchResult, ScoredResult, SlotPanelPosition } from "../../../shared/search-types";
 import type { Moment } from "../../../shared/utils/ago";
 import type { SettingField } from "../../../shared/settings/setting-field";
+import type { AsyncTtlCache } from "../../utils/cache/cache";
 import type { SettingValue } from "../../utils/settings/plugin-settings";
 import type { EngineConfig } from "../../types/search";
 import type {
@@ -32,12 +33,19 @@ export type ToolkitField = Omit<SettingField, "default" | "min" | "max" | "step"
 
 export type ToolkitFetch = (
   url: string,
-  init?: RequestInit & { proxy?: boolean },
+  init?: RequestInit & { proxy?: boolean; transport?: string },
 ) => Promise<Response>;
 
+export type ToolkitCache = <T>(
+  namespace: string,
+  ttlMs: number,
+  options?: { shared?: boolean },
+) => AsyncTtlCache<T>;
+
 export interface ToolkitContext
-  extends Omit<PluginContext, "createCache" | "template" | "fetch"> {
+  extends Omit<PluginContext, "createCache" | "template" | "fetch" | "useCache"> {
   fetch: ToolkitFetch;
+  useCache: ToolkitCache;
   file: (name: string) => string;
   settings: Record<string, ToolkitSetting>;
   ago: (date: Moment) => string;

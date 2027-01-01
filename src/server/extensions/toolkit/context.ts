@@ -1,8 +1,8 @@
 import { join } from "path";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import { ago } from "../../../shared/utils/ago";
-import type { PluginContext, Translate } from "../../types/extension";
-import { useCache, type AsyncTtlCache } from "../../utils/cache/cache";
+import type { Translate } from "../../types/extension";
+import { useCache } from "../../utils/cache/cache";
 import { buildPluginContext } from "../../utils/extension-support/plugin-assets";
 import {
   asBoolean,
@@ -14,7 +14,7 @@ import {
 import { toolkitFetch } from "./fetch";
 import { toolkitFile, toolkitRoutes } from "./route-address";
 import { keepSecrets } from "./secrets";
-import type { ToolkitContext, ToolkitSetting } from "./types";
+import type { ToolkitCache, ToolkitContext, ToolkitSetting } from "./types";
 
 interface ContextSource {
   folder: string;
@@ -71,9 +71,9 @@ const _typeSettings = (
 export const cachePrefix = (folder: string): string => `toolkit:${folder}:`;
 
 const _ownCache =
-  (folder: string): PluginContext["useCache"] =>
-  <T>(namespace: string, ttlMs: number): AsyncTtlCache<T> =>
-    useCache<T>(`${cachePrefix(folder)}${namespace}`, ttlMs);
+  (folder: string): ToolkitCache =>
+  (namespace, ttlMs, { shared = false } = {}) =>
+    useCache(shared ? namespace : `${cachePrefix(folder)}${namespace}`, ttlMs);
 
 export const buildContext = async <T extends object>(
   { folder, dir, t, schema, settingsId }: ContextSource,
