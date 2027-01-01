@@ -36,6 +36,7 @@ import { initPressKeys } from "../utils/dom/press-keys";
 import { initSwitchTabs } from "../utils/dom/switch-tabs";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
+import { initChartKeys } from "../utils/dom/chart-keys";
 import { initCopyButtons } from "../utils/dom/copy-buttons";
 import { initPluginFields } from "../utils/dom/plugin-fields";
 import { initInstallPrompt } from "../utils/app/install-prompt";
@@ -146,6 +147,7 @@ export async function init(): Promise<void> {
   initHomeCards();
   initPressKeys();
   initSwitchTabs();
+  initChartKeys();
   initCopyButtons();
   initPluginFields();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);

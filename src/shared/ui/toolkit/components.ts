@@ -1,3 +1,4 @@
+export { Chart } from "../components/charts/chart";
 export { Loading } from "../components/feedback/loading";
 export { Notice } from "../components/feedback/notice";
 export { Progress } from "../components/feedback/progress";
