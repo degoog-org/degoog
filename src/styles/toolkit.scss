@@ -6,6 +6,7 @@
 }
 
 :where([data-ext]) {
+  --degoog-tint: color-mix(in srgb, var(--text-primary) 12%, transparent);
   container: ext / inline-size;
   font-size: $font-size-base;
   line-height: 1.5;
@@ -38,7 +39,7 @@
 :where([data-ext]) :where(code) {
   padding: 0.15em 0.4em;
   border-radius: var(--degoog-radius);
-  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  background: var(--degoog-tint);
   overflow-wrap: anywhere;
 }
 
@@ -81,7 +82,7 @@
   aspect-ratio: 16 / 9;
   margin: calc(var(--degoog-gap) * -4 / 3) calc(var(--degoog-gap) * -4 / 3) var(--degoog-gap);
   overflow: hidden;
-  background: var(--bg-hover);
+  background: var(--degoog-tint);
 }
 
 .degoog-card-photo {
