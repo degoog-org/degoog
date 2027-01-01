@@ -465,7 +465,7 @@ button:where([data-ext]) > i {
       margin-inline-end: $space-3;
       padding: $space-2 $space-4;
       border: 0;
-      border-radius: var(--degoog-radius);
+      border-radius: inherit;
       font: inherit;
       color: var(--text-primary);
       background: var(--degoog-behind);
