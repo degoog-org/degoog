@@ -1,0 +1,25 @@
+@keyframes egg-sandler-fall {
+  from {
+    transform: translateY(-130px) rotate(0deg);
+  }
+  to {
+    transform: translateY(calc(100vh + 130px)) rotate(var(--egg-sandler-rotate));
+  }
+}
+
+.egg-sandler-rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  overflow: hidden;
+}
+
+.egg-sandler-head {
+  position: absolute;
+  top: 0;
+  height: auto;
+  animation: egg-sandler-fall linear both;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  will-change: transform;
+}
