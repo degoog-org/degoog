@@ -245,6 +245,11 @@ button:where([data-ext]) > i {
   }
 }
 
+.degoog-card > .degoog-panel--slot-title,
+.degoog-card .degoog-card-link {
+  border-radius: inherit;
+}
+
 .degoog-card .degoog-card-link {
   padding: 0;
   border: 0;
