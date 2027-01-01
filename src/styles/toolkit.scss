@@ -327,10 +327,6 @@ button:where([data-ext]) > i {
   padding: 0;
   list-style: none;
 
-  > li + li {
-    border-block-start: 1px solid var(--border);
-  }
-
   > li:not(:has(> .degoog-accordion)) {
     padding-block: $space-2;
   }
