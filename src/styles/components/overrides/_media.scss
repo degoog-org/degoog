@@ -354,7 +354,7 @@
 }
 
 .media-preview-more-item {
-  @include button-reset;
+  @include button-reset(-0.125rem);
   display: block;
   width: 100%;
   break-inside: avoid;
