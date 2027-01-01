@@ -281,20 +281,28 @@ export async function getLayout(theme: LoadedTheme | null): Promise<string> {
   return Bun.file(`${DEFAULT_THEME_DIR}/layout.html`).text();
 }
 
+export async function placeInLayout(
+  content: string,
+  view: PageView,
+  t: Translate,
+  bodyClass?: string,
+): Promise<string> {
+  const layout = await getLayout(view.theme);
+  const html = subFirst(
+    subFirst(layout, "__PAGE_CONTENT__", content),
+    "__BODY_CLASS__",
+    bodyClass ? `class="${bodyClass}"` : "",
+  );
+  return applyPagePlaceholders(html, t, view);
+}
+
 export async function buildLayoutPage(
   pageName: string,
   view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout(view.theme);
-  const pageContent = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
-  const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", pageContent),
-    "__BODY_CLASS__",
-    bodyClass ? `class="${bodyClass}"` : "",
-  );
-  const t = await getTranslator();
-  return applyPagePlaceholders(html, t, view);
+  const content = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
+  return placeInLayout(content, view, await getTranslator(), bodyClass);
 }
 
 export async function buildThemedLayoutPage(
@@ -302,14 +310,7 @@ export async function buildThemedLayoutPage(
   view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout(view.theme);
-  const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", themePageHtml),
-    "__BODY_CLASS__",
-    bodyClass ? `class="${bodyClass}"` : "",
-  );
-  const t = await getTranslator(view.theme);
-  return applyPagePlaceholders(html, t, view);
+  return placeInLayout(themePageHtml, view, await getTranslator(view.theme), bodyClass);
 }
 
 export async function buildPage(

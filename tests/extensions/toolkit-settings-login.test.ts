@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { rm } from "fs/promises";
+import { mkdir, rm, writeFile } from "fs/promises";
 import { Hono } from "hono";
 import { join } from "path";
 import { initPlugins } from "../../src/server/extensions/commands/registry";
@@ -7,9 +7,11 @@ import { initInterceptors } from "../../src/server/extensions/interceptors/regis
 import { initMiddlewareRegistry, reloadMiddlewareRegistry } from "../../src/server/extensions/middleware/registry";
 import { initPluginRoutes } from "../../src/server/extensions/plugin-routes/registry";
 import { initSlotPlugins } from "../../src/server/extensions/slots/registry";
+import { getThemeById, initThemes } from "../../src/server/extensions/themes/registry";
 import extensionRoutes from "../../src/server/routes/extensions/extensions";
 import pages, { buildGandalf } from "../../src/server/routes/pages/pages";
 import settingsAuth from "../../src/server/routes/settings/settings-auth";
+import { THEME_COOKIE } from "../../src/shared/settings/theme-choice";
 import type { ExtensionMeta } from "../../src/server/types/extension";
 import { runIntercepts } from "../../src/server/utils/extension-support/run-interceptors";
 import { prunePluginAssets } from "../../src/server/utils/extension-support/plugin-assets";
@@ -20,6 +22,13 @@ import { isolateRouteEnv } from "../helpers/route-modules";
 
 const SITE = "http://search.example";
 const CALLBACK = "/api/settings/auth/callback";
+
+const GANDALF_FILE = "src/public/themes/degoog-theme/easter-eggs/gandalf.html";
+const REFUSED = `<p class="refused-login" role="alert">The login didn't let you in. <a href="/settings">Try again</a></p>`;
+const THEME_PAGES = {
+  marked: `<main><h1>No</h1>__REFUSED_LOGIN__<pre>marked</pre></main>`,
+  unmarked: `<main><pre>unmarked</pre></main>`,
+};
 
 const define = (body: string): string =>
   `import { extension } from "degoog";\nexport default extension({ ${body} });`;
@@ -45,6 +54,7 @@ const LOGIN = `name: "Company login",
 let folders: PluginFolders;
 let restoreEnv: () => void;
 let cookie = "";
+const themesBefore = process.env.DEGOOG_THEMES_DIR;
 const warn = spyOn(logger, "warn").mockImplementation(() => {});
 
 const app = new Hono().route("/", extensionRoutes).route("/", settingsAuth).route("/", pages);
@@ -67,6 +77,20 @@ const save = (body: object, given = cookie): Promise<Response> =>
     body: JSON.stringify(body),
   });
 
+const addThemes = async (): Promise<void> => {
+  const dir = join(process.env.DEGOOG_DATA_DIR!, "themes");
+  process.env.DEGOOG_THEMES_DIR = dir;
+  for (const [name, page] of Object.entries(THEME_PAGES)) {
+    await mkdir(join(dir, name), { recursive: true });
+    await writeFile(join(dir, name, "theme.json"), JSON.stringify({ name, html: { gandalf: "gandalf.html" } }));
+    await writeFile(join(dir, name, "gandalf.html"), page);
+  }
+  await initThemes();
+};
+
+const refusedPage = async (theme = ""): Promise<string> =>
+  (await ask("/settings?login=refused", { headers: { Cookie: `${THEME_COOKIE}=${theme}` } })).text();
+
 const gate = async (): Promise<unknown> => (await getSettings("middleware")).settingsGate;
 
 beforeAll(async () => {
@@ -87,13 +111,17 @@ beforeAll(async () => {
   await initInterceptors();
   await initMiddlewareRegistry();
   await initPluginRoutes();
+  await addThemes();
 });
 
 afterAll(async () => {
   warn.mockRestore();
   await folders.close();
   prunePluginAssets(folders.dir);
+  if (themesBefore === undefined) delete process.env.DEGOOG_THEMES_DIR;
+  else process.env.DEGOOG_THEMES_DIR = themesBefore;
   restoreEnv();
+  await initThemes();
 });
 
 describe("settingsLogin", () => {
@@ -141,6 +169,23 @@ describe("settingsLogin", () => {
     expect(gandalf).toContain("Gandalf");
     expect(gandalf).not.toMatch(/REFUSED_LOGIN|class="refused-login"/);
     expect((await save({ server: "https://evil.example" }, "")).status).toBe(401);
+  });
+
+  test("the refused line sits right behind Gandalf, and the file anybody can open has no marker", async () => {
+    const file = await Bun.file(GANDALF_FILE).text();
+    expect(file).not.toMatch(/__[A-Z_]+__/);
+    expect(file.split("</pre>")).toHaveLength(2);
+    expect(await refusedPage()).toContain(file.replace("</pre>", () => `</pre>${REFUSED}`));
+    expect(await buildGandalf({ locale: "en", theme: null })).toContain(file);
+  });
+
+  test("a theme's own Gandalf gets the line at its marker, or at the end without one", async () => {
+    expect(await refusedPage("marked")).toContain(THEME_PAGES.marked.replace("__REFUSED_LOGIN__", () => REFUSED));
+    expect(await refusedPage("unmarked")).toContain(`${THEME_PAGES.unmarked}${REFUSED}`);
+    for (const [name, page] of Object.entries(THEME_PAGES)) {
+      const gandalf = await buildGandalf({ locale: "en", theme: getThemeById(name) });
+      expect(gandalf).toContain(page.replace("__REFUSED_LOGIN__", ""));
+    }
   });
 
   test("an address that isn't one, or a failure, keeps it shut", async () => {

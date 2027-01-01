@@ -52,6 +52,7 @@ import {
   getLayout,
   getTranslator,
   isFullDocument,
+  placeInLayout,
 } from "./render";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import {
@@ -64,6 +65,7 @@ import {
 const BASE_URL = getBaseUrl();
 const BASE_PATH = getBasePath();
 const ADMIN_PATH = getAdminPath();
+const GANDALF_END = "</pre>";
 
 const router = new Hono();
 
@@ -325,15 +327,19 @@ export const build404 = async (view: PageView): Promise<string> => {
   return buildLayoutPage("404.html", view);
 };
 
+const _ownGandalf = async (): Promise<string> => {
+  const page = await Bun.file(`${DEFAULT_THEME_DIR}/easter-eggs/gandalf.html`).text();
+  return subFirst(page, GANDALF_END, `${GANDALF_END}${REFUSED_LOGIN_PLACE}`);
+};
+
 const _withRefusedPlace = (page: string): string =>
   page.includes(REFUSED_LOGIN_PLACE) ? page : `${page}${REFUSED_LOGIN_PLACE}`;
 
 const _gandalfPage = async (view: PageView, note: string): Promise<string> => {
   const override = await getThemeHtml(view.theme, "gandalf");
-  const html = override
-    ? await buildThemedLayoutPage(_withRefusedPlace(override), view)
-    : await buildLayoutPage("easter-eggs/gandalf.html", view);
-  return subFirst(html, REFUSED_LOGIN_PLACE, note);
+  const page = override ? _withRefusedPlace(override) : await _ownGandalf();
+  const t = await getTranslator(override ? view.theme : null);
+  return subFirst(await placeInLayout(page, view, t), REFUSED_LOGIN_PLACE, note);
 };
 
 export const buildGandalf = (view: PageView): Promise<string> => _gandalfPage(view, "");
