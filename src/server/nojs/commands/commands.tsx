@@ -1,7 +1,6 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
-import { RawDogIt } from "../../../shared/ui/tribute/rawdogit";
+import { SlotPanel } from "../../../shared/ui/components/search/slot-panel";
 import { CommandNotice } from "./command-notice";
-import { CommandPanel } from "./command-panel";
 import type { BangMatch } from "../../extensions/commands/registry";
 import type { CommandContext, Translate } from "../../types/extension";
 import { isToolkitPart } from "../../extensions/toolkit/parts";
@@ -19,19 +18,11 @@ interface NojsCommandRender {
   totalPages: number;
 }
 
-const _panel = (id: string, title: string, body: string): string =>
-  renderHtml(
-    <CommandPanel id={id} title={title}>
-      <RawDogIt html={body} />
-    </CommandPanel>,
-  );
+const _panel = (id: string, title: string, html: string): string =>
+  renderHtml(<SlotPanel variant="command" id={id} title={title} html={html} />);
 
 const _notice = (id: string, message: string): string =>
-  renderHtml(
-    <CommandPanel id={id} title="">
-      <CommandNotice message={message} />
-    </CommandPanel>,
-  );
+  _panel(id, "", renderHtml(<CommandNotice message={message} />));
 
 export const renderNojsCommand = async (
   match: NojsCommandMatch,
