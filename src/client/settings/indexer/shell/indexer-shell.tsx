@@ -1,3 +1,4 @@
+import { Textarea } from "../../../../shared/ui/components/primitives/textarea";
 import { Section } from "../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../shared/rows/setting-group";
 import { SettingStackRow } from "../../shared/rows/setting-stack-row";
@@ -37,12 +38,12 @@ export const IndexerShell = (): JSX.Element => (
       <SettingGroup>
         {TEXT_FILTERS.map((key) => (
           <SettingStackRow label={tr(key)} desc={tr(`${key}-desc`)} forId={`indexer-${key}`}>
-            <textarea
+            <Textarea
               id={`indexer-${key}`}
-              class="degoog-input settings-textarea settings-textarea--mono"
+              mono={true}
               rows={4}
               spellcheck="false"
-            ></textarea>
+            ></Textarea>
           </SettingStackRow>
         ))}
       </SettingGroup>

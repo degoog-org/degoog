@@ -1,6 +1,6 @@
+import { Select } from "../../../../shared/ui/components/primitives/select";
 import type { ThemeOption } from "../../../utils/app/theme-choice";
 import { SettingRow } from "../../shared/rows/setting-row";
-import { SettingSelect } from "../../shared/rows/setting-select";
 import { THEME_CHOICE_SELECT_ID } from "../toggles";
 
 const t = window.scopedT("core");
@@ -15,10 +15,10 @@ export const ThemeChoiceSelect = ({ options }: { options: ThemeOption[] }): JSX.
     label={t("settings-page.appearance.theme-label")}
     forId={THEME_CHOICE_SELECT_ID}
   >
-    <SettingSelect id={THEME_CHOICE_SELECT_ID}>
+    <Select id={THEME_CHOICE_SELECT_ID} variant="settings">
       {options.map((option) => (
         <option key={option.id} value={option.id}>{_label(option)}</option>
       ))}
-    </SettingSelect>
+    </Select>
   </SettingRow>
 );

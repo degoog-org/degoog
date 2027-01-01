@@ -1,3 +1,4 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { applyRedirect } from "../../../../shared/redirects/redirect-rules";
 import { RedirectPreview } from "./redirect-preview";
 import type { CheckedRow, RedirectActions } from "./redirect-types";
@@ -46,10 +47,10 @@ export const RedirectTester = ({ rows, testUrl, actions }: RedirectTesterProps):
       <label class="settings-proxy-urls-label" for="settings-redirect-test-url">
         {t("settings-page.server.redirect-test-label")}
       </label>
-      <input
+      <Input
         type="url"
         id="settings-redirect-test-url"
-        class="degoog-input settings-redirect-input"
+        class="settings-redirect-input"
         value={testUrl}
         placeholder="https://golf.happygilmore.com/swing/tips"
         spellcheck="false"

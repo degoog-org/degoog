@@ -1,7 +1,8 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
@@ -46,9 +47,10 @@ export const ProxySection = (): JSX.Element => (
         forId="settings-proxy-cooldown-minutes"
         dep="settings-proxy-enabled"
       >
-        <SettingNum
+        <Input
+          type="number"
           id="settings-proxy-cooldown-minutes"
-          saveKey="proxyCooldownMinutes"
+          data-save-key="proxyCooldownMinutes"
           min={0}
           max={1440}
           placeholder="10"
@@ -61,14 +63,14 @@ export const ProxySection = (): JSX.Element => (
         forId="settings-proxy-cooldown-triggers"
         dep="settings-proxy-enabled"
       >
-        <textarea
+        <Textarea
           id="settings-proxy-cooldown-triggers"
           data-save-key="proxyCooldownTriggers"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={4}
           spellcheck="false"
           placeholder={"rate_limited\ncaptcha\nblocked\nconnect"}
-        ></textarea>
+        ></Textarea>
       </SettingStackRow>
       <SettingStackRow
         label={t("settings-page.server.proxy-host-groups-label")}
@@ -76,14 +78,14 @@ export const ProxySection = (): JSX.Element => (
         forId="settings-proxy-host-groups"
         dep="settings-proxy-enabled"
       >
-        <textarea
+        <Textarea
           id="settings-proxy-host-groups"
           data-save-key="proxyHostGroups"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={3}
           spellcheck="false"
           placeholder="example.com example.co.uk"
-        ></textarea>
+        ></Textarea>
       </SettingStackRow>
     </SettingGroup>
   </Section>

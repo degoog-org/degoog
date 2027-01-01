@@ -1,3 +1,4 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { tr } from "../i18n";
@@ -5,10 +6,10 @@ import { tr } from "../i18n";
 export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
   <>
     <div class="degoog-manage-filters">
-      <input
+      <Input
         type="search"
         id="indexer-manage-search"
-        class="degoog-input"
+        variant="settings"
         placeholder={tr("manage-search-placeholder")}
       />
       <select id="indexer-manage-type" class="degoog-input">

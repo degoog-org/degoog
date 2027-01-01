@@ -1,3 +1,5 @@
+import { Select } from "../../../../shared/ui/components/primitives/select";
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { FileUploadWidget } from "../../../utils/file-upload/file-upload-widget";
 import { tr } from "../i18n";
 
@@ -14,20 +16,18 @@ export const ImportBody = ({
 }: ImportBodyProps): JSX.Element => (
   <>
     <p>{tr("import-modal-desc")}</p>
-    <div class="degoog-select-wrap">
-      <select id="indexer-import-type" class="degoog-input">
-        {engineTypes.map((engineType) => (
-          <option key={engineType} value={engineType}>
-            {engineType}
-          </option>
-        ))}
-        <option value={customTypeValue}>{tr("import-type-custom")}</option>
-      </select>
-    </div>
-    <input
+    <Select id="indexer-import-type" variant="block">
+      {engineTypes.map((engineType) => (
+        <option key={engineType} value={engineType}>
+          {engineType}
+        </option>
+      ))}
+      <option value={customTypeValue}>{tr("import-type-custom")}</option>
+    </Select>
+    <Input
       type="text"
       id="indexer-import-custom-type"
-      class="degoog-input"
+      variant="settings"
       style="margin-top:8px"
       hidden={true}
     />

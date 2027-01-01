@@ -1,3 +1,4 @@
+import { attributesWithClass } from "./attributes";
 import type { Child, EventHandler, Props } from "../../tribute/types";
 
 const LOOKS = {
@@ -48,19 +49,15 @@ export interface CoreButtonProps extends SharedButtonProps {
 export const buttonClass = (variant: CoreButtonVariant, extra?: string): string =>
   extra ? `${CORE_LOOKS[variant]} ${extra}` : CORE_LOOKS[variant];
 
-const _attributes = (props: CoreButtonProps): Props => {
-  const out: Props = {};
-  if (props.type === undefined) {
-    out.class = "";
-    if (props.href === undefined) out.type = "button";
-  }
-  for (const [name, value] of Object.entries(props)) {
-    if (name === "children" || value === undefined) continue;
-    out[name === "variant" ? "class" : name] = value as Props[string];
-  }
-  out.class = buttonClass(props.variant ?? "secondary", props.class);
-  return out;
+const _defaults = ({ type, href }: CoreButtonProps): Props => {
+  if (type !== undefined) return {};
+  return href === undefined ? { class: "", type: "button" } : { class: "" };
 };
+
+const _attributes = (props: CoreButtonProps): Props => ({
+  ..._defaults(props),
+  ...attributesWithClass(props, buttonClass(props.variant ?? "secondary", props.class), ["variant", "class"]),
+});
 
 export const Button = (props: CoreButtonProps): JSX.Element =>
   props.href === undefined ? (

@@ -1,4 +1,4 @@
-import { SettingNum } from "../../shared/rows/setting-num";
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { SettingRow } from "../../shared/rows/setting-row";
 import { tr } from "../i18n";
 
@@ -11,6 +11,6 @@ export interface IndexerNumRowProps {
 
 export const IndexerNumRow = ({ name, min, max, unit }: IndexerNumRowProps): JSX.Element => (
   <SettingRow label={tr(name)} desc={tr(`${name}-desc`)} forId={`indexer-${name}`}>
-    <SettingNum id={`indexer-${name}`} min={min} max={max} unit={unit} />
+    <Input type="number" id={`indexer-${name}`} min={min} max={max} unit={unit} />
   </SettingRow>
 );

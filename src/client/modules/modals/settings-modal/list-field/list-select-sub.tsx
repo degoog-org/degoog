@@ -1,3 +1,4 @@
+import { Select } from "../../../../../shared/ui/components/primitives/select";
 import { SubLabel } from "./list-sub-label";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
 
@@ -13,19 +14,13 @@ export const ListSelectSub = ({
   return (
     <label class="ext-list-sub">
       <SubLabel label={sub.label} />
-      <div class="ext-field-select-wrap degoog-select-wrap">
-        <select
-          class="ext-field-input ext-list-subfield ext-field-select degoog-input"
-          data-subkey={sub.key}
-          data-subtype="text"
-        >
-          {options.map((opt, i) => (
-            <option key={opt} value={opt} selected={opt === selected}>
-              {sub.optionLabels?.[i] ?? opt}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select variant="dialog" class="ext-list-subfield" data-subkey={sub.key} data-subtype="text">
+        {options.map((opt, i) => (
+          <option key={opt} value={opt} selected={opt === selected}>
+            {sub.optionLabels?.[i] ?? opt}
+          </option>
+        ))}
+      </Select>
     </label>
   );
 };

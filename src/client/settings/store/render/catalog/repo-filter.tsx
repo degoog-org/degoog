@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoOption } from "./repo-option";
@@ -89,9 +90,9 @@ export const RepoFilter = ({
       >
         <div class="store-repo-pop-head">
           <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
-          <input
+          <Input
             type="text"
-            class="degoog-input"
+            variant="settings"
             id={REPO_FILTER_QUERY_ID}
             placeholder={st("find-repo")}
             autocomplete="off"

@@ -1,3 +1,6 @@
+import { Select } from "../../../../shared/ui/components/primitives/select";
+import { Textarea } from "../../../../shared/ui/components/primitives/textarea";
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Switch } from "../../../../shared/ui/components/primitives/switch";
 import { fieldDesc } from "./fields/field-desc";
 import { ConditionalField } from "./fields/conditional-field";
@@ -156,8 +159,7 @@ export const renderField = (
   const isSecret = field.secret === true;
   const isSet = currentValue === "__SET__";
   const displayValue = isSecret ? "" : currentValue || "";
-  const configuredClass =
-    isSecret && isSet ? " ext-field-input--configured" : "";
+  const configuredClass = isSecret && isSet ? "ext-field-input--configured" : undefined;
   const placeholder = isSecret && isSet ? "••••••••" : field.placeholder || "";
   const desc = fieldDesc(field.description);
 
@@ -168,8 +170,8 @@ export const renderField = (
       <ExtField fieldKey={field.key} type="info">
         <label class="ext-field-label">{field.label}</label>
         {hasValue ? (
-          <input
-            class="ext-field-input degoog-input"
+          <Input
+            variant="dialog"
             type="text"
             value={field.default ?? ""}
             disabled={true}
@@ -253,15 +255,16 @@ export const renderField = (
         <label class="ext-field-label" for={`field-${field.key}`}>
           <FieldLabelText field={field} />
         </label>
-        <textarea
-          class={`ext-field-input ext-field-textarea${configuredClass} degoog-input`}
+        <Textarea
+          variant="dialog"
+          class={configuredClass ? `ext-field-textarea ${configuredClass}` : "ext-field-textarea"}
           id={`field-${field.key}`}
           placeholder={placeholder}
           rows={6}
           autocomplete="off"
         >
           {displayValue}
-        </textarea>
+        </Textarea>
         {desc}
       </ExtField>,
       ext,
@@ -277,25 +280,20 @@ export const renderField = (
     const known = _selectValues(declared, currentValue);
     const validValue = known.includes(currentValue) ? currentValue : known[0];
     const control = (
-      <div class="ext-field-select-wrap degoog-select-wrap">
-        <select
-          id={`field-${field.key}`}
-          class="ext-field-input ext-field-select degoog-input"
-        >
-          {known.map((v) => {
-            const at = declared.indexOf(v);
-            const fallback =
-              at >= 0 ? v.charAt(0).toUpperCase() + v.slice(1) : v;
-            const label =
-              (at >= 0 ? field.optionLabels?.[at] : undefined) ?? fallback;
-            return (
-              <option key={v} value={v} selected={validValue === v}>
-                {label}
-              </option>
-            );
-          })}
-        </select>
-      </div>
+      <Select id={`field-${field.key}`} variant="dialog">
+        {known.map((v) => {
+          const at = declared.indexOf(v);
+          const fallback =
+            at >= 0 ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+          const label =
+            (at >= 0 ? field.optionLabels?.[at] : undefined) ?? fallback;
+          return (
+            <option key={v} value={v} selected={validValue === v}>
+              {label}
+            </option>
+          );
+        })}
+      </Select>
     );
     return _wrapVisibleWhen(
       field,
@@ -319,8 +317,9 @@ export const renderField = (
           ? "number"
           : "text";
   const input = (
-    <input
-      class={`ext-field-input${configuredClass} degoog-input`}
+    <Input
+      variant="dialog"
+      class={configuredClass}
       type={inputType}
       id={`field-${field.key}`}
       value={displayValue}

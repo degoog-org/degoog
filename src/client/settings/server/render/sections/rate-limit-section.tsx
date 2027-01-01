@@ -1,6 +1,6 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { RateRow } from "../rate-row";
@@ -69,14 +69,14 @@ export const RateLimitSection = (): JSX.Element => (
         desc={t("settings-page.server.ac-debounce-desc")}
         forId="settings-ac-debounce-ms"
       >
-        <SettingNum id="settings-ac-debounce-ms" saveKey="acDebounceMs" min={0} max={2000} placeholder="150" unit="ms" />
+        <Input type="number" id="settings-ac-debounce-ms" data-save-key="acDebounceMs" min={0} max={2000} placeholder="150" unit="ms" />
       </SettingRow>
       <SettingRow
         label={t("settings-page.server.request-body-max")}
         desc={t("settings-page.server.request-body-max-desc")}
         forId="settings-request-body-max-kb"
       >
-        <SettingNum id="settings-request-body-max-kb" saveKey="requestBodyMaxKb" min={0} max={131072} unit="KB" />
+        <Input type="number" id="settings-request-body-max-kb" data-save-key="requestBodyMaxKb" min={0} max={131072} unit="KB" />
       </SettingRow>
     </SettingGroup>
   </Section>

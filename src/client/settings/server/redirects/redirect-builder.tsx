@@ -1,3 +1,4 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { runRule, sampleLink } from "../../../../shared/redirects/redirect-builder";
@@ -32,10 +33,10 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
         <label class="settings-redirect-pair-label" for="settings-redirect-gen-before">
           {_gen("before-label")}
         </label>
-        <input
+        <Input
           id="settings-redirect-gen-before"
           type="url"
-          class="degoog-input settings-redirect-input"
+          class="settings-redirect-input"
           value={builder.before}
           placeholder="https://golf.happygilmore.com/swing/tips"
           spellcheck="false"
@@ -45,10 +46,10 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
         <label class="settings-redirect-pair-label" for="settings-redirect-gen-after">
           {_gen("after-label")}
         </label>
-        <input
+        <Input
           id="settings-redirect-gen-after"
           type="url"
-          class="degoog-input settings-redirect-input"
+          class="settings-redirect-input"
           value={builder.after}
           placeholder="https://billymadison.com/golf/swing/tips"
           spellcheck="false"

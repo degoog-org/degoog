@@ -1,3 +1,4 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
@@ -42,14 +43,14 @@ export const PrivacySection = (): JSX.Element => (
         forId="settings-image-proxy-allow-list"
         dep="settings-image-proxy-allow-local"
       >
-        <textarea
+        <Textarea
           id="settings-image-proxy-allow-list"
           data-save-key="imageProxyAllowList"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={3}
           spellcheck="false"
           placeholder={"^192\\.168\\.\n^10\\.\njellyfin\\.lan"}
-        ></textarea>
+        ></Textarea>
       </SettingStackRow>
     </SettingGroup>
     <SettingGroup>
@@ -58,13 +59,13 @@ export const PrivacySection = (): JSX.Element => (
         desc={t("settings-page.server.privacy-policy-desc")}
         forId="settings-privacy-policy"
       >
-        <textarea
+        <Textarea
           id="settings-privacy-policy"
           data-save-key="privacyPolicy"
-          class="degoog-input settings-textarea"
+          variant="settings"
           rows={6}
           placeholder={t("settings-page.server.privacy-policy-placeholder")}
-        ></textarea>
+        ></Textarea>
       </SettingStackRow>
     </SettingGroup>
   </Section>

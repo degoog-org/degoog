@@ -1,3 +1,4 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
 import { SubLabel } from "./list-sub-label";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
 
@@ -10,8 +11,9 @@ export const ListTextareaSub = ({
 }): JSX.Element => (
   <label class="ext-list-sub">
     <SubLabel label={sub.label} />
-    <textarea
-      class="ext-field-input ext-list-subfield degoog-input"
+    <Textarea
+      variant="dialog"
+      class="ext-list-subfield"
       data-subkey={sub.key}
       data-subtype="text"
       rows={2}
@@ -19,6 +21,6 @@ export const ListTextareaSub = ({
       autocomplete="off"
     >
       {value}
-    </textarea>
+    </Textarea>
   </label>
 );

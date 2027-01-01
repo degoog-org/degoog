@@ -1,3 +1,4 @@
+import { Input } from "../../../shared/ui/components/primitives/input";
 import type { ApiOperation } from "../../../shared/api-doc";
 import { Button } from "../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../shared/ui/components/primitives/icon";
@@ -22,10 +23,10 @@ export const OperationForm = ({ op }: { op: ApiOperation }): JSX.Element => {
           desc={t("api-playground.ui.extra-query-desc")}
           forId={extraId}
         >
-          <input
+          <Input
             type="text"
             id={extraId}
-            class="degoog-input"
+            variant="settings"
             autocomplete="off"
             spellcheck="false"
             placeholder="key=value&other=value"

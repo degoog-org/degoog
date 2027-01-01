@@ -1,8 +1,9 @@
+import { Select } from "../../../shared/ui/components/primitives/select";
+import { Input } from "../../../shared/ui/components/primitives/input";
 import { Section } from "../../../shared/ui/components/layout/section";
 import { Desc } from "../../../shared/ui/components/forms/desc";
 import { SettingGroup } from "../shared/rows/setting-group";
 import { SettingRow } from "../shared/rows/setting-row";
-import { SettingSelect } from "../shared/rows/setting-select";
 import { SettingStackRow } from "../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../shared/rows/setting-switch-row";
 import { GroupSection, type PlaygroundGroup } from "./group-section";
@@ -31,20 +32,20 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
     >
       <SettingGroup>
         <SettingStackRow label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
-          <input
+          <Input
             type="search"
             id={PLAYGROUND_IDS.filter}
-            class="degoog-input"
+            variant="settings"
             autocomplete="off"
             placeholder={t("api-playground.ui.filter-placeholder")}
           />
         </SettingStackRow>
         <SettingRow label={t("api-playground.ui.source")} forId={PLAYGROUND_IDS.source}>
-          <SettingSelect id={PLAYGROUND_IDS.source} label={t("api-playground.ui.source")}>
+          <Select id={PLAYGROUND_IDS.source} variant="settings" aria-label={t("api-playground.ui.source")}>
             {SOURCE_FILTERS.map((source) => (
               <option value={source}>{t(`api-playground.ui.source-${source}`)}</option>
             ))}
-          </SettingSelect>
+          </Select>
         </SettingRow>
       </SettingGroup>
       <SettingGroup>

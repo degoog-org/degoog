@@ -1,7 +1,7 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
 import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
@@ -35,9 +35,10 @@ export const HoneypotSection = (): JSX.Element => (
         desc={t("settings-page.server.honeypot-ban-duration-desc")}
         forId="settings-honeypot-ban-duration"
       >
-        <SettingNum
+        <Input
+          type="number"
           id="settings-honeypot-ban-duration"
-          saveKey="honeypotBanDuration"
+          data-save-key="honeypotBanDuration"
           min={0}
           placeholder="72"
           unit={t("settings-page.server.unit-hours")}
@@ -51,10 +52,10 @@ export const HoneypotSection = (): JSX.Element => (
         forId="settings-honeypot-ban-ip"
       >
         <div class="settings-ban-add">
-          <input
+          <Input
             type="text"
             id="settings-honeypot-ban-ip"
-            class="degoog-input"
+            variant="settings"
             placeholder={t("settings-page.server.honeypot-ban-placeholder")}
             spellcheck="false"
             autocomplete="off"

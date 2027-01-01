@@ -1,3 +1,4 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
@@ -34,14 +35,14 @@ export const DomainSection = (): JSX.Element => (
         forId="settings-domain-block-list"
         dep="settings-domain-block-enabled"
       >
-        <textarea
+        <Textarea
           id="settings-domain-block-list"
           data-save-key="domainBlockList"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={8}
           spellcheck="false"
           placeholder={"quora.com\ntiktok.com\n/(^|\\.)spam\\.net$/"}
-        ></textarea>
+        ></Textarea>
         <span class="settings-list-count" id="settings-domain-block-count"></span>
       </SettingStackRow>
       <SettingSwitchRow

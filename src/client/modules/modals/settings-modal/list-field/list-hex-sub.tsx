@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { SubLabel } from "./list-sub-label";
 import { HEX_RE, DEFAULT_HEX, normalizeHex } from "../fields/field-widgets";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
@@ -14,8 +15,9 @@ export const ListHexSub = ({
     <div class="ext-list-sub">
       <SubLabel label={sub.label} />
       <div class="ext-field-hex">
-        <input
-          class="ext-field-input ext-list-subfield ext-list-hex-text degoog-input"
+        <Input
+          variant="dialog"
+          class="ext-list-subfield ext-list-hex-text"
           type="text"
           data-subkey={sub.key}
           data-subtype="text"

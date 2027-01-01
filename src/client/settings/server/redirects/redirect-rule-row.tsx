@@ -1,3 +1,4 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { Badge } from "../../../../shared/ui/components/primitives/badge";
@@ -36,9 +37,9 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
         </span>
         <span class="settings-redirect-position">{position}</span>
         <div class="settings-redirect-side settings-redirect-side--tagged">
-          <input
+          <Input
             type="text"
-            class="degoog-input settings-redirect-input"
+            class="settings-redirect-input"
             data-row-id={row.id}
             data-field="match"
             value={row.match}
@@ -60,9 +61,9 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
         </div>
         <Icon name="fa-solid fa-arrow-right settings-redirect-arrow" hidden={true} />
         <div class="settings-redirect-side">
-          <input
+          <Input
             type="text"
-            class="degoog-input settings-redirect-input"
+            class="settings-redirect-input"
             data-row-id={row.id}
             data-field="replace"
             value={row.replace}

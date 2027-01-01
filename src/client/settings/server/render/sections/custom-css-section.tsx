@@ -1,3 +1,4 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
@@ -14,15 +15,15 @@ export const CustomCssSection = (): JSX.Element => (
   >
     <SettingGroup>
       <SettingStackRow>
-        <textarea
+        <Textarea
           id="settings-custom-css"
           data-save-key="customCss"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={8}
           spellcheck="false"
           aria-label={t("settings-page.server.custom-css-label")}
           placeholder={".result-title {\n  color: hotpink !important;\n}"}
-        ></textarea>
+        ></Textarea>
       </SettingStackRow>
     </SettingGroup>
   </Section>
