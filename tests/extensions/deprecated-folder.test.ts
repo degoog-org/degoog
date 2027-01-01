@@ -8,6 +8,7 @@ const USED_BY = [
   "src/server/extensions/commands/registry.ts",
   "src/server/extensions/folder-loader.ts",
   "src/server/extensions/interceptors/registry.ts",
+  "src/server/extensions/known-secrets.ts",
   "src/server/extensions/middleware/registry.ts",
   "src/server/extensions/plugin-routes/registry.ts",
   "src/server/extensions/registry-factory.ts",
@@ -21,6 +22,7 @@ const USED_BY = [
   "src/server/routes/extensions/plugin-assets.ts",
   "src/server/routes/settings/settings-auth.ts",
   "src/server/utils/extension-support/plugin-assets.ts",
+  "src/server/utils/settings/plugin-settings.ts",
 ];
 
 const files = [...new Bun.Glob("src/**/*.{ts,tsx}").scanSync(".")].sort();

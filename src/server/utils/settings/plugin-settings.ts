@@ -10,6 +10,7 @@ import {
   publishInvalidate,
 } from "../cache/cache-valkey";
 import { SEARCH_TYPE_OVERRIDE_SETTING_KEY } from "../../types/extension";
+import { withPanelCard } from "../../extensions/deprecated/panel-card";
 
 type PluginSettingsStore = Record<string, Record<string, SettingValue>>;
 export type SettingValue = string | string[] | boolean;
@@ -80,7 +81,8 @@ export const getSettings = async (
   id: string,
 ): Promise<Record<string, SettingValue>> => {
   const store = await load();
-  return store[id.toLowerCase()] ?? {};
+  /** @deprecated old extension system */
+  return withPanelCard(id.toLowerCase(), store);
 };
 
 export const isDisabled = async (id: string): Promise<boolean> => {

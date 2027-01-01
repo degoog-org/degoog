@@ -5,6 +5,7 @@ import { savedProxyUrls } from "../utils/net/outgoing";
 import { proxyPassword, withoutSecrets } from "../utils/net/proxy-url";
 import { didSettingsLoadFail, getAllSettings, type SettingValue } from "../utils/settings/plugin-settings";
 import { getInstanceSettings } from "../utils/settings/server-settings";
+import { cardOfPanel } from "./deprecated/panel-card";
 import { engineFullSchema } from "./engines/engine-settings";
 import { PROXY_OVERRIDE_URLS_FIELD } from "./engines/setting-fields";
 import { resolveExtension } from "./resolve";
@@ -20,7 +21,7 @@ const _listed = (schema: SettingField[] | undefined): SettingField[] => {
 const _manifestSchema = (target: object | null): SettingField[] | undefined =>
   (target as { pluginManifest?: PluginManifest } | null)?.pluginManifest?.settingsSchema;
 
-const _schemaOf = (id: string): SettingField[] => {
+const _ownSchemaOf = (id: string): SettingField[] => {
   const { engine, ...others } = resolveExtension(id);
   return [
     ...(engine ? engineFullSchema(engine) : []),
@@ -29,6 +30,12 @@ const _schemaOf = (id: string): SettingField[] => {
       ..._listed(_manifestSchema(target)),
     ]),
   ];
+};
+
+const _schemaOf = (id: string): SettingField[] => {
+  /** @deprecated old extension system */
+  const card = cardOfPanel(id);
+  return [..._ownSchemaOf(id), ...(card ? _ownSchemaOf(card) : [])];
 };
 
 const _lines = (value: SettingValue | undefined): string[] =>

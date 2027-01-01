@@ -15,7 +15,8 @@ import type { PluginManifest } from "../types/extension";
 import type { SettingField } from "../../shared/settings/setting-field";
 import { reconfigureManifestEngines } from "./engines/catalog";
 import { engineFullSchema } from "./engines/engine-settings";
-import { everyVersion } from "./deprecated/side";
+import { hasPanelCard } from "./deprecated/panel-card";
+import { everyVersion, onSide } from "./deprecated/side";
 import { applyFaviconSettings } from "./favicon/registry";
 import { hookSchema } from "./plugin-manifest";
 import { resolveExtension } from "./resolve";
@@ -48,15 +49,31 @@ const _hooksOf = (id: string): (Configurable | null)[] => {
   return [command, slot, interceptor, tab, partless];
 };
 
-const applyExtSettings = (id: string, settings: ExtSettings): void => {
+/** @deprecated old extension system */
+const _configureOld = async (
+  id: string,
+  settings: ExtSettings,
+  configured: (Configurable | null)[],
+): Promise<void> => {
+  const own = hasPanelCard(id)
+    ? await onSide("old", () => getSettings(id))
+    : settings;
+  for (const hook of onSide("old", () => _hooksOf(id)))
+    if (!configured.includes(hook)) _withDefaults(hook, own);
+};
+
+const applyExtSettings = async (
+  id: string,
+  settings: ExtSettings,
+): Promise<void> => {
   const resolved = resolveExtension(id);
   const { engine } = resolved;
   if (engine && !engine.pluginManifest) {
     _withDefaults(engine, settings, engineFullSchema(engine));
   }
-  /** @deprecated old extension system */
-  for (const hook of everyVersion(() => _hooksOf(id)))
-    _withDefaults(hook, settings);
+  const hooks = onSide("new", () => _hooksOf(id));
+  for (const hook of hooks) _withDefaults(hook, settings);
+  await _configureOld(id, settings, hooks);
   resolved.transport?.configure?.(settings);
   _withDefaults(resolved.autocomplete, settings);
   if (resolved.favicon) applyFaviconSettings(id, settings);
@@ -74,13 +91,13 @@ export const syncExtSettings = async (
   id: string,
   settings: ExtSettings,
 ): Promise<void> => {
-  applyExtSettings(id, settings);
+  await applyExtSettings(id, settings);
   await reconfigureManifestEngines(id);
   await publishInvalidate(INVALIDATE_SCOPE.EXTENSION_SETTINGS, id);
 };
 
 export const reapplyStored = async (id: string): Promise<void> => {
-  applyExtSettings(id, await getSettings(id));
+  await applyExtSettings(id, await getSettings(id));
   await reconfigureManifestEngines(id);
 };
 

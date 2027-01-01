@@ -6,6 +6,7 @@ import { refreshModules } from "../utils/cache/module-cache";
 import { logger } from "../utils/logger";
 import { pluginsDir } from "../utils/paths";
 import { oldEntry } from "./deprecated/files";
+import { keepPanelCards } from "./deprecated/panel-card";
 import { sideAmong } from "./deprecated/versions";
 import { onSide, type Side } from "./deprecated/side";
 import {
@@ -197,5 +198,7 @@ export const loadFolders = async (
     /** @deprecated old extension system */
     extension.side = sideAmong(loaded, extension);
   }
+  /** @deprecated old extension system */
+  keepPanelCards(loaded);
   return loaded;
 };
