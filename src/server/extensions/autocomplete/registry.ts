@@ -122,7 +122,7 @@ export async function getSuggestionsFromProviders(query: string): Promise<
   if (cached) {
     logger.debug(
       "autocomplete",
-      `cache hit key="${cacheKey}" qLen=${query.length} suggestions=${cached.length}`,
+      `cache hit qLen=${query.length} suggestions=${cached.length}`,
     );
     return signSuggestionThumbnails(cached);
   }
@@ -183,10 +183,7 @@ export async function getSuggestionsFromProviders(query: string): Promise<
 
   const merged = mergeSuggestions(providerResults, query);
 
-  logger.debug(
-    "autocomplete",
-    `merged ${merged.length} suggestion(s) for "${query}"`,
-  );
+  logger.debug("autocomplete", `merged ${merged.length} suggestion(s)`);
 
   if (merged.length > 0) await autocompleteCache.set(cacheKey, merged);
   return signSuggestionThumbnails(merged);
