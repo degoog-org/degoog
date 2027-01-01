@@ -19,6 +19,7 @@ import { SLOT_PLUGIN_TIMEOUT_MS, withTimeout } from "../../utils/net/with-timeou
 import { slotShowsOn } from "../../utils/extension-support/slot-types";
 import { getSlotPlugins } from "./registry";
 import type { OrderedSlotPanel } from "../../../shared/streams/slot-stream";
+import { withoutSearches } from "../known-secrets";
 
 type SlotContextInput = {
   clientIp?: string;
@@ -172,11 +173,17 @@ const _settle = async (
   return toSlotPanel(id, plugin, out, run.locale, position);
 };
 
-function _reportFailure(id: string, run: SlotRun, err: unknown): void {
-  if (run.glance && !run.signal?.aborted) {
-    logger.warn("plugin", `${id} slot failed`, err);
+async function _reportFailure(
+  id: string,
+  run: SlotRun,
+  err: unknown,
+): Promise<void> {
+  const isLoud = run.glance && !run.signal?.aborted;
+  const shown = await withoutSearches(err);
+  if (isLoud) {
+    logger.warn("plugin", `${id} slot failed`, shown);
   } else {
-    logger.debug("plugin", `${id} skipped`, err);
+    logger.debug("plugin", `${id} skipped`, shown);
   }
 }
 

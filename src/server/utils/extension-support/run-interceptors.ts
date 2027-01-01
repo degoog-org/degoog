@@ -4,6 +4,7 @@ import { outgoingFetch } from "../net/outgoing";
 import { logger } from "../logger";
 import { isDisabled } from "../settings/plugin-settings";
 import type { InterceptorOverrides } from "../../types/extension";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 export const runIntercepts = async (
   query: string,
@@ -29,7 +30,11 @@ export const runIntercepts = async (
       current = result.query;
       if (result.overrides) Object.assign(merged, result.overrides);
     } catch (err) {
-      logger.debug("interceptors", `${interceptor.name} threw`, err);
+      logger.debug(
+        "interceptors",
+        `${interceptor.name} threw`,
+        await withoutSearches(err),
+      );
     }
   }
 

@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import { readObjectBody } from "../../utils/net/hono";
 import { randomBytes } from "node:crypto";
+import { startOldLogin } from "../../extensions/deprecated/login";
 import { getMiddleware } from "../../extensions/middleware/registry";
 import {
   GATE_KEY,
@@ -189,11 +190,11 @@ export async function guardSettingsRoute(
   return null;
 }
 
+const _refusedPath = (): string =>
+  `${adminSettingsPath()}?${LOGIN_ANSWER}=${REFUSED}`;
+
 const _callbackUrl = (c: Context): string =>
   `${getPublicUrl(c)}/api/settings/auth/callback`;
-
-const _redirect = (address: string): Response =>
-  new Response(null, { status: 302, headers: { Location: address } });
 
 const _signIn = (c: Context, response: Response): Response => {
   tokenStore.pruneExpired();
@@ -211,10 +212,13 @@ export type SettingsLoginStart = Response | "password" | "refused";
 export const startSettingsLogin = async (
   c: Context,
 ): Promise<SettingsLoginStart> => {
-  const login = (await getSelectedMiddlewareForSettingsGate())?.login;
-  if (!login) return "password";
+  const middleware = await getSelectedMiddlewareForSettingsGate();
+  if (!middleware) return "password";
   if (c.req.query(LOGIN_ANSWER) === REFUSED) return REFUSED;
-  const answer = await login.url(c.req.raw, _callbackUrl(c));
+  /** @deprecated old extension system */
+  if (!middleware.login)
+    return (await startOldLogin(middleware, c.req.raw)) ?? "password";
+  const answer = await middleware.login.url(c.req.raw, _callbackUrl(c));
   if (answer === null) return REFUSED;
   return answer instanceof Response ? answer : c.redirect(answer);
 };
@@ -335,7 +339,7 @@ router.get(
       const answer = await m.login.check(c.req.raw, _callbackUrl(c));
       if (answer === true) return _signIn(c, openPage(adminSettingsPath()));
       if (answer instanceof Response) return answer;
-      return c.redirect(`${adminSettingsPath()}?${LOGIN_ANSWER}=${REFUSED}`);
+      return c.redirect(_refusedPath());
     }
     const result = await m.handle(c.req.raw, { route: "settings-auth-callback" });
     if (
@@ -343,10 +347,10 @@ router.get(
       !(result instanceof Response) &&
       "redirect" in result
     ) {
-      return _signIn(c, _redirect(result.redirect));
+      return _signIn(c, openPage(result.redirect));
     }
     if (result instanceof Response) return result;
-    return c.redirect(adminSettingsPath());
+    return c.redirect(_refusedPath());
   },
 );
 

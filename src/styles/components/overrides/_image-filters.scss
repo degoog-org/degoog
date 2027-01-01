@@ -259,7 +259,7 @@
 }
 
 .degoog-img-filter-option {
-  @include button-reset;
+  @include button-reset(-0.125rem);
   display: flex;
   align-items: center;
   width: 100%;

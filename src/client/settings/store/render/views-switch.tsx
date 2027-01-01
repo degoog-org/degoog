@@ -31,7 +31,7 @@ export const ViewsSwitch = ({
       variant="views"
       label={st("views-aria")}
       value={state.view}
-      onSelect={(view) => actions.setView(view as StoreView)}
+      onSelect={(view, focus) => actions.setView(view as StoreView, focus)}
       tabs={(Object.keys(counts) as StoreView[]).map((view) => ({
         value: view,
         label: _label(view),

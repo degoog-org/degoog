@@ -11,6 +11,8 @@ interface ToolkitFolder extends ToolkitStyles {
 const toolkitFolders = new SidedMap<ToolkitFolder>();
 const folderSettingsIds = new Map<string, Set<string>>();
 /** @deprecated old extension system */
+const folderCommandIds = new Map<string, string>();
+/** @deprecated old extension system */
 const folderNamespaces = new SidedMap<string>();
 const extensionDirs = new Map<string, string>();
 
@@ -53,8 +55,15 @@ export function lockinSettingsId(folderName: string, settingsId: string): void {
   folderSettingsIds.set(folderName, existing);
 }
 
+/** @deprecated old extension system */
+export function noteOldCommand(folderName: string, settingsId: string): void {
+  folderCommandIds.set(folderName, settingsId);
+}
+
 export function getPluginSettingsIds(folderName: string): string[] {
-  return [...(folderSettingsIds.get(folderName) ?? [])];
+  const ids = [...(folderSettingsIds.get(folderName) ?? [])];
+  const commandId = folderCommandIds.get(folderName);
+  return ids.length === 0 && commandId ? [commandId] : ids;
 }
 
 const _enabled = async <T>(styles: SidedMap<T>): Promise<T[]> => {

@@ -25,14 +25,23 @@ const LOOKS: Record<PickTabsVariant, { list: string; count: string }> = {
   views: { list: "store-views", count: "store-view-count" },
 };
 
+const _isOff = (
+  variant: PickTabsVariant,
+  tab: PickTab,
+  active: boolean,
+): boolean => variant === "filter" && tab.count === 0 && !active;
+
 const _step = (
   event: KeyboardEvent,
+  variant: PickTabsVariant,
   tabs: PickTab[],
   value: string,
   onSelect: PickTabsProps["onSelect"],
 ): void => {
   if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-  const enabled = tabs.filter((tab) => tab.count > 0 || tab.value === value);
+  const enabled = tabs.filter(
+    (tab) => !_isOff(variant, tab, tab.value === value),
+  );
   const index = enabled.findIndex((tab) => tab.value === value);
   const delta = event.key === "ArrowRight" ? 1 : -1;
   onSelect(
@@ -51,13 +60,14 @@ const _tabAttributes = (
         class: active ? "store-view-btn active" : "store-view-btn",
         "data-view": tab.value,
         "aria-selected": String(active),
+        tabindex: active ? "0" : "-1",
       }
     : {
         class: "filter-tab",
         "data-value": tab.value,
         "aria-selected": String(active),
         tabindex: active ? "0" : "-1",
-        disabled: tab.count === 0 && !active,
+        disabled: _isOff(variant, tab, active),
       };
 
 export const PickTabs = ({
@@ -76,10 +86,8 @@ export const PickTabs = ({
         role="tab"
         {..._tabAttributes(variant, tab, tab.value === value)}
         onClick={() => onSelect(tab.value, false)}
-        onKeyDown={
-          variant === "filter"
-            ? (event) => _step(event as KeyboardEvent, tabs, value, onSelect)
-            : undefined
+        onKeyDown={(event) =>
+          _step(event as KeyboardEvent, variant, tabs, value, onSelect)
         }
       >
         {tab.icon ? (

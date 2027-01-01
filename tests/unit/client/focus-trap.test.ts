@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { focusableIn, wrapTab } from "../../../src/client/utils/dom/focus-trap";
+import {
+  focusableIn,
+  wrapTab,
+} from "../../../src/shared/ui/components/overlay/focus-trap";
 
 interface FakeFocusable {
   name: string;

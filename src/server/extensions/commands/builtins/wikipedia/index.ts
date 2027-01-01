@@ -12,6 +12,7 @@ import { getSettings } from "../../../../utils/settings/plugin-settings";
 import { logger } from "../../../../utils/logger";
 import { outgoingFetch } from "../../../../utils/net/outgoing";
 import { escapeAttribute } from "../../../../../shared/ui/tribute/escape";
+import { withoutAddresses } from "../../../toolkit/errors";
 const WIKI_NAMESPACE = "ext:wikipedia:page";
 const WIKI_MISSING_NAMESPACE = "ext:wikipedia:missing";
 const WIKI_TTL_MS = Math.min(60 * 60 * 1000, TTL_MS);
@@ -172,7 +173,7 @@ async function _fetchWikipedia(
 
     return page;
   } catch (err) {
-    logger.debug("wikipedia", `fetch failed for "${query}"`, err);
+    logger.debug("wikipedia", "fetch failed", withoutAddresses(err));
     clearTimeout(timer);
     return null;
   }

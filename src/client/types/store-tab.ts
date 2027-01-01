@@ -76,7 +76,7 @@ export interface StoreState {
 }
 
 export interface StoreActions {
-  setView: (view: StoreView) => void;
+  setView: (view: StoreView, focus?: boolean) => void;
   toggleUpdates: () => void;
   showAllUpdates: () => void;
   updateAll: () => void;

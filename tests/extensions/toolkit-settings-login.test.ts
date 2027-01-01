@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { mkdir, rm, writeFile } from "fs/promises";
 import { Hono } from "hono";
 import { join } from "path";
+import * as sass from "sass";
 import { initPlugins } from "../../src/server/extensions/commands/registry";
 import { initInterceptors } from "../../src/server/extensions/interceptors/registry";
 import {
@@ -25,6 +26,7 @@ import { logger } from "../../src/server/utils/logger";
 import {
   clearPluginSettingsCache,
   getSettings,
+  setSettings,
 } from "../../src/server/utils/settings/plugin-settings";
 import {
   openPluginFolders,
@@ -357,6 +359,30 @@ describe("settingsLogin", () => {
   });
 });
 
+test("an old login starts when somebody opens Settings, not a password form", async () => {
+  await folders.write({
+    "gate/index.js": `export const middleware = { name: "g", handle: (request, { route }) => { if (request.url.includes("ask=throw")) throw new Error("x"); return route === "settings-auth"
+      ? Response.json({ loginUrl: "https://id.example/login" }, { headers: { "Set-Cookie": "state=1" } }) : request.url.includes("code=yes") ? { redirect: "/settings?a=1&b=2" } : null; } };`,
+  });
+  await reloadMiddlewareRegistry();
+  await setSettings("middleware", { settingsGate: "plugin:gate-middleware" });
+  const response = await ask("/settings");
+  expect([response.status, response.headers.get("location")]).toEqual([
+    302,
+    "https://id.example/login",
+  ]);
+  expect(response.headers.get("set-cookie")).toBe("state=1");
+  expect(await (await ask("/settings?ask=throw")).text()).toContain(
+    "settings-auth-form",
+  );
+  const back = await ask(`${CALLBACK}?code=yes`);
+  expect(back.headers.get("set-cookie")).toContain("settings-token=");
+  expect(await back.text()).toContain(`content="0;url=/settings?a=1&amp;b=2"`);
+  const refused = await ask(CALLBACK);
+  expect(refused.headers.get("location")).toBe("/settings?login=refused");
+  expect((await ask("/settings?login=refused")).status).toBe(403);
+});
+
 test("an interceptor that fails says so once, with the line and without what was searched", async () => {
   for (const query of ["Zzyzxville", "Zzyzxville again"])
     expect((await runIntercepts(query)).query).toBe(query);
@@ -368,4 +394,11 @@ test("an interceptor that fails says so once, with the line and without what was
     ),
   ]);
   expect(lines.join()).not.toContain("Zzyzx");
+});
+
+test("the line about a refused login has its look without any new plugin", () => {
+  const { css } = sass.compile("src/styles/style.scss", {
+    silenceDeprecations: ["import"],
+  });
+  expect(css).toMatch(/\.refused-login \{[^}]*text-align: center/);
 });

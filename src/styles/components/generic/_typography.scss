@@ -93,6 +93,13 @@ a {
     cursor: help;
     line-height: 1;
     padding: 0;
+
+    &[data-tooltip]::after {
+      left: auto;
+      inset-inline-start: 0;
+      transform: none;
+      line-height: 1.45;
+    }
   }
 
   &--proxy-exposed {
@@ -102,13 +109,6 @@ a {
   // @deprecated old extension system
   &--old-system {
     @extend .degoog-badge--proxy-exposed;
-
-    &[data-tooltip]::after {
-      left: auto;
-      inset-inline-start: 0;
-      transform: none;
-      line-height: 1.45;
-    }
   }
 
   &--proxy-safe {

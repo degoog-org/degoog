@@ -2,10 +2,12 @@ import { getBase } from "../../utils/net/base-url";
 import { fetchWizardDisabled, fetchWizardDone, markServerDone, patchServerWizard } from "./server";
 import { HOME_STEPS, SETTINGS_STEPS } from "./steps";
 import { isTourActive, runTour } from "./tour";
+import { getActiveSettingsTab } from "../../utils/settings/settings-path";
 
 const HOME_DONE_KEY = "degoog-wizard-home-done";
 const MANUAL_RESTART_KEY = "degoog-wizard-manual-restart";
 const SETTINGS_PENDING_KEY = "degoog-wizard-settings-pending";
+const TOUR_TABS = new Set<string | null>(["general", "store"]);
 
 const runHomeTour = (): Promise<void> =>
   runTour(
@@ -48,6 +50,7 @@ export const initSettingsWizard = async (): Promise<void> => {
   if (isTourActive()) return;
   const manualRestart = sessionStorage.getItem(SETTINGS_PENDING_KEY) === "true";
   if (!manualRestart) {
+    if (!TOUR_TABS.has(getActiveSettingsTab())) return;
     const done = await fetchWizardDone();
     if (done) return;
   }

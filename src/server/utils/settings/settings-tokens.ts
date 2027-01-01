@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { readFile } from "fs/promises";
-import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { logger } from "../logger";
 import { settingsTokensFile } from "../paths";
 import { writeJsonAtomic } from "../storage/atomic-json";
@@ -8,6 +8,10 @@ import { writeJsonAtomic } from "../storage/atomic-json";
 export const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 const PASSWORDS_FINGERPRINT_KEY = "__passwords";
+const HASHED = "sha256:";
+
+const _hashToken = (token: string): string =>
+  HASHED + createHash("sha256").update(token).digest("hex");
 
 const _validTokens = new Map<string, number>();
 let _passwordsFingerprint: string | null = null;
@@ -104,10 +108,12 @@ const _loadPersistedTokens = async (): Promise<void> => {
     else schedulePersist();
     const now = Date.now();
     let loaded = 0;
-    for (const [token, expiresAt] of Object.entries(data)) {
-      if (token === PASSWORDS_FINGERPRINT_KEY) continue;
+    for (const [saved, expiresAt] of Object.entries(data)) {
+      if (saved === PASSWORDS_FINGERPRINT_KEY) continue;
+      const isHashed = saved.startsWith(HASHED);
+      if (!isHashed) schedulePersist();
       if (typeof expiresAt === "number" && expiresAt > now) {
-        _validTokens.set(token, expiresAt);
+        _validTokens.set(isHashed ? saved : _hashToken(saved), expiresAt);
         loaded++;
       }
     }
@@ -122,13 +128,14 @@ const _loadPersistedTokens = async (): Promise<void> => {
 void _loadPersistedTokens();
 
 export const tokenStore = {
-  get: (token: string): number | undefined => _validTokens.get(token),
+  get: (token: string): number | undefined =>
+    _validTokens.get(_hashToken(token)),
   set: (token: string, expiresAt: number): void => {
-    _validTokens.set(token, expiresAt);
+    _validTokens.set(_hashToken(token), expiresAt);
     schedulePersist();
   },
   delete: (token: string): void => {
-    if (_validTokens.delete(token)) schedulePersist();
+    if (_validTokens.delete(_hashToken(token))) schedulePersist();
   },
   size: (): number => _validTokens.size,
   pruneExpired: (): void => {

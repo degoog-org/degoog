@@ -18,6 +18,7 @@ const USED_BY = [
   "src/server/extensions/toolkit/server-script.ts",
   "src/server/index.ts",
   "src/server/routes/extensions/plugin-assets.ts",
+  "src/server/routes/settings/settings-auth.ts",
   "src/server/utils/extension-support/plugin-assets.ts",
 ];
 
