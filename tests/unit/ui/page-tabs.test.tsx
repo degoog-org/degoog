@@ -29,7 +29,8 @@ test("every tab names its own panel, also with the same tabs twice", () => {
 
 test("without scripts all of them show, each under its label", () => {
   expect(renderHtml(Tabs({ label: "Films", tabs: FILMS }, { nojs: true }))).toBe(
-    "<section><h3>Alien</h3><p>in space</p></section><section><h3>Heat</h3><p>in LA</p></section>",
+    '<section class="degoog-tab-section"><h3>Alien</h3><p>in space</p></section>' +
+      '<section class="degoog-tab-section"><h3>Heat</h3><p>in LA</p></section>',
   );
 });
 

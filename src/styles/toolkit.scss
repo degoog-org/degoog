@@ -284,6 +284,10 @@ button:where([data-ext]) > i {
   }
 }
 
+.degoog-tab-section:not(:last-child) {
+  margin-block-end: calc(var(--degoog-gap) * 2);
+}
+
 .degoog-tabs {
   display: flex;
   gap: $space-1;
@@ -291,6 +295,14 @@ button:where([data-ext]) > i {
 
   > .degoog-tab {
     text-decoration: none;
+
+    &:not(.active, :hover) {
+      color: var(--degoog-quiet);
+    }
+
+    &:hover {
+      color: var(--text-primary);
+    }
 
     &:focus-visible {
       outline: 2px solid $primary;
