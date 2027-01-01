@@ -17,6 +17,7 @@ import { initPluginRoutes } from "./extensions/plugin-routes/registry";
 import { initSearchBarActions } from "./extensions/search-bar/registry";
 import { initSearchResultTabs } from "./extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "./extensions/slots/registry";
+import { pickVersion } from "./extensions/deprecated/pick-version";
 import { getPageView, pickTheme } from "./extensions/themes/page-view";
 import { initThemes } from "./extensions/themes/registry";
 import { initTransports } from "./extensions/transports/registry";
@@ -101,6 +102,8 @@ app.use(
       : undefined,
   }),
 );
+/** @deprecated old extension system */
+app.use("*", pickVersion);
 app.route(BASE_PATH || "/", globalRouter);
 
 app.notFound(async (c) => c.html(await build404(await getPageView(c)), 404));

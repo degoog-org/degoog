@@ -8,6 +8,7 @@ import {
 import { isDisabled } from "../../utils/settings/plugin-settings";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { pluginsDir } from "../../utils/paths";
+import { everyVersion } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
 
 const isRequestMiddleware = (val: unknown): val is RequestMiddleware => {
@@ -44,7 +45,8 @@ export const initMiddlewareRegistry = async (): Promise<void> => {
 };
 
 export const getMiddleware = (id: string): RequestMiddleware | null =>
-  registry.items().find((m) => m.id === id) ?? null;
+  /** @deprecated old extension system */
+  everyVersion(() => [registry.items().find((m) => m.id === id)])[0] ?? null;
 
 export const reloadMiddlewareRegistry = async (bust = true): Promise<void> => {
   await (bust ? registry.reload() : registry.refresh());

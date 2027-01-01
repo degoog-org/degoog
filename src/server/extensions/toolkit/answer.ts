@@ -1,0 +1,25 @@
+import { isNode } from "../../../shared/ui/tribute/mark";
+import { isRecord } from "../../../shared/utils/is-record";
+import { logger } from "../../utils/logger";
+import { isPart, toNode } from "./nodes";
+import { print } from "./print";
+import type { ToolkitContext, ToolkitResult } from "./types";
+
+const RESULT_KEYS = ["html", "title", "results", "action", "totalPages", "searchType"];
+const LOOKS_LIKE_HTML = /<[a-z!/]/i;
+
+export const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  isRecord(value) && !isNode(value) && !isPart(value);
+
+export const toAnswer = (value: unknown): ToolkitResult =>
+  isPlainObject(value) && RESULT_KEYS.some((key) => key in value) ? value : { html: value };
+
+export const toHtml = async (value: unknown, ctx: ToolkitContext): Promise<string> => {
+  if (typeof value === "string" && LOOKS_LIKE_HTML.test(value)) {
+    logger.warn(
+      "extensions",
+      `${ctx.pluginId} returned a string with HTML in it, so the tags show up as text. Return a component, or wrap the string in raw()`,
+    );
+  }
+  return print(await toNode(value, ctx));
+};

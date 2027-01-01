@@ -18,6 +18,7 @@ import {
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
 import { getDefaultEngineBangConfig, getEngineMap as getSearchEngineMap } from "../engines/catalog";
 import { pluginsDir } from "../../utils/paths";
+import { claimPerSide } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
 import { isPluginManifest } from "../plugin-manifest";
 import { sharedSchema } from "../manifest-schema";
@@ -139,8 +140,8 @@ const registry = createRegistry<CommandEntry>({
   },
   reset: () => seenTriggers.clear(),
   onLoad: async (entry, { entryPath, folderName, source }) => {
-    if (seenTriggers.has(entry.trigger)) return false;
-    seenTriggers.add(entry.trigger);
+    /** @deprecated old extension system */
+    if (!claimPerSide(seenTriggers, entry.trigger)) return false;
     entry.folder = folderName;
     entry.id = _ownId(entry);
     const sharedId = entry.instance.pluginManifest?.id;

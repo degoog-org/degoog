@@ -31,6 +31,7 @@ export interface ThemeManifest {
   cssVarsFromSettings?: CssVarsFromSettings;
   regions?: unknown;
   layerCoreCss?: boolean;
+  toolkit?: number;
   html?: {
     layout?: string;
     index?: string;

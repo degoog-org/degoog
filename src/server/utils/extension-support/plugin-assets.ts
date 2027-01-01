@@ -1,7 +1,10 @@
-const pluginCss = new Map<string, string>();
-const scriptFolderSource = new Map<string, "plugin" | "builtin">();
+/** @deprecated old extension system */
+const pluginCss = new SidedMap<string>();
+/** @deprecated old extension system */
+const scriptFolderSource = new SidedMap<"plugin" | "builtin">();
 const folderSettingsIds = new Map<string, Set<string>>();
-const folderNamespaces = new Map<string, string>();
+/** @deprecated old extension system */
+const folderNamespaces = new SidedMap<string>();
 const extensionDirs = new Map<string, string>();
 
 export function registerExtensionDir(settingsId: string, dir: string): void {
@@ -51,14 +54,14 @@ export const getEnabledPluginCss = async (): Promise<string> => {
   const parts: string[] = [];
   const entries = [...pluginCss].sort(([a], [b]) => a.localeCompare(b));
   for (const [id, css] of entries) {
-    if (await isDisabled(id)) continue;
+    if (!css || (await isDisabled(id))) continue;
     parts.push(css);
   }
   return parts.join("\n");
 };
 
 export function getPluginScriptFolders(): string[] {
-  return Array.from(scriptFolderSource.keys());
+  return scriptFolderSource.keys();
 }
 
 export function prunePluginAssets(pluginRoot: string): void {
@@ -67,8 +70,9 @@ export function prunePluginAssets(pluginRoot: string): void {
     extensionDirs.delete(settingsId);
     pluginCss.delete(settingsId);
   }
-  for (const [folder, source] of scriptFolderSource) {
-    if (source !== "plugin" || existsSync(join(pluginRoot, folder, PLUGIN_SCRIPT))) continue;
+  /** @deprecated old extension system */
+  for (const [folder, source] of everyVersion(() => [...scriptFolderSource])) {
+    if (source !== "plugin" || existsSync(oldFile(join(pluginRoot, folder), PLUGIN_SCRIPT))) continue;
     scriptFolderSource.delete(folder);
   }
 }
@@ -79,18 +83,20 @@ export function getScriptFolderSource(
   return scriptFolderSource.get(folder) ?? null;
 }
 
-export const pluginAssetPath = (folder: string, rest: string): string | null =>
-  resolveContained(
-    getScriptFolderSource(folder) === "builtin"
-      ? commandBuiltinsDir
-      : pluginsDir(),
-    folder,
-    rest,
-  );
+export const pluginAssetPath = (folder: string, rest: string): string | null => {
+  const root = getScriptFolderSource(folder) === "builtin" ? commandBuiltinsDir : pluginsDir();
+  const path = resolveContained(root, folder, rest);
+  /** @deprecated old extension system */
+  return path && oldFile(join(root, folder), rest);
+};
 
 import { existsSync } from "fs";
 import { join } from "path";
 import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
+import { oldFile } from "../../extensions/deprecated/files";
+import { everyVersion } from "../../extensions/deprecated/side";
+import { SidedMap } from "../../extensions/deprecated/sided-map";
+import { isLoadingToolkit } from "../../extensions/folder-loader";
 import { pluginsDir, resolveContained } from "../paths";
 import { hookSchema } from "../../extensions/plugin-manifest";
 import type { PluginContext, PluginManifest } from "../../types/extension";
@@ -118,6 +124,7 @@ const _initedPlugins = new WeakSet<object>();
 
 export const PLUGIN_API_PREFIX = "/api/plugin";
 export const PLUGIN_SCRIPT = "script.js";
+const TOOLKIT_PAGE_STYLES = "page.css";
 
 const buildApiBase = (pluginId: string): string =>
   `${getBasePath()}${PLUGIN_API_PREFIX}/${pluginId}`;
@@ -136,18 +143,49 @@ export async function loadPluginAssets(
 ): Promise<string> {
   registerExtensionDir(settingsId, entryPath);
   const { readFile, stat } = await import("fs/promises");
-  const template = await readFile(
-    join(entryPath, "template.html"),
-    "utf-8",
-  ).catch(() => "");
-  const css = await readFile(join(entryPath, "style.css"), "utf-8").catch(
-    () => "",
-  );
+  if (isLoadingToolkit()) {
+    const pageCss = await readFile(join(entryPath, TOOLKIT_PAGE_STYLES), "utf-8").catch(() => "");
+    addPluginCss(settingsId, pageCss);
+    return "";
+  }
+  /** @deprecated old extension system */
+  const fileOf = (name: string): string => oldFile(entryPath, name);
+  const template = await readFile(fileOf("template.html"), "utf-8").catch(() => "");
+  const css = await readFile(fileOf("style.css"), "utf-8").catch(() => "");
   if (css) addPluginCss(settingsId, css);
-  const hasScript = await stat(join(entryPath, PLUGIN_SCRIPT)).catch(() => null);
+  const hasScript = await stat(fileOf(PLUGIN_SCRIPT)).catch(() => null);
   if (hasScript?.isFile()) registerPluginScript(folderName, source, settingsId);
   return template;
 }
+
+export const buildPluginContext = (
+  pluginId: string,
+  dir: string,
+  template = "",
+): PluginContext => ({
+  id: pluginId,
+  pluginId,
+  apiBase: buildApiBase(pluginId),
+  routeUrl: (path = "") => buildRouteUrl(pluginId, path),
+  dir,
+  template,
+  readFile: async (filename: string) => {
+    const { readFile } = await import("fs/promises");
+    /** @deprecated old extension system */
+    return readFile(oldFile(dir, filename), "utf-8");
+  },
+  signProxyUrl: buildSignedProxyUrl,
+  signFaviconUrl,
+  fetch: outgoingFetch as PluginContext["fetch"],
+  searchTypes: async () => {
+    const { getInstalledSearchTypes } = await import("../../extensions/engines/catalog");
+    const types = await getInstalledSearchTypes();
+    return ["web", ...types.filter((t) => t !== "web")];
+  },
+  createCache,
+  useCache,
+  proxies: proxyScoreboard,
+});
 
 export async function initPlugin(
   plugin: PluginLike,
@@ -156,33 +194,11 @@ export async function initPlugin(
   template: string,
   options: { pluginId: string },
 ): Promise<void> {
-  const { readFile } = await import("fs/promises");
   const { pluginId } = options;
   registerExtensionDir(settingsId, entryPath);
   const alreadyInited = _initedPlugins.has(plugin as object);
   if (plugin.init && !alreadyInited) {
-    const ctx: PluginContext = {
-      id: pluginId,
-      pluginId,
-      apiBase: buildApiBase(pluginId),
-      routeUrl: (path = "") => buildRouteUrl(pluginId, path),
-      dir: entryPath,
-      template,
-      readFile: (filename: string) =>
-        readFile(join(entryPath, filename), "utf-8"),
-      signProxyUrl: buildSignedProxyUrl,
-      signFaviconUrl,
-      fetch: outgoingFetch as PluginContext["fetch"],
-      searchTypes: async () => {
-        const { getInstalledSearchTypes } = await import("../../extensions/engines/catalog");
-        const types = await getInstalledSearchTypes();
-        return ["web", ...types.filter((t) => t !== "web")];
-      },
-      createCache,
-      useCache,
-      proxies: proxyScoreboard,
-    };
-    await Promise.resolve(plugin.init(ctx));
+    await Promise.resolve(plugin.init(buildPluginContext(pluginId, entryPath, template)));
     _initedPlugins.add(plugin as object);
   }
   const schema = hookSchema(plugin);

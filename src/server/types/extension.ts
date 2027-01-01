@@ -331,12 +331,18 @@ export interface PluginRouteContext {
   authenticated: boolean;
 }
 
+export interface RouteVisitor {
+  clientIp?: string;
+  locale: string;
+}
+
 export interface PluginRoute {
   method: PluginRouteMethod;
   path: string;
   handler: (
     req: Request,
     context: PluginRouteContext,
+    visit?: () => Promise<RouteVisitor>,
   ) => Response | Promise<Response>;
   rateLimit?: boolean;
   auth?: boolean;

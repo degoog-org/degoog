@@ -1,20 +1,18 @@
-import { readdir, stat } from "fs/promises";
-import { join } from "path";
-import { pathToFileURL } from "url";
 import type { PluginRoute } from "../../types/extension";
-import { logger } from "../../utils/logger";
 import { pluginsDir } from "../../utils/paths";
 import { normalizePath } from "../../utils/net/route-path";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
-import { INDEX_FILES } from "../registry-factory";
+import { joinRoutes } from "../deprecated/versions";
+import { loadFolders } from "../folder-loader";
 
 export interface RouteEntry {
   pluginId: string;
   routes: PluginRoute[];
 }
 
-let _entries: RouteEntry[] = [];
+const DEBUG_TAG = "plugin-routes";
 
+let _entries: RouteEntry[] = [];
 
 function isPluginRoute(val: unknown): val is PluginRoute {
   if (typeof val !== "object" || val === null) return false;
@@ -43,20 +41,6 @@ export const extractRoutes = (mod: Record<string, unknown>): PluginRoute[] => {
   }));
 };
 
-async function resolvePluginEntry(
-  rootDir: string,
-  entryName: string,
-): Promise<{ fullPath: string; base: string } | null> {
-  const fullEntry = join(rootDir, entryName);
-  const entryStat = await stat(fullEntry).catch(() => null);
-  if (!entryStat?.isDirectory()) return null;
-  for (const f of INDEX_FILES) {
-    const s = await stat(join(fullEntry, f)).catch(() => null);
-    if (s?.isFile()) return { fullPath: join(fullEntry, f), base: entryName };
-  }
-  return null;
-}
-
 export const listPluginRouteEntries = (): readonly RouteEntry[] => _entries;
 
 export const clearPluginRoutes = (): void => {
@@ -77,10 +61,13 @@ const _routeEntry = async (
   return { pluginId: folderName, routes };
 };
 
-const _addEntry = (into: RouteEntry[], entry: RouteEntry | null): void => {
-  if (!entry || into.some((e) => e.pluginId === entry.pluginId)) return;
+function _addEntry(into: RouteEntry[], entry: RouteEntry | null): void {
+  if (!entry) return;
+  const known = into.find((e) => e.pluginId === entry.pluginId);
+  /** @deprecated old extension system */
+  if (known) return joinRoutes(known.routes, entry.routes);
   into.push(entry);
-};
+}
 
 export const registerPluginRoutesFromModule = async (
   folderName: string,
@@ -92,25 +79,9 @@ export const registerPluginRoutesFromModule = async (
 };
 
 export async function initPluginRoutes(): Promise<void> {
-  const dir = pluginsDir();
-  let entries: string[];
-  try {
-    entries = (await readdir(dir)).sort((a, b) => a.localeCompare(b));
-  } catch (err) {
-    logger.debug("plugin-routes", `plugins dir read failed ${dir}`, err);
-    return;
-  }
   const next: RouteEntry[] = [];
-  for (const entryName of entries) {
-    const resolved = await resolvePluginEntry(dir, entryName);
-    if (!resolved) continue;
-    try {
-      const url = pathToFileURL(resolved.fullPath).href;
-      const mod = (await import(url)) as Record<string, unknown>;
-      _addEntry(next, await _routeEntry(resolved.base, join(dir, resolved.base), mod));
-    } catch (err) {
-      logger.debug("plugin-routes", `Failed to import: ${entryName}`, err);
-    }
+  for (const { base, entryPath, mod } of await loadFolders(pluginsDir(), { debugTag: DEBUG_TAG })) {
+    _addEntry(next, await _routeEntry(base, entryPath, mod));
   }
   _entries = next;
 }

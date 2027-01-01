@@ -1,0 +1,122 @@
+import type { SearchResult, ScoredResult, SlotPanelPosition } from "../../../shared/search-types";
+import type { SettingField } from "../../../shared/settings/setting-field";
+import type { SettingValue } from "../../utils/settings/plugin-settings";
+import type { EngineConfig } from "../../types/search";
+import type {
+  BangCommand,
+  CommandResult,
+  GetFieldOptions,
+  InterceptorResult,
+  PluginContext,
+  PluginRoute,
+  QueryInterceptor,
+  SearchResultTab,
+  SlotPlugin,
+  TranslationVars,
+} from "../../types/extension";
+
+export type ToolkitSetting = string | number | boolean | string[] | undefined;
+
+export type ToolkitField = Omit<SettingField, "default" | "min" | "max" | "step"> & {
+  default?: string | number | boolean;
+  min?: string | number;
+  max?: string | number;
+  step?: string | number;
+};
+
+export type ToolkitFetch = (
+  url: string,
+  init?: RequestInit & { proxy?: boolean },
+) => Promise<Response>;
+
+export interface ToolkitContext
+  extends Omit<PluginContext, "createCache" | "template" | "fetch"> {
+  fetch: ToolkitFetch;
+  settings: Record<string, ToolkitSetting>;
+  t: (key: string, vars?: Record<string, TranslationVars>) => string;
+}
+
+export interface Visitor {
+  authenticated: boolean;
+  clientIp?: string;
+  locale?: string;
+}
+
+export interface CommandToolkitContext extends ToolkitContext, Visitor {
+  page: number;
+  searchType?: string;
+  engines?: EngineConfig;
+  bangs?: EngineConfig;
+  nojs: boolean;
+}
+
+export interface SlotToolkitContext extends ToolkitContext, Visitor {
+  results?: ScoredResult[];
+  nojs: boolean;
+}
+
+export interface TabToolkitContext extends ToolkitContext, Visitor {
+  page: number;
+}
+
+export interface InterceptorToolkitContext extends ToolkitContext {
+  lang?: string;
+}
+
+export interface RouteToolkitContext extends ToolkitContext, Visitor {
+  query: Record<string, string>;
+}
+
+export interface ToolkitResult extends Partial<Omit<CommandResult, "html">> {
+  html?: unknown;
+}
+
+type OwnedByExtension = "settingsSchema" | "init" | "pluginManifest" | "t";
+
+interface PartHooks {
+  settingsSchema?: ToolkitField[];
+  init?(ctx: ToolkitContext): void | Promise<void>;
+}
+
+export type ToolkitCommand = Partial<Omit<BangCommand, "execute" | "trigger" | OwnedByExtension>> & PartHooks & {
+  trigger: string;
+  execute(args: string, ctx: CommandToolkitContext): unknown;
+};
+
+export type ToolkitSlot = Partial<Omit<SlotPlugin, "execute" | "position" | "trigger" | OwnedByExtension>> & PartHooks & {
+  position: `${SlotPanelPosition}`;
+  trigger: SlotPlugin["trigger"];
+  execute(query: string, ctx: SlotToolkitContext): unknown;
+};
+
+export type ToolkitTab = Partial<Omit<SearchResultTab, "executeSearch" | OwnedByExtension>> & PartHooks & {
+  executeSearch?(
+    query: string,
+    ctx: TabToolkitContext,
+  ): Promise<{ results: SearchResult[]; totalPages?: number }>;
+};
+
+export type ToolkitInterceptor = Partial<Omit<QueryInterceptor, "intercept" | OwnedByExtension>> & PartHooks & {
+  intercept(query: string, ctx: InterceptorToolkitContext): Promise<InterceptorResult>;
+};
+
+export type ToolkitRoute = Omit<PluginRoute, "handler" | "t"> & {
+  handler(request: Request, ctx: RouteToolkitContext): unknown;
+};
+
+export interface ExtensionDefinition {
+  id?: string;
+  name: string;
+  description?: string;
+  isClientExposed?: boolean;
+  needsAppRestart?: boolean;
+  settingsSchema?: ToolkitField[];
+  init?(ctx: ToolkitContext): void | Promise<void>;
+  configure?(settings: Record<string, SettingValue>): void;
+  getFieldOptions?: GetFieldOptions;
+  command?: ToolkitCommand;
+  slot?: ToolkitSlot;
+  tab?: ToolkitTab;
+  interceptor?: ToolkitInterceptor;
+  routes?: ToolkitRoute[];
+}

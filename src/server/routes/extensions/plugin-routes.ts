@@ -3,6 +3,8 @@ import { findPluginRoute, resolvePluginFolderId } from "../../extensions/plugin-
 import { logger } from "../../utils/logger";
 import { getPluginSettingsIds } from "../../utils/extension-support/plugin-assets";
 import { isDisabled } from "../../utils/settings/plugin-settings";
+import { getLocale } from "../../utils/net/hono";
+import { getClientIp } from "../../utils/net/request";
 import { routeSuffix } from "../../utils/net/route-path";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { openRouteGate } from "../_guards";
@@ -31,7 +33,10 @@ router.all("/api/plugin/:pluginId/*", async (c) => {
   if (gate instanceof Response) return gate;
   try {
     const t0 = performance.now();
-    const res = await route.handler(c.req.raw, gate);
+    const res = await route.handler(c.req.raw, gate, async () => ({
+      clientIp: getClientIp(c),
+      locale: await getLocale(c),
+    }));
 
     logger.debug(
       "plugin",

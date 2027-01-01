@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { etag, RETAINED_304_HEADERS } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
+import { isOldEntry } from "../../extensions/deprecated/files";
+import { isServerScript } from "../../extensions/toolkit/server-script";
 import { pickTheme } from "../../extensions/themes/page-view";
 import {
   enginesDir as getEnginesDir,
@@ -45,6 +47,8 @@ router.get("/plugins/:folder/*", revalidated, async (c) => {
   if (!rest || rest.includes("..") || rest.startsWith("index.")) {
     return c.notFound();
   }
+  /** @deprecated old extension system */
+  if (isOldEntry(rest)) return c.notFound();
   const ext = rest.substring(rest.lastIndexOf("."));
   const mime = MIME_TYPES[ext];
   if (!mime) return c.notFound();
@@ -52,6 +56,7 @@ router.get("/plugins/:folder/*", revalidated, async (c) => {
   if (!filePath) return c.notFound();
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
+  if (await isServerScript(folder, rest)) return c.notFound();
   c.header("Content-Type", mime);
   c.header("Cache-Control", "no-cache");
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);

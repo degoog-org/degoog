@@ -4,14 +4,13 @@
  * If developers decide to create new registries and make pull requests I'd rather them know exactly how to semantically do it.
  */
 
-import { readdir, stat } from "fs/promises";
-import { dirname, join } from "path";
-import { pathToFileURL } from "url";
 import { registerDocsDir } from "../utils/extension-support/extension-docs";
 import { logger } from "../utils/logger";
-import { refreshModules } from "../utils/cache/module-cache";
 import { createMutex } from "../utils/cache/mutex";
 import { makeExtID, dedupeExtID, type ExtensionKind } from "../utils/extension-support/extension-id";
+import { keepSide, onThisPage } from "./deprecated/side";
+import { loadFolders, whileLoading, type LoadedExtension } from "./folder-loader";
+
 export type RegistrySource = "plugin" | "builtin";
 
 let _pluginReloadGeneration = 0;
@@ -121,31 +120,11 @@ interface RegistryOptions<T> {
   debugTag: string;
 }
 
-export const INDEX_FILES = ["index.js", "index.ts", "index.mjs", "index.cjs"];
-const FLAT_FILE_EXT = /\.(js|ts|mjs|cjs)$/;
-
-async function resolveEntryPath(
-  rootDir: string,
-  entryName: string,
-  allowFlatFiles: boolean,
-): Promise<{ fullPath: string; base: string } | null> {
-  const fullEntry = join(rootDir, entryName);
-  const entryStat = await stat(fullEntry).catch(() => null);
-  if (!entryStat) return null;
-
-  if (entryStat.isDirectory()) {
-    for (const f of INDEX_FILES) {
-      const s = await stat(join(fullEntry, f)).catch(() => null);
-      if (s?.isFile()) return { fullPath: join(fullEntry, f), base: entryName };
-    }
-    return null;
-  }
-
-  if (allowFlatFiles && entryStat.isFile() && FLAT_FILE_EXT.test(entryName)) {
-    return { fullPath: fullEntry, base: entryName.replace(FLAT_FILE_EXT, "") };
-  }
-
-  return null;
+interface Matched<T> {
+  extension: LoadedExtension;
+  extracted: T;
+  meta: RegistryLoadMeta;
+  docsDir: string | null;
 }
 
 function _rememberDocs(
@@ -193,7 +172,7 @@ function _rememberDocs(
  * export const initWidgets = registry.init;
  * export const getWidgets = registry.items;
  */
-export function createRegistry<T>(opts: RegistryOptions<T>): {
+export function createRegistry<T extends object>(opts: RegistryOptions<T>): {
   items: () => T[];
   init: () => Promise<void>;
   reload: () => Promise<void>;
@@ -202,89 +181,71 @@ export function createRegistry<T>(opts: RegistryOptions<T>): {
   let _items: T[] = [];
   const _loadMutex = createMutex();
 
+  const _extract = ({ mod, base }: LoadedExtension): T | null => {
+    try {
+      return opts.match(mod);
+    } catch (err) {
+      logger.debug(opts.debugTag, `Failed to import: ${base}`, err);
+      return null;
+    }
+  };
+
+  function _add(into: T[], { extension, extracted, meta, docsDir }: Matched<T>): void {
+    _rememberDocs(extracted, meta, docsDir);
+    /** @deprecated old extension system */
+    keepSide(extracted, extension.side);
+    into.push(extracted);
+  }
+
   async function loadFromDir(
     registryDir: RegistryDir,
     bust: boolean,
     into: T[],
     canonicalIds: Set<string>,
   ): Promise<void> {
-    let entries: string[];
-    try {
-      entries = (await readdir(registryDir.dir)).sort((a, b) =>
-        a.localeCompare(b),
-      );
-    } catch (err) {
-      logger.debug(opts.debugTag, `Failed to read registry dir ${registryDir.dir}`, err);
-      return;
-    }
-
-    const resolved = await Promise.all(
-      entries.map((e) =>
-        resolveEntryPath(registryDir.dir, e, opts.allowFlatFiles ?? false),
-      ),
-    );
-
-    const candidates = await Promise.all(
-      resolved.map(async (r) => {
-        if (!r) return null;
-        try {
-          const entryPath = join(registryDir.dir, r.base);
-          const scope = dirname(r.fullPath) === entryPath ? entryPath : r.fullPath;
-          await refreshModules(
-            r.fullPath,
-            scope,
-            bust && registryDir.source !== "builtin",
-          );
-          const url = pathToFileURL(r.fullPath).href;
-          const mod = (await import(url)) as Record<string, unknown>;
-          const extracted = opts.match(mod);
-          return extracted != null ? { extracted, r } : null;
-        } catch (err) {
-          logger.debug(opts.debugTag, `Failed to import: ${r.base}`, err);
-          return null;
-        }
-      }),
-    );
+    const loaded = await loadFolders(registryDir.dir, {
+      debugTag: opts.debugTag,
+      allowFlatFiles: opts.allowFlatFiles,
+      evict: bust && registryDir.source !== "builtin",
+    });
 
     // canonical ID assignment must be sequential to keep dedup deterministic
-    const toInit: {
-      extracted: T;
-      meta: RegistryLoadMeta;
-      docsDir: string | null;
-    }[] = [];
-    for (const c of candidates) {
-      if (!c) continue;
-      const entryPath = join(registryDir.dir, c.r.base);
+    const idOf = new Map<string, string>();
+    const toInit: Matched<T>[] = [];
+    for (const extension of loaded) {
+      const extracted = _extract(extension);
+      if (extracted == null) continue;
+      const { base, entryPath, fullPath, scope } = extension;
       const canonicalId = opts.canonicalIdKind
-        ? dedupeExtID(
-            makeExtID(c.r.base, opts.canonicalIdKind),
-            canonicalIds,
-            c.r.fullPath,
-          )
+        ? (idOf.get(scope) ??
+          dedupeExtID(makeExtID(base, opts.canonicalIdKind), canonicalIds, fullPath))
         : undefined;
-      if (canonicalId) canonicalIds.add(canonicalId);
+      if (canonicalId) {
+        idOf.set(scope, canonicalId);
+        canonicalIds.add(canonicalId);
+      }
       toInit.push({
-        extracted: c.extracted,
+        extension,
+        extracted,
         meta: {
           entryPath,
-          folderName: c.r.base,
+          folderName: base,
           source: registryDir.source ?? "plugin",
           canonicalId,
         },
-        docsDir: dirname(c.r.fullPath) === entryPath ? entryPath : null,
+        docsDir: scope === entryPath ? entryPath : null,
       });
     }
 
     if (!opts.onLoad) {
-      for (const { extracted, meta, docsDir } of toInit) {
-        _rememberDocs(extracted, meta, docsDir);
-        into.push(extracted);
-      }
+      for (const item of toInit) _add(into, item);
       return;
     }
 
     const results = await Promise.allSettled(
-      toInit.map(({ extracted, meta }) => opts.onLoad!(extracted, meta)),
+      toInit.map(({ extension, extracted, meta }) =>
+        whileLoading(extension, () => opts.onLoad!(extracted, meta)),
+      ),
     );
 
     for (let i = 0; i < toInit.length; i++) {
@@ -297,10 +258,9 @@ export function createRegistry<T>(opts: RegistryOptions<T>): {
           );
           continue;
         }
-        _rememberDocs(toInit[i].extracted, toInit[i].meta, toInit[i].docsDir);
-        into.push(toInit[i].extracted);
+        _add(into, toInit[i]);
       } else {
-        logger.debug(
+        logger.warn(
           opts.debugTag,
           `Failed to init: ${toInit[i].meta.folderName}`,
           result.reason,
@@ -323,7 +283,9 @@ export function createRegistry<T>(opts: RegistryOptions<T>): {
   const init = (bust = false): Promise<void> => _loadMutex(() => _load(bust));
 
   return {
-    items: () => [..._items],
+    items: () =>
+      /** @deprecated old extension system */
+      onThisPage(_items),
     init,
     reload: () => init(true),
     refresh: () => init(false),

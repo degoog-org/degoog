@@ -15,6 +15,7 @@ import type { PluginManifest } from "../types/extension";
 import type { SettingField } from "../../shared/settings/setting-field";
 import { reconfigureManifestEngines } from "./engines/catalog";
 import { engineFullSchema } from "./engines/engine-settings";
+import { everyVersion } from "./deprecated/side";
 import { applyFaviconSettings } from "./favicon/registry";
 import { hookSchema } from "./plugin-manifest";
 import { resolveExtension } from "./resolve";
@@ -37,16 +38,24 @@ const _withDefaults = (
   target?.configure?.(mergeDefaults(settings, schema));
 };
 
+const _orderedHooksOf = (id: string): ({ priority?: number } | null)[] => {
+  const { slot, interceptor } = resolveExtension(id);
+  return [slot, interceptor];
+};
+
+const _hooksOf = (id: string): (Configurable | null)[] => {
+  const { command, slot, interceptor, tab } = resolveExtension(id);
+  return [command, slot, interceptor, tab];
+};
+
 const applyExtSettings = (id: string, settings: ExtSettings): void => {
   const resolved = resolveExtension(id);
   const { engine } = resolved;
   if (engine && !engine.pluginManifest) {
     _withDefaults(engine, settings, engineFullSchema(engine));
   }
-  _withDefaults(resolved.command, settings);
-  _withDefaults(resolved.slot, settings);
-  _withDefaults(resolved.interceptor, settings);
-  _withDefaults(resolved.tab, settings);
+  /** @deprecated old extension system */
+  for (const hook of everyVersion(() => _hooksOf(id))) _withDefaults(hook, settings);
   resolved.transport?.configure?.(settings);
   _withDefaults(resolved.autocomplete, settings);
   if (resolved.favicon) applyFaviconSettings(id, settings);
@@ -55,8 +64,8 @@ const applyExtSettings = (id: string, settings: ExtSettings): void => {
 
   const parsed = parseInt(String(settings.priority), 10);
   const priority = isNaN(parsed) ? 0 : parsed;
-  if (resolved.slot) resolved.slot.priority = priority;
-  if (resolved.interceptor) resolved.interceptor.priority = priority;
+  /** @deprecated old extension system */
+  for (const hook of everyVersion(() => _orderedHooksOf(id))) hook.priority = priority;
 };
 
 export const syncExtSettings = async (
