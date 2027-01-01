@@ -1,10 +1,12 @@
 import { linkHref } from "../../../utils/url";
 import type { Child, EventHandler } from "../../tribute/types";
+import { Pattern } from "./pattern";
 
 export interface CardProps {
   title?: Child;
   image?: Child;
   favicon?: string;
+  pattern?: boolean | string;
   above?: Child;
   href?: string;
   onClick?: EventHandler;
@@ -19,11 +21,18 @@ const SHORT_CLASS = "degoog-card--short";
 const HIDE = "this.style.opacity = 0";
 const SHOW = "this.style.opacity = 1";
 
+const _plain = (value: unknown): string =>
+  typeof value === "string" ? value : "";
+
+const _seedOf = ({ pattern, href, title }: CardProps): string =>
+  typeof pattern === "string" ? pattern : [href, title].map(_plain).join("\n");
+
 export const Card = (props: CardProps): JSX.Element => {
   const {
     title,
     image,
     favicon,
+    pattern,
     above,
     href,
     onClick,
@@ -42,10 +51,12 @@ export const Card = (props: CardProps): JSX.Element => {
     .filter(Boolean)
     .join(" ");
   const isAddress = typeof image === "string" && image !== "";
+  const hasPattern = Boolean(pattern) && (isAddress || !image);
   return (
     <div class={classes} {...rest}>
-      {"image" in props || favicon ? (
+      {"image" in props || favicon || pattern ? (
         <div class="degoog-card-picture">
+          {hasPattern ? <Pattern seed={_seedOf(props)} /> : null}
           {isAddress ? (
             <img
               class="degoog-card-photo"
@@ -57,7 +68,7 @@ export const Card = (props: CardProps): JSX.Element => {
             />
           ) : (
             image ||
-            (favicon ? (
+            (favicon && !pattern ? (
               <img
                 class="degoog-card-favicon"
                 src={favicon}
