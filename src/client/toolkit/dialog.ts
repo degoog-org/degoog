@@ -14,6 +14,10 @@ class DialogElement extends HTMLElement {
     this._followSoon();
   }
 
+  disconnectedCallback(): void {
+    this._ready?.removeAttribute("open");
+  }
+
   attributeChangedCallback(): void {
     this._followSoon();
   }
