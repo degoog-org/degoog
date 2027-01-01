@@ -74,6 +74,55 @@
   margin-block-end: 0;
 }
 
+.degoog-card-picture {
+  position: relative;
+  display: grid;
+  place-content: center;
+  aspect-ratio: 16 / 9;
+  margin: calc(var(--degoog-gap) * -4 / 3) calc(var(--degoog-gap) * -4 / 3) var(--degoog-gap);
+  overflow: hidden;
+  background: var(--bg-hover);
+}
+
+.degoog-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:where(.degoog-card:has(.degoog-card-link)) {
+  position: relative;
+
+  :where(a:not(.degoog-card-link), button, input, select, textarea, summary) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.degoog-card-link {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      border-radius: inherit;
+      outline: 2px solid $primary;
+      outline-offset: -2px;
+    }
+  }
+}
+
 .command-result[data-ext]:has(> .degoog-result) {
   padding-block: 0;
 }
