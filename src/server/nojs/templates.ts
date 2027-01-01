@@ -1,6 +1,7 @@
 import { access, readFile, readdir } from "fs/promises";
 import { join } from "path";
 import type { LoadedTheme, ThemeManifest } from "../extensions/themes/registry";
+import { resolveThemeFile } from "../extensions/themes/theme-file";
 import { rewriteThemePaths } from "../utils/extension-support/extension-id";
 import { logger } from "../utils/logger";
 import { DEFAULT_THEME_DIR } from "../render/theme-assets";
@@ -114,7 +115,9 @@ const _readInherited = async (
   name: string,
 ): Promise<string | null> => {
   try {
-    const raw = await readFile(join(dir, file), "utf-8");
+    const path = themeId ? resolveThemeFile(dir, file) : join(dir, file);
+    if (!path) return null;
+    const raw = await readFile(path, "utf-8");
     return themeId ? rewriteThemePaths(raw, themeId) : raw;
   } catch (err) {
     logger.debug(
@@ -135,7 +138,8 @@ const _resolve = async (
   if (theme) {
     const dir = join(theme.dir, NOJS_DIR_NAME);
     await _auditOverrides(dir, theme.id);
-    const override = await _readOverride(join(dir, fileName), theme.id, fileName);
+    const path = resolveThemeFile(theme.dir, NOJS_DIR_NAME, fileName);
+    const override = path && (await _readOverride(path, theme.id, fileName));
     if (override !== null) return override;
   }
 

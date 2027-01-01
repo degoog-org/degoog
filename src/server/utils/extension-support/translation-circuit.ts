@@ -5,7 +5,6 @@
  * Info: https://tardis.fandom.com/wiki/Translation_circuit
  */
 
-import { pathToFileURL } from "bun";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type {
@@ -15,6 +14,8 @@ import type {
   TranslationVars,
 } from "../../types/extension";
 import { logger } from "../logger";
+
+type LocateFile = (dir: string, ...parts: string[]) => string | null;
 
 const BASELINE_LANGS = ["en-us", "en-gb", "en"] as const;
 
@@ -86,9 +87,12 @@ export const matchField = (
 };
 
 /**
- * Imports raw language banks dynamically from local json files.
+ * Reads raw language banks from local json files.
  */
-const loadBanks = async (path: string): Promise<TranslationRecord> => {
+const loadBanks = async (
+  path: string,
+  locate: LocateFile,
+): Promise<TranslationRecord> => {
   const dir = join(path, "locales");
   const files = await readdir(dir).catch(() => {
     logger.translation(
@@ -104,11 +108,11 @@ const loadBanks = async (path: string): Promise<TranslationRecord> => {
     if (!file.endsWith(".json")) continue;
 
     const lang = file.slice(0, -5);
-    const url = pathToFileURL(join(dir, file)).href;
+    const source = locate(path, "locales", file);
+    if (!source) continue;
 
     try {
-      const mod = await import(url);
-      const translation = mod.default ?? mod;
+      const translation = await Bun.file(source).json();
 
       if (typeof translation === "object" && translation !== null) {
         translations[lang] = translation;
@@ -211,8 +215,9 @@ export const bootCircuitFromPath = async (
   path: string,
   defaultLocale = "en",
   find?: FindText,
+  locate: LocateFile = join,
 ): Promise<Translate> => {
-  const translations = await loadBanks(path);
+  const translations = await loadBanks(path, locate);
   return bootCircuit(translations, defaultLocale, find);
 };
 

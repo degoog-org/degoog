@@ -8,8 +8,8 @@ import {
   enginesDir as getEnginesDir,
   themesDir as getThemesDir,
   resolveChild,
-  resolveContained,
 } from "../../utils/paths";
+import { resolveThemeFile } from "../../extensions/themes/theme-file";
 import {
   getPluginNamespace,
   pluginAssetPath,
@@ -106,7 +106,8 @@ router.get("/themes/:folder/*", async (c) => {
   const ext = rest.substring(rest.lastIndexOf("."));
   const mime = MIME_TYPES[ext];
   if (!mime) return c.notFound();
-  const filePath = resolveContained(getThemesDir(), folder, rest);
+  const themeDir = resolveChild(getThemesDir(), folder);
+  const filePath = themeDir && resolveThemeFile(themeDir, rest);
   if (!filePath) return c.notFound();
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
