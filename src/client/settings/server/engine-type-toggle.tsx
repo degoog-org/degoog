@@ -1,4 +1,4 @@
-import { Icon } from "../../../shared/ui/components/primitives/icon";
+import { Checkbox } from "../../../shared/ui/components/primitives/checkbox";
 
 export const EngineTypeToggle = ({
   type,
@@ -10,10 +10,7 @@ export const EngineTypeToggle = ({
   onChange: () => void;
 }): JSX.Element => (
   <label class="degoog-checkbox-wrap settings-type-check" data-type={type}>
-    <input type="checkbox" class="settings-toggle" value={type} checked={checked} onChange={onChange} />
-    <span class="degoog-checkbox">
-      <Icon name="fa-solid fa-check" />
-    </span>
+    <Checkbox variant="row" class="settings-toggle" value={type} checked={checked} onChange={onChange} />
     <span class="settings-type-name">{type}</span>
   </label>
 );

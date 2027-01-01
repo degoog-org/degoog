@@ -1,3 +1,4 @@
+import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { tr } from "../i18n";
 import type { IndexerHitRow } from "../../../../shared/indexer";
@@ -6,18 +7,12 @@ import { linkHref } from "../../../../shared/utils/url";
 export const ManageRow = ({ row }: { row: IndexerHitRow }): JSX.Element => (
   <tr>
     <td>
-      <label class="degoog-checkbox-wrap">
-        <input
-          type="checkbox"
-          class="indexer-manage-check settings-toggle"
-          value={String(row.id)}
-          data-type={row.engine_type}
-          aria-label={tr("manage-select-row-aria")}
-        />
-        <span class="degoog-checkbox">
-          <Icon name="fa-solid fa-check" />
-        </span>
-      </label>
+      <Checkbox
+        class="indexer-manage-check settings-toggle"
+        value={String(row.id)}
+        data-type={row.engine_type}
+        aria-label={tr("manage-select-row-aria")}
+      />
     </td>
     <td>{row.query_norm}</td>
     <td>{row.engine_type}</td>

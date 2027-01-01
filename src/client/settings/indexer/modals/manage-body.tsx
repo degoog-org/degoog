@@ -1,4 +1,4 @@
-import { Icon } from "../../../../shared/ui/components/primitives/icon";
+import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { tr } from "../i18n";
 
 export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
@@ -23,17 +23,11 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
       <thead>
         <tr>
           <th>
-            <label class="degoog-checkbox-wrap">
-              <input
-                type="checkbox"
-                id="indexer-manage-selectall"
-                class="settings-toggle"
-                aria-label={tr("manage-select-all-aria")}
-              />
-              <span class="degoog-checkbox">
-                <Icon name="fa-solid fa-check" />
-              </span>
-            </label>
+            <Checkbox
+              id="indexer-manage-selectall"
+              class="settings-toggle"
+              aria-label={tr("manage-select-all-aria")}
+            />
           </th>
           <th data-col="query">{tr("manage-col-query")}</th>
           <th data-col="type">{tr("manage-col-type")}</th>

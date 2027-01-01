@@ -1,5 +1,5 @@
 import { buttonClass } from "../../../../shared/ui/components/primitives/button";
-import { Icon } from "../../../../shared/ui/components/primitives/icon";
+import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { runRule, sampleLink } from "../../../../shared/redirects/redirect-builder";
 import type { BuilderView } from "./redirect-state";
 import type { RedirectActions, RedirectBuilderState } from "./redirect-types";
@@ -63,30 +63,20 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
 
       {view ? (
         <div key="choices" class="settings-redirect-choices">
-          <label class="degoog-checkbox-wrap">
-            <input
-              type="checkbox"
-              class="settings-toggle"
-              checked={view.choices.allSubdomains}
-              onChange={actions.builderSubdomains}
-            />
-            <span class="degoog-checkbox">
-              <Icon name="fa-solid fa-check" />
-            </span>
+          <Checkbox
+            class="settings-toggle"
+            checked={view.choices.allSubdomains}
+            onChange={actions.builderSubdomains}
+          >
             <span class="settings-toggle-label">{_gen("all-subdomains")}</span>
-          </label>
-          <label class="degoog-checkbox-wrap">
-            <input
-              type="checkbox"
-              class="settings-toggle"
-              checked={view.choices.keepRest}
-              onChange={actions.builderKeepRest}
-            />
-            <span class="degoog-checkbox">
-              <Icon name="fa-solid fa-check" />
-            </span>
+          </Checkbox>
+          <Checkbox
+            class="settings-toggle"
+            checked={view.choices.keepRest}
+            onChange={actions.builderKeepRest}
+          >
             <span class="settings-toggle-label">{_gen("keep-rest")}</span>
-          </label>
+          </Checkbox>
         </div>
       ) : null}
 

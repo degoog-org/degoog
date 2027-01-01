@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Checkbox } from "../../../src/shared/ui/components/primitives/checkbox";
 import { Icon } from "../../../src/shared/ui/components/primitives/icon";
 import { Switch } from "../../../src/shared/ui/components/primitives/switch";
 import { renderHtml } from "../../../src/shared/ui/tribute/html";
@@ -40,5 +41,20 @@ describe("Switch", () => {
     expect(renderHtml(<Switch variant="field" id="x" checked={true} />)).toBe(
       `<div class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">${CONTROL}</div>`,
     );
+  });
+});
+
+describe("Checkbox", () => {
+  const CONTROL =
+    '<input type="checkbox" class="a" checked><span class="degoog-checkbox"><i class="fa-solid fa-check"></i></span>';
+
+  test("is a label around the box and whatever the caller puts next to it", () => {
+    expect(renderHtml(<Checkbox class="a" checked={true}>All</Checkbox>)).toBe(
+      `<label class="degoog-checkbox-wrap">${CONTROL}All</label>`,
+    );
+  });
+
+  test("prints only the box inside a row, because the row is the label", () => {
+    expect(renderHtml(<Checkbox variant="row" class="a" checked={true} />)).toBe(CONTROL);
   });
 });
