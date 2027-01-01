@@ -3,6 +3,7 @@ import { SEARCH_BAR_ACTION_EVENT, searchButtonId, type SearchBarActionClick } fr
 import { ago, type Moment } from "../../shared/utils/ago";
 import { isOwnBlock } from "../../shared/own-words";
 import { SEARCH_START_EVENT, type SearchStart } from "../../shared/search-start";
+import { showFor, type Show } from "./show";
 
 const WEB_PROTOCOL = /^https?:$/;
 const JSON_TYPE = { "Content-Type": "application/json" };
@@ -20,6 +21,7 @@ export type SearchButtonClick = Pick<SearchBarActionClick, "input" | "button">;
 export interface PageContext {
   onSearch: (listener: (search: PageSearch) => void) => void;
   onSearchButton: (id: string, listener: (click: SearchButtonClick) => void) => void;
+  show: Show;
   api: <T = unknown>(path: string, query?: RouteQuery) => Promise<T>;
   post: <T = unknown>(path: string, body?: unknown) => Promise<T>;
   routeUrl: (path?: string) => string;
@@ -99,6 +101,7 @@ export const browserContext = (
         },
         { signal },
       ),
+    show: showFor(source, signal),
     ago: (date) => ago(date, document.documentElement.lang),
     t: _wordsOf(source),
   };

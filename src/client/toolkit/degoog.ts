@@ -1,7 +1,10 @@
 import type { Props } from "../../shared/ui/tribute/types";
 import { clear } from "../../shared/ui/tribute/dom";
-import { INSIDE, PART_TAG, takeInside, type Inside } from "./inside";
-import { runPart, type PartModule } from "./run-part";
+import type { ExtensionSource } from "./context";
+import { INSIDE, insideOf, takeInside, type Inside } from "./inside";
+import { PART_TAG } from "./part-tag";
+import { runPart, type PartModule, type RunningPart } from "./run-part";
+import type { Shown } from "./show";
 
 export * from "../../shared/ui/toolkit/components";
 export { jsx, jsx as jsxs, jsx as jsxDEV } from "../../shared/ui/toolkit/part";
@@ -14,11 +17,30 @@ class PartElement extends HTMLElement {
 
   private _running: AbortController | null = null;
   private _inside?: Inside;
-  private _redraw?: () => void;
+  private _part?: RunningPart;
+  private _box?: Element;
+
+  static show(shown: unknown, place: Element, source: ExtensionSource): Shown {
+    const el = new PartElement();
+    el.dataset.ext = source.folder;
+    place.append(el);
+    el._inside = insideOf(shown, source);
+    el._runInside(el._inside);
+    return {
+      el,
+      get state() {
+        return el._part!.state;
+      },
+      remove: () => {
+        el.remove();
+        el._stop();
+      },
+    };
+  }
 
   attributeChangedCallback(_name: string, _old: string | null, id: string | null): void {
     this._inside = takeInside(id) ?? this._inside;
-    this._redraw?.();
+    this._part?.redraw();
   }
 
   connectedCallback(): void {
@@ -29,23 +51,25 @@ class PartElement extends HTMLElement {
 
   disconnectedCallback(): void {
     queueMicrotask(() => {
-      if (this.isConnected) return;
-      this._running?.abort();
-      this._running = null;
-      this._redraw = undefined;
+      if (!this.isConnected) this._stop();
     });
+  }
+
+  private _stop(): void {
+    this._running?.abort();
+    this._running = null;
   }
 
   private _runInside({ module, source }: Inside): void {
     const { signal } = (this._running = new AbortController());
-    const box = this.firstElementChild ?? this;
-    this._redraw = runPart(module, {
+    const box = (this._box ??= this.firstElementChild ?? this);
+    this._part = runPart(module, {
       el: this,
       box,
       source,
       signal,
       props: () => this._inside?.props ?? {},
-      leave: () => clear(box),
+      leave: () => (box === this ? this.remove() : clear(box)),
     });
   }
 

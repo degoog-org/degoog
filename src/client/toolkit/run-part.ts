@@ -28,10 +28,15 @@ export interface PartPlace {
   leave: () => void;
 }
 
+export interface RunningPart {
+  state: State;
+  redraw: () => void;
+}
+
 export function runPart(
   { default: Component, mount }: PartModule,
   { el, box, source, signal, props, leave }: PartPlace,
-): () => void {
+): RunningPart {
   const openBox = boxesIn(source);
   const tell = (err: unknown): void => console.error(`[extensions] ${source.folder}: a component stopped`, err);
   let isWaiting = false;
@@ -85,5 +90,5 @@ export function runPart(
 
   const ctx: PartContext = { ...browserContext(source, signal), el, signal, state: watchedState(onState) };
   void start();
-  return drawSoon;
+  return { state: ctx.state, redraw: drawSoon };
 }

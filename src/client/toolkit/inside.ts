@@ -1,10 +1,10 @@
 import { jsx } from "../../shared/ui/jsx-runtime";
 import type { Props } from "../../shared/ui/tribute/types";
-import type { OpenBox } from "../../shared/ui/toolkit/part";
+import { isPart, type OpenBox } from "../../shared/ui/toolkit/part";
 import type { ExtensionSource } from "./context";
+import { PART_TAG } from "./part-tag";
 import type { PartModule } from "./run-part";
 
-export const PART_TAG = "degoog-part";
 export const INSIDE = "data-inside";
 
 export interface Inside {
@@ -30,6 +30,12 @@ export const boxesIn =
     _waiting.set(id, { module, props, source });
     return jsx(PART_TAG, { [INSIDE]: id, children: jsx("div", { static: true }) });
   };
+
+export const insideOf = (shown: unknown, source: ExtensionSource): Inside => {
+  const module = isPart(shown) ? _modules.get(shown.tag) : undefined;
+  if (isPart(shown) && module) return { module, props: shown.props, source };
+  return { module: { default: () => shown }, props: {}, source };
+};
 
 export const takeInside = (id: string | null): Inside | undefined => {
   const inside = _waiting.get(id ?? "");
