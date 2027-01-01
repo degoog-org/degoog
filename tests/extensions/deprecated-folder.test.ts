@@ -15,6 +15,7 @@ const USED_BY = [
   "src/server/extensions/search-result-tabs/registry.ts",
   "src/server/extensions/settings-sync.ts",
   "src/server/extensions/slots/registry.ts",
+  "src/server/extensions/toolkit/client-script.ts",
   "src/server/extensions/toolkit/server-script.ts",
   "src/server/index.ts",
   "src/server/routes/extensions/plugin-assets.ts",

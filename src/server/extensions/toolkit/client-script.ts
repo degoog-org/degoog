@@ -1,14 +1,16 @@
-import { stat } from "fs/promises";
+import { readdir, realpath, stat } from "fs/promises";
 import { dirname, join, relative, resolve } from "path";
-import { Glob, type BunPlugin } from "bun";
+import type { BunPlugin } from "bun";
 import { resolveContained } from "../../utils/paths";
+import { DEPRECATED_DIR } from "../deprecated/files";
 import { firstFile } from "../entry-files";
 import { orLastWorking } from "../last-working";
 import { toolkitScript, TOOLKIT_SCRIPT } from "./browser-toolkit";
 import { PART_MODULE, TOOLKIT_NAME } from "./name";
 
 const PAGE_FILE = "page.client.js";
-const CLIENT_FILES = new Glob("**/*.client.{js,jsx,ts,tsx}");
+const PACKAGES = "node_modules";
+const CLIENT_SOURCE = /\.client\.[jt]sx?$/;
 export const CLIENT_PART = /(?<!(?:^|[\\/])page)\.client\.[jt]sx$/;
 const CLIENT_FILE = /\.client(\.[jt]sx?)?$/;
 const SOURCES = [".jsx", ".tsx", ".js", ".ts"];
@@ -120,10 +122,39 @@ const _build = async (build: Build): Promise<string> => {
   return outputs[0].text();
 };
 
-const _stampOf = async (dir: string): Promise<string> => {
-  const files = await Array.fromAsync(
-    CLIENT_FILES.scan({ cwd: dir, absolute: true, followSymlinks: true }),
+const _clientFilesIn = async (
+  dir: string,
+  skipped: string[],
+  inside: string[],
+): Promise<string[]> => {
+  const real = await realpath(dir).catch(() => null);
+  if (!real || inside.includes(real)) return [];
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const found = await Promise.all(
+    entries.map(async (entry) => {
+      if (entry.name.startsWith(".") || skipped.includes(entry.name)) return [];
+      const path = join(dir, entry.name);
+      const info = entry.isSymbolicLink()
+        ? await stat(path).catch(() => null)
+        : entry;
+      if (info?.isDirectory())
+        return _clientFilesIn(path, [PACKAGES], [...inside, real]);
+      return info?.isFile() && CLIENT_SOURCE.test(entry.name) ? [path] : [];
+    }),
   );
+  return found.flat();
+};
+
+const _clientFiles = (dir: string): Promise<string[]> =>
+  _clientFilesIn(
+    resolve(dir),
+    /** @deprecated old extension system */
+    [PACKAGES, DEPRECATED_DIR],
+    [],
+  );
+
+const _stampOf = async (dir: string): Promise<string> => {
+  const files = await _clientFiles(dir);
   const stats = await Promise.all(
     files.sort().map(async (file) => ({ file, info: await stat(file) })),
   );
@@ -132,14 +163,8 @@ const _stampOf = async (dir: string): Promise<string> => {
     .join("\n");
 };
 
-export const hasClientFiles = async (dir: string): Promise<boolean> => {
-  for await (const _file of CLIENT_FILES.scan({
-    cwd: dir,
-    followSymlinks: true,
-  }))
-    return true;
-  return false;
-};
+export const hasClientFiles = async (dir: string): Promise<boolean> =>
+  (await _clientFiles(dir)).length > 0;
 
 const _sourceOf = async (dir: string, name: string): Promise<string | null> => {
   const path = resolveContained(dir, name);

@@ -2,7 +2,8 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { INDEX_FILES, firstFile } from "../entry-files";
 
-const DEPRECATED_DIR = "deprecated";
+/** @deprecated old extension system */
+export const DEPRECATED_DIR = "deprecated";
 const MOVED_INDEX_FILES = ["index.ts", ...INDEX_FILES];
 
 /** @deprecated old extension system */
