@@ -4,8 +4,6 @@ import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { PROXY_LIST_ID } from "../../proxies/proxy-state";
 
 const t = window.scopedT("core");
@@ -19,8 +17,9 @@ export const ProxySection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow id="settings-proxy-enabled" label={t("settings-page.server.proxy-enable")} main={true} />
-      <SettingStackRow
+      <SettingRow variant="switch" id="settings-proxy-enabled" label={t("settings-page.server.proxy-enable")} main={true} />
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.proxy-urls-label")}
         desc={<span id="settings-proxy-count"></span>}
         dep="settings-proxy-enabled"
@@ -32,8 +31,9 @@ export const ProxySection = (): JSX.Element => (
           </Button>
         </div>
         <div class="proxy-test-result" id="settings-proxy-test-result" hidden={true}></div>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-proxy-store-enabled"
         label={t("settings-page.server.proxy-store-enable")}
         desc={t("settings-page.server.proxy-store-desc")}
@@ -57,7 +57,8 @@ export const ProxySection = (): JSX.Element => (
           unit={t("settings-page.server.unit-minutes")}
         />
       </SettingRow>
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.proxy-cooldown-triggers-label")}
         desc={t("settings-page.server.proxy-cooldown-triggers-desc")}
         forId="settings-proxy-cooldown-triggers"
@@ -71,8 +72,9 @@ export const ProxySection = (): JSX.Element => (
           spellcheck="false"
           placeholder={"rate_limited\ncaptcha\nblocked\nconnect"}
         ></Textarea>
-      </SettingStackRow>
-      <SettingStackRow
+      </SettingRow>
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.proxy-host-groups-label")}
         desc={t("settings-page.server.proxy-host-groups-desc")}
         forId="settings-proxy-host-groups"
@@ -86,7 +88,7 @@ export const ProxySection = (): JSX.Element => (
           spellcheck="false"
           placeholder="example.com example.co.uk"
         ></Textarea>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
   </Section>
 );

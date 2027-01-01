@@ -2,7 +2,6 @@ import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 
 const t = window.scopedT("core");
 
@@ -15,7 +14,8 @@ export const LogosSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-logos-enabled"
         label={t("settings-page.server.logos-enable")}
         main={true}

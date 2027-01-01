@@ -7,8 +7,6 @@ import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engi
 import { RESULT_COMPRESSION_VALUES } from "../../../../../shared/result-compression";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 
 const t = window.scopedT("core");
 
@@ -21,7 +19,8 @@ export const SearchOptionsSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-infinite-scroll-enabled"
         label={t("settings-page.server.infinite-scroll-enable")}
         desc={t("settings-page.server.infinite-scroll-enable-desc")}
@@ -42,13 +41,15 @@ export const SearchOptionsSection = (): JSX.Element => (
       </SettingRow>
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-languages-enabled"
         label={t("settings-page.server.languages-toggle")}
         desc={t("settings-page.server.languages-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.languages-codes-label")}
         desc={t("settings-page.server.one-per-line")}
         forId="settings-languages"
@@ -62,16 +63,18 @@ export const SearchOptionsSection = (): JSX.Element => (
           spellcheck="false"
           placeholder={"en\nit\nde"}
         ></Textarea>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-streaming-enabled"
         label={t("settings-page.server.streaming-enable")}
         desc={t("settings-page.server.streaming-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         id="settings-streaming-types-row"
         label={t("settings-page.server.streaming-types-label")}
         desc={<span id="settings-streaming-types-count"></span>}
@@ -88,8 +91,9 @@ export const SearchOptionsSection = (): JSX.Element => (
           />
         </span>
         <div id="settings-streaming-type-checks" class="settings-type-grid"></div>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-streaming-auto-retry"
         label={t("settings-page.server.streaming-auto-retry")}
         dep="settings-streaming-enabled"

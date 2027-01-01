@@ -2,7 +2,6 @@ import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 import { RateRow } from "../rate-row";
 
 const t = window.scopedT("core");
@@ -16,7 +15,8 @@ export const RateLimitSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup id="settings-rate-limit-options">
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-rate-limit-enabled"
         label={t("settings-page.server.rate-limit-enable")}
         desc={t("settings-page.server.rate-limit-defaults")}
@@ -40,7 +40,8 @@ export const RateLimitSection = (): JSX.Element => (
       />
     </SettingGroup>
     <SettingGroup id="settings-rate-limit-suggest-options">
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-rate-limit-suggest-enabled"
         label={t("settings-page.server.rate-limit-suggest-enable")}
         desc={t("settings-page.server.rate-limit-suggest-defaults")}

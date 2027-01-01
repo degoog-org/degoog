@@ -3,7 +3,7 @@ import type { ApiOperation } from "../../../shared/api-doc";
 import { Button } from "../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../shared/ui/components/primitives/icon";
 import { SettingGroup } from "../shared/rows/setting-group";
-import { SettingStackRow } from "../shared/rows/setting-stack-row";
+import { SettingRow } from "../shared/rows/setting-row";
 import { BodyEditor } from "./body-editor";
 import { FieldGroup } from "./field-group";
 import { SendLabel } from "./send-label";
@@ -18,7 +18,8 @@ export const OperationForm = ({ op }: { op: ApiOperation }): JSX.Element => {
       <FieldGroup opId={op.id} location="params" schema={op.params} />
       <FieldGroup opId={op.id} location="query" schema={op.query} />
       <SettingGroup>
-        <SettingStackRow
+        <SettingRow
+          variant="stack"
           label={t("api-playground.ui.extra-query")}
           desc={t("api-playground.ui.extra-query-desc")}
           forId={extraId}
@@ -32,7 +33,7 @@ export const OperationForm = ({ op }: { op: ApiOperation }): JSX.Element => {
             placeholder="key=value&other=value"
             data-api-extra-query=""
           />
-        </SettingStackRow>
+        </SettingRow>
       </SettingGroup>
       <FieldGroup opId={op.id} location="headers" schema={op.headers} />
       <BodyEditor op={op} />

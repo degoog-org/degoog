@@ -1,7 +1,7 @@
 import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -14,7 +14,7 @@ export const CustomCssSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingStackRow>
+      <SettingRow variant="stack">
         <Textarea
           id="settings-custom-css"
           data-save-key="customCss"
@@ -24,7 +24,7 @@ export const CustomCssSection = (): JSX.Element => (
           aria-label={t("settings-page.server.custom-css-label")}
           placeholder={".result-title {\n  color: hotpink !important;\n}"}
         ></Textarea>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
   </Section>
 );

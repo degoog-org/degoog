@@ -1,6 +1,6 @@
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../shared/rows/setting-group";
-import { SettingStackRow } from "../../shared/rows/setting-stack-row";
+import { SettingRow } from "../../shared/rows/setting-row";
 import { tr } from "../i18n";
 
 const STATS = [
@@ -25,9 +25,9 @@ export const StatsBlock = (): JSX.Element => (
       </dl>
     </SettingGroup>
     <SettingGroup>
-      <SettingStackRow label={tr("by-type")}>
+      <SettingRow variant="stack" label={tr("by-type")}>
         <dl id="indexer-by-type" class="settings-type-counts"></dl>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
     <SettingGroup>
       <div class="settings-actions-row">

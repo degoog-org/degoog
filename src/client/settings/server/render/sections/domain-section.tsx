@@ -2,8 +2,7 @@ import { Textarea } from "../../../../../shared/ui/components/primitives/textare
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -16,13 +15,15 @@ export const DomainSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-domain-block-enabled"
         label={t("settings-page.server.domain-block-enable")}
         desc={t("settings-page.server.domain-block-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.domain-block-list-label")}
         desc={
           <>
@@ -44,8 +45,9 @@ export const DomainSection = (): JSX.Element => (
           placeholder={"quora.com\ntiktok.com\n/(^|\\.)spam\\.net$/"}
         ></Textarea>
         <span class="settings-list-count" id="settings-domain-block-count"></span>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-domain-block-ui-enabled"
         label={t("settings-page.server.domain-block-ui-enable")}
         desc={t("settings-page.server.domain-block-ui-desc")}
@@ -53,16 +55,18 @@ export const DomainSection = (): JSX.Element => (
       />
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-domain-replace-enabled"
         label={t("settings-page.server.domain-replace-enable")}
         desc={t("settings-page.server.domain-replace-desc")}
         main={true}
       />
-      <SettingStackRow dep="settings-domain-replace-enabled">
+      <SettingRow variant="stack" dep="settings-domain-replace-enabled">
         <div id="settings-domain-replace-editor" class="settings-redirect-editor"></div>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-domain-replace-ui-enabled"
         label={t("settings-page.server.domain-replace-ui-enable")}
         desc={t("settings-page.server.domain-replace-ui-desc")}
@@ -70,13 +74,15 @@ export const DomainSection = (): JSX.Element => (
       />
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-domain-score-enabled"
         label={t("settings-page.server.domain-score-enable")}
         desc={t("settings-page.server.domain-score-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.domain-score-list-label")}
         desc={t("settings-page.server.domain-score-list-desc")}
         dep="settings-domain-score-enabled"
@@ -87,8 +93,9 @@ export const DomainSection = (): JSX.Element => (
             {t("settings-page.server.domain-score-add-row")}
           </Button>
         </div>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-domain-score-ui-enabled"
         label={t("settings-page.server.domain-score-ui-enable")}
         desc={t("settings-page.server.domain-score-ui-desc")}

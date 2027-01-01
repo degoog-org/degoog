@@ -3,8 +3,6 @@ import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
 
 const t = window.scopedT("core");
 
@@ -17,13 +15,15 @@ export const HoneypotSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-honeypot-enabled"
         label={t("settings-page.server.honeypot-enable")}
         desc={t("settings-page.server.honeypot-enable-desc")}
         main={true}
       />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-honeypot-css-check"
         label={t("settings-page.server.honeypot-css-check-enable")}
         desc={t("settings-page.server.honeypot-css-check-desc")}
@@ -46,7 +46,8 @@ export const HoneypotSection = (): JSX.Element => (
       </SettingRow>
     </SettingGroup>
     <SettingGroup>
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.honeypot-blocklist-label")}
         desc={<span id="settings-honeypot-ban-count"></span>}
         forId="settings-honeypot-ban-ip"
@@ -65,7 +66,7 @@ export const HoneypotSection = (): JSX.Element => (
           </Button>
         </div>
         <div id="settings-honeypot-blocklist-rows" class="settings-ban-list"></div>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
   </Section>
 );

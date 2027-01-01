@@ -1,8 +1,7 @@
 import { Textarea } from "../../../../shared/ui/components/primitives/textarea";
 import { Section } from "../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../shared/rows/setting-group";
-import { SettingStackRow } from "../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../shared/rows/setting-row";
 import { IndexerNumRow } from "./indexer-num-row";
 import { StatsBlock } from "./stats-block";
 import { tr } from "../i18n";
@@ -37,14 +36,14 @@ export const IndexerShell = (): JSX.Element => (
     >
       <SettingGroup>
         {TEXT_FILTERS.map((key) => (
-          <SettingStackRow label={tr(key)} desc={tr(`${key}-desc`)} forId={`indexer-${key}`}>
+          <SettingRow variant="stack" label={tr(key)} desc={tr(`${key}-desc`)} forId={`indexer-${key}`}>
             <Textarea
               id={`indexer-${key}`}
               mono={true}
               rows={4}
               spellcheck="false"
             ></Textarea>
-          </SettingStackRow>
+          </SettingRow>
         ))}
       </SettingGroup>
     </Section>
@@ -61,12 +60,12 @@ export const IndexerShell = (): JSX.Element => (
         <IndexerNumRow name="max-urls" min={0} />
         <IndexerNumRow name="max-hits" min={0} />
         <IndexerNumRow name="max-age-days" min={0} max={3650} unit={t("settings-page.server.unit-days")} />
-        <SettingSwitchRow id="indexer-prune-enabled" label={tr("prune-enabled")} desc={tr("prune-enabled-desc")} />
+        <SettingRow variant="switch" id="indexer-prune-enabled" label={tr("prune-enabled")} desc={tr("prune-enabled-desc")} />
       </SettingGroup>
       <SettingGroup>
         <IndexerNumRow name="query-limit" min={1} max={500} />
         <IndexerNumRow name="search-workers" min={1} max={64} />
-        <SettingSwitchRow id="indexer-fuzzy-enabled" label={tr("fuzzy-enabled")} desc={tr("fuzzy-enabled-desc")} />
+        <SettingRow variant="switch" id="indexer-fuzzy-enabled" label={tr("fuzzy-enabled")} desc={tr("fuzzy-enabled-desc")} />
         <IndexerNumRow name="ranking-window" min={2} max={10000} unit={tr("ranking-window-unit")} />
       </SettingGroup>
     </Section>

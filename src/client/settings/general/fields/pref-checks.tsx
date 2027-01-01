@@ -1,4 +1,4 @@
-import { SettingCheckRow } from "../../shared/rows/setting-check-row";
+import { SettingRow } from "../../shared/rows/setting-row";
 import type { PrefCheck } from "../toggles";
 
 const t = window.scopedT("core");
@@ -6,7 +6,8 @@ const t = window.scopedT("core");
 export const PrefChecks = ({ checks }: { checks: PrefCheck[] }): JSX.Element => (
   <>
     {checks.map((check) => (
-      <SettingCheckRow
+      <SettingRow
+        variant="check"
         key={check.id}
         id={check.id}
         label={t(check.labelKey)}

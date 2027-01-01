@@ -2,7 +2,7 @@ import { Textarea } from "../../../shared/ui/components/primitives/textarea";
 import { Input } from "../../../shared/ui/components/primitives/input";
 import type { ApiOperation } from "../../../shared/api-doc";
 import { SettingGroup } from "../shared/rows/setting-group";
-import { SettingStackRow } from "../shared/rows/setting-stack-row";
+import { SettingRow } from "../shared/rows/setting-row";
 import { FieldGroup } from "./field-group";
 import { sampleOf } from "./schema";
 
@@ -24,7 +24,7 @@ export const BodyEditor = ({ op }: { op: ApiOperation }): JSX.Element | null => 
   const id = `api-${op.id}-body`;
   return (
     <SettingGroup>
-      <SettingStackRow label={t("api-playground.ui.body")} desc={op.body?.description} forId={id}>
+      <SettingRow variant="stack" label={t("api-playground.ui.body")} desc={op.body?.description} forId={id}>
         {op.bodyType === "binary" ? (
           <Input type="file" id={id} class="api-playground-file" data-api-body-file="" />
         ) : (
@@ -38,7 +38,7 @@ export const BodyEditor = ({ op }: { op: ApiOperation }): JSX.Element | null => 
             {_sampleBody(op)}
           </Textarea>
         )}
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
   );
 };

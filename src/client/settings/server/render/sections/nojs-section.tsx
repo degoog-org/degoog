@@ -1,6 +1,6 @@
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -14,8 +14,9 @@ export const NojsSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow id="settings-nojs-enabled" label={t("settings-page.server.nojs-enable")} main={true} />
-      <SettingSwitchRow
+      <SettingRow variant="switch" id="settings-nojs-enabled" label={t("settings-page.server.nojs-enable")} main={true} />
+      <SettingRow
+        variant="switch"
         id="settings-nojs-css-check"
         label={t("settings-page.server.nojs-css-check-enable")}
         desc={t("settings-page.server.nojs-css-check-desc")}

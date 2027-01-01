@@ -1,6 +1,6 @@
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -13,7 +13,8 @@ export const IndexerSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-degoog-indexer-enabled"
         label={t("settings-page.server.indexer-enable")}
         desc={t("settings-page.server.indexer-enable-desc")}

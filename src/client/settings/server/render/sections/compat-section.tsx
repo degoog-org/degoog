@@ -1,6 +1,6 @@
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -14,17 +14,20 @@ export const CompatSection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-searx-compat-enabled"
         label={t("settings-page.server.searx-enable")}
         desc={t("settings-page.server.searx-enable-desc")}
       />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-searx-api-enabled"
         label={t("settings-page.server.searx-api-enable")}
         desc={t("settings-page.server.searx-api-enable-desc")}
       />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-fourget-compat-enabled"
         label={t("settings-page.server.4get-enable")}
         desc={t("settings-page.server.4get-enable-desc")}

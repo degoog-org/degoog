@@ -2,8 +2,7 @@ import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -26,7 +25,7 @@ export const ApiKeySection = (): JSX.Element => (
     collapsible={true}
   >
     <SettingGroup>
-      <SettingStackRow label={t("settings-page.server.api-key-label")}>
+      <SettingRow variant="stack" label={t("settings-page.server.api-key-label")}>
         <div id="settings-api-key-controls" class="settings-key" style="display:none">
           <code id="settings-api-key-value" class="settings-key-value"></code>
           <span class="settings-key-actions">
@@ -48,22 +47,25 @@ export const ApiKeySection = (): JSX.Element => (
         <p id="settings-api-key-locked" class="settings-row-desc" hidden={true}>
           {t("settings-page.server.api-key-no-password")}
         </p>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
     <SettingGroup id="settings-api-key-toggles" hidden={true}>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-key-search-enabled"
         label={t("settings-page.server.api-key-search-enable")}
         desc={t("settings-page.server.api-key-search-tooltip")}
       />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-key-suggest-enabled"
         label={t("settings-page.server.api-key-suggest-enable")}
         desc={t("settings-page.server.api-key-suggest-tooltip")}
       />
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-playground-enabled"
         label={t("settings-page.server.api-playground-enable")}
         desc={t("settings-page.server.api-playground-desc")}

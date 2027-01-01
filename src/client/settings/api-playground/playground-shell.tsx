@@ -4,8 +4,6 @@ import { Section } from "../../../shared/ui/components/layout/section";
 import { Desc } from "../../../shared/ui/components/forms/desc";
 import { SettingGroup } from "../shared/rows/setting-group";
 import { SettingRow } from "../shared/rows/setting-row";
-import { SettingStackRow } from "../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../shared/rows/setting-switch-row";
 import { GroupSection, type PlaygroundGroup } from "./group-section";
 
 const t = window.scopedT("core");
@@ -31,7 +29,7 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
       desc={t("api-playground.ui.options-desc")}
     >
       <SettingGroup>
-        <SettingStackRow label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
+        <SettingRow variant="stack" label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
           <Input
             type="search"
             id={PLAYGROUND_IDS.filter}
@@ -39,7 +37,7 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
             autocomplete="off"
             placeholder={t("api-playground.ui.filter-placeholder")}
           />
-        </SettingStackRow>
+        </SettingRow>
         <SettingRow label={t("api-playground.ui.source")} forId={PLAYGROUND_IDS.source}>
           <Select id={PLAYGROUND_IDS.source} variant="settings" aria-label={t("api-playground.ui.source")}>
             {SOURCE_FILTERS.map((source) => (
@@ -49,13 +47,15 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
         </SettingRow>
       </SettingGroup>
       <SettingGroup>
-        <SettingSwitchRow
+        <SettingRow
+          variant="switch"
           id={PLAYGROUND_IDS.paesantTest}
           label={t("api-playground.ui.paesant-test")}
           desc={t("api-playground.ui.paesant-test-desc")}
         />
         <div id={PLAYGROUND_IDS.apiKeyRow} hidden={true}>
-          <SettingSwitchRow
+          <SettingRow
+            variant="switch"
             id={PLAYGROUND_IDS.apiKey}
             label={t("api-playground.ui.use-api-key")}
             desc={t("api-playground.ui.use-api-key-desc")}
