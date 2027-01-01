@@ -1,4 +1,4 @@
-import { buttonClass } from "../../../../shared/ui/components/primitives/button";
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { runRule, sampleLink } from "../../../../shared/redirects/redirect-builder";
 import type { BuilderView } from "./redirect-state";
@@ -108,14 +108,14 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
 
       {view ? (
         <div key="actions" class="settings-redirect-builder-actions">
-          <button
+          <Button
             type="button"
-            class={buttonClass("primary")}
+            variant="primary"
             disabled={!view.reproduces}
             onClick={actions.builderAdd}
           >
             {_gen("use")}
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

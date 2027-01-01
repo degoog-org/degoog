@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { tr } from "../i18n";
@@ -25,15 +26,16 @@ export const ManageRow = ({ row }: { row: IndexerHitRow }): JSX.Element => (
       {Number.isFinite(row.score) ? row.score.toFixed(2) : "-"}
     </td>
     <td>
-      <button
+      <Button
         type="button"
-        class="degoog-icon-btn indexer-manage-del"
+        variant="icon"
+        class="indexer-manage-del"
         data-id={String(row.id)}
         data-type={row.engine_type}
         aria-label={tr("manage-delete")}
       >
         <Icon name="fa-solid fa-trash" />
-      </button>
+      </Button>
     </td>
   </tr>
 );

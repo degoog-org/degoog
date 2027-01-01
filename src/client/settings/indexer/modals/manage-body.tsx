@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { tr } from "../i18n";
 
@@ -40,21 +41,21 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
     </table>
     <p id="indexer-manage-empty" class="settings-desc" hidden={true}></p>
     <div class="degoog-action-row degoog-manage-pager">
-      <button
+      <Button
         type="button"
-        class="btn btn--secondary degoog-btn degoog-btn--secondary"
+        variant="secondary"
         id="indexer-manage-prev"
       >
         {tr("manage-prev")}
-      </button>
+      </Button>
       <span id="indexer-manage-pageinfo" class="settings-desc"></span>
-      <button
+      <Button
         type="button"
-        class="btn btn--secondary degoog-btn degoog-btn--secondary"
+        variant="secondary"
         id="indexer-manage-next"
       >
         {tr("manage-next")}
-      </button>
+      </Button>
     </div>
   </>
 );

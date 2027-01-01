@@ -23,13 +23,13 @@ const _Note = ({
       {note.showInstalled ? (
         <>
           {" "}
-          <button
+          <Button
             type="button"
-            class="settings-linkish"
+            variant="linkish"
             onClick={() => actions.showRepoInstalled(repo.url)}
           >
             {st("show-them")}
-          </button>
+          </Button>
         </>
       ) : null}
     </p>
@@ -99,19 +99,20 @@ export const RepoDetail = ({
         >
           {counted("browse-extensions", items.length)}
         </Button>
-        <button
+        <Button
           type="button"
-          class="store-icon-btn"
+          variant="store"
           data-tooltip={repo.error ? st("retry") : st("refresh")}
           aria-label={st("refresh-aria", { name: repo.name })}
           disabled={busy || state.refreshingAll}
           onClick={() => actions.refreshRepo(repo.url)}
         >
           {busy ? <Spinner /> : <Icon name="fa-solid fa-rotate-right" hidden={true} />}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          class={beta ? "store-icon-btn store-icon-btn--on" : "store-icon-btn"}
+          variant="store"
+          class={beta ? "store-icon-btn--on" : undefined}
           data-tooltip={state.globalBeta ? st("beta-global-note") : st("beta-label")}
           aria-label={st("beta-aria", { name: repo.name })}
           aria-pressed={beta ? "true" : "false"}
@@ -119,18 +120,19 @@ export const RepoDetail = ({
           onClick={() => actions.setRepoBeta(repo.url, !beta)}
         >
           <Icon name="fa-solid fa-code-branch" hidden={true} />
-        </button>
+        </Button>
         {official ? null : (
-          <button
+          <Button
             type="button"
-            class="store-icon-btn store-icon-btn--danger"
+            variant="store"
+            class="store-icon-btn--danger"
             data-tooltip={st("remove")}
             aria-label={st("remove-aria", { name: repo.name })}
             disabled={busy}
             onClick={() => actions.removeRepo(repo.url)}
           >
             <Icon name="fa-solid fa-trash-can" hidden={true} />
-          </button>
+          </Button>
         )}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoOption } from "./repo-option";
 import { findRepo, repoKey, scopeItems } from "../../model";
@@ -108,9 +109,9 @@ export const RepoFilter = ({
         <div class="store-repo-pop-foot">
           <span>{selected ? st("n-selected", { count: String(selected) }) : st("every-repo")}</span>
           {selected ? (
-            <button type="button" class="settings-linkish" onClick={actions.clearRepoSel}>
+            <Button type="button" variant="linkish" onClick={actions.clearRepoSel}>
               {st("clear")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

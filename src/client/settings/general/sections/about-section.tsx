@@ -1,5 +1,5 @@
 import pkg from "../../../../../package.json";
-import { Button, buttonClass } from "../../../../shared/ui/components/primitives/button";
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { requestInstallPrompt } from "../../../utils/app/install-prompt";
 import { restartWizard } from "../../../modules/wizard/wizard";
 import { SettingRow } from "../../shared/rows/setting-row";
@@ -29,14 +29,14 @@ export const AboutSection = (): JSX.Element => (
       <Button variant="secondary" id="settings-update-check-check">
         {t("settings-page.update-check.check-now-button")}
       </Button>
-      <a
-        class={buttonClass("secondary")}
+      <Button
+        variant="secondary"
         target="_blank"
         rel="noopener"
         href="https://github.com/degoog-org/degoog/releases/latest"
       >
         {t("settings-page.update-check.open-link-button")}
-      </a>
+      </Button>
     </SettingRow>
     <SettingRow label={t("settings-page.install.heading")} desc={t("settings-page.install.desc")}>
       <Button variant="secondary" id="settings-install-prompt" onClick={() => requestInstallPrompt()}>

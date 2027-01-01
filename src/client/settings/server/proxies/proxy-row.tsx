@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import type { ProxyRow as ProxyRowState, ProxyRowActions } from "../../../types/settings-proxy";
 
 const t = window.scopedT("core");
@@ -41,15 +42,15 @@ export const ProxyRow = ({ row, position, actions }: ProxyRowProps): JSX.Element
         onInput={actions.rowInput}
         onChange={actions.rowCommit}
       />
-      <button
+      <Button
         type="button"
-        class="settings-score-remove degoog-icon-btn"
+        variant="remove"
         data-row-id={row.id}
         aria-label={t("settings-page.server.proxy-remove-aria")}
         onClick={actions.rowRemove}
       >
         ×
-      </button>
+      </Button>
     </div>
   );
 };

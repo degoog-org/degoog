@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import { Badge } from "../../../../shared/ui/components/primitives/badge";
 import { matchKindOf } from "../../../../shared/redirects/redirect-match";
@@ -72,15 +73,15 @@ export const RedirectRuleRow = ({ entry, position, actions }: RedirectRuleRowPro
             onInput={actions.rowInput}
           />
         </div>
-        <button
+        <Button
           type="button"
-          class="settings-score-remove degoog-icon-btn"
+          variant="remove"
           data-row-id={row.id}
           aria-label={t("settings-page.server.redirect-remove-aria")}
           onClick={actions.rowRemove}
         >
           ×
-        </button>
+        </Button>
       </div>
       {problem ? (
         <p class="settings-redirect-problem" role="alert">

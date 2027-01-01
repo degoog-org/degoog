@@ -45,13 +45,13 @@ export const RepoErrorGroup = ({
             ) : (
               `${st("repos-failed-desc", { names: listNames(repos.map((repo) => repo.name)) })} `
             )}
-            <button
+            <Button
               type="button"
-              class="settings-linkish"
+              variant="linkish"
               onClick={() => (only ? actions.manageRepo(only.url) : actions.setView("repos"))}
             >
               {st("manage")}
-            </button>
+            </Button>
           </>
         }
         control={

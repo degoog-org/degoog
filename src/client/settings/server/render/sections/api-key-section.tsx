@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { SettingGroup } from "../../../shared/rows/setting-group";
@@ -30,16 +31,17 @@ export const ApiKeySection = (): JSX.Element => (
           <code id="settings-api-key-value" class="settings-key-value"></code>
           <span class="settings-key-actions">
             {API_KEY_ACTIONS.map((action, i) => (
-              <button
+              <Button
                 type="button"
-                class="degoog-icon-btn settings-icon-btn"
+                variant="icon"
+                class="settings-icon-btn"
                 id={action.id}
                 aria-label={t(action.label)}
                 data-tooltip={t(action.label)}
                 data-tooltip-end={i === API_KEY_ACTIONS.length - 1 ? true : undefined}
               >
                 <Icon name={action.icon} />
-              </button>
+              </Button>
             ))}
           </span>
         </div>

@@ -64,9 +64,9 @@ export const UpdatesMenu = ({
             ))}
           </div>
           {updates.length > shown.length ? (
-            <button type="button" class="store-show-all" onClick={actions.showAllUpdates}>
+            <Button type="button" variant="store-show-all" onClick={actions.showAllUpdates}>
               {st("show-all", { count: String(updates.length) })}
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}

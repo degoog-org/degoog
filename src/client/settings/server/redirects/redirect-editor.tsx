@@ -1,3 +1,4 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
 import { RedirectBuilder } from "./redirect-builder";
 import type { BuilderView } from "./redirect-state";
 import { RedirectRuleRow } from "./redirect-rule-row";
@@ -20,14 +21,15 @@ export const RedirectEditor = ({ state, rows, view, actions }: RedirectEditorPro
   return (
     <div class="settings-redirects">
       <div key="generator" class="settings-redirect-generator">
-        <button
+        <Button
           type="button"
-          class="settings-score-add settings-redirect-generator-toggle"
+          variant="add"
+          class="settings-redirect-generator-toggle"
           aria-expanded={state.builder.open ? "true" : "false"}
           onClick={actions.builderToggle}
         >
           {t(`settings-page.server.redirect-gen-${state.builder.open ? "hide" : "show"}`)}
-        </button>
+        </Button>
         {state.builder.open ? (
           <RedirectBuilder key="builder" builder={state.builder} view={view} actions={actions} />
         ) : null}
@@ -60,9 +62,9 @@ export const RedirectEditor = ({ state, rows, view, actions }: RedirectEditorPro
             {t("settings-page.server.redirect-empty")}
           </p>
         ) : null}
-        <button key="add" type="button" class="settings-score-add" onClick={actions.addEmpty}>
+        <Button key="add" type="button" variant="add" onClick={actions.addEmpty}>
           {t("settings-page.server.redirect-add-empty")}
-        </button>
+        </Button>
         {rows.some(({ check }) => check !== null && !check.ok) ? (
           <p key="blocked" class="settings-redirect-problem" role="status">
             {t("settings-page.server.redirect-fix-before-save")}

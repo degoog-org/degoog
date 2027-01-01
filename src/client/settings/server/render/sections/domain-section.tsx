@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
@@ -81,9 +82,9 @@ export const DomainSection = (): JSX.Element => (
       >
         <div id="settings-domain-score-rows" class="settings-score-rows"></div>
         <div class="settings-list-actions">
-          <button type="button" id="settings-domain-score-add" class="settings-score-add">
+          <Button type="button" id="settings-domain-score-add" variant="add">
             {t("settings-page.server.domain-score-add-row")}
-          </button>
+          </Button>
         </div>
       </SettingStackRow>
       <SettingSwitchRow

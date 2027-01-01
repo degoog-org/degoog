@@ -1,3 +1,5 @@
+import { Button } from "../../../shared/ui/components/primitives/button";
+
 export const WizardShell = (): JSX.Element => (
   <>
     <div class="degoog-wizard__mask degoog-wizard__mask--top"></div>
@@ -12,10 +14,10 @@ export const WizardShell = (): JSX.Element => (
       <a class="degoog-wizard__link" target="_blank" rel="noopener" hidden={true}></a>
       <div class="degoog-wizard__hint" hidden={true}></div>
       <div class="degoog-wizard__footer">
-        <button type="button" class="degoog-btn degoog-wizard__skip"></button>
+        <Button type="button" variant="bare" class="degoog-wizard__skip"></Button>
         <div class="degoog-wizard__nav">
-          <button type="button" class="degoog-btn degoog-btn--secondary degoog-wizard__back"></button>
-          <button type="button" class="degoog-btn degoog-btn--primary degoog-wizard__next"></button>
+          <Button type="button" variant="bare-secondary" class="degoog-wizard__back"></Button>
+          <Button type="button" variant="bare-primary" class="degoog-wizard__next"></Button>
         </div>
       </div>
     </div>

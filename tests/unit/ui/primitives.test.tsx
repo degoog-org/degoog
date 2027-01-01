@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Button } from "../../../src/shared/ui/components/primitives/button";
 import { Checkbox } from "../../../src/shared/ui/components/primitives/checkbox";
 import { Icon } from "../../../src/shared/ui/components/primitives/icon";
 import { Switch } from "../../../src/shared/ui/components/primitives/switch";
@@ -56,5 +57,31 @@ describe("Checkbox", () => {
 
   test("prints only the box inside a row, because the row is the label", () => {
     expect(renderHtml(<Checkbox variant="row" class="a" checked={true} />)).toBe(CONTROL);
+  });
+});
+
+describe("Button", () => {
+  test("prints class and type first when the caller says nothing about order", () => {
+    expect(renderHtml(<Button id="x">Go</Button>)).toBe(
+      '<button class="btn btn--secondary degoog-btn degoog-btn--secondary" type="button" id="x">Go</button>',
+    );
+  });
+
+  test("keeps the caller's order when type comes before variant", () => {
+    expect(renderHtml(<Button type="button" id="x" variant="icon" class="mine" />)).toBe(
+      '<button type="button" id="x" class="degoog-icon-btn mine"></button>',
+    );
+  });
+
+  test("is a button even when type is there but undefined", () => {
+    expect(renderHtml(<Button variant="link" type={undefined} />)).toBe(
+      '<button class="degoog-link-btn" type="button"></button>',
+    );
+  });
+
+  test("is a link when it has somewhere to go", () => {
+    expect(renderHtml(<Button variant="primary" href="/x">Go</Button>)).toBe(
+      '<a class="btn btn--primary degoog-btn degoog-btn--primary" href="/x">Go</a>',
+    );
   });
 });

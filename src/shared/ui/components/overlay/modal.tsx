@@ -1,3 +1,4 @@
+import { Button } from "../primitives/button";
 import { RawDogIt } from "../../tribute/rawdogit";
 import type { Child } from "../../tribute/types";
 
@@ -40,13 +41,13 @@ export const Modal = ({
         <h2 class="ext-modal-title" id={`${id}-title`}>
           {title ?? ""}
         </h2>
-        <button
-          class="ext-modal-close degoog-icon-btn"
+        <Button
+          variant="close"
           id={`${id}-close`}
           type="button"
         >
           <RawDogIt html={"&times;"} />
-        </button>
+        </Button>
       </div>
       <div
         class={bodyClass ? `ext-modal-body ${bodyClass}` : "ext-modal-body"}
