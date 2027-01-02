@@ -3,12 +3,10 @@ WORKDIR /app
 
 FROM base AS install
 COPY package.json bun.lock* ./
-COPY patches ./patches
 RUN bun install --frozen-lockfile --production
 
 FROM base AS build
 COPY package.json bun.lock* ./
-COPY patches ./patches
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build

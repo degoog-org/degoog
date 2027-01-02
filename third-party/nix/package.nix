@@ -8,11 +8,6 @@
   src,
   ...
 }:
-let
-  patchedDependencies = lib.mapAttrs (_: path: src + "/${path}") (
-    (lib.importJSON (src + "/package.json")).patchedDependencies or { }
-  );
-in
 bun2nix.writeBunApplication {
   inherit src;
   packageJson = "${src}/package.json";
@@ -25,9 +20,6 @@ bun2nix.writeBunApplication {
     bunNix = runCommandLocal "fetch-degoog-deps" { } ''
       ${lib.getExe bun2nix} --lock-file ${src}/bun.lock --output-file $out
     '';
-    overrides = bun2nix.patchedDependenciesToOverrides {
-      inherit patchedDependencies;
-    };
   };
 
   runtimeInputs = [

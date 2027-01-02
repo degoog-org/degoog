@@ -44,11 +44,7 @@
     "ip-address": "10.7.4",
     "css-what": "8.1.0",
     "parse5": "8.1.1",
-    "domutils": "4.1.2",
     "minimatch": "11.0.25",
     "@isaacs/nonrecursive-glob-match": "1.1.13"
-  },
-  "patchedDependencies": {
-    "domutils@4.1.2": "patches/domutils@4.1.2.patch"
   }
 }

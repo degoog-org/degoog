@@ -36,7 +36,6 @@ jobs:
         run: |
           mkdir -p prebuild-release/degoog
           cp package.json bun.lock* prebuild-release/degoog/
-          cp -r patches prebuild-release/degoog/
           cd prebuild-release/degoog && bun install --frozen-lockfile --production && cd ../..
           cp -r src tsconfig.json prebuild-release/degoog/
 
