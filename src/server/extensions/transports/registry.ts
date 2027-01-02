@@ -124,7 +124,12 @@ export async function reconfigureManifestTransports(settingsId: string): Promise
     try {
       await _configureStored(t);
     } catch (err) {
-      logger.error("transports", `failed to reconfigure ${t.name} from ${settingsId}`, err);
+      const { safeToLog } = await import("../known-secrets");
+      logger.error(
+        "transports",
+        `failed to reconfigure ${t.name} from ${settingsId}`,
+        await safeToLog(err),
+      );
     }
   }
 }

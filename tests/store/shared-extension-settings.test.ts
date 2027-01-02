@@ -119,14 +119,14 @@ const card = async (id: string): Promise<ExtensionMeta> => {
 const keysOf = async (id: string): Promise<string[]> =>
   (await card(id)).settingsSchema.map((field) => field.key);
 
-const save = async (id: string, body: Record<string, string>): Promise<number> =>
-  (
-    await router.request(`http://localhost/api/extensions/${id}/settings`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    })
-  ).status;
+const save = async (id: string, body: Record<string, string>): Promise<void> => {
+  const res = await router.request(`http://localhost/api/extensions/${id}/settings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  expect(res.status).toBe(200);
+};
 
 const engineSeen = (name: string): Reading =>
   (getEngineMap()[engineId(name)] as unknown as { seen: Reading }).seen;
@@ -604,6 +604,26 @@ describe("a transport that exports a plugin manifest", () => {
 
     expect(logged).not.toContain("s3cret-one");
     expect(logged).not.toContain("s3cret-two");
+  });
+
+  test("keeps a token out of the log when it cannot take the new settings", async () => {
+    publish(
+      "transports/brittle",
+      `${manifestSource("brittle-slot", [TOKEN_FIELD])}export default { name: "made", settingsSchema: [],
+  configure(s) { if (s.token) throw new Error("rejected " + s.token); },
+  available: () => true, fetch: (u, o) => fetch(u, o) };\n`,
+    );
+    publish("plugins/brittle", slotSource(manifestSource("brittle-slot", [])));
+    await install("transports/brittle").add();
+    await install("plugins/brittle").add();
+    const error = spyOn(logger, "error");
+
+    await save("brittle-slot", { token: "s3cret-brittle" });
+
+    const logged = error.mock.calls.map((call) => Bun.inspect(call)).join("\n");
+    error.mockRestore();
+    expect(logged).toContain("failed to reconfigure");
+    expect(logged).not.toContain("s3cret-brittle");
   });
 
   test("a transport without a manifest is configured as before", async () => {
