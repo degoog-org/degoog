@@ -3,7 +3,7 @@ import { removeSettings } from "../../utils/settings/plugin-settings";
 import { forgetShortcutBindings } from "../../utils/settings/shortcuts-settings";
 import { CORE_SETTINGS_IDS } from "../../utils/settings/core-settings-ids";
 import { purgeEngineRefs } from "../engines/engine-purge";
-import { isClaimOf, settingsClaims } from "../shared-ids";
+import { settingsClaims } from "../shared-ids";
 import { settingsIdsForInstalled } from "./item-specs";
 
 export const purgeItemSettings = async (
@@ -12,7 +12,7 @@ export const purgeItemSettings = async (
 ): Promise<void> => {
   const ids = settingsIdsForInstalled(type, installedAs);
   const claims = await settingsClaims();
-  const leaving = claims.filter((c) => isClaimOf(c, type, installedAs));
+  const leaving = claims.filter((c) => c.type === type && c.folder === installedAs);
   const stillUsed = new Set(
     claims.filter((c) => !leaving.includes(c)).flatMap((c) => c.ids),
   );

@@ -3,7 +3,7 @@ import { ExtensionStoreType } from "../types/extension";
 import { getPluginSettingsIds } from "../utils/extension-support/plugin-assets";
 import { makeExtID } from "../utils/extension-support/extension-id";
 import { logger } from "../utils/logger";
-import { pluginsDir } from "../utils/paths";
+import { autocompleteDir, faviconDir, pluginsDir, shortcutsDir, themesDir } from "../utils/paths";
 import { CORE_SETTINGS_IDS } from "../utils/settings/core-settings-ids";
 import { manifestOf } from "./engines/entries";
 import { allEngineEntries } from "./engines/loader";
@@ -28,12 +28,28 @@ const _claim = (
   ids: [...new Set(ids.flatMap((id) => (id ? [id.toLowerCase()] : [])))],
 });
 
-export const settingsClaims = async (): Promise<SettingsClaim[]> => {
-  const plugins = await readdir(pluginsDir()).catch((err) => {
-    logger.debug(NS, "no plugins folder to read settings ids from", err);
-    return [] as string[];
+const OWN_ID_ONLY = [
+  { type: ExtensionStoreType.Theme, dir: themesDir, kind: "theme" },
+  { type: ExtensionStoreType.Autocomplete, dir: autocompleteDir, kind: "autocomplete" },
+  { type: ExtensionStoreType.Shortcut, dir: shortcutsDir, kind: "shortcut" },
+  { type: ExtensionStoreType.Favicon, dir: faviconDir, kind: "favicon" },
+] as const;
+
+const _foldersIn = (dir: string): Promise<string[]> =>
+  readdir(dir).catch((err) => {
+    logger.debug(NS, `no folder at ${dir} to read settings ids from`, err);
+    return [];
   });
+
+export const settingsClaims = async (): Promise<SettingsClaim[]> => {
+  const plugins = await _foldersIn(pluginsDir());
+  const others = await Promise.all(
+    OWN_ID_ONLY.map(async ({ type, dir, kind }) =>
+      (await _foldersIn(dir())).map((folder) => _claim(type, folder, [makeExtID(folder, kind)])),
+    ),
+  );
   return [
+    ...others.flat(),
     ...plugins.map((folder) =>
       _claim(ExtensionStoreType.Plugin, folder, getPluginSettingsIds(folder)),
     ),
@@ -52,16 +68,6 @@ export const settingsClaims = async (): Promise<SettingsClaim[]> => {
     ),
   ];
 };
-
-export const isClaimOf = (
-  claim: SettingsClaim,
-  type: ExtensionStoreType,
-  installedAs: string,
-): boolean =>
-  claim.type === type &&
-  (claim.folder === installedAs ||
-    (type === ExtensionStoreType.Transport &&
-      claim.ids.includes(makeExtID(installedAs, "transport"))));
 
 const _isContested = (
   claims: SettingsClaim[],

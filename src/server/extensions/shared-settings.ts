@@ -5,20 +5,23 @@ import { getSettings, type SettingValue } from "../utils/settings/plugin-setting
 export const sharedKeysOf = (manifest: PluginManifest | undefined): Set<string> =>
   new Set((manifest?.settingsSchema ?? []).map((field) => field.key));
 
+export const secretFieldsOf = (
+  own: SettingField[],
+  manifest: PluginManifest | undefined,
+): SettingField[] =>
+  [...own, ...(manifest?.settingsSchema ?? [])].filter((field) => field.secret);
+
 export const withSharedFields = (
   own: SettingField[],
   manifest: PluginManifest | undefined,
 ): SettingField[] => {
   const ownKeys = new Set(own.map((field) => field.key));
   const shared = (manifest?.settingsSchema ?? []).filter(({ key }) => !ownKeys.has(key));
-  return [...own, ...shared];
+  const secrets = new Set(secretFieldsOf(own, manifest).map(({ key }) => key));
+  return [...own, ...shared].map((field) =>
+    secrets.has(field.key) ? { ...field, secret: true } : field,
+  );
 };
-
-export const secretFieldsOf = (
-  own: SettingField[],
-  manifest: PluginManifest | undefined,
-): SettingField[] =>
-  [...own, ...(manifest?.settingsSchema ?? [])].filter((field) => field.secret);
 
 export type CardFields = ReadonlyMap<string, ReadonlySet<string>>;
 
