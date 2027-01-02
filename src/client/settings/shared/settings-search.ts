@@ -1,3 +1,5 @@
+import { foldCase } from "../../utils/search/fold-case";
+
 const t = window.scopedT("core");
 
 interface _Result {
@@ -23,13 +25,13 @@ const _buildIndex = (): _Result[] => {
       panel.querySelectorAll<HTMLElement>(".settings-section").forEach((section) => {
         const label =
           section.querySelector(".settings-section-heading")?.textContent?.trim() ?? "";
-        if (label) results.push({ label, text: section.textContent?.toLowerCase() ?? "", tab, el: section });
+        if (label) results.push({ label, text: foldCase(section.textContent ?? ""), tab, el: section });
       });
 
       panel.querySelectorAll<HTMLElement>(".ext-card").forEach((card) => {
         const label =
           card.querySelector(".ext-card-name")?.textContent?.trim() ?? "";
-        if (label) results.push({ label, text: card.textContent?.toLowerCase() ?? "", tab, el: card });
+        if (label) results.push({ label, text: foldCase(card.textContent ?? ""), tab, el: card });
       });
     });
 
@@ -57,7 +59,7 @@ const _apply = (): void => {
   const main = document.querySelector<HTMLElement>(".settings-page-main");
   if (!input || !main) return;
 
-  const q = input.value.trim().toLowerCase();
+  const q = foldCase(input.value.trim());
   const noResults = _getOrCreateNoResults(main);
 
   if (!q) {

@@ -8,6 +8,7 @@ export const INSTANCE_LANGUAGE_NAMES: Readonly<Record<string, string>> = Object.
   it: "Italiano",
   "pt-BR": "Português (Brasil)",
   "sv-SE": "Svenska",
+  tr: "Türkçe",
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",
 });

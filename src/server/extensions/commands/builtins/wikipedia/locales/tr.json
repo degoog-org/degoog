@@ -1,0 +1,7 @@
+{
+  "wikipedia": {
+    "name": "Vikipedi",
+    "description": "Arama sorgusu bir maddeyle eşleştiğinde kenar çubuğunda Vikipedi özet kartı gösterir.",
+    "view-on-wikipedia": "Vikipedi ↗"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "ip": {
+    "name": "IP Sorgulama",
+    "title": "IP Sorgulama",
+    "description": "IP adresi bilgilerini sorgular",
+    "title-result": "IP Bilgisi: {ip}",
+    "detecting": "IP adresiniz algılanıyor...",
+    "detect-failed": "IP algılanamadı.",
+    "detect-failed-hint": "Genel IP adresiniz algılanamadı. Şunu deneyin: <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "Sorgulama başarısız oldu: {message}",
+    "fetch-failed": "IP verileri alınamadı. Lütfen tekrar deneyin.",
+    "label-ip": "IP",
+    "label-city": "Şehir",
+    "label-region": "Bölge",
+    "label-country": "Ülke",
+    "label-isp": "İSS",
+    "label-org": "Kuruluş",
+    "label-latlon": "Enlem/Boylam",
+    "na": "Yok"
+  }
+}

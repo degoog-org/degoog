@@ -10,6 +10,7 @@
   </div>
   <script>
     (function(){
+      var fold=(s)=>s.replace(/[\u0130I\u0131]/g,'i').toLowerCase();
       var tabs=document.querySelectorAll('.help-tab');
       var panels=document.querySelectorAll('.help-panel');
       tabs.forEach(function(t){
@@ -23,11 +24,11 @@
       });
       var input=document.getElementById('help-search-input');
       if(input)input.addEventListener('input',function(){
-        var q=input.value.toLowerCase().trim();
+        var q=fold(input.value).trim();
         var rows=document.querySelectorAll('.help-row');
         var counts={};
         rows.forEach(function(r){
-          var match=!q||r.dataset.helpSearch.toLowerCase().includes(q);
+          var match=!q||fold(r.dataset.helpSearch).includes(q);
           r.style.display=match?'':'none';
           var panel=r.closest('.help-panel');
           if(panel){

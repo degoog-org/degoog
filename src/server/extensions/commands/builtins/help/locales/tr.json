@@ -1,0 +1,16 @@
+{
+  "help": {
+    "description": "Kullanılabilir tüm bang komutlarını listeler",
+    "name": "Yardım",
+    "category-builtin": "Yerleşik",
+    "category-plugins": "Eklentiler",
+    "category-engines": "Motor kısayolları",
+    "engine-name": "Yalnızca {engine}",
+    "engine-description": "Yalnızca {engine} üzerinde arar",
+    "title": "Kullanılabilir Komutlar",
+    "search-placeholder": "Komutlarda ara...",
+    "aliases": "Takma adlar: {aliases}",
+    "prefix-hint": "Tür ön ekiyle arayın: {types}",
+    "category-other": "Diğer"
+  }
+}

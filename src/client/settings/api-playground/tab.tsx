@@ -5,6 +5,7 @@ import { clear, render } from "../../../shared/ui/tribute/dom";
 import { confirmModal } from "../../modules/modals/confirm-modal/confirm";
 import { copyTextToClipboard } from "../../utils/dom/clipboard";
 import { getBase } from "../../utils/net/base-url";
+import { foldCase } from "../../utils/search/fold-case";
 import { initSectionAccordions } from "../server/accordions";
 import { flashError, flashSuccess } from "../shared/flash-msg";
 import { fetchApiKey, fetchCatalogue } from "./catalogue";
@@ -43,13 +44,13 @@ const _matches = (op: ApiOperation, needle: string, source: string, eggs: boolea
   (source === ALL_SOURCES || op.source === source) &&
   (!needle ||
     [op.method, op.path, op.summary ?? "", op.sourceId ?? ""].some((field) =>
-      field.toLowerCase().includes(needle),
+      foldCase(field).includes(needle),
     ));
 
 function _applyFilters(state: PlaygroundState): void {
-  const needle = (document.getElementById(PLAYGROUND_IDS.filter) as HTMLInputElement | null)?.value
-    .trim()
-    .toLowerCase() ?? "";
+  const needle = foldCase(
+    (document.getElementById(PLAYGROUND_IDS.filter) as HTMLInputElement | null)?.value.trim() ?? "",
+  );
   const source = (document.getElementById(PLAYGROUND_IDS.source) as HTMLSelectElement | null)?.value ?? ALL_SOURCES;
   let shown = 0;
   for (const group of state.groups) {
