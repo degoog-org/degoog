@@ -1,0 +1,7 @@
+{
+  "wikipedia": {
+    "name": "Wikipedia",
+    "description": "Menampilkan kartu ringkasan Wikipedia di bilah samping saat kueri pencarian cocok dengan sebuah artikel.",
+    "view-on-wikipedia": "Wikipedia ↗"
+  }
+}
