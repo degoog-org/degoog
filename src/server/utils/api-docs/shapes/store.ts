@@ -23,6 +23,12 @@ export const STORE_ITEM_BODY = shape(
   ["repoUrl", "itemPath", "type"],
 );
 
+export const STORE_ACTION_RESPONSE = shape({
+  ok: flag(),
+  added: list(text(), "dependencies-added"),
+  missing: list(text(), "dependencies-missing"),
+});
+
 export const UNTRACKED_BODY = shape(
   { type: STORE_TYPE, folderName: text("folder-name") },
   ["type", "folderName"],

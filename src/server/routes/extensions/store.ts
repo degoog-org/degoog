@@ -39,6 +39,7 @@ import {
   REPO_REFRESH_BODY,
   REPO_SLUG_PARAMS,
   REPO_URL_BODY,
+  STORE_ACTION_RESPONSE,
   STORE_ITEM_BODY,
   STORE_SCREENSHOT_PARAMS,
   UNTRACKED_BODY,
@@ -234,7 +235,7 @@ router.get(
 
 const itemAction =
   (
-    action: (repoUrl: string, itemPath: string, type: ExtensionStoreType) => Promise<void>,
+    action: (repoUrl: string, itemPath: string, type: ExtensionStoreType) => Promise<object | void>,
     failure: string,
   ) =>
   async (c: Context) => {
@@ -247,8 +248,8 @@ const itemAction =
       return c.json({ error: "Invalid type" }, 400);
     }
     try {
-      await action(repoUrl.trim(), itemPath.trim(), type);
-      return c.json({ ok: true });
+      const report = await action(repoUrl.trim(), itemPath.trim(), type);
+      return c.json({ ok: true, ...report });
     } catch (e) {
       const message = e instanceof Error ? e.message : failure;
       return c.json({ error: message }, 400);
@@ -257,7 +258,7 @@ const itemAction =
 
 router.post(
   "/api/store/install",
-  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: OK_RESPONSE }),
+  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: STORE_ACTION_RESPONSE }),
   settingsAuth(),
   itemAction((...args) => installItem(...args), "Install failed"),
 );
@@ -277,7 +278,7 @@ router.post(
 
 router.post(
   "/api/store/update",
-  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: OK_RESPONSE }),
+  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: STORE_ACTION_RESPONSE }),
   settingsAuth(),
   itemAction((...args) => updateItem(...args), "Update failed"),
 );

@@ -77,8 +77,9 @@ const _isInstalled = async (itemPath: string): Promise<boolean> => {
 const DEFAULT_DEPS: FaviconMigrationDeps = {
   ensureOfficialRepo: _ensureOfficialRepo,
   isInstalled: _isInstalled,
-  install: (itemPath) =>
-    installItem(OFFICIAL_REPO_URL, itemPath, ExtensionStoreType.Favicon),
+  install: async (itemPath) => {
+    await installItem(OFFICIAL_REPO_URL, itemPath, ExtensionStoreType.Favicon);
+  },
   reload: () => reloadAfterAction(ExtensionStoreType.Favicon, false),
 };
 
