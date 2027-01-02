@@ -58,6 +58,9 @@ export const cardValues = (
   return withSharedValues(id, shared.manifest, new Set(elsewhere));
 };
 
+export const lookupValues = (ext: ExtensionMeta): Promise<Record<string, SettingValue>> =>
+  withSharedValues(ext.id, _manifestFor(ext));
+
 export async function saveCardSettings(
   id: string,
   merged: Record<string, SettingValue>,

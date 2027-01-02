@@ -12,6 +12,7 @@ import { getExtensionMetaGroups } from "../../src/server/extensions/resolve";
 import { getEngineMap } from "../../src/server/extensions/engines/catalog";
 import { getTransport } from "../../src/server/extensions/transports/registry";
 import { warnSharedIdClashes } from "../../src/server/extensions/shared-ids";
+import { safeToLog } from "../../src/server/extensions/known-secrets";
 import router from "../../src/server/routes/extensions/extensions";
 import { ExtensionStoreType, type ExtensionMeta } from "../../src/server/types/extension";
 import {
@@ -21,7 +22,7 @@ import {
 import { clearServerSettingsCache } from "../../src/server/utils/settings/server-settings";
 import { logger } from "../../src/server/utils/logger";
 
-const { Engine, Plugin, Transport } = ExtensionStoreType;
+const { Autocomplete, Engine, Plugin, Transport } = ExtensionStoreType;
 
 const URL_FIELD = { key: "url", label: "URL", type: "url" };
 const TOKEN_FIELD = { key: "token", label: "Token", type: "password", secret: true };
@@ -35,7 +36,7 @@ let repo = "";
 let prefix = "";
 
 type Item = { path: string; name: string; version: string; dependencies?: string[] };
-type Manifest = { plugins: Item[]; engines: Item[]; transports: Item[] };
+type Manifest = { plugins: Item[]; engines: Item[]; transports: Item[]; autocomplete?: Item[] };
 type Reading = Record<string, unknown> | null;
 
 const readJson = <T>(file: string): T =>
@@ -64,7 +65,7 @@ const publish = (
   const pkg: Manifest = existsSync(file)
     ? (JSON.parse(readFileSync(file, "utf-8")) as Manifest)
     : { plugins: [], engines: [], transports: [] };
-  const bucket = pkg[path.split("/")[0] as keyof Manifest];
+  const bucket = (pkg[path.split("/")[0] as keyof Manifest] ??= []);
   const entry = { path, name: path.split("/")[1], version: "1.0.0", ...extra };
   const at = bucket.findIndex((item) => item.path === path);
   if (at === -1) bucket.push(entry);
@@ -90,9 +91,12 @@ const transportSource = (shared = ""): string =>
   seen: null, configure(s) { this.seen = s; }, available: () => true, fetch: (u, o) => fetch(u, o) };\n`;
 
 const install = (path: string) => {
-  const type = { plugins: Plugin, engines: Engine, transports: Transport }[
-    path.split("/")[0] as keyof Manifest
-  ];
+  const type = {
+    plugins: Plugin,
+    engines: Engine,
+    transports: Transport,
+    autocomplete: Autocomplete,
+  }[path.split("/")[0] as keyof Manifest];
   return {
     add: () => installItem(repo, path, type),
     update: () => updateItem(repo, path, type),
@@ -204,6 +208,41 @@ describe("an engine whose shared fields have no plugin card", () => {
 
     await save(engineId("solo"), { disabled: "true" });
     expect(stored("solo-slot")).toEqual({ url: "http://new", token: "from-before" });
+  });
+});
+
+describe("a secret that only one side calls secret", () => {
+  const PLAIN_TOKEN = { key: "token", label: "Token", type: "password" };
+  const own = (field: object): string => JSON.stringify([field]);
+
+  test.each([
+    ["engine", "the manifest", PLAIN_TOKEN, TOKEN_FIELD],
+    ["engine", "the extension", TOKEN_FIELD, PLAIN_TOKEN],
+    ["transport", "the manifest", PLAIN_TOKEN, TOKEN_FIELD],
+    ["transport", "the extension", TOKEN_FIELD, PLAIN_TOKEN],
+  ])("survives a save on the %s card when only %s says so", async (kind, _, mine, theirs) => {
+    const manifest = manifestSource("guard-slot", [theirs]);
+    const path = `${kind}s/guard`;
+    publish(
+      path,
+      kind === "engine"
+        ? engineSource([mine], manifest)
+        : `${manifest}export default { name: "made", settingsSchema: ${own(mine)},
+  configure() {}, available: () => true, fetch: (u, o) => fetch(u, o) };\n`,
+    );
+    await install(path).add();
+    await setSettings("guard-slot", { token: "hunter2" });
+    const id = kind === "engine" ? engineId("guard") : transportId("guard");
+
+    const shown = await card(id);
+    expect(shown.settings.token).toBe("__SET__");
+    expect(JSON.stringify(shown)).not.toContain("hunter2");
+    expect(shown.settingsSchema.find((f) => f.key === "token")?.secret).toBe(true);
+
+    await save(id, { token: String(shown.settings.token) });
+
+    expect(stored("guard-slot")).toEqual({ token: "hunter2" });
+    expect((await card(id)).settings.token).toBe("__SET__");
   });
 });
 
@@ -346,6 +385,42 @@ describe("uninstalling one of two extensions that share settings", () => {
     expect(stored("twin-slot")).toEqual({ url: "http://mine" });
   });
 
+  test("leaves a transport alone when the one whose id it borrows is removed", async () => {
+    publish("transports/lender", transportSource());
+    publish("transports/borrower", transportSource(manifestSource(`${prefix}-lender-transport`, [URL_FIELD])));
+    await install("transports/lender").add();
+    await install("transports/borrower").add();
+    await setSettings(transportId("borrower"), { limit: "5" });
+    await setSettings(transportId("lender"), { url: "http://borrowed" });
+
+    await install("transports/lender").remove();
+
+    expect(stored(transportId("borrower"))).toEqual({ limit: "5" });
+    expect(stored(transportId("lender"))).toEqual({ url: "http://borrowed" });
+
+    await install("transports/borrower").remove();
+
+    expect(stored(transportId("borrower"))).toBeUndefined();
+    expect(stored(transportId("lender"))).toBeUndefined();
+  });
+
+  test("keeps an autocomplete's settings when an engine that borrows its id goes", async () => {
+    const id = `${prefix}-sugg-autocomplete`;
+    publish("autocomplete/sugg", `export default class S { name = "sugg"; async getSuggestions() { return []; } }\n`);
+    publish("engines/sugg", engineSource([], manifestSource(id, [URL_FIELD])));
+    await install("autocomplete/sugg").add();
+    await install("engines/sugg").add();
+    await setSettings(id, { url: "http://sugg" });
+
+    await install("engines/sugg").remove();
+
+    expect(stored(id)).toEqual({ url: "http://sugg" });
+
+    await install("autocomplete/sugg").remove();
+
+    expect(stored(id)).toBeUndefined();
+  });
+
   test("never removes settings degoog keeps for itself", async () => {
     await setSettings("middleware", { settingsGate: "plugin:made-middleware" });
     publish("plugins/greedy", slotSource(manifestSource("middleware", [])));
@@ -408,6 +483,18 @@ describe("dependencies", () => {
     expect(await install("plugins/grows").update()).toEqual({ added: ["nowhere"] });
   });
 
+  test("one written another way is still the one that was removed", async () => {
+    grows("1.0.0", [dep("plugins/helper")]);
+    await install("plugins/grows").add();
+    await install("plugins/helper").remove();
+    grows("1.1.0", [`${repo}.git/plugins/helper/`]);
+
+    expect(await install("plugins/grows").update()).toEqual({});
+    grows("1.2.0", [dep("plugins/helper")]);
+    expect(await install("plugins/grows").update()).toEqual({});
+    expect(installedPaths()).toEqual(["plugins/grows"]);
+  });
+
   test("update all reports what it added and what it could not", async () => {
     await install("plugins/grows").add();
     grows("1.1.0", [dep("plugins/helper"), dep("plugins/nowhere")]);
@@ -453,6 +540,42 @@ describe("a transport that exports a plugin manifest", () => {
 
     expect(stored("pipe-slot")).toEqual({ url: "http://alone" });
     expect(transportSeen("pipe")).toEqual({ limit: "7", url: "http://alone" });
+  });
+
+  test("looks options up with what is saved on the plugin card", async () => {
+    const region = { key: "region", label: "Region", type: "select", options: [], optionsFrom: {} };
+    publish(
+      "transports/pipe",
+      `${shared}export default { name: "made", settingsSchema: ${JSON.stringify([region])},
+  getFieldOptions: async (_, values) => ({ options: [], value: values.url + " " + values.token }),
+  available: () => true, fetch: (u, o) => fetch(u, o) };\n`,
+    );
+    publish("plugins/pipe", slotSource(manifestSource("pipe-slot", [])));
+    await install("transports/pipe").add();
+    await install("plugins/pipe").add();
+    await save("pipe-slot", { url: "http://proxy", token: "t0ken" });
+
+    const answer = await router.request(
+      `http://localhost/api/extensions/${transportId("pipe")}/options/region`,
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
+    );
+
+    expect(await answer.json()).toMatchObject({ value: "http://proxy t0ken" });
+  });
+
+  test("hides every claiming transport's secrets from the log", async () => {
+    const first = { key: "first", label: "First", type: "text", secret: true };
+    const second = { key: "second", label: "Second", type: "text", secret: true };
+    publish("transports/one", transportSource(manifestSource("duo-slot", [first])));
+    publish("transports/two", transportSource(manifestSource("duo-slot", [second])));
+    await install("transports/one").add();
+    await install("transports/two").add();
+    await setSettings("duo-slot", { first: "s3cret-one", second: "s3cret-two" });
+
+    const logged = String(await safeToLog(new Error("failed with s3cret-one and s3cret-two")));
+
+    expect(logged).not.toContain("s3cret-one");
+    expect(logged).not.toContain("s3cret-two");
   });
 
   test("a transport without a manifest is configured as before", async () => {

@@ -231,6 +231,13 @@ export const updateItem = (
 ): Promise<Partial<DependencyReport>> =>
   runStoreExclusive(async () => _nonEmpty(await _updateItem(repoUrl, itemPath, type)));
 
+const _dependencyKey = (depUrl: string): string => {
+  const parsed = parseDependencyUrl(depUrl);
+  return parsed
+    ? `${normalizeRepoUrl(parsed.repoUrl)}::${parsed.type}::${parsed.itemPath}`
+    : depUrl;
+};
+
 const _installNewDependencies = async (
   repoUrl: string,
   type: ExtensionStoreType,
@@ -239,12 +246,13 @@ const _installNewDependencies = async (
 ): Promise<DependencyReport> => {
   const report = _emptyReport();
   const before = _findInstalled(await readReposData(), repoUrl, type, itemPath);
-  const recorded = before.dependencies ?? [];
-  const fresh = declared.filter((url) => !recorded.includes(url));
+  const recorded = new Set((before.dependencies ?? []).map(_dependencyKey));
+  const isRecorded = (url: string): boolean => recorded.has(_dependencyKey(url));
+  const fresh = declared.filter((url) => !isRecorded(url));
   const met = await installDependencies(fresh, report);
   const data = await readReposData();
   const inst = _findInstalled(data, repoUrl, type, itemPath);
-  const kept = declared.filter((url) => recorded.includes(url) || met.includes(url));
+  const kept = declared.filter((url) => isRecorded(url) || met.includes(url));
   if (kept.length) inst.dependencies = kept;
   else delete inst.dependencies;
   await writeReposData(data);

@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { canBalrogPass, gandalf } from "../settings/settings-auth";
 import {
   cardValues,
+  lookupValues,
   saveCardSettings,
   sharedOnCard,
 } from "../../extensions/card-settings";
@@ -428,7 +429,7 @@ router.post(
     const provider = findOptionsProvider(id, key, await getLocale(c));
     if (!provider) return c.json({ error: "Extension cannot list options" }, 400);
 
-    const stored = await cardValues(id, sharedOnCard(ext));
+    const stored = await lookupValues(ext);
     const values = mergeSecrets(
       _schemaValues(body, ext.settingsSchema),
       stored,
