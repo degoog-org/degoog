@@ -1,4 +1,7 @@
 import { renderHtml } from "../../../shared/ui/tribute/html";
+import { nojsTwinHref } from "../../nojs/links";
+import { NoscriptRedirect } from "../../nojs/noscript-redirect";
+import { isNojsEnabled } from "../../nojs/settings";
 import { canQueryImages } from "../../search/image-query";
 import { GateNote } from "./gate-note";
 import { REFUSED_LOGIN_PLACE, RefusedLogin } from "./refused-login";
@@ -117,7 +120,7 @@ router.get("/", async (c) => {
     ),
     _buildAuthScript(visitor.authenticated),
   );
-  return c.html(await _withDailyLogo(html, view.locale));
+  return c.html(await _withNojsRedirect(c, await _withDailyLogo(html, view.locale)));
 });
 
 const AUTH_GLOBAL = "__DEGOOG_AUTH__";
@@ -160,6 +163,14 @@ const _withDailyLogo = async (html: string, locale?: string): Promise<string> =>
   return _injectIntoHead(html, windowGlobalScript(DAILY_LOGO_GLOBAL, toDailyLogo(today, locale)));
 };
 
+const _withNojsRedirect = async (c: Context, html: string): Promise<string> => {
+  if (!(await isNojsEnabled())) return html;
+  return _injectIntoHead(
+    html,
+    renderHtml(<NoscriptRedirect url={nojsTwinHref(c.req.url)} />),
+  );
+};
+
 const _buildGateNote = (text: string): string =>
   renderHtml(<GateNote text={text} />);
 
@@ -194,7 +205,7 @@ router.get("/search", async (c) => {
     await placeHeaderSlots(html, pageVisitor(c, view.locale, authenticated)),
     `${_buildAuthScript(authenticated)}\n${actionsScript}\n${_buildFaviconsScript()}`,
   );
-  return c.html(await _withDailyLogo(withScripts, view.locale));
+  return c.html(await _withNojsRedirect(c, await _withDailyLogo(withScripts, view.locale)));
 });
 
 const _settingsPage = async (c: Context, view: PageView): Promise<Response> => {

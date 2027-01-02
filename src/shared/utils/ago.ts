@@ -1,3 +1,5 @@
+import { toLanguageTag } from "./language-tag";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -20,7 +22,7 @@ export const ago = (date: Moment, locale?: string): string => {
   const when = new Date(date || NaN);
   const passed = Date.now() - when.getTime();
   if (Number.isNaN(passed)) return "";
-  const language = locale || undefined;
+  const language = toLanguageTag(locale);
   if (passed >= WEEK)
     return when.toLocaleDateString(
       language,

@@ -221,16 +221,10 @@ async function _updateItem(
   const destBase = getDestDir(type);
   const destDir = join(destBase, inst.installedAs);
   const lowerTarget = inst.installedAs.toLowerCase();
-  await stageItemDir(srcDir, destBase, inst.installedAs, async () => {
-    const siblings = await readdir(destBase).catch(() => [] as string[]);
-    for (const entry of siblings) {
-      if (entry.toLowerCase() === lowerTarget) {
-        await rm(join(destBase, entry), { recursive: true, force: true }).catch(
-          () => {},
-        );
-      }
-    }
-  });
+  const replaced = (await readdir(destBase).catch(() => [] as string[]))
+    .filter((entry) => entry.toLowerCase() === lowerTarget)
+    .sort((a, b) => Number(a === inst.installedAs) - Number(b === inst.installedAs));
+  await stageItemDir(srcDir, destBase, inst.installedAs, replaced);
   if (manifest?.version) inst.version = manifest.version;
   if (manifest?.minDegoogVersion)
     inst.minDegoogVersion = manifest.minDegoogVersion;

@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { getInstanceSettings } from "../settings/server-settings";
 import { LANGUAGE_COOKIE, isInstanceLanguage } from "../../../shared/settings/instance-language";
 import { isRecord } from "../../../shared/utils/is-record";
+import { toLanguageTag } from "../../../shared/utils/language-tag";
 
 export const readObjectBody = async <T extends object>(c: Context): Promise<T | null> => {
   try {
@@ -26,8 +27,8 @@ export const getLocale = async (
   if (isInstanceLanguage(chosen)) return chosen;
 
   return (
-    process.env.DEGOOG_I18N?.trim() ||
-    c.req.header("Accept-Language")?.split(",")[0].trim() ||
+    toLanguageTag(process.env.DEGOOG_I18N) ??
+    toLanguageTag(c.req.header("Accept-Language")) ??
     "en"
   );
 };

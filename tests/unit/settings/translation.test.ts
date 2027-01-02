@@ -92,6 +92,21 @@ describe("getLocale", () => {
     expect(await getLocale(mockCtx("de"))).toBe("de");
   });
 
+  test.each([
+    ["*", "en"],
+    ["C", "en"],
+    ["en_US", "en-US"],
+    ["fr;q=0.8", "fr"],
+    ['"><script>', "en"],
+  ])("never hands %s on as a language", async (sent, expected) => {
+    expect(await getLocale(mockCtx(sent))).toBe(expected);
+  });
+
+  test("an unusable DEGOOG_I18N falls through to the browser", async () => {
+    process.env.DEGOOG_I18N = "C.UTF-8";
+    expect(await getLocale(mockCtx("de"))).toBe("de");
+  });
+
   test("the instance language beats Accept-Language", async () => {
     await setInstanceSettings({ instanceLanguage: "it" });
     expect(await getLocale(mockCtx("de"))).toBe("it");

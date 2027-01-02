@@ -4,6 +4,12 @@ import { getBasePath } from "../utils/net/base-url";
 import { logger } from "../utils/logger";
 import { REGION_PARAM } from "../../shared/region";
 import {
+  DEFAULT_SEARCH_TYPE,
+  isTabType,
+  resolveBuiltinSearchType,
+  toEngineTabType,
+} from "../../shared/search-types";
+import {
   POST_SEARCH_COOKIE,
   POST_SEARCH_OFF,
   POST_SEARCH_ON,
@@ -86,6 +92,15 @@ export const retryHref = (
 };
 
 export const fullAppHref = (): string => `${BASE_PATH}/` || "/";
+
+export const nojsTwinHref = (requestUrl: string): string => {
+  const params = new URL(requestUrl).searchParams;
+  const type = params.get("type");
+  if (type && type !== DEFAULT_SEARCH_TYPE && !isTabType(type))
+    params.set("type", toEngineTabType(resolveBuiltinSearchType(type)));
+  const mounted = `${BASE_PATH}${NOJS_SEGMENT}`;
+  return params.get("q")?.trim() ? `${mounted}/search?${params}` : mounted;
+};
 
 export const nojsPostsSearches = async (c: Context): Promise<boolean> => {
   const picked = getCookie(c, POST_SEARCH_COOKIE);

@@ -2,8 +2,7 @@ import { mkdir, writeFile } from "fs/promises";
 import { basename, resolve, sep } from "path";
 import { getExtensionDir } from "./plugin-assets";
 import { logger } from "../logger";
-
-const UPLOADS_SUBDIR = "uploads";
+import { UPLOADS_SUBDIR } from "../paths";
 
 const SERVABLE_EXTENSIONS = new Set([
   ".png",
