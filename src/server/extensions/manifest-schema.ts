@@ -2,6 +2,7 @@ import type { PluginManifest } from "../types/extension";
 import type { SettingField } from "../../shared/settings/setting-field";
 import { manifestEngineSchema } from "./engines/catalog";
 import { getInterceptors } from "./interceptors/registry";
+import { manifestTransportSchema } from "./transports/registry";
 
 export const sharedSchema = (
   manifest: PluginManifest | undefined,
@@ -11,6 +12,7 @@ export const sharedSchema = (
   const fields = [
     ...(manifest.settingsSchema ?? []),
     ...manifestEngineSchema(manifest.id),
+    ...manifestTransportSchema(manifest.id),
     ...own,
     ...getInterceptors()
       .filter((i) => i.pluginManifest?.id === manifest.id)

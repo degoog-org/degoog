@@ -8,6 +8,17 @@ import { CurlTransport } from "./builtins/curl";
 import { CurlImpersonateTransport } from "./builtins/curl-impersonate";
 import { AutoTransport } from "./builtins/auto";
 import { getSettings } from "../../utils/settings/plugin-settings";
+import { isPluginManifest } from "../plugin-manifest";
+import {
+  isOnPluginCard,
+  secretFieldsOf,
+  sharedKeysOf,
+  withSharedFields,
+  withSharedValues,
+} from "../shared-settings";
+import { isSameExtID } from "../../utils/extension-support/extension-id";
+import { logger } from "../../utils/logger";
+import type { SettingField } from "../../../shared/settings/setting-field";
 import { transportsDir } from "../../utils/paths";
 import { createRegistry } from "../registry-factory";
 import { registerExtensionFolder } from "../../utils/extension-support/extension-docs";
@@ -38,6 +49,14 @@ function _isTransport(val: unknown): val is Transport {
   );
 }
 
+const installedFolders = new WeakMap<Transport, string>();
+
+async function _configureStored(instance: Transport): Promise<void> {
+  if (!instance.configure) return;
+  const stored = await withSharedValues(instance.name, instance.pluginManifest);
+  if (Object.keys(stored).length > 0) instance.configure(stored);
+}
+
 const registry = createRegistry<Transport>({
   dirs: () => [{ dir: transportsDir() }],
   match: (mod) => {
@@ -47,6 +66,7 @@ const registry = createRegistry<Transport>({
         ? new (Export as new () => Transport)()
         : (Export as Transport);
     if (!_isTransport(instance)) return null;
+    if (isPluginManifest(mod.plugin)) instance.pluginManifest = mod.plugin;
     return instance;
   },
   canonicalIdKind: "transport",
@@ -54,10 +74,8 @@ const registry = createRegistry<Transport>({
     const name = canonicalId ?? folderName;
     instance.name = name;
     registerExtensionFolder(name, folderName);
-    if (instance.configure) {
-      const stored = await getSettings(name);
-      if (Object.keys(stored).length > 0) instance.configure(stored);
-    }
+    installedFolders.set(instance, folderName);
+    await _configureStored(instance);
     if (instance.wsHandler) {
       const bindWsSession = (
         instance as Transport & {
@@ -76,6 +94,38 @@ const _all = (): Transport[] => [..._builtins, ...registry.items()];
 
 export function getTransport(name: string): Transport | undefined {
   return _all().find((t) => t.name === name);
+}
+
+export const getInstalledTransports = (): {
+  folder: string;
+  transport: Transport;
+}[] =>
+  registry
+    .items()
+    .map((transport) => ({
+      folder: installedFolders.get(transport) ?? transport.name,
+      transport,
+    }));
+
+export const getTransportByManifestId = (manifestId: string): Transport | null =>
+  _all().find((t) => isSameExtID(t.pluginManifest?.id, manifestId)) ?? null;
+
+export const manifestTransportSchema = (manifestId: string): SettingField[] =>
+  _all()
+    .filter((t) => t.pluginManifest?.id === manifestId)
+    .flatMap((t) => t.pluginManifest?.settingsSchema ?? []);
+
+export async function reconfigureManifestTransports(settingsId: string): Promise<void> {
+  for (const t of _all()) {
+    const manifest = t.pluginManifest;
+    if (!manifest) continue;
+    if (!isSameExtID(manifest.id, settingsId) && t.name !== settingsId) continue;
+    try {
+      await _configureStored(t);
+    } catch (err) {
+      logger.error("transports", `failed to reconfigure ${t.name} from ${settingsId}`, err);
+    }
+  }
 }
 
 // Non-builtin transports can be disabled; keep those out of pickers.
@@ -110,10 +160,18 @@ export function resolveTransport(name: string | undefined): Transport {
 export const getTransportSettingsId = (t: Pick<Transport, "name">): string =>
   t.name;
 
-export async function getTransportExtensionMeta(): Promise<ExtensionMeta[]> {
+export async function getTransportExtensionMeta(
+  pluginCards: ReadonlySet<string> = new Set(),
+): Promise<ExtensionMeta[]> {
   const results: ExtensionMeta[] = [];
   for (const t of _all()) {
-    const schema = t.settingsSchema ?? [];
+    const own = t.settingsSchema ?? [];
+    const manifest = t.pluginManifest;
+    const onPluginCard = isOnPluginCard(manifest, pluginCards);
+    const sharedKeys = sharedKeysOf(manifest);
+    const schema = onPluginCard
+      ? own.filter((f) => !sharedKeys.has(f.key))
+      : withSharedFields(own, manifest);
     const id = getTransportSettingsId(t);
     results.push(
       await buildExtensionMeta({
@@ -122,7 +180,10 @@ export async function getTransportExtensionMeta(): Promise<ExtensionMeta[]> {
         description: t.description ?? "",
         type: ExtensionStoreType.Transport,
         schema,
-        rawSettings: await getSettings(id),
+        rawSettings: onPluginCard
+          ? await getSettings(id)
+          : await withSharedValues(id, manifest),
+        hiddenSecrets: secretFieldsOf(own, manifest),
         extra: { needsAppRestart: isExtensionRestartFlagVisible(t.needsAppRestart) },
       }),
     );

@@ -21,7 +21,11 @@ import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
 import { getThemeExtensionMeta } from "./themes/registry";
-import { getTransportExtensionMeta, getTransport } from "./transports/registry";
+import {
+  getTransportExtensionMeta,
+  getTransport,
+  getTransportByManifestId,
+} from "./transports/registry";
 import {
   getAutocompleteExtensionMeta,
   getAutocompleteProviderById,
@@ -108,10 +112,13 @@ export const getExtensionMetaGroups = async (
   isOwner = false,
 ) => {
   const coreT = await getCoreTranslator();
+  const [plugins, slots] = await Promise.all([
+    getPluginExtensionMeta(coreT, locale),
+    getSlotExtensionMeta(coreT, locale),
+  ]);
+  const pluginCards = new Set([...plugins, ...slots].map(({ id }) => id.toLowerCase()));
   const [
     engines,
-    plugins,
-    slots,
     interceptors,
     searchBar,
     tabs,
@@ -122,15 +129,13 @@ export const getExtensionMetaGroups = async (
     shortcuts,
     favicon,
   ] = await Promise.all([
-    getEngineExtensionMeta(coreT, locale),
-    getPluginExtensionMeta(coreT, locale),
-    getSlotExtensionMeta(coreT, locale),
+    getEngineExtensionMeta(coreT, locale, pluginCards),
     getInterceptorMeta(locale),
     getSearchBarActionExtensionMeta(),
     getSearchResultTabExtensionMeta(locale),
     getPartlessMeta(locale),
     getThemeExtensionMeta(),
-    getTransportExtensionMeta(),
+    getTransportExtensionMeta(pluginCards),
     getAutocompleteExtensionMeta(),
     getShortcutExtensionMeta(),
     getFaviconProviderMetas(),
@@ -197,7 +202,9 @@ export const resolveExtension = (id: string): ResolvedExtension => ({
   interceptor: getInterceptorBySettingsId(id),
   tab: findTabBySettingsId(id),
   partless: getPartlessBySettingsId(id),
-  transport: id.endsWith(TRANSPORT_SUFFIX) ? (getTransport(id) ?? null) : null,
+  transport:
+    (id.endsWith(TRANSPORT_SUFFIX) ? getTransport(id) : null) ??
+    getTransportByManifestId(id),
   autocomplete: id.endsWith(AUTOCOMPLETE_SUFFIX)
     ? (getAutocompleteProviderById(id) ?? null)
     : null,

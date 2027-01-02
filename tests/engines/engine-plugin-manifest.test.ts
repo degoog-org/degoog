@@ -224,12 +224,12 @@ describe("engines paired with a plugin manifest", () => {
     );
   });
 
-  test("the engine card does not render manifest declared fields", async () => {
+  test("the engine card leaves manifest fields to a plugin card that shows them", async () => {
     await withEngineEnv(
       { [SHARED_ID]: { baseUrl: "https://shared.example" } },
       async () => {
         await bootEngines();
-        const meta = await getEngineExtensionMeta();
+        const meta = await getEngineExtensionMeta(undefined, undefined, new Set([SHARED_ID]));
 
         const card = meta.find((m) => m.id === PAIRED_ID);
         expect(card).toBeTruthy();

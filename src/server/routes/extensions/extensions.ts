@@ -3,6 +3,15 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { canBalrogPass, gandalf } from "../settings/settings-auth";
 import {
+  cardValues,
+  saveCardSettings,
+  sharedOnCard,
+} from "../../extensions/card-settings";
+import {
+  withSharedFields,
+  withSharedValues,
+} from "../../extensions/shared-settings";
+import {
   getSettings,
   setSettings,
   mergeSecrets,
@@ -345,11 +354,12 @@ router.post(
       }
     }
 
-    const existing = await getSettings(id);
+    const shared = sharedOnCard(ext);
+    const existing = await cardValues(id, shared);
     const merged = mergeSecrets(filtered, existing, ext.settingsSchema);
     const wasDisabled = existing.disabled === "true";
     const nowDisabled = merged.disabled === "true";
-    await setSettings(id, merged);
+    await saveCardSettings(id, merged, filtered, shared);
 
     if (wasDisabled !== nowDisabled) {
       const storeType = Object.values(ExtensionStoreType).includes(
@@ -418,7 +428,7 @@ router.post(
     const provider = findOptionsProvider(id, key, await getLocale(c));
     if (!provider) return c.json({ error: "Extension cannot list options" }, 400);
 
-    const stored = await getSettings(id);
+    const stored = await cardValues(id, sharedOnCard(ext));
     const values = mergeSecrets(
       _schemaValues(body, ext.settingsSchema),
       stored,
@@ -515,8 +525,13 @@ router.post(
 
     const body = await readObjectBody<Record<string, string>>(c);
     if (body && transport.configure) {
+      const manifest = transport.pluginManifest;
       transport.configure(
-        mergeSecrets(body, await getSettings(name), transport.settingsSchema ?? []),
+        mergeSecrets(
+          body,
+          await withSharedValues(name, manifest),
+          withSharedFields(transport.settingsSchema ?? [], manifest),
+        ),
       );
     }
 
@@ -529,7 +544,7 @@ router.post(
       return c.json({ ok: false, message: msg });
     } finally {
       if (body && transport.configure) {
-        const saved = await getSettings(name);
+        const saved = await withSharedValues(name, transport.pluginManifest);
         transport.configure(saved);
       }
     }

@@ -435,6 +435,7 @@ export interface Transport {
   handlesChallenges?: boolean;
   usesContextProxy?: boolean;
   settingsSchema?: SettingField[];
+  pluginManifest?: PluginManifest;
   configure?(settings: Record<string, SettingValue>): void;
   getFieldOptions?: GetFieldOptions;
   available(): boolean | Promise<boolean>;

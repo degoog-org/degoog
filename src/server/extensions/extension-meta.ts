@@ -15,6 +15,7 @@ interface BuildMetaInput {
   type: ExtensionMeta["type"];
   schema: SettingField[];
   rawSettings: Record<string, SettingValue>;
+  hiddenSecrets?: SettingField[];
   checkDocs?: boolean;
   extra?: Partial<ExtensionMeta>;
 }
@@ -26,7 +27,7 @@ export const buildExtensionMeta = async (
     ? metaInWords(given.part, given, given.locale)
     : given;
   const { id, schema, rawSettings, checkDocs = true } = input;
-  const settings = maskSecrets(rawSettings, schema);
+  const settings = maskSecrets(rawSettings, [...(input.hiddenSecrets ?? []), ...schema]);
   if (rawSettings["disabled"]) settings["disabled"] = rawSettings["disabled"];
   const meta: ExtensionMeta = {
     id,

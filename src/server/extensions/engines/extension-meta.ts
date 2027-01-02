@@ -19,7 +19,14 @@ import { DEGOOG_ENGINE_ID } from "./builtins/degoog";
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
-import { manifestKeys } from "./entries";
+import { manifestOf } from "./entries";
+import { mergedSettings } from "./engine-settings";
+import {
+  isOnPluginCard,
+  secretFieldsOf,
+  sharedKeysOf,
+  withSharedFields,
+} from "../shared-settings";
 import { translateSchema } from "../extension-meta";
 import { allEngineEntries } from "./loader";
 import {
@@ -41,6 +48,7 @@ import {
 export const getEngineExtensionMeta = async (
   coreT?: Translate,
   locale?: string,
+  pluginCards: ReadonlySet<string> = new Set(),
 ): Promise<ExtensionMeta[]> => {
   const items = allEngineEntries();
   const engineMap = getEngineMap();
@@ -114,13 +122,17 @@ export const getEngineExtensionMeta = async (
       : baseScoreField;
 
     const pluginT = entry.instance.t;
-    const sharedKeys = manifestKeys(entry);
-    const engineSchemaFiltered = engineSchema.filter(
+    const manifest = manifestOf(entry);
+    const onPluginCard = isOnPluginCard(manifest, pluginCards);
+    const sharedKeys = sharedKeysOf(manifest);
+    const cardFields = onPluginCard
+      ? engineSchema.filter((f) => !sharedKeys.has(f.key))
+      : withSharedFields(engineSchema, manifest);
+    const engineSchemaFiltered = cardFields.filter(
       (f) =>
         f.key !== OUTGOING_TRANSPORT_SETTING_KEY &&
         f.key !== "score" &&
-        f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY &&
-        !sharedKeys.has(f.key),
+        f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY,
     );
     const translatedEngineSchema = translateSchema(entry.id, engineSchemaFiltered, pluginT, locale);
 
@@ -148,8 +160,13 @@ export const getEngineExtensionMeta = async (
       typeOverrideField,
       ...translatedEngineSchema,
     ];
-    const rawSettings = await getSettings(entry.id);
-    const maskedSettings = maskSecrets(rawSettings, schema);
+    const rawSettings = onPluginCard
+      ? await getSettings(entry.id)
+      : await mergedSettings(entry);
+    const maskedSettings = maskSecrets(rawSettings, [
+      ...secretFieldsOf(engineSchema, manifest),
+      ...schema,
+    ]);
     const { exists } = await extensionReadmeExists(entry.id);
 
     results.push({
