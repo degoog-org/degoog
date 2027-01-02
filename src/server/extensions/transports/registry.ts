@@ -10,6 +10,7 @@ import { AutoTransport } from "./builtins/auto";
 import { getSettings } from "../../utils/settings/plugin-settings";
 import { isPluginManifest } from "../plugin-manifest";
 import {
+  manifestFieldsFor,
   secretFieldsOf,
   sharedKeysShownOn,
   withSharedFields,
@@ -113,7 +114,7 @@ export const getTransportByManifestId = (manifestId: string): Transport | null =
 export const manifestTransportSchema = (manifestId: string): SettingField[] =>
   _all()
     .filter((t) => isSameExtID(t.pluginManifest?.id, manifestId))
-    .flatMap((t) => t.pluginManifest?.settingsSchema ?? []);
+    .flatMap((t) => manifestFieldsFor(t.settingsSchema ?? [], t.pluginManifest));
 
 export async function reconfigureManifestTransports(settingsId: string): Promise<void> {
   for (const t of _all()) {

@@ -246,6 +246,34 @@ describe("a secret that only one side calls secret", () => {
   });
 });
 
+describe("a plugin card for a key only the other side calls secret", () => {
+  const PLAIN_TOKEN = { key: "token", label: "Token", type: "password" };
+
+  test.each(["engine", "transport"])("keeps the %s's token masked and saved", async (kind) => {
+    const manifest = manifestSource("cover-slot", [PLAIN_TOKEN]);
+    const path = `${kind}s/cover`;
+    publish(
+      path,
+      kind === "engine"
+        ? engineSource([TOKEN_FIELD], manifest)
+        : `${manifest}export default { name: "made", settingsSchema: ${JSON.stringify([TOKEN_FIELD])},
+  configure() {}, available: () => true, fetch: (u, o) => fetch(u, o) };\n`,
+    );
+    publish("plugins/cover", slotSource(manifestSource("cover-slot", [])));
+    await install(path).add();
+    await install("plugins/cover").add();
+    await setSettings("cover-slot", { token: "hunter2" });
+
+    const shown = await card("cover-slot");
+    expect(shown.settings.token).toBe("__SET__");
+    expect(JSON.stringify(shown)).not.toContain("hunter2");
+
+    await save("cover-slot", { token: String(shown.settings.token) });
+
+    expect(stored("cover-slot")).toMatchObject({ token: "hunter2" });
+  });
+});
+
 describe("a toolkit plugin that shares settings", () => {
   const COLOUR_FIELD = { key: "colour", label: "Colour", type: "text" };
   const COMMAND = `command: { trigger: "kit", execute: () => "a" }`;

@@ -25,6 +25,7 @@ import {
   type EngineCatalogEntry,
 } from "./entries";
 import { allEngineEntries } from "./loader";
+import { manifestFieldsFor } from "../shared-settings";
 import {
   configureEngine,
   engineRequiresConfig,
@@ -70,20 +71,12 @@ export const getEngineByManifestId = (
   allEngineEntries().find((e) => isSameExtID(manifestOf(e)?.id, manifestId))?.instance ??
   null;
 
-export const manifestEngineSchema = (manifestId: string): SettingField[] => {
-  const seen = new Set<string>();
-  const out: SettingField[] = [];
-  for (const entry of allEngineEntries()) {
-    const manifest = manifestOf(entry);
-    if (manifest?.id !== manifestId) continue;
-    for (const field of manifest.settingsSchema ?? []) {
-      if (seen.has(field.key)) continue;
-      seen.add(field.key);
-      out.push(field);
-    }
-  }
-  return out;
-};
+export const manifestEngineSchema = (manifestId: string): SettingField[] =>
+  allEngineEntries()
+    .filter((entry) => manifestOf(entry)?.id === manifestId)
+    .flatMap((entry) =>
+      manifestFieldsFor(entry.instance.settingsSchema ?? [], manifestOf(entry)),
+    );
 
 const isEngineEnabled = (
   id: string,

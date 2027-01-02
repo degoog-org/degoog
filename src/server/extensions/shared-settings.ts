@@ -11,6 +11,16 @@ export const secretFieldsOf = (
 ): SettingField[] =>
   [...own, ...(manifest?.settingsSchema ?? [])].filter((field) => field.secret);
 
+export const manifestFieldsFor = (
+  own: SettingField[],
+  manifest: PluginManifest | undefined,
+): SettingField[] => {
+  const secrets = new Set(secretFieldsOf(own, manifest).map(({ key }) => key));
+  return (manifest?.settingsSchema ?? []).map((field) =>
+    secrets.has(field.key) ? { ...field, secret: true } : field,
+  );
+};
+
 export const withSharedFields = (
   own: SettingField[],
   manifest: PluginManifest | undefined,
