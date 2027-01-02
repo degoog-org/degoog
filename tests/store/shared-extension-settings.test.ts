@@ -566,11 +566,11 @@ describe("a transport that exports a plugin manifest", () => {
   test("hides every claiming transport's secrets from the log", async () => {
     const first = { key: "first", label: "First", type: "text", secret: true };
     const second = { key: "second", label: "Second", type: "text", secret: true };
-    publish("transports/one", transportSource(manifestSource("duo-slot", [first])));
-    publish("transports/two", transportSource(manifestSource("duo-slot", [second])));
+    publish("transports/one", transportSource(manifestSource("Duo-Slot", [first])));
+    publish("transports/two", transportSource(manifestSource("Duo-Slot", [second])));
     await install("transports/one").add();
     await install("transports/two").add();
-    await setSettings("duo-slot", { first: "s3cret-one", second: "s3cret-two" });
+    await setSettings("Duo-Slot", { first: "s3cret-one", second: "s3cret-two" });
 
     const logged = String(await safeToLog(new Error("failed with s3cret-one and s3cret-two")));
 

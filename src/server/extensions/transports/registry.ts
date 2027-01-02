@@ -112,7 +112,7 @@ export const getTransportByManifestId = (manifestId: string): Transport | null =
 
 export const manifestTransportSchema = (manifestId: string): SettingField[] =>
   _all()
-    .filter((t) => t.pluginManifest?.id === manifestId)
+    .filter((t) => isSameExtID(t.pluginManifest?.id, manifestId))
     .flatMap((t) => t.pluginManifest?.settingsSchema ?? []);
 
 export async function reconfigureManifestTransports(settingsId: string): Promise<void> {
