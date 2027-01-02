@@ -1,0 +1,192 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "degoog adalah agregator mesin pencari alternatif."
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "repo",
+      "docs": "dokumentasi",
+      "privacy-policy": "kebijakan privasi"
+    },
+    "header": {
+      "settings-title": "Setelan"
+    },
+    "search": {
+      "search-button": "Cari di degoog",
+      "feeling-lucky": "Saya Lagi Beruntung",
+      "feeling-curious": "Saya Lagi Penasaran",
+      "feeling-adventurous": "Saya Lagi Ingin Bertualang",
+      "feeling-playful": "Saya Lagi Ingin Bermain",
+      "feeling-stellar": "Saya Lagi Cemerlang",
+      "feeling-trendy": "Saya Lagi Ikut Tren"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "Ditemukan di: {sources_text}"
+    },
+    "tabs": {
+      "web": "Web",
+      "images": "Gambar",
+      "videos": "Video",
+      "news": "Berita",
+      "options": "Opsi",
+      "filter": "Filter",
+      "time": "Waktu",
+      "any-time": "Kapan saja",
+      "language": "Bahasa",
+      "any": "Semua",
+      "any-language": "Semua bahasa",
+      "hour": "1 jam",
+      "day": "24 jam",
+      "week": "1 minggu",
+      "month": "1 bulan",
+      "year": "1 tahun",
+      "custom": "Khusus...",
+      "date-to": "sampai",
+      "apply": "Terapkan",
+      "filter-languages": "Filter bahasa...",
+      "science": "Sains",
+      "map": "Peta",
+      "files": "File",
+      "music": "Musik",
+      "books": "Buku",
+      "it": "TI",
+      "packages": "Paket",
+      "social media": "Media sosial",
+      "scientific publications": "Publikasi ilmiah",
+      "other": "Lainnya",
+      "dictionaries": "Kamus",
+      "movies": "Film",
+      "podcasts": "Podcast",
+      "lyrics": "Lirik",
+      "translate": "Terjemahan",
+      "repos": "Repositori"
+    },
+    "image-filters": {
+      "title": "Filter",
+      "default": "Default",
+      "toggle": "Filter",
+      "close": "Tutup filter",
+      "size": "Ukuran",
+      "color": "Warna",
+      "type": "Jenis",
+      "layout": "Tata letak",
+      "nsfw": "Mode aman",
+      "transparent": "Transparan",
+      "small": "Kecil",
+      "medium": "Sedang",
+      "large": "Besar",
+      "wallpaper": "Wallpaper",
+      "bw": "Hitam putih",
+      "photo": "Foto",
+      "clipart": "Clipart",
+      "lineart": "Gambar garis",
+      "animated": "Animasi",
+      "square": "Persegi",
+      "wide": "Lebar",
+      "tall": "Tinggi",
+      "strict": "Ketat",
+      "moderate": "Sedang",
+      "off": "Nonaktif",
+      "red": "Merah",
+      "orange": "Oranye",
+      "yellow": "Kuning",
+      "green": "Hijau",
+      "teal": "Hijau kebiruan",
+      "blue": "Biru",
+      "purple": "Ungu",
+      "pink": "Merah muda",
+      "brown": "Cokelat",
+      "gray": "Abu-abu",
+      "black": "Hitam",
+      "white": "Putih"
+    },
+    "no-results": "Tidak ada hasil.",
+    "search-failed": "Pencarian gagal. Silakan coba lagi.",
+    "rate-limited": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "no-engines": "Belum ada mesin pencari yang terpasang. {store} untuk mencari dan memasangnya.",
+    "no-engines-store": "Buka Toko",
+    "sidebar": {
+      "engine-origin": "Dari {source}",
+      "engine-performance": "Performa Mesin Pencari",
+      "people-also-search": "Orang juga mencari",
+      "info": "Info",
+      "results": "{count} hasil",
+      "from-index": "{count} dari indeks Anda",
+      "retry": "coba lagi",
+      "retrying": "mencoba lagi...",
+      "emitting": "mengirim {count}/{total}",
+      "emitting-open": "mengirim {count}",
+      "page-failed": "halaman {page} gagal",
+      "failure-reasons": {
+        "blocked": "Diblokir oleh mesin pencari",
+        "rate_limited": "Terkena batas permintaan",
+        "captcha": "Diminta CAPTCHA",
+        "parse_error": "Respons tidak dapat dibaca",
+        "timeout": "Waktu habis",
+        "network": "Kesalahan jaringan",
+        "interstitial": "Terhalang halaman perantara",
+        "no_valid_proxy": "Proxy aktif, tetapi tidak ada proxy yang valid di daftar",
+        "unknown": "Tidak ada respons yang bisa dipakai dari mesin pencari ini"
+      }
+    },
+    "result": {
+      "from-index": "Dari indeks Anda",
+      "saving-to-index": "Menyimpan ke indeks Anda",
+      "insecure": "Tidak aman",
+      "insecure-tooltip": "Situs ini disajikan lewat koneksi HTTP yang tidak terenkripsi.",
+      "favicon-missing": "Belum ada ekstensi favicon yang terpasang",
+      "actions": {
+        "menu-aria": "Tindakan domain",
+        "block": "Blokir domain ini",
+        "block-confirm-title": "Blokir domain?",
+        "block-confirm-message": "Domain ini akan dihilangkan dari semua hasil.",
+        "replace": "Ganti domain ini",
+        "score": "Beri skor domain ini",
+        "prompt-target-title": "Ganti domain",
+        "prompt-target": "Ganti dengan domain apa?",
+        "prompt-score-title": "Beri skor domain",
+        "prompt-score": "Skor untuk domain ini (positif menaikkan, negatif menurunkan):",
+        "modal-confirm": "Konfirmasi",
+        "modal-cancel": "Batal",
+        "scored": "Skor disimpan",
+        "refresh": "Segarkan favicon",
+        "refreshed": "Favicon disegarkan",
+        "refresh-failed": "Favicon tidak ditemukan"
+      }
+    },
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "page": "Halaman {page}",
+      "end": "Tidak ada hasil lagi."
+    },
+    "status": {
+      "streaming": "Sekitar {count} hasil (streaming...)",
+      "connection-lost": "Sekitar {count} hasil (koneksi terputus)",
+      "done": "Sekitar {count} hasil ({time} detik)",
+      "page": "Sekitar {count} hasil - Halaman {page}",
+      "searching": "Mencari...",
+      "running-command": "Menjalankan perintah..."
+    },
+    "media-preview": {
+      "visit": "Kunjungi halaman",
+      "watch": "Tonton video",
+      "download": "Unduh"
+    }
+  },
+  "nojs": {
+    "search-label": "Kueri pencarian",
+    "pagination-label": "Halaman hasil",
+    "results-meta": "{count} hasil dalam {time} ms",
+    "no-results": "Tidak ada hasil.",
+    "rate-limited": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "full-app": "Versi lengkap",
+    "command-unsupported": "Ekstensi ini belum disiapkan untuk berjalan tanpa JavaScript. Silakan hubungi pengembangnya untuk menanyakan apakah dukungannya memungkinkan atau sudah direncanakan.",
+    "command-disabled": "Perintah ini dimatikan di instans ini.",
+    "command-failed": "Perintah ini tidak dapat diselesaikan. Silakan coba lagi."
+  }
+}

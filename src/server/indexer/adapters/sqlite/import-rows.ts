@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import type { ExportRow } from "../../types/adapter";
 import type { IndexRow } from "../../recorders/default";
 import { rankFields } from "../../shared/rank-fields";
+import { PageShelf } from "./page-store";
 import { IMPORT_HIT, IMPORT_URL } from "./statements";
 
 type UrlFields = Pick<
@@ -33,19 +34,24 @@ export const urlParams = (row: UrlFields, firstSeen: number, lastSeen: number) =
   $last_seen: lastSeen,
 });
 
-export const createRowImporter = (db: Database) => {
+export const createRowImporter = (db: Database, hasPages = false, isPacking = false) => {
   const insertUrl = db.prepare(IMPORT_URL);
   const insertHit = db.prepare(IMPORT_HIT);
   const selectUrl = db.prepare("SELECT id FROM urls WHERE url_norm = ?");
+  const packed = hasPages ? new PageShelf(db) : null;
   return db.transaction((rows: ExportRow[], engineType?: string) => {
     let urls = 0;
     let hits = 0;
+    if (isPacking) packed?.learn(rows);
     for (const row of rows) {
-      const inserted = insertUrl.get(urlParams(row, row.first_seen, row.last_seen)) as
+      const packedId = packed?.idOf(row.url_norm) ?? null;
+      const addedId = isPacking && packedId === null ? (packed?.add(row, row.first_seen, row.last_seen) ?? null) : null;
+      if (addedId !== null) urls++;
+      const inserted = (packedId ?? addedId) !== null ? null : insertUrl.get(urlParams(row, row.first_seen, row.last_seen)) as
         | { id: number }
         | null;
       if (inserted) urls++;
-      const urlId = inserted?.id ?? (selectUrl.get(row.url_norm) as { id: number } | null)?.id;
+      const urlId = packedId ?? addedId ?? inserted?.id ?? (selectUrl.get(row.url_norm) as { id: number } | null)?.id;
       if (!urlId) continue;
       const rank = rankFields(row);
       const result = insertHit.run({

@@ -1,0 +1,16 @@
+{
+  "speedtest": {
+    "name": "Uji Kecepatan",
+    "title": "Uji Kecepatan",
+    "description": "Jalankan uji kecepatan internet",
+    "download": "Unduh (Mbps)",
+    "upload": "Unggah (Mbps)",
+    "latency": "Latensi (ms)",
+    "starting": "Memulai...",
+    "testing-latency": "Menguji latensi...",
+    "testing-download": "Menguji kecepatan unduh...",
+    "testing-upload": "Menguji kecepatan unggah...",
+    "complete": "Selesai",
+    "error": "Kesalahan"
+  }
+}

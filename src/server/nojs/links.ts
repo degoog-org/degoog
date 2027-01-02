@@ -1,9 +1,23 @@
 import type { Context } from "hono";
+import { getCookie } from "hono/cookie";
 import { getBasePath } from "../utils/net/base-url";
 import { logger } from "../utils/logger";
 import { REGION_PARAM } from "../../shared/region";
+import {
+  DEFAULT_SEARCH_TYPE,
+  isTabType,
+  resolveBuiltinSearchType,
+  toEngineTabType,
+} from "../../shared/search-types";
+import {
+  POST_SEARCH_COOKIE,
+  POST_SEARCH_OFF,
+  POST_SEARCH_ON,
+} from "../../shared/settings/post-search";
+import { POST_METHOD_ENABLED } from "../../shared/settings/sync";
 import { asBoolean } from "../utils/settings/plugin-settings";
 import { getInstanceSettings } from "../utils/settings/server-settings";
+import { readSyncedDefaults } from "../utils/settings/synced-settings";
 
 const BASE_PATH = getBasePath();
 
@@ -79,7 +93,23 @@ export const retryHref = (
 
 export const fullAppHref = (): string => `${BASE_PATH}/` || "/";
 
-export const nojsFormMethod = async (): Promise<string> => {
-  const settings = await getInstanceSettings();
-  return asBoolean(settings.postMethodEnabled) ? "post" : "get";
+export const nojsTwinHref = (requestUrl: string): string => {
+  const params = new URL(requestUrl).searchParams;
+  const type = params.get("type");
+  if (type && type !== DEFAULT_SEARCH_TYPE && !isTabType(type))
+    params.set("type", toEngineTabType(resolveBuiltinSearchType(type)));
+  const mounted = `${BASE_PATH}${NOJS_SEGMENT}`;
+  return params.get("q")?.trim() ? `${mounted}/search?${params}` : mounted;
 };
+
+export const nojsPostsSearches = async (c: Context): Promise<boolean> => {
+  const picked = getCookie(c, POST_SEARCH_COOKIE);
+  if (picked === POST_SEARCH_ON) return true;
+  if (picked === POST_SEARCH_OFF) return false;
+  const shared = (await readSyncedDefaults())[POST_METHOD_ENABLED];
+  if (typeof shared === "boolean") return shared;
+  return asBoolean((await getInstanceSettings()).postMethodEnabled);
+};
+
+export const nojsFormMethod = async (c: Context): Promise<string> =>
+  (await nojsPostsSearches(c)) ? "post" : "get";

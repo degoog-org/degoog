@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "רשימה של כל פקודות ה-bang הזמינות",
+    "name": "עזרה",
+    "category-builtin": "מובנות",
+    "category-plugins": "תוספים",
+    "category-engines": "קיצורי מנועים",
+    "engine-name": "{engine} בלבד",
+    "engine-description": "חיפוש רק ב-{engine}",
     "title": "פקודות זמינות",
     "search-placeholder": "חיפוש פקודות...",
     "aliases": "כינויים: {aliases}",

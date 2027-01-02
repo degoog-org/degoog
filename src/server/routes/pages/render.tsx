@@ -1,6 +1,5 @@
 import { readFile } from "fs/promises";
 import { join } from "path";
-import pkg from "../../../../package.json";
 import { getAllCommandTranslators } from "../../extensions/commands/registry";
 import { getAllEngineTranslators } from "../../extensions/engines/loader";
 import { getAllMiddlewareTranslators } from "../../extensions/middleware/registry";
@@ -8,17 +7,22 @@ import { getAllSearchBarTranslators } from "../../extensions/search-bar/registry
 import { getAllTabTranslators } from "../../extensions/search-result-tabs/registry";
 import { getAllSlotTranslators } from "../../extensions/slots/registry";
 import {
-  getActiveTheme,
-  getActiveThemeDataAttrs,
+  getThemeDataAttrs,
   getThemeHtml,
+  getThemeRegions,
   getThemeTemplatesHtml,
+  type LoadedTheme,
 } from "../../extensions/themes/registry";
+import type { PageView } from "../../extensions/themes/page-view";
 import type { Translate } from "../../types/extension";
 import {
   getEnabledPluginCss,
   getPluginScriptFolders,
   getPluginSettingsIds,
+  PLUGIN_SCRIPT,
+  getToolkitTranslators,
 } from "../../utils/extension-support/plugin-assets";
+import { assetVersion, fillVersions, pluginScriptVersion } from "../../utils/net/asset-version";
 import { cssVersion } from "../../utils/net/cache-control";
 import { asBoolean, asString, isDisabled } from "../../utils/settings/plugin-settings";
 import {
@@ -30,6 +34,11 @@ import {
   syncVortexSignal,
   withBuffer,
 } from "../../utils/extension-support/translation-circuit";
+import { toolkitScriptTags } from "../../render/toolkit-scripts";
+import {
+  linkToolkitStyles,
+  toolkitPageStyles,
+} from "../../render/toolkit-styles";
 import { mintToken } from "../../utils/security/link-token";
 import { cssCheckOn } from "../../utils/security/bot-trap";
 import { logger } from "../../utils/logger";
@@ -52,6 +61,7 @@ import {
   customCssTag,
   getCoreTranslator,
   getDefaultThemeTranslator,
+  layerCoreCss,
   textDirection,
   themeCssLink,
 } from "../../render/theme-assets";
@@ -60,6 +70,8 @@ import {
   subFirst,
 } from "../../render/substitute";
 import { windowGlobalScript } from "../../render/window-global-script";
+import { markHomeCards } from "../../render/home-cards";
+import { THEME_REGIONS_GLOBAL } from "../../../shared/theme-regions";
 import { ApiKeyLocked } from "./api-key-locked";
 import { ApiKeySection } from "./api-key-section";
 
@@ -90,24 +102,23 @@ async function getDefaultTemplatesHtml(): Promise<string> {
 }
 
 export async function getTranslator(
-  _locale?: string,
-  themed = false,
+  theme: LoadedTheme | null = null,
 ): Promise<Translate> {
   const baseT = await getDefaultThemeTranslator();
-  const theme = await getActiveTheme();
-  const themeChain = themed && theme?.t ? withBuffer(theme.t, baseT) : baseT;
+  const themeChain = theme?.t ? withBuffer(theme.t, baseT) : baseT;
   const coreT = await getCoreTranslator();
   return withBuffer(themeChain, coreT);
 }
 
 async function pluginAssetsPlaceholder(): Promise<string> {
-  const v = pkg.version;
   const parts: string[] = [];
   const css = await getEnabledPluginCss();
   if (css)
     parts.push(
       `<link rel="stylesheet" href="/api/plugins/styles.css?v=${cssVersion(css)}">`,
     );
+  const pageStyles = await toolkitPageStyles();
+  if (pageStyles) parts.push(pageStyles);
   for (const folder of getPluginScriptFolders()) {
     const settingsIds = getPluginSettingsIds(folder);
     let disabled = false;
@@ -118,19 +129,22 @@ async function pluginAssetsPlaceholder(): Promise<string> {
       }
     }
     if (disabled) continue;
+    const version = await pluginScriptVersion(folder);
+    if (!version) continue;
     parts.push(
-      `<script type="module" src="/plugins/${folder}/script.js?v=${v}"><\/script>`,
+      `<script type="module" src="/plugins/${folder}/${PLUGIN_SCRIPT}?v=${version}"><\/script>`,
     );
   }
+  parts.push(...(await toolkitScriptTags()));
   return parts.join("\n  ");
 }
 
 export async function applyPagePlaceholders(
   html: string,
   t: Translate,
-  locale?: string,
+  { locale, theme }: PageView,
 ): Promise<string> {
-  const themeAttrs = `${await getActiveThemeDataAttrs()}${await faviconShapeAttr()}`;
+  const themeAttrs = `${await getThemeDataAttrs(theme)}${await faviconShapeAttr()}`;
   const resolvedLocale = locale || "en";
 
   const entries: { namespace: string; translator: Translate }[] = [
@@ -149,8 +163,6 @@ export async function applyPagePlaceholders(
     ...getAllMiddlewareTranslators(),
     ...getAllSearchBarTranslators(),
   ];
-  const theme = await getActiveTheme();
-
   if (theme?.t && theme.manifest?.name) {
     entries.push({
       namespace: `themes/${theme.manifest.name}`,
@@ -158,17 +170,22 @@ export async function applyPagePlaceholders(
     });
   }
 
+  const known = new Set(entries.map(({ namespace }) => namespace));
+  entries.push(
+    ...getToolkitTranslators().filter(({ namespace }) => !known.has(namespace)),
+  );
+
   const clientTranslations = compileLexicons(entries, resolvedLocale);
-  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${pkg.version}"></script>`;
+  const translationsScript = `${windowGlobalScript("__DEGOOG_T__", clientTranslations)}\n  <script src="/public/t.js?v=${await assetVersion(theme)}"></script>`;
 
   let result = subFirst(html, "__LANG_ATTR__", resolvedLocale);
-  result = subFirst(result, "__THEME_CSS__", await themeCssLink());
+  result = subFirst(result, "__THEME_CSS__", await themeCssLink(theme));
   result = subFirst(result, "__THEME_ATTRS__", themeAttrs);
   result = subFirst(result, "__PLUGIN_ASSETS__", await pluginAssetsPlaceholder());
   result = subFirst(result, "__CUSTOM_CSS__", await customCssTag());
   result = subFirst(result, "__RTL_SUPPORT__", `dir=${textDirection(resolvedLocale)}`);
   const defaultTemplates = await getDefaultTemplatesHtml();
-  const themeTemplates = await getThemeTemplatesHtml();
+  const themeTemplates = await getThemeTemplatesHtml(theme);
   const allTemplates = [defaultTemplates, themeTemplates]
     .filter(Boolean)
     .join("\n");
@@ -177,7 +194,14 @@ export async function applyPagePlaceholders(
   } else if (allTemplates) {
     result = subFirst(result, "</body>", `${allTemplates}\n</body>`);
   }
-  result = result.replaceAll("__APP_VERSION__", pkg.version);
+  result = await linkToolkitStyles(result);
+  result = layerCoreCss(result, theme);
+  result = await fillVersions(result, theme);
+
+  const regions = getThemeRegions(theme);
+  if (regions) {
+    result = beforeHeadEnd(result, windowGlobalScript(THEME_REGIONS_GLOBAL, regions));
+  }
 
   const pageSettings = await getInstanceSettings();
   const anyApiKeyEnabled =
@@ -191,6 +215,7 @@ export async function applyPagePlaceholders(
   result = beforeHeadEnd(result, translationsScript);
   const leakScript = leakBufferScript(asBoolean(pageSettings.blockClientLeaks));
   result = result.replace(/<head[^>]*>/i, (open) => `${open}\n  ${leakScript}`);
+  result = await markHomeCards(result);
 
   result = syncVortexSignal(result, t, resolvedLocale);
 
@@ -224,7 +249,7 @@ export async function applyPagePlaceholders(
 
   result = beforeHeadEnd(
     result,
-    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${pkg.version}">`,
+    `<link rel="stylesheet" href="/public/icons/fontawesome/css/all.min.css?v=${await assetVersion(theme)}">`,
   );
 
   if (await cssCheckOn()) {
@@ -255,46 +280,52 @@ export function isFullDocument(html: string): boolean {
   return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
 }
 
-export async function getLayout(): Promise<string> {
-  const themeLayout = await getThemeHtml("layout");
+export async function getLayout(theme: LoadedTheme | null): Promise<string> {
+  const themeLayout = await getThemeHtml(theme, "layout");
   if (themeLayout) return themeLayout;
   return Bun.file(`${DEFAULT_THEME_DIR}/layout.html`).text();
 }
 
-export async function buildLayoutPage(
-  pageName: string,
-  locale?: string,
+export async function placeInLayout(
+  content: string,
+  view: PageView,
+  t: Translate,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout();
-  const pageContent = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
+  const layout = await getLayout(view.theme);
   const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", pageContent),
+    subFirst(layout, "__PAGE_CONTENT__", content),
     "__BODY_CLASS__",
     bodyClass ? `class="${bodyClass}"` : "",
   );
-  const t = await getTranslator(locale);
-  return applyPagePlaceholders(html, t, locale);
+  return applyPagePlaceholders(html, t, view);
+}
+
+export async function buildLayoutPage(
+  pageName: string,
+  view: PageView,
+  bodyClass?: string,
+): Promise<string> {
+  const content = await Bun.file(`${DEFAULT_THEME_DIR}/${pageName}`).text();
+  return placeInLayout(content, view, await getTranslator(), bodyClass);
 }
 
 export async function buildThemedLayoutPage(
   themePageHtml: string,
-  locale?: string,
+  view: PageView,
   bodyClass?: string,
 ): Promise<string> {
-  const layout = await getLayout();
-  const html = subFirst(
-    subFirst(layout, "__PAGE_CONTENT__", themePageHtml),
-    "__BODY_CLASS__",
-    bodyClass ? `class="${bodyClass}"` : "",
+  return placeInLayout(
+    themePageHtml,
+    view,
+    await getTranslator(view.theme),
+    bodyClass,
   );
-  const t = await getTranslator(locale, true);
-  return applyPagePlaceholders(html, t, locale);
 }
 
 export async function buildPage(
   filename: string,
-  locale?: string,
+  view: PageView,
 ): Promise<string> {
   let html = await Bun.file(`src/public/${filename}`).text();
   if (html.includes("__API_KEY_SECTION__")) {
@@ -319,6 +350,6 @@ export async function buildPage(
       buildSettingsTabSelect(PUBLIC_SETTINGS_NAV),
     );
   }
-  const t = await getTranslator(locale);
-  return applyPagePlaceholders(html, t, locale);
+  const t = await getTranslator();
+  return applyPagePlaceholders(html, t, view);
 }

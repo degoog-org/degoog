@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { BusyLabel } from "../busy-label";
 import { st } from "../../format";
@@ -26,9 +27,9 @@ export const RepoAddForm = ({
       {st("add-label")}
     </label>
     <div class="store-add-row">
-      <input
+      <Input
         type="text"
-        class="degoog-input"
+        variant="settings"
         id={ADD_INPUT_ID}
         placeholder={st("placeholder-url")}
         spellcheck="false"

@@ -29,14 +29,15 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
   const maxHits = numberSetting("degoogIndexerMaxHits", s.degoogIndexerMaxHits, { min: 0, max: 100_000_000 });
   const maxAgeDays = numberSetting("degoogIndexerMaxAgeDays", s.degoogIndexerMaxAgeDays, { min: 0, max: 3650 });
   const queryLimit = numberSetting("degoogIndexerQueryLimit", s.degoogIndexerQueryLimit, { min: 1, max: 500 });
+  const searchWorkers = numberSetting("degoogIndexerSearchWorkers", s.degoogIndexerSearchWorkers, { min: 1, max: 64 });
   const rankingWindow = numberSetting("degoogIndexerRankingWindow", s.degoogIndexerRankingWindow, { min: 2, max: 10_000 });
   const limitsOn = maxUrls > 0 || maxHits > 0;
   const pruneSetting = asString(s.degoogIndexerPruneEnabled);
   const pruneEnabled =
     limitsOn && (pruneSetting === "" || pruneSetting === "true" || asBoolean(s.degoogIndexerPruneEnabled));
   const fuzzyRaw = asString(s.degoogIndexerFuzzyEnabled);
-  const ratioRaw = parseFloat(asString(s.degoogIndexerFuzzyMinTermRatio) || "0.6");
-  const fuzzyMinTermRatio = Math.max(0, Math.min(1, Number.isFinite(ratioRaw) ? ratioRaw : 0.6));
+  const ratioRaw = parseFloat(asString(s.degoogIndexerFuzzyMinTermRatio) || "0.5");
+  const fuzzyMinTermRatio = Math.max(0, Math.min(1, Number.isFinite(ratioRaw) ? ratioRaw : 0.5));
   const cfg: IndexerConfig = {
     maxPerSearch,
     maxUrls,
@@ -46,6 +47,8 @@ export const getIndexerConfig = async (): Promise<IndexerConfig> => {
     fuzzyEnabled: fuzzyRaw !== "false",
     fuzzyMinTermRatio,
     queryLimit,
+    searchWorkers,
+    isCompressed: asString(s.degoogIndexerCompressed) !== "false",
     rankingWindow,
     domainAllowlist: parseDomains(lists.degoogIndexerDomainAllowlist),
     domainBlocklist: parseDomains(lists.degoogIndexerDomainBlocklist),

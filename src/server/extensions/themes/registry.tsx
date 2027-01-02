@@ -2,20 +2,21 @@ import { renderHtml } from "../../../shared/ui/tribute/html";
 import { ThemeTemplate } from "../../../shared/ui/components/layout/theme-template";
 import { mkdir, readdir, readFile } from "fs/promises";
 import { join } from "path";
+import { resolveThemeFile } from "./theme-file";
 import {
   type ExtensionMeta,
   ExtensionStoreType,
   type Translate,
 } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
+import { parseThemeRegions, type ThemeRegions } from "../../../shared/theme-regions";
 import { logger } from "../../utils/logger";
+import { buildThemeCssVars, type CssVarsFromSettings } from "./css-vars";
 import {
   asString,
   getSettings,
   setSettings,
 } from "../../utils/settings/plugin-settings";
-
-const THEME_SETTINGS_ID = "theme";
 
 export interface ThemeManifest {
   name: string;
@@ -26,6 +27,10 @@ export interface ThemeManifest {
   js?: string;
   settingsSchema?: SettingField[];
   dataAttrsFromSettings?: Record<string, string>;
+  cssVarsFromSettings?: CssVarsFromSettings;
+  regions?: unknown;
+  layerCoreCss?: boolean;
+  toolkit?: number;
   html?: {
     layout?: string;
     index?: string;
@@ -39,7 +44,7 @@ export interface ThemeManifest {
   templates?: Record<string, string>;
 }
 
-interface LoadedTheme {
+export interface LoadedTheme {
   id: string;
   manifest: ThemeManifest;
   dir: string;
@@ -50,10 +55,15 @@ interface LoadedTheme {
 
 import { themesDir } from "../../utils/paths";
 import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
-import { refreshModules } from "../../utils/cache/module-cache";
 import { buildExtensionMeta } from "../extension-meta";
-import { makeExtID, rewriteThemePaths } from "../../utils/extension-support/extension-id";
+import {
+  makeExtID,
+  rewriteThemeCss,
+  rewriteThemePaths,
+  spellOutImports,
+} from "../../utils/extension-support/extension-id";
 import { cssVersion } from "../../utils/net/cache-control";
+import { THEME_SETTINGS_ID } from "../../utils/settings/core-settings-ids";
 
 let themes: LoadedTheme[] = [];
 
@@ -67,9 +77,13 @@ async function compileThemeCss(
   const cssFile = theme.manifest.css;
   if (!cssFile) return undefined;
 
-  const fullPath = join(theme.dir, cssFile);
   try {
-    return rewriteThemePaths(await readFile(fullPath, "utf-8"), theme.id);
+    const fullPath = resolveThemeFile(theme.dir, cssFile);
+    if (!fullPath) return undefined;
+    return rewriteThemeCss(
+      spellOutImports(await readFile(fullPath, "utf-8")),
+      theme.id,
+    );
   } catch (err) {
     logger.debug("themes", `Failed to compile CSS for theme ${theme.id}`, err);
     return undefined;
@@ -86,12 +100,6 @@ async function saveActiveThemeId(id: string | null): Promise<void> {
   await setSettings(THEME_SETTINGS_ID, { active: id ?? "" });
 }
 
-let themeGeneration = 0;
-
-export function getThemeGeneration(): number {
-  return themeGeneration;
-}
-
 export async function initThemes(): Promise<void> {
   const loaded: LoadedTheme[] = [];
 
@@ -104,9 +112,13 @@ export async function initThemes(): Promise<void> {
       if (!entry.isDirectory()) continue;
 
       const themeDir = join(dir, entry.name);
-      const manifestPath = join(themeDir, "theme.json");
 
       try {
+        const manifestPath = resolveThemeFile(themeDir, "theme.json");
+        if (!manifestPath) {
+          logger.debug("themes", `Theme ${entry.name} has no theme.json`);
+          continue;
+        }
         const raw = await readFile(manifestPath, "utf-8");
         const manifest: ThemeManifest = JSON.parse(raw);
 
@@ -126,8 +138,12 @@ export async function initThemes(): Promise<void> {
 
         theme.compiledCss = await compileThemeCss(theme);
         if (theme.compiledCss) theme.cssVersion = cssVersion(theme.compiledCss);
-        await refreshModules(manifestPath, themeDir, true);
-        theme.t = await bootCircuitFromPath(themeDir);
+        theme.t = await bootCircuitFromPath(
+          themeDir,
+          undefined,
+          undefined,
+          resolveThemeFile,
+        );
 
         loaded.push(theme);
       } catch (err) {
@@ -139,7 +155,6 @@ export async function initThemes(): Promise<void> {
   }
 
   themes = loaded;
-  themeGeneration++;
 
   const activeId = await loadActiveThemeId();
   if (activeId && !getThemeById(activeId)) {
@@ -173,6 +188,7 @@ export function getThemeById(id: string): LoadedTheme | null {
 }
 
 export async function getThemeHtml(
+  theme: LoadedTheme | null,
   page:
     | "layout"
     | "index"
@@ -183,16 +199,14 @@ export async function getThemeHtml(
     | "teapot"
     | "404",
 ): Promise<string | null> {
-  const theme = await getActiveTheme();
   if (!theme) return null;
   const htmlFile = theme.manifest.html?.[page];
   if (!htmlFile) return null;
 
   try {
-    return rewriteThemePaths(
-      await readFile(join(theme.dir, htmlFile), "utf-8"),
-      theme.id,
-    );
+    const path = resolveThemeFile(theme.dir, htmlFile);
+    if (!path) return null;
+    return rewriteThemePaths(await readFile(path, "utf-8"), theme.id);
   } catch (err) {
     logger.debug("themes", `Failed to read theme HTML for page ${page}`, err);
     return null;
@@ -220,8 +234,7 @@ export async function getThemeExtensionMeta(): Promise<ExtensionMeta[]> {
   return results;
 }
 
-export async function getActiveThemeDataAttrs(): Promise<string> {
-  const theme = await getActiveTheme();
+export async function getThemeDataAttrs(theme: LoadedTheme | null): Promise<string> {
   if (
     !theme?.manifest.dataAttrsFromSettings ||
     Object.keys(theme.manifest.dataAttrsFromSettings).length === 0
@@ -251,14 +264,27 @@ export async function getActiveThemeDataAttrs(): Promise<string> {
   return parts.length > 0 ? " " + parts.join(" ") : "";
 }
 
-export async function getThemeTemplatesHtml(): Promise<string> {
-  const theme = await getActiveTheme();
+export const getThemeCssVars = async (theme: LoadedTheme | null): Promise<string> => {
+  if (!theme?.manifest.cssVarsFromSettings) return "";
+  return buildThemeCssVars(
+    theme.manifest.cssVarsFromSettings,
+    theme.manifest.settingsSchema ?? [],
+    await getSettings(getThemeSettingsId(theme.id)),
+  );
+};
+
+export const getThemeRegions = (theme: LoadedTheme | null): ThemeRegions | null =>
+  parseThemeRegions(theme?.manifest.regions);
+
+export async function getThemeTemplatesHtml(theme: LoadedTheme | null): Promise<string> {
   if (!theme?.manifest.templates) return "";
   const parts: string[] = [];
   for (const [id, filePath] of Object.entries(theme.manifest.templates)) {
     try {
+      const path = resolveThemeFile(theme.dir, filePath);
+      if (!path) continue;
       const content = rewriteThemePaths(
-        await readFile(join(theme.dir, filePath), "utf-8"),
+        await readFile(path, "utf-8"),
         theme.id,
       );
       parts.push(renderHtml(<ThemeTemplate id={id} content={content} />));

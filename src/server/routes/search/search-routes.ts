@@ -9,6 +9,7 @@ import {
 } from "../../extensions/compatibility-layer/searx/api-shape";
 import { getInstanceSettings } from "../../utils/settings/server-settings";
 import { asBoolean } from "../../utils/settings/plugin-settings";
+import { compressJson } from "../../utils/net/compress-results";
 import { applyRateLimit } from "../../utils/security/rate-limit";
 import { isValidQuery } from "../../search/valid-query";
 import { guardApiKey } from "../../utils/security/api-key-guard";
@@ -60,6 +61,7 @@ export function registerSearchRoutes(router: Hono): void {
       response: "json",
       responseSchema: SEARCH_RESPONSE,
     }),
+    compressJson,
     async (c) => {
       const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
@@ -84,6 +86,7 @@ export function registerSearchRoutes(router: Hono): void {
       response: "json",
       responseSchema: SEARCH_RESPONSE,
     }),
+    compressJson,
     publicBodyLimit,
     async (c) => {
       const limitRes = await applyRateLimit(c);
@@ -137,6 +140,7 @@ export function registerSearchRoutes(router: Hono): void {
       response: "json",
       responseSchema: SEARCH_RESPONSE,
     }),
+    compressJson,
     async (c) => {
       const limitRes = await applyRateLimit(c);
       if (limitRes) return limitRes;
@@ -163,6 +167,7 @@ export function registerSearchRoutes(router: Hono): void {
       response: "json",
       responseSchema: SEARCH_RESPONSE,
     }),
+    compressJson,
     publicBodyLimit,
     async (c) => {
       const limitRes = await applyRateLimit(c);

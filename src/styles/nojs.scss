@@ -7,6 +7,23 @@ $nojs-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono",
   display: contents;
 }
 
+button:where(.results-tab, .pagination-link, .pagination-nav, .engine-retry-link) {
+  font-family: inherit;
+}
+
+button:where(.pagination-link, .pagination-nav, .engine-retry-link) {
+  border: 0;
+}
+
+button:where(.pagination-link, .pagination-nav, .engine-retry-link):where(:not(:hover)),
+button:where(.engine-retry-link) {
+  background: none;
+}
+
+button:where(.engine-retry-link) {
+  padding: 0;
+}
+
 .nojs-results {
   summary {
     list-style: none;

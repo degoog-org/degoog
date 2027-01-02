@@ -2,29 +2,24 @@ import type { IndexRow } from "../recorders/default";
 import { getAdapter, bootAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
 import { safeSlug } from "../shared/safe-type";
+import { getCompression } from "../config/compression";
 import { getIndexerConfig } from "../config/load";
-import { createMutex, type RunExclusive } from "../../utils/cache/mutex";
+import { mutexFor } from "./locks";
+import { stopWordUpkeep, wordPass } from "../words/upkeep";
 import { logger } from "../../utils/logger";
 import { clearTypeCache } from "../../extensions/engines/search-types";
 
 const FLUSH_INTERVAL_MS = 3_000;
 const PRUNE_INTERVAL_MS = 5 * 60_000;
+const UPKEEP_CHECK_MS = 60_000;
+const ROWS_PER_WRITE = 100;
 
 const _pending = new Map<string, IndexRow[]>();
-const _mutexes = new Map<string, RunExclusive>();
 
 let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _pruneTimer: ReturnType<typeof setInterval> | null = null;
+let _upkeepCheckedAt = 0;
 let _starting: Promise<void> | null = null;
-
-export const mutexFor = (type: string): RunExclusive => {
-  let m = _mutexes.get(type);
-  if (!m) {
-    m = createMutex();
-    _mutexes.set(type, m);
-  }
-  return m;
-};
 
 export const MAX_PENDING_PER_TYPE = 10_000;
 
@@ -71,15 +66,29 @@ const _requeue = (type: string, rows: IndexRow[]): number => {
   return kept.length;
 };
 
+export const startUpkeep = (): void => {
+  if (!_flushTimer) return;
+  _upkeepCheckedAt = Date.now();
+  void wordPass();
+};
+
 const flushType = (type: string, rows: IndexRow[]): Promise<void> =>
   mutexFor(type)(async () => {
+    let written = 0;
     try {
-      const cfg = await getIndexerConfig();
+      const { rankingWindow } = await getIndexerConfig();
+      const { isCompressed } = await getCompression();
       const isNewType = !discoverTypes().includes(safeSlug(type));
-      await getAdapter().writeBatch(type, rows, Date.now(), cfg.rankingWindow);
+      const now = Date.now();
+      while (written < rows.length) {
+        const group = rows.slice(written, written + ROWS_PER_WRITE);
+        await getAdapter().writeBatch(type, group, now, rankingWindow, isCompressed);
+        written += group.length;
+        await Bun.sleep(0);
+      }
       if (isNewType) clearTypeCache();
     } catch (err) {
-      const kept = _requeue(type, rows);
+      const kept = _requeue(type, rows.slice(written));
       logger.warn(
         "indexer",
         `flush failed for type=${type}, ${kept} rows held for the next flush`,
@@ -98,9 +107,11 @@ export const flushQueue = async (): Promise<void> => {
       rows.length > 0 ? flushType(type, rows) : Promise.resolve(),
     ),
   );
+  if (Date.now() - _upkeepCheckedAt >= UPKEEP_CHECK_MS) startUpkeep();
 };
 
 export const prunePass = async (): Promise<void> => {
+  await getCompression();
   const types = discoverTypes();
   if (types.length === 0) return;
   const cfg = await getIndexerConfig();
@@ -123,6 +134,8 @@ const _boot = async (): Promise<void> => {
     await bootAdapter();
     _flushTimer = setInterval(() => void flushQueue(), FLUSH_INTERVAL_MS);
     _pruneTimer = setInterval(() => void prunePass(), PRUNE_INTERVAL_MS);
+    await getCompression();
+    startUpkeep();
   } finally {
     _starting = null;
   }
@@ -136,6 +149,7 @@ export const startQueue = (): Promise<void> => {
 
 export const stopQueue = async (): Promise<void> => {
   if (_starting) await _starting.catch(() => {});
+  const wasRunning = _flushTimer !== null;
   if (_flushTimer) {
     clearInterval(_flushTimer);
     _flushTimer = null;
@@ -144,5 +158,10 @@ export const stopQueue = async (): Promise<void> => {
     clearInterval(_pruneTimer);
     _pruneTimer = null;
   }
+  await stopWordUpkeep();
   await flushQueue();
+  if (!wasRunning) return;
+  await getAdapter()
+    .leaveCompression()
+    .catch((err) => logger.warn("indexer", "could not tell the other degoogs that this one stopped", err));
 };

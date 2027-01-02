@@ -1,5 +1,15 @@
 import type { SettingField } from "./settings/setting-field";
 
+export type PluginType =
+  | "command"
+  | "slot"
+  | "interceptor"
+  | "search-result-tab"
+  | "searchBarAction"
+  | "login"
+  | "route"
+  | "page";
+
 export interface ExtensionMeta<
   TType extends string = string,
   TValue = string | string[],
@@ -10,6 +20,7 @@ export interface ExtensionMeta<
   primaryType?: string;
   searchTypes?: string[];
   type: TType;
+  pluginType?: PluginType;
   trigger?: string;
   configurable: boolean;
   settingsSchema: SettingField[];
@@ -22,6 +33,8 @@ export interface ExtensionMeta<
   bangShortcut?: string;
   defaultFeedUrls?: string[];
   isClientExposed?: boolean;
+  /** @deprecated old extension system */
+  usesOldSystem?: boolean;
   requiresNewerVersion?: boolean;
   needsAppRestart?: boolean;
 }
@@ -32,7 +45,10 @@ export interface SearchBarAction {
   id: string;
   label: string;
   icon?: string;
+  iconName?: string;
   type: SearchBarActionType;
   url?: string;
   trigger?: string;
+  title?: string;
+  extension?: string;
 }

@@ -6,6 +6,11 @@ import type { RepoInfo, StoreItem } from "../../types/store-tab";
 
 type GetToken = () => string | null;
 
+export interface DependencyNames {
+  added?: string[];
+  missing?: string[];
+}
+
 export interface StoreResult<T = unknown> {
   ok: boolean;
   error?: string;
@@ -69,7 +74,7 @@ export const streamStoreOp = (
   path: string,
   event: string,
   onEvent: (e: StoreStreamEvent) => void,
-): Promise<{ failed: number } | null> =>
+): Promise<({ failed: number } & DependencyNames) | null> =>
   new Promise((resolve) => {
     const source = new EventSource(`${getBase()}${path}`);
     let failed = 0;
@@ -87,13 +92,14 @@ export const streamStoreOp = (
       } catch (err) {
         console.warn("[store] unreadable stream summary", err);
       }
-      const reported =
-        typeof data === "object" &&
-        data !== null &&
-        typeof (data as { failed?: unknown }).failed === "number"
-          ? (data as { failed: number }).failed
-          : failed;
-      resolve({ failed: reported });
+      const summary = (
+        typeof data === "object" && data !== null ? data : {}
+      ) as DependencyNames & { failed?: unknown };
+      resolve({
+        failed: typeof summary.failed === "number" ? summary.failed : failed,
+        added: summary.added,
+        missing: summary.missing,
+      });
     });
     source.addEventListener("failed", () => {
       source.close();

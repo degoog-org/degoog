@@ -9,7 +9,8 @@ import {
 import { engineFullSchema } from "../extensions/engines/engine-settings";
 import type { SearchEngine } from "../types/extension";
 import type { EngineConfig, ImageFilter, SearchImage } from "../types/search";
-import { maskSecrets } from "../utils/settings/plugin-settings";
+import { signData } from "../utils/security/server-key";
+import { maskSecrets, type SettingValue } from "../utils/settings/plugin-settings";
 import { ENGINE_INPUT, type EngineInput } from "../../shared/engines/engine-input";
 
 export interface ActiveEngine {
@@ -61,9 +62,17 @@ export const selectActiveEngines = async (
 const _stableSettings = (settings: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)));
 
+const SECRET_SEAL_PREFIX = "engine-setting:";
+
+const _sealSecret = (id: string, key: string, value: SettingValue): string =>
+  signData(`${SECRET_SEAL_PREFIX}${JSON.stringify([id, key, value])}`);
+
 export const engineFingerprint = async (id: string): Promise<string> => {
   const instance = getEngineMap()[id];
   const schema = instance ? engineFullSchema(instance) : [];
-  const stored = maskSecrets(await getEngineSettingsView(id), schema);
-  return JSON.stringify(_stableSettings(stored));
+  const raw = await getEngineSettingsView(id);
+  const stored = maskSecrets(raw, schema);
+  const changed = Object.keys(raw).filter((key) => stored[key] !== raw[key]);
+  const sealed = Object.fromEntries(changed.map((key) => [key, _sealSecret(id, key, raw[key])]));
+  return JSON.stringify(_stableSettings({ ...stored, ...sealed }));
 };

@@ -16,11 +16,10 @@ export type StoreStatus =
 export type StoreBusy =
   | "installing"
   | "updating"
-  | "uninstalling"
   | "deleting"
   | "waiting";
 
-export type StoreVerb = "install" | "update" | "uninstall" | "delete";
+export type StoreVerb = "install" | "update" | "delete";
 
 export interface StoreFailure {
   verb: StoreVerb;
@@ -44,6 +43,8 @@ export interface StoreState {
   globalBeta: boolean;
   items: StoreItem[];
   behind: Record<string, number>;
+  behindRun: number;
+  behindSettled: Set<string>;
   restartReasons: string[];
   view: StoreView;
   q: string;
@@ -59,6 +60,7 @@ export interface StoreState {
   updatingAll: boolean;
   busy: Map<string, StoreBusy>;
   failed: Map<string, StoreFailure>;
+  justInstalled: Map<string, number>;
   repoBusy: Set<string>;
   repoNotes: Map<string, RepoNote>;
   refreshingAll: boolean;
@@ -74,16 +76,16 @@ export interface StoreState {
 }
 
 export interface StoreActions {
-  setView: (view: StoreView) => void;
+  setView: (view: StoreView, focus?: boolean) => void;
   toggleUpdates: () => void;
   showAllUpdates: () => void;
   updateAll: () => void;
   update: (item: StoreItem) => void;
   install: (item: StoreItem) => void;
-  uninstall: (item: StoreItem) => void;
-  deleteOrphan: (item: StoreItem) => void;
+  delete: (item: StoreItem) => void;
   restart: () => void;
   refreshRepo: (url: string) => void;
+  retryFailed: () => void;
   refreshBehind: () => void;
   refreshAll: () => void;
   setRepoBeta: (url: string, beta: boolean) => void;
@@ -116,7 +118,6 @@ export interface StoreContext {
   getToken: () => string | null;
   render: () => void;
   reload: () => Promise<void>;
-  reloadStatus: () => void;
   focus: (selector: string) => void;
   scrollToViews: () => void;
   showRestartNotice: () => void;

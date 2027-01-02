@@ -52,6 +52,7 @@ export async function loadServerSettings(
     setVal("proxy-host-groups", data.proxyHostGroups);
     setToggle("image-proxy-allow-local", data.imageProxyAllowLocal);
     setVal("image-proxy-allow-list", data.imageProxyAllowList);
+    setToggle("image-proxy-jpeg-xl", data.imageProxyJpegXl ?? "true");
     setToggle("block-client-leaks", data.blockClientLeaks);
     setVal("privacy-policy", data.privacyPolicy);
 
@@ -118,6 +119,8 @@ export async function loadServerSettings(
     setToggle("nojs-css-check", data.nojsCssCheck);
 
     setSelect("engine-origin-display", data.engineOriginDisplay);
+    setSelect("instance-language", data.instanceLanguage);
+    setSelect("result-compression", data.resultCompression);
 
     setToggle("searx-compat-enabled", data.searxCompatEnabled);
     setToggle("searx-api-enabled", data.searxApiEnabled);

@@ -1,6 +1,6 @@
 import { ExtCard } from "../../../shared/ui/components/extensions/ext-card";
 import { ExtCardName } from "../../../shared/ui/components/extensions/ext-card-name";
-import { ExtToggle } from "../../../shared/ui/components/extensions/ext-toggle";
+import { Switch } from "../../../shared/ui/components/primitives/switch";
 import {
   extCardBadgeNode,
   extCardConfigureNode,
@@ -30,10 +30,10 @@ export const AutocompleteCard = ({ provider }: { provider: ExtensionMeta }): JSX
       actions={[
         extCardBadgeNode(provider),
         extCardConfigureNode(provider, () => openModal(provider)),
-        <ExtToggle
+        <Switch
+          class="autocomplete-toggle-input"
           id={toggleId}
-          inputClass="autocomplete-toggle-input"
-          dataId={provider.id}
+          data-id={provider.id}
           checked={isEnabled}
           onChange={extToggleHandler(provider.id, isEnabled, "autocomplete")}
         />,

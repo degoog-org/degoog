@@ -52,12 +52,24 @@
   }
 }
 
-@mixin button-reset {
+@mixin field-line {
+  outline: 0.0625rem solid $field-line;
+  outline-offset: -0.0625rem;
+}
+
+@mixin button-reset($ring-offset: 0.125rem) {
   background: none;
   border: none;
   cursor: pointer;
   outline: none;
   padding: 0;
+
+  @if $ring-offset {
+    &:where(:focus-visible) {
+      outline: 0.125rem solid $primary;
+      outline-offset: $ring-offset;
+    }
+  }
 }
 
 @mixin visually-hidden-input {

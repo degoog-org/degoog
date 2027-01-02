@@ -1,40 +1,20 @@
-import type { PluginManifest, SearchEngine } from "../../types/extension";
+import type { SearchEngine } from "../../types/extension";
 import type { SettingField } from "../../../shared/settings/setting-field";
 import {
-  getSettings,
   mergeDefaults,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
 import { manifestOf, type AnyEngineEntry } from "./entries";
 import { isFieldVisible } from "../../../shared/settings/visible-when";
+import { withSharedFields, withSharedValues } from "../shared-settings";
 
-export const engineFullSchema = (instance: SearchEngine): SettingField[] => {
-  const own = instance.settingsSchema ?? [];
-  const shared = (instance.pluginManifest?.settingsSchema ?? []).filter(
-    (f) => !own.some((o) => o.key === f.key),
-  );
-  return [...own, ...shared];
-};
+export const engineFullSchema = (instance: SearchEngine): SettingField[] =>
+  withSharedFields(instance.settingsSchema ?? [], instance.pluginManifest);
 
-const sharedValues = async (
-  manifest: PluginManifest,
-): Promise<Record<string, SettingValue>> => {
-  const shared = await getSettings(manifest.id);
-  const picked: Record<string, SettingValue> = {};
-  for (const field of manifest.settingsSchema ?? []) {
-    if (field.key in shared) picked[field.key] = shared[field.key];
-  }
-  return picked;
-};
-
-export const mergedSettings = async (
+export const mergedSettings = (
   entry: AnyEngineEntry,
-): Promise<Record<string, SettingValue>> => {
-  const own = await getSettings(entry.id);
-  const manifest = manifestOf(entry);
-  if (!manifest) return own;
-  return { ...own, ...(await sharedValues(manifest)) };
-};
+): Promise<Record<string, SettingValue>> =>
+  withSharedValues(entry.id, manifestOf(entry));
 
 export const configureEngine = async (entry: AnyEngineEntry): Promise<void> => {
   const { instance } = entry;

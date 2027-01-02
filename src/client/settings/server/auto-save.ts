@@ -29,6 +29,7 @@ const TOGGLE_KEYS = [
   "proxy-enabled",
   "proxy-store-enabled",
   "image-proxy-allow-local",
+  "image-proxy-jpeg-xl",
   "block-client-leaks",
   "languages-enabled",
   "rate-limit-enabled",
@@ -56,7 +57,7 @@ const TOGGLE_KEYS = [
   "logos-enabled",
 ] as const;
 
-const SELECT_IDS = ["engine-origin-display"] as const;
+const SELECT_IDS = ["engine-origin-display", "instance-language", "result-compression"] as const;
 
 const RL_SEARCH_KEYS = [
   "rateLimitBurstWindow",

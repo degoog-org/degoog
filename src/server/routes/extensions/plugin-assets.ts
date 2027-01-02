@@ -1,28 +1,24 @@
 import { Hono } from "hono";
-import { commandBuiltinsDir } from "../../extensions/commands/builtins-dir";
+import { etag, RETAINED_304_HEADERS } from "hono/etag";
 import { findEngineLogo } from "../../extensions/engines/engine-logo";
+import { isOldEntry } from "../../extensions/deprecated/files";
+import { isServerScript } from "../../extensions/toolkit/server-script";
+import { pickTheme } from "../../extensions/themes/page-view";
 import {
   enginesDir as getEnginesDir,
-  pluginsDir as getPluginsDir,
   themesDir as getThemesDir,
   resolveChild,
-  resolveContained,
 } from "../../utils/paths";
+import { resolveThemeFile } from "../../extensions/themes/theme-file";
 import {
   getPluginNamespace,
-  getScriptFolderSource,
+  pluginAssetPath,
 } from "../../utils/extension-support/plugin-assets";
-import { rewritePluginPaths, rewriteThemePaths } from "../../utils/extension-support/extension-id";
-import { TTL_MS } from "../../utils/cache/cache";
+import { rewritePluginPaths, rewriteThemeCss } from "../../utils/extension-support/extension-id";
+import { assetCacheControl, scriptVersion } from "../../utils/net/asset-version";
+import { STATIC_ASSET_CACHE, versionedCacheControl } from "../../utils/net/cache-control";
 import { routeSuffix } from "../../utils/net/route-path";
 import { CSP_HEADER, SVG_CSP } from "../../utils/security/content-policy";
-
-const NO_CACHE = "no-cache";
-const STATIC_ASSET_CACHE = `public, max-age=${Math.floor(TTL_MS / 1000)}`;
-const REWRITTEN_EXTS = new Set([".js", ".mjs", ".css"]);
-
-const cacheFor = (ext: string): string =>
-  REWRITTEN_EXTS.has(ext) ? NO_CACHE : STATIC_ASSET_CACHE;
 
 const MIME_TYPES: Record<string, string> = {
   ".js": "application/javascript",
@@ -41,23 +37,29 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+const isEntryFile = (rest: string): boolean =>
+  rest.toLowerCase().startsWith("index.");
+
+const revalidated = etag({ retainedHeaders: [...RETAINED_304_HEADERS, CSP_HEADER] });
+
 const router = new Hono();
 
-router.get("/plugins/:folder/*", async (c) => {
+router.get("/plugins/:folder/*", revalidated, async (c) => {
   const folder = c.req.param("folder");
   const rest = routeSuffix(c.req.path, `/plugins/${folder}`).replace(/^\//, "");
-  if (!rest || rest.includes("..") || rest.startsWith("index.")) {
+  if (!rest || rest.includes("..") || isEntryFile(rest)) {
     return c.notFound();
   }
+  /** @deprecated old extension system */
+  if (isOldEntry(rest)) return c.notFound();
   const ext = rest.substring(rest.lastIndexOf("."));
   const mime = MIME_TYPES[ext];
   if (!mime) return c.notFound();
-  const source = getScriptFolderSource(folder);
-  const rootDir = source === "builtin" ? commandBuiltinsDir : getPluginsDir();
-  const filePath = resolveContained(rootDir, folder, rest);
+  const filePath = pluginAssetPath(folder, rest);
   if (!filePath) return c.notFound();
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
+  if (await isServerScript(folder, rest)) return c.notFound();
   c.header("Content-Type", mime);
   c.header("Cache-Control", "no-cache");
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
@@ -65,7 +67,12 @@ router.get("/plugins/:folder/*", async (c) => {
   if (ext === ".js" || ext === ".mjs") {
     const ns = getPluginNamespace(folder);
     if (ns) {
-      const code = rewritePluginPaths(await file.text(), folder);
+      const source = await file.text();
+      c.header(
+        "Cache-Control",
+        versionedCacheControl(c.req.query("v"), scriptVersion(ns, source)),
+      );
+      const code = rewritePluginPaths(source, folder);
       const scoped = `(function(t){const __PLUGIN_ID__=${JSON.stringify(folder)};${code}\n})(window.scopedT(${JSON.stringify(ns)}));`;
       return c.body(scoped);
     }
@@ -91,32 +98,38 @@ router.get("/themes/:folder/*", async (c) => {
   if (
     !rest ||
     rest.includes("..") ||
-    rest.startsWith("index.") ||
-    rest === "theme.json"
+    isEntryFile(rest) ||
+    rest.toLowerCase() === "theme.json"
   ) {
     return c.notFound();
   }
   const ext = rest.substring(rest.lastIndexOf("."));
   const mime = MIME_TYPES[ext];
   if (!mime) return c.notFound();
-  const filePath = resolveContained(getThemesDir(), folder, rest);
+  const themeDir = resolveChild(getThemesDir(), folder);
+  const filePath = themeDir && resolveThemeFile(themeDir, rest);
   if (!filePath) return c.notFound();
   const file = Bun.file(filePath);
   if (!(await file.exists())) return c.notFound();
   c.header("Content-Type", mime);
-  c.header("Cache-Control", cacheFor(ext));
+  const bytes = await file.arrayBuffer();
+  const theme = await pickTheme(c);
+  c.header(
+    "Cache-Control",
+    await assetCacheControl(rest, theme?.id === folder ? c.req.query("v") : undefined, theme),
+  );
   if (ext === ".svg") c.header(CSP_HEADER, SVG_CSP);
 
   if (ext === ".js" || ext === ".mjs") {
     const ns = `themes/${folder}`;
-    const code = await file.text();
+    const code = new TextDecoder().decode(bytes);
     const scoped = `(function(t){${code}\n})(window.scopedT(${JSON.stringify(ns)}));`;
     return c.body(scoped);
   }
   if (ext === ".css") {
-    return c.body(rewriteThemePaths(await file.text(), folder));
+    return c.body(rewriteThemeCss(new TextDecoder().decode(bytes), folder));
   }
-  return c.body(await file.arrayBuffer());
+  return c.body(bytes);
 });
 
 export default router;

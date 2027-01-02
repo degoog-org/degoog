@@ -2,7 +2,10 @@ import { render } from "../../../../shared/ui/tribute/dom";
 import { onBackdropClick } from "../../../../shared/ui/components/overlay/shell";
 import { RESTART_CONFIRM_CLASS, RestartNoticeModal } from "./restart-notice-modal";
 import { fetchRestartState } from "../../shared/restart-state";
-import { focusableIn, wrapTab } from "../../../utils/dom/focus-trap";
+import {
+  focusableIn,
+  wrapTab,
+} from "../../../../shared/ui/components/overlay/focus-trap";
 
 const DISMISSED_KEY = "store-restart-dismissed";
 

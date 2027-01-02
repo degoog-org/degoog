@@ -111,3 +111,16 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+.refused-login {
+  margin: 0;
+  padding: $space-4;
+  text-align: center;
+  font-size: $font-size-base;
+  color: var(--text-primary);
+
+  :not(#not-found-page) > & {
+    position: sticky;
+    bottom: 0;
+  }
+}

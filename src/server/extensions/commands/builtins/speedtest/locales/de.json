@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "Speedtest",
     "title": "Speedtest",
     "description": "Einen Internet-Speedtest durchführen",
     "download": "Download (Mbit/s)",

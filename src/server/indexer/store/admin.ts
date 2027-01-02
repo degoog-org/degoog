@@ -1,6 +1,7 @@
 import type { ExportRow } from "../types/adapter";
 import { getAdapter } from "../db/factory";
 import { discoverTypes } from "../db/lifecycle";
+import { mutexFor } from "../queue/locks";
 import { wipeStatsCache } from "./stats";
 import { logger } from "../../utils/logger";
 
@@ -12,7 +13,7 @@ export const clearAll = async (): Promise<void> => {
   await Promise.all(
     types.map(async (type) => {
       try {
-        await adapter.clearType(type);
+        await mutexFor(type)(() => adapter.clearType(type));
       } catch (err) {
         logger.error("indexer", `clearAll failed for type=${type}`, err);
         throw err;

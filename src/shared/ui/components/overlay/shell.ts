@@ -1,4 +1,5 @@
 import { renderHtml } from "../../tribute/html";
+import { wrapTab } from "./focus-trap";
 import { Modal, type ModalProps } from "./modal";
 
 export interface MountedModal {
@@ -18,6 +19,13 @@ const _require = <T extends HTMLElement>(id: string): T => {
   return el as T;
 };
 
+const inOpeningOrder = new Set<MountedModal>();
+
+const _keepFocusInside = (e: KeyboardEvent): void => {
+  const top = [...inOpeningOrder].findLast((shell) => shell.isOpen());
+  if (top) wrapTab(e, top.modal);
+};
+
 /**
  * Renders a modal shell into document.body once and returns its parts.
  * Replaces the hand-rolled createElement shells each modal used to build.
@@ -35,6 +43,8 @@ export const mountModalShell = (props: ModalProps): MountedModal => {
     body: _require<HTMLDivElement>(`${props.id}-body`),
     close: _require<HTMLButtonElement>(`${props.id}-close`),
     open: (): void => {
+      inOpeningOrder.delete(shell);
+      inOpeningOrder.add(shell);
       overlay.style.display = "flex";
     },
     hide: (): void => {
@@ -42,6 +52,7 @@ export const mountModalShell = (props: ModalProps): MountedModal => {
     },
     isOpen: (): boolean => overlay.style.display === "flex",
   };
+  document.addEventListener("keydown", _keepFocusInside);
   return shell;
 };
 

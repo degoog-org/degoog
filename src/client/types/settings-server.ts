@@ -9,6 +9,7 @@ export type ServerSettingsData = {
   proxyHostGroups?: string;
   imageProxyAllowLocal?: BoolSetting;
   imageProxyAllowList?: string;
+  imageProxyJpegXl?: BoolSetting;
   blockClientLeaks?: BoolSetting;
   privacyPolicy?: string;
   rateLimitEnabled?: BoolSetting;
@@ -30,6 +31,7 @@ export type ServerSettingsData = {
   streamingAutoRetry?: BoolSetting;
   streamingMaxRetries?: string;
   streamingPanelsMaxWaitMs?: string;
+  resultCompression?: string;
   streamingDisabledTypes?: string;
   domainBlockEnabled?: BoolSetting;
   domainBlockList?: string;
@@ -55,6 +57,7 @@ export type ServerSettingsData = {
   searxApiEnabled?: BoolSetting;
   fourgetCompatEnabled?: BoolSetting;
   engineOriginDisplay?: string;
+  instanceLanguage?: string;
 };
 
 export type ButtonStateHandler = (

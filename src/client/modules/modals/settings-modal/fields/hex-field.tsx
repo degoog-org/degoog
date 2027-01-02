@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { ExtField } from "./ext-field";
 import { DEFAULT_HEX, HEX_RE, normalizeHex } from "./field-widgets";
 import type { Child } from "../../../../../shared/ui/tribute/types";
@@ -22,8 +23,9 @@ export const HexField = ({
         {field.label}
       </label>
       <div class="ext-field-hex">
-        <input
-          class="ext-field-input ext-field-hex-text degoog-input"
+        <Input
+          variant="dialog"
+          class="ext-field-hex-text"
           type="text"
           id={`field-${field.key}`}
           value={hex}

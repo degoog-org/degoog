@@ -46,6 +46,31 @@ describe("search", () => {
       expect(b!.sources).toContain("E2");
     });
 
+    test("an engine listing the same page twice earns nothing extra", () => {
+      const hit = { title: "A", url: "https://a.com", snippet: "s", source: "E1" };
+      const other = { title: "B", url: "https://b.com", snippet: "s", source: "E1" };
+      const once = scoreResults([{ results: [hit, other], multiplier: 3 }]);
+      const twice = scoreResults([{ results: [hit, other, hit], multiplier: 3 }]);
+      expect(twice.map((r) => r.score)).toEqual(once.map((r) => r.score));
+    });
+
+    test("two engines that share a name still count as agreeing", () => {
+      const page = "https://a.com";
+      const shared = scoreResults([{ results: [result(page, "Mojeek")] }, { results: [result(page, "Mojeek")] }]);
+      const named = scoreResults([{ results: [result(page, "Mojeek")] }, { results: [result(page, "Brave")] }]);
+      expect(shared[0].score).toBe(named[0].score);
+      expect(shared[0].sources).toEqual(["Mojeek"]);
+    });
+
+    test("keeps a page's trailing slash and still merges the copy without one", () => {
+      const out = scoreResults([
+        { results: [result("https://a.com/docs/", "E1")] },
+        { results: [result("https://a.com/docs", "E2")] },
+      ]);
+      expect(out.map((r) => r.url)).toEqual(["https://a.com/docs/"]);
+      expect(out[0].sources).toEqual(["E1", "E2"]);
+    });
+
     test("higher multiplier pushes engine results up", () => {
       const out = scoreResults([
         { results: [result("https://low.com", "E1")], multiplier: 1 },

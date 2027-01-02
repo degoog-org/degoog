@@ -1,0 +1,176 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "degoog, alternatif bir arama motoru toplayıcısıdır."
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "depo",
+      "docs": "belgeler",
+      "privacy-policy": "gizlilik politikası"
+    },
+    "header": {
+      "settings-title": "Ayarlar"
+    },
+    "search": {
+      "search-button": "degoog'da Ara",
+      "feeling-lucky": "Kendimi Şanslı Hissediyorum",
+      "feeling-curious": "Kendimi Meraklı Hissediyorum",
+      "feeling-adventurous": "Kendimi Maceracı Hissediyorum",
+      "feeling-playful": "Kendimi Muzip Hissediyorum",
+      "feeling-stellar": "Kendimi Yıldız Gibi Hissediyorum",
+      "feeling-trendy": "Kendimi Modaya Uygun Hissediyorum"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "Kaynaklar: {sources_text}"
+    },
+    "tabs": {
+      "web": "Web",
+      "images": "Görseller",
+      "videos": "Videolar",
+      "news": "Haberler",
+      "options": "Seçenekler",
+      "filter": "Filtre",
+      "time": "Zaman",
+      "any-time": "Tüm zamanlar",
+      "language": "Dil",
+      "any": "Tümü",
+      "any-language": "Tüm diller",
+      "hour": "Son 1 saat",
+      "day": "Son 24 saat",
+      "week": "Son 1 hafta",
+      "month": "Son 1 ay",
+      "year": "Son 1 yıl",
+      "custom": "Özel...",
+      "date-to": "–",
+      "apply": "Uygula",
+      "filter-languages": "Dilleri filtrele..."
+    },
+    "image-filters": {
+      "title": "Filtreler",
+      "default": "Varsayılan",
+      "toggle": "Filtreler",
+      "close": "Filtreleri kapat",
+      "size": "Boyut",
+      "color": "Renk",
+      "type": "Tür",
+      "layout": "Düzen",
+      "nsfw": "Güvenli arama",
+      "transparent": "Saydam",
+      "small": "Küçük",
+      "medium": "Orta",
+      "large": "Büyük",
+      "wallpaper": "Duvar kâğıdı",
+      "bw": "Siyah beyaz",
+      "photo": "Fotoğraf",
+      "clipart": "Küçük resim",
+      "lineart": "Çizgi çizim",
+      "animated": "Hareketli",
+      "square": "Kare",
+      "wide": "Geniş",
+      "tall": "Uzun",
+      "strict": "Sıkı",
+      "moderate": "Orta",
+      "off": "Kapalı",
+      "red": "Kırmızı",
+      "orange": "Turuncu",
+      "yellow": "Sarı",
+      "green": "Yeşil",
+      "teal": "Camgöbeği",
+      "blue": "Mavi",
+      "purple": "Mor",
+      "pink": "Pembe",
+      "brown": "Kahverengi",
+      "gray": "Gri",
+      "black": "Siyah",
+      "white": "Beyaz"
+    },
+    "no-results": "Sonuç bulunamadı.",
+    "search-failed": "Arama başarısız oldu. Lütfen tekrar deneyin.",
+    "rate-limited": "Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.",
+    "no-engines": "Kurulu arama motoru yok. Motorlara göz atıp kurmak için {store}.",
+    "no-engines-store": "Mağaza'ya gidin",
+    "sidebar": {
+      "engine-origin": "Sağlayan: {source}",
+      "engine-performance": "Motor performansı",
+      "people-also-search": "Bunlar da arandı",
+      "info": "Bilgi",
+      "results": "{count} sonuç",
+      "from-index": "dizininizden {count} sonuç",
+      "retry": "yeniden dene",
+      "retrying": "yeniden deneniyor...",
+      "emitting": "sonuç geliyor: {count}/{total}",
+      "emitting-open": "sonuç geliyor: {count}",
+      "page-failed": "sayfa {page} başarısız",
+      "failure-reasons": {
+        "blocked": "Motor tarafından engellendi",
+        "rate_limited": "İstek sınırına takıldı",
+        "captcha": "CAPTCHA doğrulaması istendi",
+        "parse_error": "Yanıt okunamadı",
+        "timeout": "Zaman aşımına uğradı",
+        "network": "Ağ hatası",
+        "interstitial": "Bir ara sayfa tarafından engellendi",
+        "no_valid_proxy": "Proxy'ler açık, ancak listede geçerli bir proxy yok",
+        "unknown": "Bu motordan kullanılabilir bir yanıt gelmedi"
+      }
+    },
+    "result": {
+      "from-index": "Dizininizden",
+      "saving-to-index": "Dizininize kaydediliyor",
+      "insecure": "Güvenli değil",
+      "insecure-tooltip": "Bu site şifrelenmemiş bir HTTP bağlantısı üzerinden sunuluyor.",
+      "favicon-missing": "Kurulu site simgesi uzantısı yok",
+      "actions": {
+        "menu-aria": "Alan adı işlemleri",
+        "block": "Bu alan adını engelle",
+        "block-confirm-title": "Alan adı engellensin mi?",
+        "block-confirm-message": "Bu alan adı tüm sonuçlardan kaldırılacak.",
+        "replace": "Bu alan adını değiştir",
+        "score": "Bu alan adını puanla",
+        "prompt-target-title": "Alan adını değiştir",
+        "prompt-target": "Hangi alan adıyla değiştirilsin?",
+        "prompt-score-title": "Alan adını puanla",
+        "prompt-score": "Bu alan adının puanı (pozitif öne çıkarır, negatif geriye iter):",
+        "modal-confirm": "Onayla",
+        "modal-cancel": "İptal",
+        "scored": "Puanlandı",
+        "refresh": "Site simgesini yenile",
+        "refreshed": "Site simgesi yenilendi",
+        "refresh-failed": "Site simgesi bulunamadı"
+      }
+    },
+    "pagination": {
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "page": "Sayfa {page}",
+      "end": "Başka sonuç yok."
+    },
+    "status": {
+      "streaming": "Yaklaşık {count} sonuç (akış sürüyor...)",
+      "connection-lost": "Yaklaşık {count} sonuç (bağlantı koptu)",
+      "done": "Yaklaşık {count} sonuç ({time} saniye)",
+      "page": "Yaklaşık {count} sonuç - Sayfa {page}",
+      "searching": "Aranıyor...",
+      "running-command": "Komut çalıştırılıyor..."
+    },
+    "media-preview": {
+      "visit": "Sayfayı ziyaret et",
+      "watch": "Videoyu izle",
+      "download": "İndir"
+    }
+  },
+  "nojs": {
+    "search-label": "Arama sorgusu",
+    "pagination-label": "Sonuç sayfaları",
+    "results-meta": "{time} ms içinde {count} sonuç",
+    "no-results": "Sonuç bulunamadı.",
+    "rate-limited": "Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.",
+    "full-app": "Tam sürüm",
+    "command-unsupported": "Bu uzantı JS'siz ortamda çalışacak şekilde hazırlanmamış. Desteğin mümkün veya planlanmış olup olmadığını sormak için lütfen uzantının geliştiricisiyle iletişime geçin.",
+    "command-disabled": "Bu komut bu sunucuda kapalı.",
+    "command-failed": "Bu komut tamamlanamadı. Lütfen tekrar deneyin."
+  }
+}

@@ -8,13 +8,15 @@ import {
   type ScoredResult,
 } from "../../../../shared/search-types";
 import { renderTemplate } from "../../dom/template";
+import { PanelTemplate, themedPanel } from "../../dom/themed-panel";
+import { enginePanelContext } from "../../../modules/renderer/sidebar/engine-panel-context";
 import {
   buildResultContext,
   hydrateFavicons,
 } from "../../../modules/renderer/render";
 import { engineCount } from "../engine-stats/engine-failure";
 import { originSlot, paintOrigins } from "../engine-stats/engine-origins";
-import { PANEL_LAYOUT_BREAKPOINT } from "../../../modules/renderer/media/render-media";
+import { isPhoneLayout } from "../../../modules/layout/regions";
 import type { StreamingTiming } from "../../../../shared/streams/search-stream";
 
 const t = window.scopedT("themes/degoog");
@@ -162,18 +164,51 @@ const _emittingLabel = ({ count, expected }: { count: number; expected?: number 
     ? t("search-templates.sidebar.emitting", { count: String(count), total: String(expected) })
     : t("search-templates.sidebar.emitting-open", { count: String(count) });
 
+const _placeLivePanel = (sidebar: HTMLElement, panel: HTMLElement): void => {
+  const relatedPanel = sidebar.querySelector<HTMLElement>(".related-searches-panel");
+  if (relatedPanel) sidebar.insertBefore(panel, relatedPanel);
+  else sidebar.appendChild(panel);
+};
+
+const _paintThemedPanel = (sidebar: HTMLElement, timings: StreamingTiming[]): boolean => {
+  const next = themedPanel(
+    PanelTemplate.Engines,
+    enginePanelContext(timings, true),
+    "streaming-engine-panel",
+  );
+  if (!next) return false;
+  const current = sidebar.querySelector<HTMLElement>(".streaming-engine-panel");
+  const open = current ? current.classList.contains("open") : !isPhoneLayout();
+  next.classList.toggle("open", open);
+  const toggle = next.querySelector<HTMLElement>(".sidebar-accordion-toggle");
+  toggle?.setAttribute("aria-expanded", String(open));
+  toggle?.addEventListener("click", () => {
+    toggle.setAttribute("aria-expanded", String(next.classList.toggle("open")));
+  });
+  if (toggle) toggle.dataset.sidebarToggleWired = "true";
+  const hadFocus = !!current?.contains(document.activeElement);
+  if (current) current.replaceWith(next);
+  else {
+    sidebar.querySelector(".skeleton-sidebar")?.remove();
+    _placeLivePanel(sidebar, next);
+  }
+  if (hadFocus) toggle?.focus({ preventScroll: true });
+  void paintOrigins(next);
+  return true;
+};
+
 export function updateEngineTimings(
   sidebar: HTMLElement | null,
   timings: StreamingTiming[],
 ): void {
   if (!sidebar || !state.displayEnginePerformance) return;
+  if (_paintThemedPanel(sidebar, timings)) return;
 
   let panel = sidebar.querySelector<HTMLElement>(".streaming-engine-panel");
   if (!panel) {
     sidebar.querySelector(".skeleton-sidebar")?.remove();
     panel = document.createElement("div");
-    const openClass =
-      window.innerWidth >= PANEL_LAYOUT_BREAKPOINT ? " open" : "";
+    const openClass = isPhoneLayout() ? "" : " open";
     panel.className = `sidebar-panel sidebar-accordion streaming-engine-panel${openClass} degoog-panel degoog-panel--accordion degoog-panel--stack-item`;
     const panelEl = panel;
     render(
@@ -182,14 +217,7 @@ export function updateEngineTimings(
       />,
       panelEl,
     );
-    const relatedPanel = sidebar.querySelector<HTMLElement>(
-      ".related-searches-panel",
-    );
-    if (relatedPanel) {
-      sidebar.insertBefore(panel, relatedPanel);
-    } else {
-      sidebar.appendChild(panel);
-    }
+    _placeLivePanel(sidebar, panel);
   }
 
   const body = panel.querySelector<HTMLElement>(".sidebar-accordion-body");

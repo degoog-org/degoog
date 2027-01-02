@@ -1,5 +1,6 @@
 {
   "nojs": {
+    "name": "صفحة بدون JavaScript",
     "title": "صفحة بدون JavaScript",
     "description": "افتح الصفحة الخالية من JavaScript، أو ابحث فيها عند إضافة استعلام",
     "disabled": "الصفحة بدون JavaScript معطّلة على هذا الخادم.",

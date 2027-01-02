@@ -1,3 +1,5 @@
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
+
 export const FilterToggle = ({
   label,
   active,
@@ -18,8 +20,8 @@ export const FilterToggle = ({
     aria-controls={controls}
     onClick={onToggle}
   >
-    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+    <Icon name="fa-solid fa-sliders" hidden={true} />
     <span>{label}</span>
-    <span class="filter-toggle-n">{active ? String(active) : ""}</span>
+    {active ? <span class="filter-toggle-n">{String(active)}</span> : null}
   </button>
 );

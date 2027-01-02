@@ -1,3 +1,5 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
+
 const t = window.scopedT("themes/degoog");
 
 export const PaginationNav = ({
@@ -9,8 +11,8 @@ export const PaginationNav = ({
 }): JSX.Element => (
   <div class="pagination-pages pagination-pages--nav">
     {activePage > 1 ? (
-      <a class="pagination-nav" data-page={activePage - 1}>
-        <i class="fa-solid fa-chevron-left"></i>
+      <a class="pagination-nav" data-page={activePage - 1} role="link" tabindex="0" data-press>
+        <Icon name="fa-solid fa-chevron-left" />
         <span>{t("search-templates.pagination.previous")}</span>
       </a>
     ) : null}
@@ -18,9 +20,9 @@ export const PaginationNav = ({
       {t("search-templates.pagination.page", { page: String(activePage) })}
     </span>
     {hasNext ? (
-      <a class="pagination-nav" data-page={activePage + 1}>
+      <a class="pagination-nav" data-page={activePage + 1} role="link" tabindex="0" data-press>
         <span>{t("search-templates.pagination.next")}</span>
-        <i class="fa-solid fa-chevron-right"></i>
+        <Icon name="fa-solid fa-chevron-right" />
       </a>
     ) : null}
   </div>

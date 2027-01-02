@@ -1,3 +1,6 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
+import { Button } from "../../../../../shared/ui/components/primitives/button";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoOption } from "./repo-option";
 import { findRepo, repoKey, scopeItems } from "../../model";
 import { st } from "../../format";
@@ -86,10 +89,10 @@ export const RepoFilter = ({
         hidden={!state.repoPopOpen}
       >
         <div class="store-repo-pop-head">
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input
+          <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
+          <Input
             type="text"
-            class="degoog-input"
+            variant="settings"
             id={REPO_FILTER_QUERY_ID}
             placeholder={st("find-repo")}
             autocomplete="off"
@@ -107,9 +110,13 @@ export const RepoFilter = ({
         <div class="store-repo-pop-foot">
           <span>{selected ? st("n-selected", { count: String(selected) }) : st("every-repo")}</span>
           {selected ? (
-            <button type="button" class="settings-linkish" onClick={actions.clearRepoSel}>
+            <Button
+              type="button"
+              variant="linkish"
+              onClick={actions.clearRepoSel}
+            >
               {st("clear")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

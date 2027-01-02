@@ -1,0 +1,21 @@
+{
+  "ip": {
+    "name": "Consulta de IP",
+    "title": "Consulta de IP",
+    "description": "Consulta informações sobre um endereço IP, como cidade, país e provedor",
+    "title-result": "Informações do IP: {ip}",
+    "detecting": "Detectando o seu IP...",
+    "detect-failed": "Não foi possível detectar o IP.",
+    "detect-failed-hint": "Não foi possível detectar o seu IP público. Informe um endereço, por exemplo: <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "A consulta falhou: {message}",
+    "fetch-failed": "Falha ao obter os dados do IP. Tente novamente.",
+    "label-ip": "IP",
+    "label-city": "Cidade",
+    "label-region": "Região",
+    "label-country": "País",
+    "label-isp": "Provedor",
+    "label-org": "Organização",
+    "label-latlon": "Latitude/longitude",
+    "na": "Não disponível"
+  }
+}

@@ -1,4 +1,4 @@
-import { SkeletonLine } from "./skeleton-line";
+import { SkeletonLine } from "../../../shared/ui/components/feedback/skeleton-line";
 
 const GLANCE_LINES = ["title", "snippet", "snippet", "snippet-short"];
 

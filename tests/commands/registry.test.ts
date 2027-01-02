@@ -59,6 +59,23 @@ describe("commands registry", () => {
     expect(off.map((c) => c.trigger)).toContain("help");
   });
 
+  test("help lists built-ins, tabs and engine shortcuts in the visitor's language", async () => {
+    const help = getCommandInstanceById("help-command")!;
+    const bangs = { [DEGOOG_ENGINE_ID]: true };
+    const { html } = await help.execute("", { authenticated: false, bangs, locale: "it" });
+    expect(html).toContain("Ricerca IP");
+    expect(html).toContain("Cerca informazioni su un indirizzo IP");
+    expect(html).toMatch(/data-help-cat="Built-in">\s*Integrati/);
+    expect(html).toContain("Cerca solo su Degoog");
+    expect(html).not.toContain("Search only");
+  });
+
+  test("commands stay untranslated for callers that pass no locale", () => {
+    const ip = getCommandRegistry().find((c) => c.trigger === "ip");
+    expect(ip?.name).toBe("IP Lookup");
+    expect(ip?.description).toBe("Look up IP address information");
+  });
+
   test("loaded commands have no duplicate triggers", () => {
     const reg = getCommandRegistry();
     const builtinTriggers = reg

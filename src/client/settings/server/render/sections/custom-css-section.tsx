@@ -1,28 +1,30 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { ServerSection } from "../server-section";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
 export const CustomCssSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-custom-css"
-    heading="settings-page.server.custom-css-heading"
+    heading={t("settings-page.server.custom-css-heading")}
     icon="fa-solid fa-code"
-    desc="settings-page.server.custom-css-desc"
+    desc={t("settings-page.server.custom-css-desc")}
+    collapsible={true}
   >
     <SettingGroup>
-      <SettingStackRow>
-        <textarea
+      <SettingRow variant="stack">
+        <Textarea
           id="settings-custom-css"
           data-save-key="customCss"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={8}
           spellcheck="false"
           aria-label={t("settings-page.server.custom-css-label")}
           placeholder={".result-title {\n  color: hotpink !important;\n}"}
-        ></textarea>
-      </SettingStackRow>
+        ></Textarea>
+      </SettingRow>
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

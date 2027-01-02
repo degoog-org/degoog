@@ -13,6 +13,7 @@ import { isDisabled } from "../utils/settings/plugin-settings";
 import { handleSearch } from "./handlers";
 import type { RunOptions } from "./index";
 import { scoreResults } from "./scoring";
+import { withoutSearches } from "../extensions/known-secrets";
 
 const FALLBACK_TAB_PAGES = 10;
 
@@ -117,7 +118,11 @@ export async function handleTabSearch({
       if (result.totalPages && result.totalPages > totalPages)
         totalPages = result.totalPages;
     } catch (err) {
-      logger.warn("tab-search", `${tab.name} tab failed`, err);
+      logger.warn(
+        "tab-search",
+        `${tab.name} tab failed`,
+        await withoutSearches(err),
+      );
       engineTimings.push({
         name: tab.name,
         time: Math.round(performance.now() - tabStart),

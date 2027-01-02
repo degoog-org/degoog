@@ -1,9 +1,11 @@
+import { foldCase } from "../../../utils/search/fold-case";
+
 export const matchesWords = (
   fields: (string | undefined)[],
   q: string,
 ): boolean => {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = foldCase(q).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const haystack = fields.filter(Boolean).join("\n").toLowerCase();
+  const haystack = foldCase(fields.filter(Boolean).join("\n"));
   return words.every((word) => haystack.includes(word));
 };

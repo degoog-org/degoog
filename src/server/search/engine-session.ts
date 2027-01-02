@@ -16,10 +16,14 @@ export interface EngineSession {
   touch: (transportName: string) => boolean;
   noteNoShow: () => void;
   whoBatted: () => Promise<string | undefined>;
+  whereTo: () => string | undefined;
   close: (outcome?: string) => Promise<void>;
 }
 
-export const openSession = (preferredProxyId?: string): EngineSession => {
+export const openSession = (
+  preferredProxyId?: string,
+  struckOut: readonly string[] = [],
+): EngineSession => {
   const key = randomUUID();
   const transports = new Set<string>();
   let pinned: Promise<Batter | null> | undefined;
@@ -33,7 +37,7 @@ export const openSession = (preferredProxyId?: string): EngineSession => {
   ): Promise<Batter | null> => {
     if (!pinned) {
       pinnedHost = host;
-      pinned = pickBatter(opts, host, preferredProxyId).then((proxy) => proxy ?? null);
+      pinned = pickBatter(opts, host, preferredProxyId, struckOut).then((proxy) => proxy ?? null);
     }
     return pinned;
   };
@@ -51,12 +55,18 @@ export const openSession = (preferredProxyId?: string): EngineSession => {
   const whoBatted = async (): Promise<string | undefined> =>
     (await pinned?.catch(() => null))?.id;
 
+  const _usesProxies = (names: string[]): boolean =>
+    names.some((name) => resolveTransport(name).usesContextProxy === true);
+
+  const whereTo = (): string | undefined =>
+    pinned && _usesProxies([...transports]) ? pinnedHost : undefined;
+
   const _umpire = async (names: string[], outcome?: string): Promise<void> => {
     const trigger = proxyFailed ? CONNECT_TRIGGER : outcome;
     if (!trigger || !pinned) return;
     const proxy = await pinned.catch(() => null);
     if (!proxy) return;
-    if (!names.some((name) => resolveTransport(name).usesContextProxy === true)) return;
+    if (!_usesProxies(names)) return;
     await strikeOut(proxy.id, pinnedHost, trigger);
   };
 
@@ -78,5 +88,5 @@ export const openSession = (preferredProxyId?: string): EngineSession => {
     }
   };
 
-  return { key, batterFor, touch, noteNoShow, whoBatted, close };
+  return { key, batterFor, touch, noteNoShow, whoBatted, whereTo, close };
 };

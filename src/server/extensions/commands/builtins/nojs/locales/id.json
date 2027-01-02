@@ -1,0 +1,11 @@
+{
+  "nojs": {
+    "name": "Halaman tanpa JS",
+    "title": "Halaman tanpa JS",
+    "description": "Buka halaman tanpa JavaScript, atau cari di sana jika Anda menambahkan kueri",
+    "disabled": "Halaman tanpa JS dimatikan di instans ini.",
+    "redirecting": "Membuka halaman tanpa JS...",
+    "open-link": "Buka halaman tanpa JS",
+    "search-link": "Cari \"{query}\" tanpa JavaScript"
+  }
+}

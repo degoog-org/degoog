@@ -113,6 +113,7 @@
         "timeout": "Timed out",
         "network": "Network error",
         "interstitial": "Blocked by an interstitial page",
+        "no_valid_proxy": "Proxies are on, but the list has no valid proxy",
         "unknown": "No usable response from this engine"
       }
     },
@@ -149,6 +150,7 @@
     },
     "status": {
       "streaming": "About {count} results (streaming...)",
+      "connection-lost": "About {count} results (connection lost)",
       "done": "About {count} results ({time} seconds)",
       "page": "About {count} results - Page {page}",
       "searching": "Searching...",

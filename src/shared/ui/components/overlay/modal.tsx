@@ -1,5 +1,5 @@
-import { RawDogIt } from "../../tribute/rawdogit";
 import type { Child } from "../../tribute/types";
+import { ModalInside } from "./modal-inside";
 
 export interface ModalProps {
   /** Id prefix. Yields `<id>-overlay`, `<id>`, `<id>-title`, `<id>-body`, `<id>-close`. */
@@ -12,7 +12,7 @@ export interface ModalProps {
   footer?: Child;
 }
 
-const _modalClass = (wide?: boolean, extra?: string): string => {
+export const modalClass = (wide?: boolean, extra?: string): string => {
   const parts = ["ext-modal"];
   if (wide) parts.push("ext-modal--wide");
   if (extra) parts.push(extra);
@@ -23,40 +23,22 @@ export const Modal = ({
   id,
   title,
   wide,
-  modalClass,
+  modalClass: extra,
   bodyClass,
   children,
   footer,
 }: ModalProps): JSX.Element => (
   <div class="ext-modal-overlay" id={`${id}-overlay`} style="display: none">
     <div
-      class={_modalClass(wide, modalClass)}
+      class={modalClass(wide, extra)}
       id={id}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
     >
-      <div class="ext-modal-header">
-        <h2 class="ext-modal-title" id={`${id}-title`}>
-          {title ?? ""}
-        </h2>
-        <button
-          class="ext-modal-close degoog-icon-btn"
-          id={`${id}-close`}
-          type="button"
-        >
-          <RawDogIt html={"&times;"} />
-        </button>
-      </div>
-      <div
-        class={bodyClass ? `ext-modal-body ${bodyClass}` : "ext-modal-body"}
-        id={`${id}-body`}
-      >
+      <ModalInside id={id} title={title} bodyClass={bodyClass} footer={footer}>
         {children}
-      </div>
-      {footer === undefined ? null : (
-        <div class="ext-modal-footer">{footer}</div>
-      )}
+      </ModalInside>
     </div>
   </div>
 );

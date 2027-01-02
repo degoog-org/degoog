@@ -1,6 +1,6 @@
 import { Button } from "../../../../../shared/ui/components/primitives/button";
-import { FaIcon } from "../fa-icon";
-import { Spinner } from "../spinner";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
+import { Spinner } from "../../../../../shared/ui/components/feedback/spinner";
 import { REPO_DETAIL_ID } from "./repo-tile";
 import { isOfficial, repoBehind, repoItems, repoKey } from "../../model";
 import { ago, counted, st } from "../../format";
@@ -23,13 +23,13 @@ const _Note = ({
       {note.showInstalled ? (
         <>
           {" "}
-          <button
+          <Button
             type="button"
-            class="settings-linkish"
+            variant="linkish"
             onClick={() => actions.showRepoInstalled(repo.url)}
           >
             {st("show-them")}
-          </button>
+          </Button>
         </>
       ) : null}
     </p>
@@ -99,38 +99,44 @@ export const RepoDetail = ({
         >
           {counted("browse-extensions", items.length)}
         </Button>
-        <button
+        <Button
           type="button"
-          class="store-icon-btn"
+          variant="store"
           data-tooltip={repo.error ? st("retry") : st("refresh")}
           aria-label={st("refresh-aria", { name: repo.name })}
           disabled={busy || state.refreshingAll}
           onClick={() => actions.refreshRepo(repo.url)}
         >
-          {busy ? <Spinner /> : <FaIcon name="fa-rotate-right" />}
-        </button>
-        <button
+          {busy ? (
+            <Spinner />
+          ) : (
+            <Icon name="fa-solid fa-rotate-right" hidden={true} />
+          )}
+        </Button>
+        <Button
           type="button"
-          class={beta ? "store-icon-btn store-icon-btn--on" : "store-icon-btn"}
+          variant="store"
+          class={beta ? "store-icon-btn--on" : undefined}
           data-tooltip={state.globalBeta ? st("beta-global-note") : st("beta-label")}
           aria-label={st("beta-aria", { name: repo.name })}
           aria-pressed={beta ? "true" : "false"}
           disabled={busy || state.refreshingAll || state.globalBeta}
           onClick={() => actions.setRepoBeta(repo.url, !beta)}
         >
-          <FaIcon name="fa-code-branch" />
-        </button>
+          <Icon name="fa-solid fa-code-branch" hidden={true} />
+        </Button>
         {official ? null : (
-          <button
+          <Button
             type="button"
-            class="store-icon-btn store-icon-btn--danger"
+            variant="store"
+            class="store-icon-btn--danger"
             data-tooltip={st("remove")}
             aria-label={st("remove-aria", { name: repo.name })}
             disabled={busy}
             onClick={() => actions.removeRepo(repo.url)}
           >
-            <FaIcon name="fa-trash-can" />
-          </button>
+            <Icon name="fa-solid fa-trash-can" hidden={true} />
+          </Button>
         )}
       </div>
     </div>

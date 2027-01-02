@@ -1,7 +1,5 @@
 import { Hono, type Context } from "hono";
 import { readObjectBody } from "../../utils/net/hono";
-import { existsSync } from "fs";
-import { resolve, relative } from "path";
 
 import {
   getRepos,
@@ -22,7 +20,6 @@ import {
   getInstalledItems,
   deleteUntracked,
 } from "../../extensions/store/item-lifecycle";
-import { getStoreDir } from "../../extensions/store/persistence";
 import {
   resolveScreenshotPath,
   resolveRepoAssetPath,
@@ -32,8 +29,8 @@ import { logger } from "../../utils/logger";
 import { settingsAuth } from "../_guards";
 import { buildSignedProxyUrl, proxyMarkdownImages } from "../../utils/net/proxy-sign";
 import type { RepoInfo } from "../../types/store";
-import { CSP_HEADER, SVG_CSP } from "../../utils/security/content-policy";
 import { eventStream, type SseSend } from "../../utils/net/event-stream";
+import { sendPicture } from "../../utils/net/send-picture";
 import { apiDoc } from "../../utils/api-docs/api-doc";
 import { OK_RESPONSE } from "../../utils/api-docs/shapes/common";
 import {
@@ -42,6 +39,7 @@ import {
   REPO_REFRESH_BODY,
   REPO_SLUG_PARAMS,
   REPO_URL_BODY,
+  STORE_ACTION_RESPONSE,
   STORE_ITEM_BODY,
   STORE_SCREENSHOT_PARAMS,
   UNTRACKED_BODY,
@@ -110,24 +108,7 @@ router.get(
     const repoSlug = c.req.param("repoSlug");
     const pathParam = c.req.query("path");
     if (!pathParam?.trim()) return c.json({ error: "Missing path" }, 400);
-    const resolved = resolveRepoAssetPath(repoSlug, pathParam.trim());
-    if (!resolved || !existsSync(resolved)) {
-      return c.json({ error: "Not found" }, 404);
-    }
-    const file = Bun.file(resolved);
-    const ext = resolved.toLowerCase().slice(resolved.lastIndexOf("."));
-    const contentType =
-      ext === ".svg"
-        ? "image/svg+xml"
-        : ext === ".png"
-          ? "image/png"
-          : ext === ".webp"
-            ? "image/webp"
-            : "image/jpeg";
-    return c.body(await file.arrayBuffer(), 200, {
-      "Content-Type": contentType,
-      ...(ext === ".svg" ? { [CSP_HEADER]: SVG_CSP } : {}),
-    });
+    return sendPicture(c, resolveRepoAssetPath(repoSlug, pathParam.trim()));
   },
 );
 
@@ -254,7 +235,7 @@ router.get(
 
 const itemAction =
   (
-    action: (repoUrl: string, itemPath: string, type: ExtensionStoreType) => Promise<void>,
+    action: (repoUrl: string, itemPath: string, type: ExtensionStoreType) => Promise<object | void>,
     failure: string,
   ) =>
   async (c: Context) => {
@@ -267,8 +248,8 @@ const itemAction =
       return c.json({ error: "Invalid type" }, 400);
     }
     try {
-      await action(repoUrl.trim(), itemPath.trim(), type);
-      return c.json({ ok: true });
+      const report = await action(repoUrl.trim(), itemPath.trim(), type);
+      return c.json({ ok: true, ...report });
     } catch (e) {
       const message = e instanceof Error ? e.message : failure;
       return c.json({ error: message }, 400);
@@ -277,7 +258,7 @@ const itemAction =
 
 router.post(
   "/api/store/install",
-  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: OK_RESPONSE }),
+  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: STORE_ACTION_RESPONSE }),
   settingsAuth(),
   itemAction((...args) => installItem(...args), "Install failed"),
 );
@@ -297,7 +278,7 @@ router.post(
 
 router.post(
   "/api/store/update",
-  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: OK_RESPONSE }),
+  apiDoc({ access: "admin", body: STORE_ITEM_BODY, response: "json", responseSchema: STORE_ACTION_RESPONSE }),
   settingsAuth(),
   itemAction((...args) => updateItem(...args), "Update failed"),
 );
@@ -395,25 +376,7 @@ router.get(
     const item = c.req.param("item");
     const filename = c.req.param("filename");
     const itemPath = getStoreItemPath(type, item);
-    const resolved = resolveScreenshotPath(repoSlug, itemPath, filename);
-    if (!resolved || !existsSync(resolved)) {
-      return c.json({ error: "Not found" }, 404);
-    }
-    const storeDir = getStoreDir();
-    const base = resolve(storeDir, repoSlug);
-    const rel = relative(base, resolved);
-    if (rel.startsWith("..") || rel.includes("..")) {
-      return c.json({ error: "Forbidden" }, 403);
-    }
-    const file = Bun.file(resolved);
-    const contentType = filename.endsWith(".png")
-      ? "image/png"
-      : filename.endsWith(".webp")
-        ? "image/webp"
-        : "image/jpeg";
-    return c.body(await file.arrayBuffer(), 200, {
-      "Content-Type": contentType,
-    });
+    return sendPicture(c, resolveScreenshotPath(repoSlug, itemPath, filename));
   },
 );
 

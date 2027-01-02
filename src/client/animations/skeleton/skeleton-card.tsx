@@ -1,4 +1,4 @@
-import { SkeletonLine } from "./skeleton-line";
+import { SkeletonLine } from "../../../shared/ui/components/feedback/skeleton-line";
 
 const RESULT_LINES = ["url", "title", "snippet", "snippet-short"];
 

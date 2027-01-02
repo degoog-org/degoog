@@ -1,0 +1,175 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "degoog 是一個替代性的搜尋引擎聚合器。"
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "倉庫",
+      "docs": "文件",
+      "privacy-policy": "隱私政策"
+    },
+    "header": {
+      "settings-title": "設定"
+    },
+    "search": {
+      "search-button": "degoog 搜尋",
+      "feeling-lucky": "手氣不錯",
+      "feeling-curious": "我很好奇",
+      "feeling-adventurous": "我想冒險",
+      "feeling-playful": "想玩玩",
+      "feeling-stellar": "想看星辰",
+      "feeling-trendy": "想看潮流"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "來自：{sources_text}"
+    },
+    "tabs": {
+      "web": "網頁",
+      "images": "圖片",
+      "videos": "影片",
+      "news": "新聞",
+      "options": "選項",
+      "filter": "篩選",
+      "time": "時間",
+      "any-time": "不限時間",
+      "language": "語言",
+      "any": "不限",
+      "any-language": "不限語言",
+      "hour": "1 小時",
+      "day": "24 小時",
+      "week": "一週",
+      "month": "一個月",
+      "year": "一年",
+      "custom": "自定義...",
+      "date-to": "至",
+      "apply": "應用",
+      "filter-languages": "篩選語言..."
+    },
+    "image-filters": {
+      "title": "篩選條件",
+      "default": "預設",
+      "toggle": "篩選",
+      "close": "關閉篩選",
+      "size": "尺寸",
+      "color": "顏色",
+      "type": "型別",
+      "layout": "版式",
+      "nsfw": "安全模式",
+      "transparent": "透明",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "wallpaper": "桌布",
+      "bw": "黑白",
+      "photo": "照片",
+      "clipart": "剪貼畫",
+      "lineart": "線條畫",
+      "animated": "動圖",
+      "square": "正方形",
+      "wide": "寬",
+      "tall": "高",
+      "strict": "嚴格",
+      "moderate": "中等",
+      "off": "關閉",
+      "red": "紅",
+      "orange": "橙",
+      "yellow": "黃",
+      "green": "綠",
+      "teal": "青",
+      "blue": "藍",
+      "purple": "紫",
+      "pink": "粉",
+      "brown": "棕",
+      "gray": "灰",
+      "black": "黑",
+      "white": "白"
+    },
+    "no-results": "未找到結果。",
+    "search-failed": "搜尋失敗，請重試。",
+    "rate-limited": "請求過多。請稍等片刻再試一次。",
+    "no-engines": "尚未安裝搜尋引擎，{store} 來瀏覽並安裝。",
+    "no-engines-store": "前往商店",
+    "sidebar": {
+      "engine-origin": "由 {source} 提供",
+      "engine-performance": "引擎效能",
+      "people-also-search": "大家還搜尋了",
+      "info": "資訊",
+      "results": "{count} 條結果",
+      "from-index": "其中 {count} 條來自你的索引",
+      "retry": "重試",
+      "retrying": "重試中...",
+      "emitting": "已返回 {count}/{total}",
+      "emitting-open": "已返回 {count}",
+      "page-failed": "第 {page} 頁失敗",
+      "failure-reasons": {
+        "blocked": "被引擎遮蔽",
+        "rate_limited": "觸發速率限制",
+        "captcha": "驗證碼挑戰",
+        "parse_error": "無法解析響應",
+        "timeout": "超時",
+        "network": "網路錯誤",
+        "interstitial": "被中間過渡頁攔截",
+        "unknown": "此引擎未返回可用的響應"
+      }
+    },
+    "result": {
+      "from-index": "來自你的索引",
+      "saving-to-index": "正在存入你的索引",
+      "insecure": "不安全",
+      "insecure-tooltip": "該站點透過未加密的 HTTP 連線提供服務。",
+      "favicon-missing": "未安裝 favicon 擴充套件",
+      "actions": {
+        "menu-aria": "域名操作",
+        "block": "遮蔽此域名",
+        "block-confirm-title": "遮蔽該域名？",
+        "block-confirm-message": "該域名將從所有結果中移除。",
+        "replace": "替換此域名",
+        "score": "為此域名設定權重分",
+        "prompt-target-title": "替換域名",
+        "prompt-target": "替換為哪個域名？",
+        "prompt-score-title": "設定域名權重分",
+        "prompt-score": "此域名的權重分（正數提升，負數降低）：",
+        "modal-confirm": "確認",
+        "modal-cancel": "取消",
+        "scored": "已設定權重分",
+        "refresh": "重新整理 favicon",
+        "refreshed": "favicon 已重新整理",
+        "refresh-failed": "未找到 favicon"
+      }
+    },
+    "pagination": {
+      "previous": "上一頁",
+      "next": "下一頁",
+      "page": "第 {page} 頁",
+      "end": "沒有更多結果。"
+    },
+    "status": {
+      "streaming": "約 {count} 條結果（流式返回中...）",
+      "connection-lost": "約 {count} 條結果（連線已中斷）",
+      "done": "約 {count} 條結果（{time} 秒）",
+      "page": "約 {count} 條結果 - 第 {page} 頁",
+      "searching": "搜尋中...",
+      "running-command": "正在執行命令..."
+    },
+    "media-preview": {
+      "visit": "訪問頁面",
+      "watch": "觀看影片",
+      "download": "下載"
+    }
+  },
+  "nojs": {
+    "search-label": "搜尋查詢",
+    "pagination-label": "結果頁",
+    "results-meta": "{count} 條結果，耗時 {time} 毫秒",
+    "no-results": "未找到結果。",
+    "rate-limited": "請求過多。請稍等片刻再試一次。",
+    "full-app": "完整版",
+    "command-unsupported": "此擴充套件未配置為在無 JS 環境中工作。請聯絡擴充套件開發者，詢問是否可以或計劃進行適配。",
+    "command-disabled": "此實例已關閉該命令。",
+    "command-failed": "無法完成該命令，請重試。"
+  }
+}

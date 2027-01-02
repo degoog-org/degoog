@@ -27,6 +27,7 @@ import {
   writeListField,
   settingsLock,
 } from "../../../utils/settings/settings-write";
+import { startUpkeep } from "../../../indexer/queue/queue";
 import { readIndexerLists } from "../../../indexer/config/lists";
 import { readDomainLists } from "../../../utils/filtering/domain-lists";
 import { logger } from "../../../utils/logger";
@@ -135,6 +136,7 @@ router.post(
     await syncBlocklist();
     const indexerUp =
       key === "degoogIndexerEnabled" ? await reconcileIndexerQueue() : true;
+    if (key === "degoogIndexerCompressed") startUpkeep();
     const reloaded = COMPAT_SETTING_KEYS.includes(key) ? await reloadCompat() : true;
     return c.json(savedBody(reloaded, indexerUp));
   },

@@ -25,6 +25,7 @@ import type {
 } from "../../../shared/streams/search-stream";
 import { hasSearchInput, INVALID_IMAGE, rejectsImage } from "../../search/search-image";
 import type { SearchBody, SearchImage, SearchParams } from "../../types/search";
+import { compressEvents } from "../../utils/net/compress-results";
 import { readObjectBody } from "../../utils/net/hono";
 import { publicBodyLimit } from "../_guards";
 import { agreedPageTotal } from "../../search/page-counter";
@@ -38,6 +39,7 @@ import { logger } from "../../utils/logger";
 import { asBoolean } from "../../utils/settings/plugin-settings";
 import { numberSetting } from "../../utils/settings/settings-schema";
 import { applyRateLimit } from "../../utils/security/rate-limit";
+import { isRefusal } from "../../utils/security/sentinel";
 import { resolveSearchOverrides } from "../../search/overrides";
 import { recordIndexBasis } from "../../search/indexing";
 import { guardApiKey } from "../../utils/security/api-key-guard";
@@ -67,6 +69,7 @@ const _guard = async (c: Context): Promise<Response | null> =>
 router.get(
   "/api/search/stream",
   apiDoc({ access: "api-key", query: SEARCH_QUERY, response: "sse" }),
+  compressEvents,
   async (c) => {
     const blocked = await _guard(c);
     if (blocked) return blocked;
@@ -79,6 +82,7 @@ router.get(
 router.post(
   "/api/search/stream",
   apiDoc({ access: "api-key", body: SEARCH_BODY, response: "sse" }),
+  compressEvents,
   publicBodyLimit,
   async (c) => {
     const blocked = await _guard(c);
@@ -210,6 +214,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
         onEmitting: () => void,
       ): Promise<void> => {
           const engineName = instance.name;
+          const struckOut: string[] = [];
           let attempt = 0;
           let lastTiming: EngineTiming = {
             name: engineName,
@@ -229,7 +234,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
               visual: input === ENGINE_INPUT.IMAGE,
             });
             const feed = partialFeed(toRun, id, onEmitting);
-            const { results, timing, pages, cached } = await searchSingleEngine(
+            const { results, timing, pages, cached, proxyId, canSwitchProxy } = await searchSingleEngine(
               id,
               engineQuery(input, query, runInputs),
               page,
@@ -242,6 +247,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
               type,
               {
                 forceFresh: isRetry,
+                struckOut,
                 image: runInputs.image,
                 region,
                 onPartial: feed.onPartial,
@@ -270,6 +276,8 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
             }
             feed.settle();
 
+            if (isRefusal(timing.status) && !canSwitchProxy) break;
+            if (proxyId) struckOut.push(proxyId);
             if (!cached && timing.errorReason === ENGINE_TIMEOUT_REASON) break;
             attempt++;
             if (attempt <= (autoRetry ? maxRetries : 0)) {
@@ -386,6 +394,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
             dateTo,
             imageFilter,
           },
+          page,
         ).catch((err: unknown) => {
           logger.warn("search-stream", "indexing failed, finishing the stream without it", err);
           return [] as string[];
@@ -415,6 +424,7 @@ async function _streamSearch(params: SearchParams): Promise<Response> {
       "Content-Type": EVENT_STREAM_MIME,
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
     },
   });
 }

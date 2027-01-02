@@ -29,6 +29,10 @@ exports[`what an unauthenticated caller gets from every route extensions unauthe
   "GET /api/extensions -> 200",
   "GET /api/extensions/:id/readme -> 401",
   "GET /api/plugins/styles.css -> 200",
+  "GET /extensions/:folder/:name{.+\\.client\\.js} -> 404",
+  "GET /extensions/degoog.js -> 200",
+  "GET /extensions/page.css -> 200",
+  "GET /extensions/styles.css -> 200",
   "POST /api/extensions/:id/options/:key -> 401",
   "POST /api/extensions/:id/settings -> 401",
   "POST /api/extensions/:id/upload -> 401",
@@ -57,6 +61,7 @@ exports[`what an unauthenticated caller gets from every route indexer unauthenti
 [
   "GET /api/indexer/export -> 401",
   "GET /api/indexer/export/chunk -> 401",
+  "GET /api/indexer/export/status -> 401",
   "GET /api/indexer/rows -> 401",
   "GET /api/indexer/sample -> 401",
   "GET /api/indexer/stats -> 401",
@@ -261,6 +266,7 @@ exports[`what an unauthenticated caller gets from every route sw unauthenticated
 exports[`what an unauthenticated caller gets from every route themes unauthenticated responses are unchanged (nojs pinned off) 1`] = `
 [
   "GET /api/themes -> 200",
+  "GET /api/themes/:id/thumbnail -> 404",
   "GET /theme/style.css -> 404",
   "POST /api/theme/active -> 401",
 ]

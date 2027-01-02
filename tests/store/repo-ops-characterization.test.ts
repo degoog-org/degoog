@@ -10,6 +10,7 @@ import {
   refreshRepo,
   removeRepo,
 } from "../../src/server/extensions/store/repo-ops";
+import { runStoreExclusive } from "../../src/server/extensions/store/store-lock";
 import { ExtensionStoreType } from "../../src/server/types/extension";
 
 const REPO_URL = "https://example.com/acme/ext.git";
@@ -235,9 +236,146 @@ describe("refreshing a repo", () => {
     const phases: string[] = [];
     const results = await refreshAllRepos((p) => phases.push(`${p.i}/${p.total} ${p.phase}`));
 
-    expect(phases).toEqual(["1/2 start", "1/2 ok", "2/2 start", "2/2 failed"]);
+    expect(phases.filter((p) => p.startsWith("1/2"))).toEqual(["1/2 start", "1/2 ok"]);
+    expect(phases.filter((p) => p.startsWith("2/2"))).toEqual(["2/2 start", "2/2 failed"]);
     expect(results[0]).toEqual({ url: REPO_URL, error: null });
     expect(results[1].error).toBeString();
+  });
+
+  test("refresh all overlaps repos but never exceeds the parallel cap", async () => {
+    const total = 8;
+    const repos = Array.from({ length: total }, (_, i) => {
+      const localPath = `acme-${i}`;
+      git(root, "clone", "-q", "--depth", "1", `file://${origin}`, join(clone, "..", localPath));
+      return repoEntry({ url: `https://example.com/acme/${i}.git`, localPath });
+    });
+    writeRepos({ repos });
+    pushNewVersion("Acme v2");
+    let active = 0;
+    let peak = 0;
+    const results = await refreshAllRepos((p) => {
+      active += p.phase === "start" ? 1 : -1;
+      peak = Math.max(peak, active);
+    });
+
+    expect(peak).toBe(6);
+    expect(results).toEqual(repos.map((r) => ({ url: r.url, error: null })));
+    expect(readRepos().repos.every((r) => r.name === "Acme v2")).toBe(true);
+  });
+
+  describe("fetching only when there is something new", () => {
+    let fetches = "";
+
+    const countFetches = (): number =>
+      existsSync(fetches) ? readFileSync(fetches, "utf8").trim().split("\n").length : 0;
+
+    beforeEach(() => {
+      fetches = join(work, "..", "fetches");
+      const uploadPack = join(work, "..", "counting-upload-pack.sh");
+      writeFileSync(
+        uploadPack,
+        `#!/bin/sh\n[ "$GIT_PROTOCOL" = "version=2" ] && echo fetch >> "${fetches}"\nexec git-upload-pack "$@"\n`,
+        { mode: 0o755 },
+      );
+      git(clone, "config", "remote.origin.uploadpack", uploadPack);
+      git(clone, "config", "protocol.version", "2");
+      writeRepos({ repos: [repoEntry({ lastFetched: new Date(Date.now() - 60_000).toISOString() })] });
+    });
+
+    test("nothing new upstream means no fetch, and the repo still counts as refreshed", async () => {
+      const before = readRepos().repos[0].lastFetched;
+      expect(await refreshAllRepos()).toEqual([{ url: REPO_URL, error: null }]);
+
+      expect(countFetches()).toBe(0);
+      expect(readRepos().repos[0].lastFetched > before).toBe(true);
+    });
+
+    test("a commit published after a fetch one minute ago is fetched", async () => {
+      pushNewVersion("Acme v2");
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(1);
+      expect(readRepos().repos[0].name).toBe("Acme v2");
+    });
+
+    test("a rewritten upstream branch is fetched", async () => {
+      writeFileSync(join(work, "package.json"), JSON.stringify({ name: "Acme rewritten" }));
+      git(work, "commit", "-qa", "--amend", "-m", "rewritten");
+      git(work, "push", "-qf", "origin", "main");
+      await refreshAllRepos();
+
+      expect(readRepos().repos[0]).toMatchObject({ name: "Acme rewritten", error: null });
+    });
+
+    test("a reset that never happened is repaired without a fetch", async () => {
+      pushNewVersion("Acme v2");
+      git(clone, "fetch", "-q", "--depth", "1", "origin", "+main:refs/remotes/origin/main");
+      rmSync(fetches, { force: true });
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(0);
+      expect(readRepos().repos[0].name).toBe("Acme v2");
+      expect(git(clone, "rev-parse", "HEAD")).toBe(git(work, "rev-parse", "HEAD"));
+    });
+
+    test("a repo that failed last time recovers without a fetch when nothing is new", async () => {
+      writeRepos({ repos: [repoEntry({ error: "Fetch timed out" })] });
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(0);
+      expect(readRepos().repos[0].error).toBeNull();
+    });
+
+    test("a failed check shows an error without a fetch and recovers on the next refresh", async () => {
+      const uploadPack = git(clone, "config", "remote.origin.uploadpack");
+      const calls = join(work, "..", "calls");
+      const refusing = join(work, "..", "refusing-upload-pack.sh");
+      writeFileSync(refusing, `#!/bin/sh\necho call >> "${calls}"\nexit 1\n`, { mode: 0o755 });
+      pushNewVersion("Acme v2");
+      git(clone, "config", "remote.origin.uploadpack", refusing);
+      await refreshAllRepos();
+
+      expect(readFileSync(calls, "utf8")).toBe("call\n");
+      expect(readRepos().repos[0]).toMatchObject({ name: "Acme v1", error: expect.any(String) });
+
+      git(clone, "config", "remote.origin.uploadpack", uploadPack);
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(1);
+      expect(readRepos().repos[0]).toMatchObject({ name: "Acme v2", error: null });
+    });
+
+    test("a branch deleted upstream is reported without a fetch", async () => {
+      git(origin, "symbolic-ref", "HEAD", "refs/heads/develop");
+      git(origin, "branch", "-D", "main");
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(0);
+      expect(readRepos().repos[0]).toMatchObject({ error: expect.stringContaining('"main"') });
+    });
+
+    test("a beta repo without a develop branch is not fetched on every refresh", async () => {
+      git(origin, "branch", "-D", "develop");
+      writeRepos({ repos: [repoEntry({ beta: true })] });
+      await refreshAllRepos();
+
+      expect(countFetches()).toBe(0);
+      expect(readRepos().repos[0].error).toBeNull();
+    });
+  });
+
+  test("refreshing one repo leaves the others untouched", async () => {
+    const otherClone = join(clone, "..", "acme-other");
+    git(root, "clone", "-q", "--depth", "1", `file://${origin}`, otherClone);
+    const other = repoEntry({ url: "https://example.com/acme/other.git", localPath: "acme-other" });
+    writeRepos({ repos: [repoEntry(), other] });
+    const otherHead = git(otherClone, "rev-parse", "HEAD");
+    pushNewVersion("Acme v2");
+    await refreshRepo(REPO_URL);
+
+    expect(readRepos().repos[0].name).toBe("Acme v2");
+    expect(readRepos().repos[1]).toEqual(other);
+    expect(git(otherClone, "rev-parse", "origin/main")).toBe(otherHead);
   });
 });
 
@@ -254,6 +392,44 @@ describe("repo status", () => {
   test("a repo whose fetch fails reports zero behind", async () => {
     git(clone, "remote", "set-url", "origin", join(root, "does-not-exist.git"));
     expect(await getReposStatus()).toEqual([{ url: REPO_URL, behind: 0 }]);
+  });
+
+  test("a repo refreshed while its check is in flight is not called behind", async () => {
+    const asked = join(root, "asked");
+    const go = join(root, "go");
+    const uploadPack = join(root, "slow-upload-pack.sh");
+    writeFileSync(
+      uploadPack,
+      `#!/bin/sh\nif mkdir "${asked}.first" 2>/dev/null; then\n  git-upload-pack "$@"\n  touch "${asked}"\n  while [ ! -e "${go}" ]; do sleep 0.05; done\nelse\n  exec git-upload-pack "$@"\nfi\n`,
+      { mode: 0o755 },
+    );
+    git(clone, "config", "remote.origin.uploadpack", uploadPack);
+    const status = getReposStatus();
+    while (!existsSync(asked)) await Bun.sleep(10);
+    pushNewVersion("Acme v2");
+    await refreshRepo(REPO_URL);
+    writeFileSync(go, "");
+    expect(await status).toEqual([{ url: REPO_URL, behind: 0 }]);
+    expect(readRepos().repos[0].name).toBe("Acme v2");
+  });
+
+  test("a repo that never answers does not hold up other store work", async () => {
+    const asked = Promise.withResolvers<void>();
+    const silent = Bun.listen({
+      hostname: "127.0.0.1",
+      port: 0,
+      socket: { open: () => asked.resolve(), data() {} },
+    });
+    git(clone, "remote", "set-url", "origin", `http://127.0.0.1:${silent.port}/ext.git`);
+    const status = getReposStatus().then(() => "status");
+    try {
+      await asked.promise;
+      const other = runStoreExclusive(async () => "other work");
+      expect(await Promise.race([status, other])).toBe("other work");
+    } finally {
+      silent.stop(true);
+      await status;
+    }
   });
 });
 
@@ -303,7 +479,7 @@ describe("removing a repo", () => {
         },
       ],
     });
-    await expect(removeRepo(REPO_URL)).rejects.toThrow("Uninstall these items first: plugin a");
+    await expect(removeRepo(REPO_URL)).rejects.toThrow("Delete these items first: plugin a");
   });
 
   test("an unknown url is refused", async () => {

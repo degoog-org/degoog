@@ -6,8 +6,10 @@ import {
   lockinSettingsId,
 } from "../../utils/extension-support/plugin-assets";
 import { isDisabled } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
 import { pluginsDir } from "../../utils/paths";
+import { isLoadingToolkit } from "../folder-loader";
+import { everyVersion } from "../deprecated/side";
 import { createRegistry } from "../registry-factory";
 
 const isRequestMiddleware = (val: unknown): val is RequestMiddleware => {
@@ -28,7 +30,8 @@ const registry = createRegistry<RequestMiddleware>({
     const id = canonicalId ?? folderName;
     m.id = id;
     m.settingsId = id;
-    m.t = await bootCircuitFromPath(entryPath);
+    if (isLoadingToolkit()) return;
+    m.t = await loadWords(entryPath);
     lockinNameSpace(folderName, `middleware/${id}`);
     lockinSettingsId(folderName, id);
     if (!(await isDisabled(id))) {
@@ -44,7 +47,11 @@ export const initMiddlewareRegistry = async (): Promise<void> => {
 };
 
 export const getMiddleware = (id: string): RequestMiddleware | null =>
-  registry.items().find((m) => m.id === id) ?? null;
+  /** @deprecated old extension system */
+  everyVersion(() => [registry.items().find((m) => m.id === id)])[0] ?? null;
+
+export const getLoginByCard = (cardId: string): RequestMiddleware | null =>
+  registry.items().find((m) => m.login?.cardId() === cardId) ?? null;
 
 export const reloadMiddlewareRegistry = async (bust = true): Promise<void> => {
   await (bust ? registry.reload() : registry.refresh());

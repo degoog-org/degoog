@@ -19,12 +19,15 @@ import {
 } from "../../utils/extension-support/plugin-assets";
 import { extensionReadmeExists } from "../../utils/extension-support/extension-docs";
 import { getSettings, isDisabled, maskSecrets } from "../../utils/settings/plugin-settings";
-import { bootCircuitFromPath } from "../../utils/extension-support/translation-circuit";
+import { loadWords } from "../toolkit/words";
+import { isOldOnly } from "../deprecated/old-only";
 import { createRegistry } from "../registry-factory";
-import { translateSchema } from "../extension-meta";
-import { getInterceptors } from "../interceptors/registry";
+import { metaInWords, placeOf } from "../toolkit/parts";
+import { metaTranslator, translateSchema } from "../extension-meta";
+import { getCommandSchema } from "../commands/registry";
 import { isPluginManifest } from "../plugin-manifest";
-import { getInstalledSearchTypes, manifestEngineSchema } from "../engines/catalog";
+import { sharedSchema } from "../manifest-schema";
+import { getInstalledSearchTypes } from "../engines/catalog";
 import { baseSlotTypes } from "../../utils/extension-support/slot-types";
 import {
   isExtensionRestartFlagVisible,
@@ -76,7 +79,7 @@ const registry = createRegistry<SlotPlugin>({
     const p = parseInt(String(rawSettings["priority"] ?? "0"), 10);
     slot.priority = isNaN(p) ? 0 : p;
     slotSourceMap.set(id, source);
-    slot.t = await bootCircuitFromPath(entryPath);
+    slot.t = await loadWords(entryPath);
 
     lockinNameSpace(folderName, `slots/${id}`);
     lockinSettingsId(folderName, id);
@@ -124,14 +127,9 @@ export async function reloadSlotPlugins(bust = true): Promise<void> {
   await (bust ? registry.reload() : registry.refresh());
 }
 
-const _translated = (slot: SlotPlugin, field: string, fallback: string): string => {
-  const key = `${slot.id}.${field}`;
-  const value = slot.t?.(key);
-  return value && value !== key ? value : fallback;
-};
-
 export const getSlotExtensionMeta = async (
   coreT?: Translate,
+  locale?: string,
 ): Promise<ExtensionMeta[]> => {
   const slots = getSlotPlugins();
   const out: ExtensionMeta[] = [];
@@ -147,27 +145,14 @@ export const getSlotExtensionMeta = async (
     }
 
     const manifest = slot.pluginManifest;
-    const baseSchema = translateSchema(slot.id, slot.settingsSchema ?? [], slot.t);
+    const say = metaTranslator(slot.id, slot.t, locale);
+    const baseSchema = translateSchema(slot.id, slot.settingsSchema ?? [], slot.t, locale);
     const hasPositionChoice = (slot.slotPositions?.length ?? 0) > 0;
 
-    const linkedInterceptorSchema = manifest
-      ? getInterceptors()
-          .filter((i) => i.pluginManifest?.id === manifest.id)
-          .flatMap((i) => i.settingsSchema ?? [])
-      : [];
-
-    const manifestSchema = manifest?.settingsSchema ?? [];
-    const manifestKeys = new Set(manifestSchema.map((f) => f.key));
-    const linkedEngineSchema = manifest
-      ? manifestEngineSchema(manifest.id).filter((f) => !manifestKeys.has(f.key))
-      : [];
-
-    const fullSchema: SettingField[] = [
-      ...manifestSchema,
-      ...linkedEngineSchema,
+    const fullSchema: SettingField[] = sharedSchema(manifest, [
       ...baseSchema,
-      ...linkedInterceptorSchema,
-    ];
+      ...getCommandSchema(slot.id, coreT, locale),
+    ]);
 
     if (hasPositionChoice) {
       fullSchema.push({
@@ -189,19 +174,24 @@ export const getSlotExtensionMeta = async (
       ...new Set([...slotDefaults, ...installedTypes]),
     ];
 
-    fullSchema.push({
-      key: SLOT_SEARCH_TYPES_KEY,
-      label: coreT
-        ? coreT("settings-page.schema.slot-search-types.label") || "Search types"
-        : "Search types",
-      type: "multiselect",
-      options: typeOptions,
-      default: slotDefaults.join(","),
-      description: coreT
-        ? coreT("settings-page.schema.slot-search-types.description") ||
-          "Which result tabs this slot renders on. Images are not supported."
-        : "Which result tabs this slot renders on. Images are not supported.",
-    });
+    const hasTypeChoice = !placeOf(slot);
+
+    if (hasTypeChoice) {
+      fullSchema.push({
+        key: SLOT_SEARCH_TYPES_KEY,
+        label: coreT
+          ? coreT("settings-page.schema.slot-search-types.label") ||
+            "Search types"
+          : "Search types",
+        type: "multiselect",
+        options: typeOptions,
+        default: slotDefaults.join(","),
+        description: coreT
+          ? coreT("settings-page.schema.slot-search-types.description") ||
+            "Which result tabs this slot renders on. Images are not supported."
+          : "Which result tabs this slot renders on. Images are not supported.",
+      });
+    }
 
     const id = slot.settingsId ?? slot.id;
     const raw = await getSettings(id);
@@ -219,23 +209,40 @@ export const getSlotExtensionMeta = async (
         : slot.position;
     }
 
-    const storedTypes = raw[SLOT_SEARCH_TYPES_KEY];
-    settings[SLOT_SEARCH_TYPES_KEY] = (
-      storedTypes === undefined ? slotDefaults : parseTypeList(storedTypes)
-    ).filter((type) => typeOptions.includes(type));
+    if (hasTypeChoice) {
+      const storedTypes = raw[SLOT_SEARCH_TYPES_KEY];
+      settings[SLOT_SEARCH_TYPES_KEY] = (
+        storedTypes === undefined ? slotDefaults : parseTypeList(storedTypes)
+      ).filter((type) => typeOptions.includes(type));
+    }
 
     const { exists: docsExist } = await extensionReadmeExists(id);
 
+    const shown = {
+      displayName: manifest?.name ?? say("name", slot.name),
+      description:
+        manifest?.description ?? say("description", slot.description),
+      schema: fullSchema,
+    };
+    const { displayName, description, schema } = metaInWords(
+      slot,
+      shown,
+      locale,
+    );
+
     out.push({
       id,
-      displayName: manifest?.name ?? _translated(slot, "name", slot.name),
-      description: manifest?.description ?? _translated(slot, "description", slot.description),
+      displayName,
+      description,
       type: ExtensionStoreType.Plugin,
-      configurable: fullSchema.length > 0,
-      settingsSchema: fullSchema,
+      pluginType: "slot",
+      configurable: schema.length > 0,
+      settingsSchema: schema,
       settings,
       source: getSlotSource(slot.id),
       isClientExposed: slot.isClientExposed,
+      /** @deprecated old extension system */
+      usesOldSystem: isOldOnly(slot),
       needsAppRestart: isExtensionRestartFlagVisible(slot.needsAppRestart),
       extensionDocsAvailable: docsExist,
     });

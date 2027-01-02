@@ -1,8 +1,24 @@
-import { readFile, mkdir, readdir, rename, rm, lstat } from "fs/promises";
+import type { Stats } from "fs";
+import {
+  readFile,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+  rmdir,
+  lstat,
+  copyFile,
+  readlink,
+  symlink,
+} from "fs/promises";
 import { join, dirname } from "path";
 import { randomUUID } from "crypto";
 import type { AuthorJson } from "../../types/store";
-import { resolveChild, resolveRealChild } from "../../utils/paths";
+import {
+  resolveChild,
+  resolveRealChild,
+  UPLOADS_SUBDIR,
+} from "../../utils/paths";
 import { logger } from "../../utils/logger";
 
 export async function readAuthorJson(dir: string): Promise<AuthorJson | null> {
@@ -15,11 +31,14 @@ export async function readAuthorJson(dir: string): Promise<AuthorJson | null> {
   }
 }
 
+export const isScreenshotFile = (file: string): boolean =>
+  /\.(png|jpg|jpeg|gif|webp)$/i.test(file);
+
 export async function listScreenshots(dir: string): Promise<string[]> {
   const screenshotsDir = join(dir, "screenshots");
   try {
     const files = await readdir(screenshotsDir);
-    return files.filter((f) => /\.(png|jpg|jpeg|gif|webp)$/i.test(f)).sort();
+    return files.filter(isScreenshotFile).sort();
   } catch {
     return [];
   }
@@ -51,18 +70,80 @@ async function copyItemDir(
 }
 
 const STORE_METADATA = ["author.json", "screenshots"];
+const REPLACED_DIR = ".replaced";
+
+const _statIfThere = async (path: string): Promise<Stats | null> => {
+  try {
+    return await lstat(path);
+  } catch (err) {
+    const { code } = err as NodeJS.ErrnoException;
+    if (code === "ENOENT" || code === "ENOTDIR") return null;
+    throw err;
+  }
+};
+
+async function carryOver(from: string, to: string): Promise<void> {
+  const kept = await _statIfThere(from);
+  if (!kept) return;
+  const shipped = await _statIfThere(to);
+  if (kept.isDirectory()) {
+    if (shipped && !shipped.isDirectory()) await rm(to);
+    await mkdir(to, { recursive: true });
+    for (const name of await readdir(from))
+      await carryOver(join(from, name), join(to, name));
+    return;
+  }
+  await rm(to, { recursive: true, force: true });
+  if (kept.isSymbolicLink()) await symlink(await readlink(from), to);
+  else await copyFile(from, to);
+}
+
+async function swapIn(
+  staged: string,
+  destBase: string,
+  folderName: string,
+  replaced: string[],
+): Promise<void> {
+  const park = join(destBase, REPLACED_DIR);
+  const parked: { from: string; to: string }[] = [];
+  try {
+    for (const name of replaced) {
+      await mkdir(park, { recursive: true });
+      const move = { from: join(destBase, name), to: join(park, randomUUID()) };
+      await rename(move.from, move.to);
+      parked.push(move);
+    }
+    await rename(staged, join(destBase, folderName));
+  } catch (err) {
+    for (const { from, to } of parked.reverse())
+      await rename(to, from).catch((restoreErr) =>
+        logger.error("store:item", `could not restore ${from}, it is in ${to}`, restoreErr),
+      );
+    await rmdir(park).catch(() => {});
+    throw err;
+  }
+  for (const { to } of parked)
+    await rm(to, { recursive: true, force: true }).catch((err) =>
+      logger.warn("store:item", `could not remove the replaced copy ${to}`, err),
+    );
+  await rmdir(park).catch(() => {});
+}
 
 export async function stageItemDir(
   srcDir: string,
   destBase: string,
   folderName: string,
-  clearExisting?: () => Promise<void>,
+  replaced: string[] = [],
 ): Promise<void> {
   const staged = join(destBase, `.staging-${process.pid}-${randomUUID()}`);
   try {
     await copyItemDir(srcDir, staged, STORE_METADATA);
-    await clearExisting?.();
-    await rename(staged, join(destBase, folderName));
+    for (const name of replaced)
+      await carryOver(
+        join(destBase, name, UPLOADS_SUBDIR),
+        join(staged, UPLOADS_SUBDIR),
+      );
+    await swapIn(staged, destBase, folderName, replaced);
   } catch (err) {
     await rm(staged, { recursive: true, force: true }).catch(() => {});
     throw err;

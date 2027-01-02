@@ -1,5 +1,5 @@
 import type { ApiSchema } from "../../../shared/api-doc";
-import { SettingStackRow } from "../shared/rows/setting-stack-row";
+import { SettingRow } from "../shared/rows/setting-row";
 import { FieldInput, type FieldLocation } from "./field-input";
 import { typeLabel } from "./schema";
 
@@ -19,8 +19,19 @@ const _desc = (schema: ApiSchema): string =>
 export const FieldRow = ({ opId, location, name, schema, required }: FieldRowProps): JSX.Element => {
   const id = `api-${opId}-${location}-${name}`;
   return (
-    <SettingStackRow label={`${name}${required ? REQUIRED_MARK : ""}`} desc={_desc(schema)} forId={id}>
-      <FieldInput id={id} location={location} name={name} schema={schema} required={required} />
-    </SettingStackRow>
+    <SettingRow
+      variant="stack"
+      label={`${name}${required ? REQUIRED_MARK : ""}`}
+      desc={_desc(schema)}
+      forId={id}
+    >
+      <FieldInput
+        id={id}
+        location={location}
+        name={name}
+        schema={schema}
+        required={required}
+      />
+    </SettingRow>
   );
 };

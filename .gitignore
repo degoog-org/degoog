@@ -5,6 +5,7 @@ docs
 docker-compose.test.yml
 node_modules/
 src/public/themes/degoog-theme/style.css
+src/public/themes/degoog-theme/style.layered.css
 src/public/app.js
 src/public/settings-page.js
 data/
@@ -17,3 +18,5 @@ degoog-cli
 .DS_Store
 __pycache__
 src/public/nojs.css
+src/public/toolkit.css
+/worktrees/

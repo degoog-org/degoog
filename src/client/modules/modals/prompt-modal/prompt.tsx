@@ -1,3 +1,4 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
 import { Button } from "../../../../shared/ui/components/primitives/button";
 import { mountModalShell, onBackdropClick, type MountedModal } from "../../../../shared/ui/components/overlay/shell";
 
@@ -53,7 +54,7 @@ function _ensureMounted(): void {
             id={`${MODAL_ID}-label`}
             for={`${MODAL_ID}-input`}
           ></label>
-          <input class="ext-field-input degoog-input" id={`${MODAL_ID}-input`} />
+          <Input variant="dialog" id={`${MODAL_ID}-input`} />
         </div>
       </>
     ),

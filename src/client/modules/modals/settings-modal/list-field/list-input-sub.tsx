@@ -1,3 +1,4 @@
+import { Input } from "../../../../../shared/ui/components/primitives/input";
 import { SubLabel } from "./list-sub-label";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
 
@@ -17,8 +18,9 @@ export const ListInputSub = ({
 }): JSX.Element => (
   <label class="ext-list-sub">
     <SubLabel label={sub.label} />
-    <input
-      class="ext-field-input ext-list-subfield degoog-input"
+    <Input
+      variant="dialog"
+      class="ext-list-subfield"
       type={_inputTypeFor(sub.type)}
       data-subkey={sub.key}
       data-subtype="text"

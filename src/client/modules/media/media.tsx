@@ -13,6 +13,7 @@ import {
 } from "../../utils/navigation/overlay-history";
 import { findColumnTarget, pickOtherMedia } from "./media-grid-nav";
 import { setPreviewSource } from "./media-preview-source";
+import { seatRegion } from "../layout/regions";
 
 const MORE_IMAGES_COUNT = 15;
 export const MEDIA_PREVIEW_OVERLAY = "media-preview";
@@ -248,6 +249,7 @@ export function navigateMediaPreview(direction: -1 | 1): void {
   const item = state.currentResults[newIdx];
   if (!item) return;
   openMediaPreview(item, newIdx, currentCardSelector);
+  if (document.activeElement?.matches(currentCardSelector)) target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -264,7 +266,7 @@ export const syncMediaPreviewPanel = (isMediaType: boolean): void => {
   if (!panel) return;
 
   if (isMediaType) {
-    if (!panel.isConnected) {
+    if (!panel.isConnected && !seatRegion("preview", panel)) {
       const sidebarCol = document.getElementById("sidebar-col");
       sidebarCol?.after(panel);
     }

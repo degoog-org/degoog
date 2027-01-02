@@ -54,7 +54,7 @@
 }
 
 .degoog-accordion-toggle {
-  @include button-reset;
+  @include button-reset(-0.125rem);
   @include flex-between;
   width: 100%;
   padding: $space-3 $space-4;
@@ -96,7 +96,7 @@
 }
 
 .degoog-menu-item {
-  @include button-reset;
+  @include button-reset(-0.125rem);
   display: flex;
   align-items: center;
   width: 100%;

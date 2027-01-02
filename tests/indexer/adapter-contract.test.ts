@@ -81,6 +81,8 @@ const config = (over: Partial<IndexerConfig> = {}): IndexerConfig => ({
   pruneEnabled: true,
   fuzzyEnabled: true,
   fuzzyMinTermRatio: 0,
+  searchWorkers: 4,
+  isCompressed: true,
   queryLimit: 30,
   rankingWindow: WINDOW,
   domainAllowlist: new Set(),
@@ -143,7 +145,7 @@ function adapterContract(c: AdapterCase): void {
       });
 
       test("a freshly opened type is empty", async () => {
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 0, urls: 0, queries: 0 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 0, urls: 0, queries: 0, packed: 0 });
         expect(await adapter.queryExact(TYPE, "rust", 10)).toEqual([]);
         expect(await adapter.countHitsForType(TYPE, undefined)).toBe(0);
       });
@@ -177,6 +179,29 @@ function adapterContract(c: AdapterCase): void {
             extras_json: '{"k":"v"}',
           },
         ]);
+      });
+
+      test("a publish date learned later is added, the first one stays, broken extras are left alone", async () => {
+        const url = "https://example.com/dated";
+        const extras = async (extras_json: string | null): Promise<string | null> => {
+          await write(TYPE, [row(TYPE, { url, extras_json })]);
+          return (await adapter.queryExact(TYPE, "rust", 1))[0].extras_json;
+        };
+        await extras('{"k":"v"}');
+        const dated = await extras('{"k":"w","publishedAt":"2026-01-02"}');
+        expect(JSON.parse(dated!)).toEqual({ k: "v", publishedAt: "2026-01-02" });
+        expect(await extras('{"publishedAt":"2026-03-04"}')).toBe(dated);
+        expect(await extras(null)).toBe(dated);
+
+        await adapter.importRows(TYPE, [exportRow({ query_norm: "broken", extras_json: "not json" })]);
+        await write(TYPE, [
+          row(TYPE, {
+            query_norm: "broken",
+            url: "https://import.example/1",
+            extras_json: '{"publishedAt":"2026-01-02"}',
+          }),
+        ]);
+        expect((await adapter.queryExact(TYPE, "broken", 1))[0].extras_json).toBe("not json");
       });
 
       test("orders by average position and honours limit/offset", async () => {
@@ -219,7 +244,7 @@ function adapterContract(c: AdapterCase): void {
           [row(TYPE, { title: "A much longer title", snippet: "x", thumbnail: "late.png" })],
           2000,
         );
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1, packed: 0 });
         const [only] = await adapter.queryExact(TYPE, "rust", 10);
         expect(only.title).toBe("A much longer title");
         expect(only.snippet).toBe("s");
@@ -249,6 +274,21 @@ function adapterContract(c: AdapterCase): void {
         expect((JSON.parse(hit!.sources_json!) as string[]).sort()).toEqual(["A", "B", "C"]);
       });
 
+      test("a page seen again still picks up a better title and a missing thumbnail", async () => {
+        const at = 5 * DAY_MS;
+        await adapter.writeBatch(TYPE, [row(TYPE)], at, WINDOW);
+        await adapter.writeBatch(TYPE, [row(TYPE)], at + 1, WINDOW);
+        await adapter.writeBatch(
+          TYPE,
+          [row(TYPE, { title: "A longer title", thumbnail: "t.png" })],
+          at + 2,
+          WINDOW,
+        );
+        const [only] = await adapter.queryExact(TYPE, "rust", 10);
+        expect(only.title).toBe("A longer title");
+        expect(only.thumbnail).toBe("t.png");
+      });
+
       test("newer filters win, existing meta sticks", async () => {
         const url = "https://example.com/a";
         await write(TYPE, [row(TYPE, { filters_json: '{"v":1}', meta_json: '{"m":1}' })]);
@@ -264,7 +304,7 @@ function adapterContract(c: AdapterCase): void {
           row(TYPE, { query_norm: "one" }),
           row(TYPE, { query_norm: "two" }),
         ]);
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 2, urls: 1, queries: 2 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 2, urls: 1, queries: 2, packed: 0 });
       });
     });
 
@@ -402,7 +442,7 @@ function adapterContract(c: AdapterCase): void {
           .filter((r) => r.query_norm === "one")
           .map((r) => r.id);
         await adapter.deleteHitsForType(TYPE, victims);
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1, packed: 0 });
         expect(urlsOf(await adapter.queryExact(TYPE, "two", 10))).toEqual(["https://example.com/shared"]);
       });
 
@@ -478,7 +518,7 @@ function adapterContract(c: AdapterCase): void {
         await seed(3);
         const rows = (await drain(adapter.exportBatches(TYPE, 10))).flat();
         expect(await adapter.importRows(OTHER, rows)).toEqual({ urls: 3, hits: 3 });
-        expect(await adapter.getTypeCounts(OTHER)).toEqual({ hits: 3, urls: 3, queries: 1 });
+        expect(await adapter.getTypeCounts(OTHER)).toEqual({ hits: 3, urls: 3, queries: 1, packed: 0 });
         expect(urlsOf(await adapter.queryExact(OTHER, "rust", 10))).toEqual(
           urlsOf(await adapter.queryExact(TYPE, "rust", 10)),
         );
@@ -510,7 +550,7 @@ function adapterContract(c: AdapterCase): void {
         await write(TYPE, [row(TYPE, { url: "https://example.com/old" })], old);
         await write(TYPE, [row(TYPE, { url: "https://example.com/fresh" })]);
         await adapter.pruneType(TYPE, config({ maxAgeDays: 5, pruneEnabled: false }));
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1, packed: 0 });
         expect(urlsOf(await adapter.queryExact(TYPE, "rust", 10))).toEqual(["https://example.com/fresh"]);
       });
 
@@ -519,7 +559,7 @@ function adapterContract(c: AdapterCase): void {
           await write(TYPE, [row(TYPE, { url: `https://example.com/${i}` })], 1000 + i);
         }
         await adapter.pruneType(TYPE, config({ maxHits: 2 }));
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 2, urls: 2, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 2, urls: 2, queries: 1, packed: 0 });
         expect(urlsOf(await adapter.queryExact(TYPE, "rust", 10)).sort()).toEqual([
           "https://example.com/2",
           "https://example.com/3",
@@ -531,7 +571,7 @@ function adapterContract(c: AdapterCase): void {
           await write(TYPE, [row(TYPE, { url: `https://example.com/${i}` })], 1000 + i);
         }
         await adapter.pruneType(TYPE, config({ maxUrls: 1 }));
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 1, urls: 1, queries: 1, packed: 0 });
         expect(urlsOf(await adapter.queryExact(TYPE, "rust", 10))).toEqual(["https://example.com/3"]);
       });
 
@@ -540,7 +580,7 @@ function adapterContract(c: AdapterCase): void {
           await write(TYPE, [row(TYPE, { url: `https://example.com/${i}` })], 1000 + i);
         }
         await adapter.pruneType(TYPE, config({ maxHits: 1, maxUrls: 1, pruneEnabled: false }));
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 3, urls: 3, queries: 1 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 3, urls: 3, queries: 1, packed: 0 });
       });
     });
 
@@ -549,7 +589,7 @@ function adapterContract(c: AdapterCase): void {
         await write(TYPE, [row(TYPE)]);
         await write(OTHER, [row(OTHER)]);
         await adapter.clearType(TYPE);
-        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 0, urls: 0, queries: 0 });
+        expect(await adapter.getTypeCounts(TYPE)).toEqual({ hits: 0, urls: 0, queries: 0, packed: 0 });
         expect((await adapter.getTypeCounts(OTHER)).hits).toBe(1);
         await write(TYPE, [row(TYPE)]);
         expect((await adapter.getTypeCounts(TYPE)).hits).toBe(1);

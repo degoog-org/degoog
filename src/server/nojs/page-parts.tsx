@@ -3,6 +3,7 @@ import { renderHtml } from "../../shared/ui/tribute/html";
 import { renderTemplateString } from "../../shared/template/index";
 import { escapeAttribute } from "../../shared/ui/tribute/escape";
 import type { ScoredResult } from "../../shared/search-types";
+import type { PageView } from "../extensions/themes/page-view";
 import type { Translate } from "../types/extension";
 import { asBoolean, asString } from "../utils/settings/plugin-settings";
 import { getInstanceSettings } from "../utils/settings/server-settings";
@@ -33,12 +34,14 @@ import {
 import {
   fullAppHref,
   nojsFormMethod,
+  nojsPostsSearches,
   nojsHome,
   nojsSearchAction,
   searchParams,
   type NojsQuery,
 } from "./links";
 import { renderNojsDailyLogoMini } from "./daily-logo";
+import { PostForm } from "./post-form";
 import { ResultsForm } from "./results-form";
 import { buildNojsDocument, loadNojsPartial, loadNojsShell } from "./render";
 import { NOJS_SLOT_CONTAINER_IDS } from "./slots";
@@ -51,16 +54,33 @@ const NEW_QUERY_DROPPED_PARAMS = new Set(["q", "page"]);
 const _carriedFilters = (query: NojsQuery): [string, string][] =>
   [...searchParams(query)].filter(([name]) => !NEW_QUERY_DROPPED_PARAMS.has(name));
 
+const TABS_FORM_ID = "nojs-tabs-form";
+const PAGES_FORM_ID = "nojs-pages-form";
+
+const _postForm = (
+  c: Context,
+  id: string,
+  query: NojsQuery,
+  chosenByButton: string[],
+): string =>
+  renderHtml(
+    <PostForm
+      id={id}
+      action={nojsSearchAction(c)}
+      fields={[...searchParams(query)].filter(([name]) => !chosenByButton.includes(name))}
+    />,
+  );
+
 const _searchLabel = (t: Translate, locale: string): string =>
   escapeAttribute(String(t("nojs.search-label", undefined, locale)));
 
-export const renderNojsFooter = async (t: Translate, locale: string): Promise<string> => {
-  const template = await loadNojsPartial("home-footer", t, locale);
+export const renderNojsFooter = async (t: Translate, view: PageView): Promise<string> => {
+  const template = await loadNojsPartial("home-footer", t, view);
   if (!template) return "";
   const link = renderHtml(
     <HomeFooterLink
       href={fullAppHref()}
-      label={String(t("nojs.full-app", undefined, locale))}
+      label={String(t("nojs.full-app", undefined, view.locale))}
     />,
   );
   const at = template.lastIndexOf("</div>");
@@ -71,18 +91,18 @@ export const renderNojsFooter = async (t: Translate, locale: string): Promise<st
 export const renderNojsHomeSearch = async (
   c: Context,
   t: Translate,
-  locale: string,
+  view: PageView,
 ): Promise<string> => {
-  const template = await loadNojsPartial("home-search", t, locale);
+  const template = await loadNojsPartial("home-search", t, view);
   if (!template) return "";
   let html = await removeElementById(template, "btn-lucky");
   html = await setAttributesById(html, "search-form-home", {
     action: escapeAttribute(nojsSearchAction(c)),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
     role: "search",
   });
   return await setAttributesById(html, "search-input", {
-    "aria-label": _searchLabel(t, locale),
+    "aria-label": _searchLabel(t, view.locale),
     autofocus: "autofocus",
   });
 };
@@ -91,9 +111,9 @@ export const renderNojsResultsHeader = async (
   c: Context,
   query: NojsQuery,
   t: Translate,
-  locale: string,
+  view: PageView,
 ): Promise<string> => {
-  const template = await loadNojsPartial("search-header", t, locale);
+  const template = await loadNojsPartial("search-header", t, view);
   if (!template) return "";
   let html = await addClassWhereClass(
     template,
@@ -103,13 +123,13 @@ export const renderNojsResultsHeader = async (
   html = await setAttributesByClass(html, "results-logo", {
     href: escapeAttribute(nojsHome(c)),
   });
-  const dailyLogo = await renderNojsDailyLogoMini(locale);
+  const dailyLogo = await renderNojsDailyLogoMini(view.locale);
   if (dailyLogo) html = await fillByClass(html, "results-logo", dailyLogo);
   html = await removeElementById(html, "results-search-clear-btn");
   html = await setAttributesById(html, "results-search-input", {
     name: "q",
     value: escapeAttribute(query.q),
-    "aria-label": _searchLabel(t, locale),
+    "aria-label": _searchLabel(t, view.locale),
   });
   html = await setAttributesById(html, "results-search-btn", {
     type: "submit",
@@ -117,7 +137,7 @@ export const renderNojsResultsHeader = async (
   const form = renderHtml(
     <ResultsForm
       action={nojsSearchAction(c)}
-      method={await nojsFormMethod()}
+      method={await nojsFormMethod(c)}
       hidden={_carriedFilters(query)}
     >
       {RESULTS_FORM_SLOT}
@@ -137,12 +157,12 @@ export const renderNojsResults = async (
   isImages: boolean,
   isVideos: boolean,
   t: Translate,
-  locale: string,
+  view: PageView,
 ): Promise<string> => {
   const template = await loadNojsPartial(
     isImages ? "image-card" : "result",
     t,
-    locale,
+    view,
   );
   if (!template) return "";
   if (!isImages) {
@@ -150,7 +170,7 @@ export const renderNojsResults = async (
       .map((result, index) =>
         renderTemplateString(
           template,
-          buildResultContext(result, locale, index, isVideos, t),
+          buildResultContext(result, view.locale, index, isVideos, t),
         ),
       )
       .join("\n");
@@ -174,9 +194,9 @@ export const renderNojsTabRow = async (
   query: NojsQuery,
   currentType: string,
   t: Translate,
-  locale: string,
+  view: PageView,
 ): Promise<string> => {
-  const template = await loadNojsPartial("tabs", t, locale);
+  const template = await loadNojsPartial("tabs", t, view);
   if (!template) return "";
 
   const settings = await getInstanceSettings();
@@ -184,16 +204,19 @@ export const renderNojsTabRow = async (
     asBoolean(settings.languagesEnabled),
     asString(settings.languages ?? ""),
   );
-  const tools = buildToolsContext(query, languages, locale, t);
+  const tools = buildToolsContext(query, languages, view.locale, t);
   const tabs = await listNojsTabs(
-    String(t("search-templates.tabs.web", undefined, locale)),
+    String(t("search-templates.tabs.web", undefined, view.locale)),
+    view.locale,
   );
-  return renderTemplateString(template, {
+  const post = await nojsPostsSearches(c);
+  const html = renderTemplateString(template, {
     ...tools,
-    ...buildTabsContext(c, tabs, query, currentType, !!tools.open),
+    ...buildTabsContext(c, tabs, query, currentType, !!tools.open, post ? TABS_FORM_ID : ""),
     search_action: nojsSearchAction(c),
-    method: await nojsFormMethod(),
+    method: await nojsFormMethod(c),
   });
+  return post ? html + _postForm(c, TABS_FORM_ID, query, ["type", "page"]) : html;
 };
 
 export const renderNojsPagination = async (
@@ -202,15 +225,17 @@ export const renderNojsPagination = async (
   activePage: number,
   totalPages: number,
   t: Translate,
-  locale: string,
+  view: PageView,
 ): Promise<string> => {
   if (totalPages <= 1) return "";
-  const template = await loadNojsPartial("pagination", t, locale);
+  const template = await loadNojsPartial("pagination", t, view);
   if (!template) return "";
-  return renderTemplateString(
+  const post = await nojsPostsSearches(c);
+  const html = renderTemplateString(
     template,
-    buildPaginationContext(c, query, activePage, totalPages),
+    buildPaginationContext(c, query, activePage, totalPages, post ? PAGES_FORM_ID : ""),
   );
+  return post ? html + _postForm(c, PAGES_FORM_ID, query, ["page"]) : html;
 };
 
 export interface ResultsPageParts {
@@ -227,9 +252,9 @@ export interface ResultsPageParts {
 
 export const buildNojsResultsPage = async (
   parts: ResultsPageParts,
-  locale: string,
+  view: PageView,
 ): Promise<string | null> => {
-  const shell = await loadNojsShell("search");
+  const shell = await loadNojsShell("search", view.theme);
   if (!shell) return null;
 
   let html = await fillById(shell, "results-header", parts.header);
@@ -250,5 +275,5 @@ export const buildNojsResultsPage = async (
     renderHtml(<HomeFooter html={parts.footer} />),
   );
 
-  return buildNojsDocument(html, locale, RESULTS_BODY_CLASS);
+  return buildNojsDocument(html, view, RESULTS_BODY_CLASS);
 };

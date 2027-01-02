@@ -1,5 +1,4 @@
-import { Button } from "../../../../../shared/ui/components/primitives/button";
-import { FaIcon } from "../fa-icon";
+import { CardAction } from "./card-action";
 import { hasUpdate, itemId } from "../../model";
 import { st } from "../../format";
 import type { StoreActions, StoreItem, StoreState } from "../../../../types/store-tab";
@@ -15,52 +14,42 @@ export const CardActions = ({
 }): JSX.Element | null => {
   if (state.busy.has(itemId(item))) return null;
   const disabled = state.updatingAll;
-  if (item.orphaned)
+  const { name } = item;
+  if (!item.installed && !item.orphaned)
     return (
-      <Button
-        variant="danger"
-        class="degoog-btn--sm"
-        disabled={disabled}
-        onClick={() => actions.deleteOrphan(item)}
-      >
-        {st("delete")}
-      </Button>
-    );
-  if (!item.installed)
-    return (
-      <Button
-        variant="secondary"
-        class="degoog-btn--sm"
+      <CardAction
+        icon="fa-download"
+        tooltip={st("install")}
+        label={st("install-aria", { name })}
+        class="store-icon-btn--go"
         disabled={disabled}
         onClick={() => actions.install(item)}
-      >
-        {st("install")}
-      </Button>
+      />
     );
-  const trash = (
-    <button
-      type="button"
-      class="store-icon-btn store-icon-btn--danger store-btn-uninstall"
-      data-tooltip={st("uninstall")}
-      aria-label={st("uninstall-aria", { name: item.name })}
-      disabled={disabled}
-      onClick={() => actions.uninstall(item)}
-    >
-      <FaIcon name="fa-trash-can" />
-    </button>
-  );
-  if (!hasUpdate(item)) return trash;
   return (
     <>
-      <Button
-        variant="primary"
-        class="degoog-btn--sm"
+      {hasUpdate(item) ? (
+        <CardAction
+          icon="fa-arrow-up"
+          tooltip={st("update")}
+          label={st("update-aria", { name })}
+          class="store-icon-btn--go"
+          disabled={disabled}
+          onClick={() => actions.update(item)}
+        />
+      ) : null}
+      <CardAction
+        icon="fa-trash-can"
+        tooltip={st("delete")}
+        label={st("delete-aria", { name })}
+        class={
+          item.orphaned
+            ? "store-icon-btn--danger"
+            : "store-icon-btn--danger store-btn-uninstall"
+        }
         disabled={disabled}
-        onClick={() => actions.update(item)}
-      >
-        {st("update")}
-      </Button>
-      {trash}
+        onClick={() => actions.delete(item)}
+      />
     </>
   );
 };

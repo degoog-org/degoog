@@ -4,7 +4,7 @@ import { Button } from "../../../shared/ui/components/primitives/button";
 import { ExtCard } from "../../../shared/ui/components/extensions/ext-card";
 import { ExtCardDesc } from "../../../shared/ui/components/extensions/ext-card-desc";
 import { ExtCardName } from "../../../shared/ui/components/extensions/ext-card-name";
-import { ExtToggle } from "../../../shared/ui/components/extensions/ext-toggle";
+import { Switch } from "../../../shared/ui/components/primitives/switch";
 import {
   extCardBadgeNode,
   extCardRestartWarningNode,
@@ -95,10 +95,10 @@ export const EngineCard = ({
             {t("settings-page.extensions.configure")}
           </Button>
         ) : null,
-        <ExtToggle
+        <Switch
+          class="engine-toggle-input"
           id={toggleId}
-          inputClass="engine-toggle-input"
-          dataId={engine.id}
+          data-id={engine.id}
           checked={enabled}
           onChange={onToggle}
         />,

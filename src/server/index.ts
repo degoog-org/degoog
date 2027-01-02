@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { getCookie } from "hono/cookie";
 import { LEAKS_ALLOWED_COOKIE } from "../shared/leak-guard";
 import { serveStatic, upgradeWebSocket, websocket } from "hono/bun";
@@ -7,7 +8,7 @@ import net from "net";
 import pkg from "../../package.json";
 import { getBasePath } from "./utils/net/base-url";
 import { trimSlash } from "./utils/net/trailing-slash";
-import { getLocale } from "./utils/net/hono";
+import { assetCacheControl } from "./utils/net/asset-version";
 import { initPlugins } from "./extensions/commands/registry";
 import { initUovadipasquas } from "./extensions/uovadipasqua/registry";
 import { initEngines } from "./extensions/engines/loader";
@@ -16,6 +17,8 @@ import { initPluginRoutes } from "./extensions/plugin-routes/registry";
 import { initSearchBarActions } from "./extensions/search-bar/registry";
 import { initSearchResultTabs } from "./extensions/search-result-tabs/registry";
 import { initSlotPlugins } from "./extensions/slots/registry";
+import { pickVersion } from "./extensions/deprecated/pick-version";
+import { getPageView, pickTheme } from "./extensions/themes/page-view";
 import { initThemes } from "./extensions/themes/registry";
 import { initTransports } from "./extensions/transports/registry";
 import { initAutocomplete } from "./extensions/autocomplete/registry";
@@ -41,7 +44,12 @@ import { runMigrations } from "./migrations";
 import { runFaviconDefaultsMigration093026 } from "./migrations/2026-09-favicon-defaults-migration";
 import { startQueue } from "./indexer/queue/queue";
 import { logger } from "./utils/logger";
+import { impersonateAvailable } from "./utils/net/impersonate";
+import { dropStrayNoProxy } from "./utils/net/curl-proxy";
 import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
+import { tellLoaded } from "./extensions/toolkit/news";
+import { warnSharedIdClashes } from "./extensions/shared-ids";
+import { watchSaves } from "./extensions/toolkit/watch";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
 import {
   ANSI_BLUE,
@@ -51,6 +59,8 @@ import {
   ANSI_RESET,
   ANSI_YELLOW,
 } from "./utils/ansi";
+
+dropStrayNoProxy();
 
 const BASE_PATH = getBasePath();
 
@@ -76,9 +86,16 @@ app.use("*", async (c, next) => {
   for (const [name, value] of Object.entries(policy)) c.res.headers.set(name, value);
 });
 
-app.use(`${BASE_PATH}/public/*.js`, async (c, next) => {
+app.use(`${BASE_PATH}/public/*`, compress());
+app.use(`${BASE_PATH}/extensions/*`, compress());
+app.use(`${BASE_PATH}/public/*`, async (c, next) => {
   await next();
-  c.res.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  const type = c.res.headers.get("content-type") ?? "";
+  if (!c.res.ok || type.includes("text/html")) return;
+  c.res.headers.set(
+    "Cache-Control",
+    await assetCacheControl(c.req.path, c.req.query("v"), await pickTheme(c)),
+  );
 });
 app.use(
   `${BASE_PATH}/public/*`,
@@ -89,12 +106,11 @@ app.use(
       : undefined,
   }),
 );
+/** @deprecated old extension system */
+app.use("*", pickVersion);
 app.route(BASE_PATH || "/", globalRouter);
 
-app.notFound(async (c) => {
-  const locale = getLocale(c);
-  return c.html(await build404(locale), 404);
-});
+app.notFound(async (c) => c.html(await build404(await getPageView(c)), 404));
 
 const bindAddress = process.env.DEGOOG_BIND_ADDRESS?.trim() || "0.0.0.0";
 const port = Number(process.env.DEGOOG_PORT) || 4444;
@@ -194,6 +210,10 @@ const initExtensionRegistries = async (): Promise<void> => {
    */
   await initPlugins();
   await initPluginRoutes();
+  tellLoaded();
+  await warnSharedIdClashes().catch((err) =>
+    logger.warn("server", "could not check for shared plugin ids", err),
+  );
 };
 
 const shutdown = (signal: string): void => {
@@ -204,7 +224,7 @@ const shutdown = (signal: string): void => {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
-Promise.all([initServerKey(), initExtensionRegistries()])
+Promise.all([initServerKey(), watchSaves(initExtensionRegistries())])
   .then(async () => {
     const settings = await getInstanceSettings();
     if (asBoolean(settings.degoogIndexerEnabled))
@@ -249,6 +269,7 @@ Promise.all([initServerKey(), initExtensionRegistries()])
       );
     }
     markReady();
+    void impersonateAvailable();
     void runFaviconDefaultsMigration093026();
 
     logSettingsPasswordStatus();

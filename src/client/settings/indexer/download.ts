@@ -1,6 +1,9 @@
 import { getBase } from "../../utils/net/base-url";
 
 const CHUNK_BYTES = 8 * 1024 * 1024;
+const CHECK_EVERY_MS = 2_000;
+const MOST_MISSED_CHECKS = 30;
+const GONE_STATUSES = [404, 500];
 
 interface StartResponse {
   sessionId?: string;
@@ -8,15 +11,22 @@ interface StartResponse {
   error?: string;
 }
 
+interface StatusResponse {
+  isReady?: boolean;
+  size?: number;
+}
+
 interface ChunkWriter {
   write: (bytes: Uint8Array) => Promise<void>;
   close: () => Promise<void>;
+  abort: () => Promise<void>;
 }
 
 export interface DownloadOpts {
   headers?: Record<string, string>;
   onStatus?: (text: string) => void;
   onProgress?: (done: number, total: number) => void;
+  onPreparing?: () => void;
 }
 
 const saveBlob = (parts: BlobPart[], filename: string): void => {
@@ -43,12 +53,14 @@ const openWriter = async (filename: string): Promise<ChunkWriter | null> => {
         createWritable: () => Promise<{
           write: (b: Uint8Array) => Promise<void>;
           close: () => Promise<void>;
+          abort: () => Promise<void>;
         }>;
       };
       const stream = await handle.createWritable();
       return {
         write: (bytes) => stream.write(bytes),
         close: () => stream.close(),
+        abort: () => stream.abort(),
       };
     } catch {
       return null;
@@ -63,7 +75,21 @@ const openWriter = async (filename: string): Promise<ChunkWriter | null> => {
     close: async () => {
       saveBlob(parts, filename);
     },
+    abort: async () => {},
   };
+};
+
+const _whenReady = async (sessionId: string, headers: Record<string, string>): Promise<number | null> => {
+  const url = `${getBase()}/api/indexer/export/status?session=${encodeURIComponent(sessionId)}`;
+  for (let missed = 0; missed < MOST_MISSED_CHECKS; ) {
+    await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY_MS));
+    const res = await fetch(url, { headers }).catch(() => null);
+    if (res && GONE_STATUSES.includes(res.status)) return null;
+    const { isReady, size } = (res?.ok ? await res.json().catch(() => ({})) : {}) as StatusResponse;
+    if (isReady && size !== undefined) return size;
+    missed = isReady === false ? 0 : missed + 1;
+  }
+  return null;
 };
 
 export const downloadIndexerExport = async (
@@ -75,6 +101,9 @@ export const downloadIndexerExport = async (
   const headers = opts?.headers ?? {};
 
   setStatus("");
+  const writer = await openWriter(`degoog-index-${type}.db`);
+  if (!writer) return;
+  let isSaved = false;
   try {
     const startRes = await fetch(`${base}/api/indexer/export/start`, {
       method: "POST",
@@ -82,17 +111,19 @@ export const downloadIndexerExport = async (
       body: JSON.stringify({ type }),
     });
     const start = (await startRes.json().catch(() => ({}))) as StartResponse;
-    if (!startRes.ok || !start.sessionId || typeof start.size !== "number") {
+    if (!startRes.ok || !start.sessionId) {
       setStatus(start.error ?? `Export failed (${startRes.status})`);
       return;
     }
 
-    const { sessionId, size } = start;
-    const filename = `degoog-index-${type}.db`;
-
+    const { sessionId } = start;
     try {
-      const writer = await openWriter(filename);
-      if (!writer) return;
+      if (start.size === undefined) opts?.onPreparing?.();
+      const size = start.size ?? (await _whenReady(sessionId, headers));
+      if (size === null) {
+        setStatus("Export failed");
+        return;
+      }
 
       let done = 0;
       for (let pos = 0; pos < size; pos += CHUNK_BYTES) {
@@ -115,6 +146,7 @@ export const downloadIndexerExport = async (
         opts?.onProgress?.(done, size);
       }
       await writer.close();
+      isSaved = true;
     } finally {
       await fetch(`${base}/api/indexer/export/end`, {
         method: "POST",
@@ -124,5 +156,7 @@ export const downloadIndexerExport = async (
     }
   } catch {
     setStatus("Download failed");
+  } finally {
+    if (!isSaved) await writer.abort().catch(() => undefined);
   }
 };

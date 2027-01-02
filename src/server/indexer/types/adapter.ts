@@ -1,6 +1,7 @@
 import type { IndexRow } from "../recorders/default";
 import type { IndexerHitRow } from "../../../shared/indexer";
 import type { IndexerConfig } from "./config";
+import type { WordJobTarget } from "../words/job-worker";
 
 export interface ExportRow {
   query_norm: string;
@@ -42,6 +43,7 @@ export interface TypeCounts {
   hits: number;
   urls: number;
   queries: number;
+  packed: number;
 }
 
 export interface IndexerAdapter {
@@ -54,11 +56,17 @@ export interface IndexerAdapter {
   touchHold(id: string): void;
   freeExport(id: string): void;
 
-  writeBatch(type: string, rows: IndexRow[], now: number, window: number): Promise<void>;
-  importRows(type: string, rows: ExportRow[]): Promise<{ urls: number; hits: number }>;
+  writeBatch(type: string, rows: IndexRow[], now: number, window: number, isPacking?: boolean): Promise<void>;
+  importRows(type: string, rows: ExportRow[], isPacking?: boolean): Promise<{ urls: number; hits: number }>;
 
   queryExact(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
   queryFuzzy(type: string, queryNorm: string, limit: number, offset?: number): Promise<UrlRow[]>;
+  queryWords(type: string, queryNorm: string, depth: number, minHeld: number): Promise<UrlRow[] | null>;
+  wordJob(type: string): Promise<WordJobTarget | null>;
+  isPlainFile(type: string): boolean;
+  agreeOnCompression(isWanted: boolean): Promise<boolean>;
+  leaveCompression(): Promise<void>;
+  pageJob(type: string, isPacking: boolean): Promise<WordJobTarget | null>;
   querySubstring(
     type: string,
     queryNorm: string,

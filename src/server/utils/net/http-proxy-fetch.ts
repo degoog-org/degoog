@@ -1,16 +1,22 @@
 import net from "node:net";
+import tls from "node:tls";
 import type { TransportFetchOptions } from "../../types/extension";
 import { fetchOverSocket } from "./raw-http";
 import { asProxyConnectError } from "./proxy-error";
+import { parseProxy } from "./proxy-url";
+import { TimeoutError } from "./timeout-error";
 
 const CONNECT_TIMEOUT_MS = 8_000;
+const HTTPS_PROXY_FAILED =
+  "HTTPS proxy connection failed, if this proxy doesn't use encryption write http:// instead";
 
 function parseProxyUrl(proxyUrl: string): {
   host: string;
   port: number;
   auth: string | undefined;
+  secure: boolean;
 } {
-  const url = new URL(proxyUrl);
+  const url = parseProxy(proxyUrl);
   const username = decodeURIComponent(url.username);
   const password = decodeURIComponent(url.password);
   const auth =
@@ -22,8 +28,15 @@ function parseProxyUrl(proxyUrl: string): {
     host: url.hostname,
     port: Number(url.port) || (url.protocol === "http:" ? 80 : 443),
     auth,
+    secure: url.protocol === "https:",
   };
 }
+
+const _dialProxy = (host: string, port: number, secure: boolean): net.Socket => {
+  if (!secure) return net.connect(port, host);
+  const name = host.replace(/^\[|\]$/g, "");
+  return tls.connect({ host: name, port, ...(net.isIP(name) ? {} : { servername: name }) });
+};
 
 const _openConnectTunnel = (
   proxyHost: string,
@@ -31,16 +44,17 @@ const _openConnectTunnel = (
   targetHost: string,
   targetPort: number,
   proxyAuth: string | undefined,
+  secure: boolean,
   timeoutMs: number = CONNECT_TIMEOUT_MS,
 ): Promise<net.Socket> =>
   new Promise((resolve, reject) => {
-    const sock = net.connect(proxyPort, proxyHost);
+    const sock = _dialProxy(proxyHost, proxyPort, secure);
     const timer = setTimeout(() => {
       sock.destroy();
-      reject(new Error("CONNECT tunnel timeout"));
+      reject(new TimeoutError("CONNECT tunnel timeout"));
     }, timeoutMs);
 
-    sock.once("connect", () => {
+    sock.once(secure ? "secureConnect" : "connect", () => {
       const authHeader = proxyAuth ? `Proxy-Authorization: ${proxyAuth}\r\n` : "";
       sock.write(
         `CONNECT ${targetHost}:${targetPort} HTTP/1.1\r\nHost: ${targetHost}:${targetPort}\r\n${authHeader}\r\n`,
@@ -70,6 +84,10 @@ const _openConnectTunnel = (
       clearTimeout(timer);
       reject(err);
     });
+    sock.once("close", () => {
+      clearTimeout(timer);
+      reject(new Error("the proxy hung up without an answer"));
+    });
   });
 
 export async function fetchViaHttpProxy(
@@ -79,15 +97,14 @@ export async function fetchViaHttpProxy(
   timeoutMs?: number,
   reuseKey?: string,
 ): Promise<Response> {
-  const { host: proxyHost, port: proxyPort, auth: proxyAuth } =
-    parseProxyUrl(proxyUrl);
+  const { host: proxyHost, port: proxyPort, auth: proxyAuth, secure } = parseProxyUrl(proxyUrl);
   return fetchOverSocket(
     url,
     options,
     (host, port) =>
-      _openConnectTunnel(proxyHost, proxyPort, host, port, proxyAuth, timeoutMs).catch(
+      _openConnectTunnel(proxyHost, proxyPort, host, port, proxyAuth, secure, timeoutMs).catch(
         (err: unknown) => {
-          throw asProxyConnectError(err, "HTTP proxy connection failed");
+          throw asProxyConnectError(err, secure ? HTTPS_PROXY_FAILED : "HTTP proxy connection failed");
         },
       ),
     reuseKey,

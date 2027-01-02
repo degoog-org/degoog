@@ -1,5 +1,6 @@
 {
   "ip": {
+    "name": "IP-Abfrage",
     "title": "IP-Abfrage",
     "description": "Informationen zu einer IP-Adresse abfragen",
     "title-result": "IP-Info: {ip}",

@@ -20,6 +20,7 @@ import { customEntries, customEntry, dropCustomEntry } from "./custom";
 import type { SearxCatalogItem, SearxLibStatus } from "./catalog-types";
 import { searxEngineId, searxEnginesDir } from "./paths";
 import { purgeEngineSettings } from "../../engines/engine-purge";
+import { storeFetch } from "../../store/store-proxy";
 import { TRAITS_SUFFIX } from "./traits";
 import { LIB_PACKAGES, missingPythonLibs, type PythonLib } from "./python-deps";
 
@@ -64,7 +65,7 @@ const _fileUrl = (file: string, owner: string): string => {
 };
 
 export const downloadSearxSource = async (url: string): Promise<string> => {
-  const resp = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+  const resp = await storeFetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
   if (!resp.ok) throw new Error(`Download failed with HTTP ${resp.status}`);
   const source = await resp.text();
   if (!source.trim()) throw new Error("Downloaded engine file was empty");
@@ -104,7 +105,7 @@ const _traitsKey = (keys: readonly string[], code: string): string | undefined =
 };
 
 const _traitsBook = async (): Promise<Record<string, unknown>> => {
-  const resp = await fetch(SEARX_TRAITS_URL, {
+  const resp = await storeFetch(SEARX_TRAITS_URL, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
   if (!resp.ok) throw new Error(`Traits download failed with HTTP ${resp.status}`);

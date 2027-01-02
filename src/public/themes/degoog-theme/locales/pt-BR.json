@@ -1,0 +1,192 @@
+{
+  "app": {
+    "title": "degoog",
+    "name": "Degoog",
+    "description": "O Degoog reúne os resultados de vários motores de busca."
+  },
+  "index-templates": {
+    "footer": {
+      "repo": "repositório",
+      "docs": "documentação",
+      "privacy-policy": "política de privacidade"
+    },
+    "header": {
+      "settings-title": "Configurações"
+    },
+    "search": {
+      "search-button": "Buscar no Degoog",
+      "feeling-lucky": "Abrir o primeiro resultado",
+      "feeling-curious": "Abrir o primeiro resultado",
+      "feeling-adventurous": "Abrir o primeiro resultado",
+      "feeling-playful": "Abrir o primeiro resultado",
+      "feeling-stellar": "Abrir o primeiro resultado",
+      "feeling-trendy": "Abrir o primeiro resultado"
+    }
+  },
+  "search-templates": {
+    "at-a-glance": {
+      "found-on": "Encontrado em: {sources_text}"
+    },
+    "tabs": {
+      "web": "Web",
+      "images": "Imagens",
+      "videos": "Vídeos",
+      "news": "Notícias",
+      "options": "Opções",
+      "filter": "Filtrar",
+      "time": "Data",
+      "any-time": "Qualquer data",
+      "language": "Idioma",
+      "any": "Qualquer um",
+      "any-language": "Qualquer idioma",
+      "hour": "Última hora",
+      "day": "Últimas 24 horas",
+      "week": "Última semana",
+      "month": "Último mês",
+      "year": "Último ano",
+      "custom": "Personalizar...",
+      "date-to": "até",
+      "apply": "Aplicar",
+      "filter-languages": "Filtrar idiomas...",
+      "science": "Ciência",
+      "map": "Mapa",
+      "files": "Arquivos",
+      "music": "Música",
+      "books": "Livros",
+      "it": "Informática",
+      "packages": "Pacotes",
+      "social media": "Redes sociais",
+      "scientific publications": "Publicações científicas",
+      "other": "Outros",
+      "dictionaries": "Dicionários",
+      "movies": "Filmes",
+      "podcasts": "Podcasts",
+      "lyrics": "Letras de música",
+      "translate": "Tradução",
+      "repos": "Repositórios"
+    },
+    "image-filters": {
+      "title": "Filtros",
+      "default": "Padrão",
+      "toggle": "Filtros",
+      "close": "Fechar os filtros",
+      "size": "Tamanho",
+      "color": "Cor",
+      "type": "Tipo",
+      "layout": "Formato",
+      "nsfw": "Busca segura",
+      "transparent": "Transparente",
+      "small": "Pequena",
+      "medium": "Média",
+      "large": "Grande",
+      "wallpaper": "Papel de parede",
+      "bw": "Preto e branco",
+      "photo": "Foto",
+      "clipart": "Clipart",
+      "lineart": "Desenho a traço",
+      "animated": "Animada",
+      "square": "Quadrada",
+      "wide": "Horizontal",
+      "tall": "Vertical",
+      "strict": "Rigorosa",
+      "moderate": "Moderada",
+      "off": "Desativada",
+      "red": "Vermelho",
+      "orange": "Laranja",
+      "yellow": "Amarelo",
+      "green": "Verde",
+      "teal": "Verde-azulado",
+      "blue": "Azul",
+      "purple": "Roxo",
+      "pink": "Rosa",
+      "brown": "Marrom",
+      "gray": "Cinza",
+      "black": "Preto",
+      "white": "Branco"
+    },
+    "no-results": "Nenhum resultado encontrado.",
+    "search-failed": "A busca falhou. Tente novamente.",
+    "rate-limited": "Limite de requisições atingido. Aguarde um momento e tente novamente.",
+    "no-engines": "Nenhum motor de busca instalado. {store} para fazer a instalação.",
+    "no-engines-store": "Acesse a Loja",
+    "sidebar": {
+      "engine-origin": "Fornecido por {source}",
+      "engine-performance": "Desempenho dos motores de busca",
+      "people-also-search": "Buscas relacionadas",
+      "info": "Informações",
+      "results": "{count} resultados",
+      "from-index": "{count} do seu índice",
+      "retry": "tentar novamente",
+      "retrying": "tentando novamente...",
+      "emitting": "recebendo resultados: {count} de {total}",
+      "emitting-open": "{count} resultados recebidos até agora",
+      "page-failed": "a página {page} falhou",
+      "failure-reasons": {
+        "blocked": "Bloqueado pelo motor de busca",
+        "rate_limited": "Limite de requisições atingido",
+        "captcha": "Verificação CAPTCHA exigida pelo motor de busca",
+        "parse_error": "A resposta não pôde ser interpretada",
+        "timeout": "Tempo esgotado",
+        "network": "Erro de rede",
+        "interstitial": "Bloqueado por uma página de verificação",
+        "no_valid_proxy": "O uso de proxies está ativado, mas a lista não contém nenhum proxy válido",
+        "unknown": "O motor de busca não retornou uma resposta válida"
+      }
+    },
+    "result": {
+      "from-index": "Do seu índice",
+      "saving-to-index": "Armazenando no seu índice",
+      "insecure": "Não seguro",
+      "insecure-tooltip": "Este site usa uma conexão HTTP sem criptografia.",
+      "favicon-missing": "Nenhuma extensão de ícones dos sites instalada",
+      "actions": {
+        "menu-aria": "Ações do domínio",
+        "block": "Bloquear este domínio",
+        "block-confirm-title": "Bloquear o domínio?",
+        "block-confirm-message": "Este domínio será removido de todos os resultados.",
+        "replace": "Substituir este domínio",
+        "score": "Pontuar este domínio",
+        "prompt-target-title": "Substituir o domínio",
+        "prompt-target": "Substituir por qual domínio?",
+        "prompt-score-title": "Pontuar o domínio",
+        "prompt-score": "Pontuação do domínio (valores positivos elevam a posição nos resultados; valores negativos a reduzem):",
+        "modal-confirm": "Confirmar",
+        "modal-cancel": "Cancelar",
+        "scored": "Pontuado",
+        "refresh": "Atualizar o ícone do site",
+        "refreshed": "Ícone do site atualizado",
+        "refresh-failed": "Nenhum ícone encontrado"
+      }
+    },
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Próxima",
+      "page": "Página {page}",
+      "end": "Não há mais resultados."
+    },
+    "status": {
+      "streaming": "Cerca de {count} resultados (em andamento...)",
+      "connection-lost": "Cerca de {count} resultados (conexão perdida)",
+      "done": "Cerca de {count} resultados ({time} segundos)",
+      "page": "Cerca de {count} resultados, página {page}",
+      "searching": "Buscando...",
+      "running-command": "Executando o comando..."
+    },
+    "media-preview": {
+      "visit": "Visitar a página",
+      "watch": "Assistir ao vídeo",
+      "download": "Baixar"
+    }
+  },
+  "nojs": {
+    "search-label": "Texto da busca",
+    "pagination-label": "Páginas de resultados",
+    "results-meta": "{count} resultados em {time} ms",
+    "no-results": "Nenhum resultado encontrado.",
+    "rate-limited": "Limite de requisições atingido. Aguarde um momento e tente novamente.",
+    "full-app": "Versão completa",
+    "command-unsupported": "Esta extensão não é compatível com a página sem JavaScript. Contate o desenvolvedor para saber se a compatibilidade está prevista.",
+    "command-disabled": "Este comando está desativado neste servidor.",
+    "command-failed": "Não foi possível concluir este comando. Tente novamente."
+  }
+}

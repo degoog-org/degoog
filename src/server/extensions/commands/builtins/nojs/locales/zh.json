@@ -1,0 +1,11 @@
+{
+  "nojs": {
+    "name": "无 JS 页面",
+    "title": "无 JS 页面",
+    "description": "打开无 JavaScript 的页面；带上查询词时直接在该页面搜索",
+    "disabled": "此实例已关闭无 JS 页面。",
+    "redirecting": "正在前往无 JS 页面...",
+    "open-link": "打开无 JS 页面",
+    "search-link": "不用 JavaScript 搜索“{query}”"
+  }
+}

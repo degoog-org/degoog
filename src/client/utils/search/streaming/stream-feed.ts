@@ -100,5 +100,8 @@ export function feedSearchStream(
     view.done(JSON.parse(e.data) as StreamDone);
   });
 
-  source.addEventListener("error", (e) => view.failed(e));
+  source.addEventListener("error", (e) => {
+    if (latest && live()) reveal();
+    view.failed(e);
+  });
 }

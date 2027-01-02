@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll } from "bun:test";
+import { describe, test, expect, beforeAll, afterAll, mock } from "bun:test";
 import { mkdtempSync, rmSync } from "fs";
 import { mkdtemp, mkdir, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
@@ -18,7 +18,9 @@ import {
   buildRouteUrl,
   initPlugin,
 } from "../../src/server/utils/extension-support/plugin-assets";
+import { prefixRootRelativeUrls } from "../../src/server/nojs/render";
 import { cssVersion } from "../../src/server/utils/net/cache-control";
+import * as baseUrlReal from "../../src/server/utils/net/base-url";
 import type { PluginContext } from "../../src/server/types/extension";
 
 const settingsDir = mkdtempSync(join(tmpdir(), "degoog-plugin-css-"));
@@ -78,7 +80,8 @@ describe("plugin-assets", () => {
     const root = await mkdtemp(join(tmpdir(), "degoog-assets-"));
     const kept = join(root, "kept-plugin");
     const gone = join(root, "gone-plugin");
-    for (const dir of [kept, gone]) {
+    const scriptless = join(root, "scriptless-plugin");
+    for (const dir of [kept, gone, scriptless]) {
       await mkdir(dir);
       await writeFile(join(dir, "script.js"), "");
     }
@@ -86,9 +89,11 @@ describe("plugin-assets", () => {
     await writeFile(join(kept, "style.css"), ".kept-css { color: red; }");
     await loadPluginAssets(kept, "kept-plugin", "kept-plugin-slot");
     await loadPluginAssets(gone, "gone-plugin", "gone-plugin-slot");
+    await loadPluginAssets(scriptless, "scriptless-plugin", "scriptless-plugin-slot");
     registerPluginScript("builtin-only", "builtin");
 
     await rm(gone, { recursive: true, force: true });
+    await rm(join(scriptless, "script.js"));
     prunePluginAssets(root);
 
     const css = await getEnabledPluginCss();
@@ -96,6 +101,7 @@ describe("plugin-assets", () => {
     expect(css).not.toContain(".gone-css");
     expect(getScriptFolderSource("kept-plugin")).toBe("plugin");
     expect(getScriptFolderSource("gone-plugin")).toBeNull();
+    expect(getScriptFolderSource("scriptless-plugin")).toBeNull();
     expect(getScriptFolderSource("builtin-only")).toBe("builtin");
     await rm(root, { recursive: true, force: true });
   });
@@ -129,5 +135,39 @@ describe("plugin route identity", () => {
     expect(ctx.apiBase).toBe(`/api/plugin/${FOLDER}`);
     expect(ctx.routeUrl("thumb")).toBe(`/api/plugin/${FOLDER}/thumb`);
     expect(ctx.pluginId).not.toBe("plugin-jellyfin");
+  });
+});
+
+describe("plugin route identity under a base path", () => {
+  const FOLDER = "degoog-org-official-extensions-romm";
+  const BASE = "/sub";
+  const BASE_URL_MOD = "../../src/server/utils/net/base-url";
+  const realBaseUrl = { ...baseUrlReal };
+
+  beforeAll(() => {
+    mock.module(BASE_URL_MOD, () => ({ ...realBaseUrl, getBasePath: () => BASE }));
+  });
+
+  afterAll(() => {
+    mock.module(BASE_URL_MOD, () => realBaseUrl);
+  });
+
+  test("buildRouteUrl carries the sub-path once", () => {
+    expect(buildRouteUrl(FOLDER, "thumb")).toBe(`${BASE}/api/plugin/${FOLDER}/thumb`);
+    expect(buildRouteUrl(FOLDER)).toBe(`${BASE}/api/plugin/${FOLDER}`);
+  });
+
+  test("initPlugin hands plugins an apiBase and routeUrl the browser can reach", async () => {
+    const seen: PluginContext[] = [];
+    await initPlugin({ init: (ctx: PluginContext) => void seen.push(ctx) }, "/tmp/whatever", "romm-command", "", {
+      pluginId: FOLDER,
+    });
+    expect(seen[0].apiBase).toBe(`${BASE}/api/plugin/${FOLDER}`);
+    expect(seen[0].routeUrl("/thumb")).toBe(`${BASE}/api/plugin/${FOLDER}/thumb`);
+  });
+
+  test("the nojs page does not prefix a plugin url a second time", () => {
+    const link = `<a href="${buildRouteUrl(FOLDER, "delete")}">x</a>`;
+    expect(prefixRootRelativeUrls(link, BASE)).toBe(link);
   });
 });

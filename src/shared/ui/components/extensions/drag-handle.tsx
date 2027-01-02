@@ -1,3 +1,5 @@
+import { Icon } from "../primitives/icon";
+
 export const DragHandle = ({ label }: { label: string }): JSX.Element => (
   <span
     class="degoog-drag-handle"
@@ -7,6 +9,6 @@ export const DragHandle = ({ label }: { label: string }): JSX.Element => (
     title={label}
     aria-label={label}
   >
-    <i class="fa-solid fa-grip-vertical"></i>
+    <Icon name="fa-solid fa-grip-vertical" />
   </span>
 );

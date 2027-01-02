@@ -14,6 +14,7 @@ import type { SettingField } from "../../shared/settings/setting-field";
 import type { ApiDoc } from "../../shared/api-doc";
 import type {
   ExtensionMeta as WireExtensionMeta,
+  PluginType,
   SearchBarAction as WireSearchBarAction,
 } from "../../shared/extension-meta";
 
@@ -21,6 +22,11 @@ export type TranslationVars = string | number | boolean;
 export type TranslationRecord = {
   [key: string]: TranslationVars | TranslationRecord;
 };
+export type FindText = (
+  bank: unknown,
+  keys: string[],
+) => TranslationVars | undefined;
+
 export interface Translate {
   (
     key: string,
@@ -29,6 +35,7 @@ export interface Translate {
   ): string;
   defaultLocale: string;
   translations: TranslationRecord;
+  find?: FindText;
 }
 export const TranslateFunction: Translate = Object.assign(
   function (
@@ -175,6 +182,8 @@ export const OUTGOING_TRANSPORT_SETTING_KEY = "outgoingTransport";
 export const SEARCH_TYPE_OVERRIDE_SETTING_KEY = "searchTypeOverride";
 export const SLOT_SEARCH_TYPES_KEY = "slotSearchTypes";
 
+export type HomeCards = boolean | (() => boolean | Promise<boolean>);
+
 export interface SlotPluginContext {
   clientIp?: string;
   results?: ScoredResult[];
@@ -205,6 +214,7 @@ export interface SlotPlugin {
   supportsNojs?: boolean;
   gridSize?: 1 | 2 | 3 | 4;
   timeoutMs?: number;
+  homeCards?: HomeCards;
   execute(
     query: string,
     context?: SlotPluginContext,
@@ -257,11 +267,13 @@ export interface BangCommand {
   getFieldOptions?: GetFieldOptions;
   isConfigured?(): Promise<boolean>;
   hideWhenUnconfigured?: boolean;
+  pluginManifest?: PluginManifest;
   supportsNojs?: boolean;
   respectRateLimiting?: boolean;
   searchType?: string;
   init?(context: PluginContext): void | Promise<void>;
   execute(args: string, context?: CommandContext): Promise<CommandResult>;
+  homeCards?: HomeCards;
   describesImages?(): boolean | Promise<boolean>;
   imageQuery?(image: SearchImage, context: ImageQueryContext): Promise<string | null>;
   t?: Translate;
@@ -292,6 +304,25 @@ export interface SearchResultTab {
   t?: Translate;
 }
 
+export interface PartlessExtension {
+  name: string;
+  description: string;
+  settingsId: string;
+  settingsSchema: SettingField[];
+  pluginType: PluginType;
+  isClientExposed?: boolean;
+  needsAppRestart?: boolean;
+  configure?(settings: Record<string, SettingValue>): void;
+  getFieldOptions?: GetFieldOptions;
+  init?(context: PluginContext): void | Promise<void>;
+}
+
+export interface SettingsLogin {
+  cardId: () => string;
+  url(request: Request, callbackUrl: string): Promise<string | Response | null>;
+  check(request: Request, callbackUrl: string): Promise<boolean | Response>;
+}
+
 export interface MiddlewareResult {
   redirect: string;
 }
@@ -306,6 +337,7 @@ export interface RequestMiddleware {
   configure?(settings: Record<string, SettingValue>): void;
   getFieldOptions?: GetFieldOptions;
   init?(context: PluginContext): void | Promise<void>;
+  login?: SettingsLogin;
   handle(
     req: Request,
     context?: { route?: string },
@@ -326,12 +358,18 @@ export interface PluginRouteContext {
   authenticated: boolean;
 }
 
+export interface RouteVisitor {
+  clientIp?: string;
+  locale: string;
+}
+
 export interface PluginRoute {
   method: PluginRouteMethod;
   path: string;
   handler: (
     req: Request,
     context: PluginRouteContext,
+    visit?: () => Promise<RouteVisitor>,
   ) => Response | Promise<Response>;
   rateLimit?: boolean;
   auth?: boolean;
@@ -397,6 +435,7 @@ export interface Transport {
   handlesChallenges?: boolean;
   usesContextProxy?: boolean;
   settingsSchema?: SettingField[];
+  pluginManifest?: PluginManifest;
   configure?(settings: Record<string, SettingValue>): void;
   getFieldOptions?: GetFieldOptions;
   available(): boolean | Promise<boolean>;

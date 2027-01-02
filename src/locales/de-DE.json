@@ -19,7 +19,8 @@
       "themes": "Themes",
       "store": "Store",
       "indexer": "Indexer",
-      "shortcuts": "Tastenkürzel"
+      "shortcuts": "Tastenkürzel",
+      "api": "API-Playground"
     },
     "tab-search": {
       "placeholder": "Einstellungen durchsuchen...",
@@ -27,7 +28,9 @@
     },
     "appearance": {
       "heading": "Darstellung",
-      "theme-label": "Theme"
+      "theme-label": "Theme",
+      "theme-preference-label": "Theme-Präferenz",
+      "device-note": "Änderungen auf dieser Seite gelten nur für dieses Gerät, außer du speicherst sie als Instanz-Standardwerte."
     },
     "theme": {
       "system": "Systemstandard",
@@ -39,7 +42,9 @@
       "engine-performance": "Leistung der Suchmaschinen anzeigen",
       "related-queries": "Verwandte Suchanfragen anzeigen",
       "inline-gif-playback": "GIF-Animationen in Bildergebnissen deaktivieren",
-      "post-method": "POST-Methode für Suchanfragen verwenden (funktioniert nicht mit gestreamten Ergebnissen)",
+      "jpeg-xl-images": "JPEG-XL-Bilder von Websites anfordern",
+      "jpeg-xl-images-desc": "Kleinere Bilder, wenn die Website sie anbietet. Sie kann erkennen, dass dein Browser das Format unterstützt, deine IP bleibt verborgen.",
+      "post-method": "POST-Methode für Suchanfragen verwenden",
       "sticky-sidebar": "Seitenleiste der Ergebnisse beim Scrollen mitlaufen lassen",
       "show-logos": "Dedoodles anzeigen",
       "show-logos-desc": "An besonderen Tagen wird das degoog-Logo durch eines aus der Community ersetzt.",
@@ -58,7 +63,7 @@
       "engine-origins-desc": "Das Symbol neben jeder Suchmaschine in der Seitenleiste der Ergebnisse.",
       "region-desc": "Suchmaschinen, die das unterstützen, bevorzugen lokale Ergebnisse.",
       "show-result-dates-desc": "Nur, wenn die Suchmaschine eines meldet.",
-      "post-method-desc": "Schaltet das Streaming ab, beides gleichzeitig geht nicht."
+      "post-method-desc": "Der Suchtext wird in der Anfrage statt in der Adresse gesendet und landet so nicht in Proxy-Logs."
     },
     "sync": {
       "heading": "Instanz-Standardwerte",
@@ -224,6 +229,8 @@
       "api-key-search-tooltip": "Eine gültige signierte Nonce für /api/search, /api/search/stream und /api/search/retry verlangen",
       "api-key-suggest-enable": "Vorschlagsrouten schützen",
       "api-key-suggest-tooltip": "Eine gültige signierte Nonce für /api/suggest und /api/suggest/opensearch verlangen",
+      "api-playground-enable": "API-Playground",
+      "api-playground-desc": "Fügt den Einstellungen einen API-Tab hinzu, in dem du jeden Endpunkt ausprobieren kannst, auch die von Erweiterungen. Standardmäßig aus.",
       "search-options-heading": "Suchoptionen",
       "search-options-desc": "Steuere, wie Ergebnisseiten geladen werden, welche Sprachen angeboten werden und wie Suchmaschinen ihre Ergebnisse liefern.",
       "streaming-desc": "Lade Ergebnisse schrittweise, sobald jede Suchmaschine antwortet, statt zu warten, bis alle fertig sind. Dies ist eine experimentelle Funktion.",
@@ -232,6 +239,12 @@
       "streaming-max-retries-label": "Maximale Wiederholungen pro Suchmaschine",
       "streaming-panels-max-wait-label": "Maximale Wartezeit für Ergebnis-Panels",
       "streaming-panels-max-wait-desc": "Panels, die Suchergebnisse brauchen, starten nach dieser Zeit mit allem, was bis dahin angekommen ist, auch wenn noch Suchmaschinen laufen. 0 wartet auf alle Suchmaschinen.",
+      "result-compression-label": "Ergebnisse komprimieren",
+      "result-compression-desc": "Pro Suche werden deutlich weniger Daten übertragen. Browser, die das gewählte Verfahren nicht unterstützen, bekommen automatisch ein passendes.",
+      "result-compression-brotli": "Brotli",
+      "result-compression-zstd": "Zstandard",
+      "result-compression-gzip": "Gzip",
+      "result-compression-off": "Aus",
       "languages-desc": "Ändere die Suchsprachen im Dropdown der Suchoptionen. Wenn deaktiviert, werden alle rund 90 eingebauten Sprachen angezeigt.",
       "languages-toggle": "Suchsprachen ändern",
       "languages-codes-label": "Sprachcodes (einer pro Zeile)",
@@ -242,6 +255,7 @@
       "proxy-store-desc": "Store-Erweiterungen ebenfalls über diese Proxys installieren und aktualisieren. Wenn das aus ist, verbindet sich der Store direkt.",
       "proxy-urls-label": "Proxy-URLs (eine pro Zeile)",
       "proxy-url-aria": "Proxy {n}",
+      "proxy-none-valid": "Proxys sind aktiviert, aber die Liste enthält keinen gültigen Proxy. Suchmaschinen funktionieren erst, wenn du einen hinzufügst.",
       "proxy-remove-aria": "Proxy entfernen",
       "proxy-add-row": "+ Proxy hinzufügen",
       "proxy-bulk-add": "Mehrere hinzufügen",
@@ -260,6 +274,8 @@
       "proxy-host-groups-label": "Hosts mit gemeinsamer Pause",
       "proxy-host-groups-desc": "Eine Gruppe pro Zeile, Hosts durch Leerzeichen getrennt. Subdomains sind eingeschlossen.",
       "image-proxy-allow-local": "Bilder aus dem lokalen Netzwerk erlauben",
+      "image-proxy-jpeg-xl": "JPEG-XL-Bilder anfordern",
+      "image-proxy-jpeg-xl-desc": "Bilder-Websites können kleinere Dateien senden, erfahren aber, dass der Browser des Besuchers das Format unterstützt. Besucher können das für sich ausschalten. Wenn du es hier ausschaltest, gilt das für alle.",
       "image-proxy-allow-list-label": "Erlaubte lokale Hosts (ein Regex pro Zeile)",
       "image-proxy-allow-list-desc": "Standardmäßig blockiert der Bild-Proxy private und lokale Adressen. Füge Regex-Muster hinzu, die auf die Hosts oder IPs passen, denen du vertraust (z. B. selbst gehostetes Jellyfin oder Meilisearch). Leer lassen, um jede lokale Adresse auf eigenes Risiko zu erlauben.",
       "block-client-leaks": "Weitergabe von Besucher-IPs blockieren",
@@ -391,6 +407,11 @@
       "compat-desc": "Führe Suchmaschinen aus, die für andere Suchaggregatoren geschrieben wurden.",
       "4get-enable": "4get-Kompatibilitätsschicht",
       "4get-enable-desc": "Führe 4get-Scraper als Suchmaschinen aus. Benötigt PHP 8.1+ auf dem Server. Fügt auf der Seite der Suchmaschinen einen 4get-Button hinzu.",
+      "instance-language-heading": "Sprache",
+      "instance-language-desc": "Die Sprache dieser Instanz, solange ein Besucher keine eigene wählt.",
+      "instance-language-label": "Sprache der Oberfläche",
+      "instance-language-reload": "Automatisch verwendet DEGOOG_I18N, falls gesetzt, sonst den Browser des Besuchers. Lade die Seite neu, um die Änderung zu sehen. Der Prozentwert zeigt, wie viel übersetzt ist, der Rest erscheint auf Englisch.",
+      "instance-language-browser": "Automatisch",
       "engine-origins-label": "Suchmaschinen-Badges",
       "engine-origins-desc": "Das kleine Symbol neben jeder Suchmaschine in der Ergebnis-Seitenleiste. Favicons zeigen die Website an, die die Suchmaschine durchsucht, die Herkunft gibt an, ob die Suchmaschine aus dem Store, von SearX oder von 4get stammt. Besucher können dies in den allgemeinen Einstellungen selbst festlegen.",
       "engine-origins-favicon": "Favicons der Suchmaschinen",
@@ -470,7 +491,8 @@
     },
     "extensions": {
       "configure": "Konfigurieren",
-      "active": "Aktiv",
+      "default-theme": "Standard",
+      "set-default-theme": "Als Standard festlegen",
       "built-in-theme-name": "Eingebaut",
       "built-in-theme-desc": "Das Standard-Design von degoog.",
       "builtin-badge": "Integriert",
@@ -501,6 +523,7 @@
       "exposure-exposed": "Der Browser kann externe Dienste direkt kontaktieren",
       "exposure-safe": "Browser-Anfragen laufen über den Server",
       "exposure-unknown": "Netzwerkverhalten nicht angegeben",
+      "old-extension-system": "Dieses Plugin nutzt das alte Erweiterungssystem, das wir im März 2027 entfernen wollen. Bitte sieh nach, ob es eine neuere Version gibt, oder frag den Autor danach.",
       "status-configured": "Konfiguriert",
       "status-needs-config": "Konfiguration erforderlich",
       "extra-types": "Zusätzliche Typen:",
@@ -581,12 +604,14 @@
       "unlock": "Entsperren",
       "incorrect-password": "Falsches Passwort.",
       "network-error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "refused": "Die Anmeldung hat dich nicht hereingelassen.",
+      "try-again": "Erneut versuchen",
       "misconfigured": "Die Authentifizierung der Einstellungen ist falsch konfiguriert: Das konfigurierte Gate verweist auf eine Middleware, die nicht geladen ist. Wende dich an den Administrator, um die Gate-Einstellung zu korrigieren oder DEGOOG_SETTINGS_PASSWORDS zu setzen.",
       "generated-password-note": "DEGOOG_SETTINGS_PASSWORDS ist nicht gesetzt, daher hat Degoog für diesen Lauf ein temporäres Passwort erzeugt. Du findest es in den Server-Logs. Um dieses Gate bewusst zu deaktivieren, setze DEGOOG_DANGEROUSLY_NO_PASSWORD=true."
     },
     "public": {
       "engines-heading": "Suchmaschinen",
-      "engines-desc": "Welche Suchmaschinen deine Suchen verwenden. Änderungen bleiben in diesem Browser."
+      "engines-desc": "Welche Suchmaschinen deine Suchen verwenden."
     },
     "indexer": {
       "desc": "Zeichne still jedes Ergebnis auf, das du siehst, und blende es bei künftigen Suchen wieder ein.",
@@ -613,6 +638,8 @@
       "fuzzy-enabled-desc": "Wenn aktiviert, können ähnliche Varianten früherer Suchen Seiten wieder einblenden, die du schon gesehen hast.",
       "query-limit": "Aus deinem Index angezeigte Ergebnisse pro Suche",
       "query-limit-desc": "Wie viele Ergebnisse dein Index zu einer einzelnen Suche beisteuern kann.",
+      "search-workers": "Max. parallele Worker",
+      "search-workers-desc": "Wie viele Indexsuchen gleichzeitig laufen können, höchstens deine CPU-Kerne minus einen.",
       "ranking-window": "Ranking-Gedächtnis (letzte Treffer)",
       "ranking-window-desc": "Wie viele der letzten Sichtungen in das Ranking eines Ergebnisses einfließen. Niedrigere Werte lassen das Ranking schneller auf frische Ergebnisse reagieren; höhere Werte halten es stabiler.",
       "favicon-store-heading": "Gespeicherte Favicons",
@@ -630,6 +657,7 @@
       "export-modal-desc": "Wähle den Suchmaschinentyp für den Export.",
       "export-memory-warning": "Dieser Browser schreibt den Download nicht direkt auf die Festplatte, die ganze Datei bleibt also bis zum Ende im Arbeitsspeicher. Ein großer Index bringt den Tab zum Absturz. Firefox und Safari haben keine Save-File-API, und manche Chromium-Browser schalten sie ab.",
       "export-insecure-warning": "Diese Seite läuft nicht über HTTPS, deshalb versteckt der Browser die Save-File-API und der ganze Download bleibt bis zum Ende im Arbeitsspeicher. Ein großer Index bringt den Tab zum Absturz. Betreibe die Instanz über HTTPS oder öffne sie auf localhost.",
+      "export-preparing": "Die Datei wird vorbereitet, lass diese Seite geöffnet",
       "export-done": "Download abgeschlossen.",
       "import-btn": "Index-Datei importieren",
       "import-modal-title": "Indexdaten importieren",
@@ -642,6 +670,11 @@
       "import-processing": "Import wird verarbeitet, bei großen Dateien kann das dauern...",
       "import-close": "Schließen",
       "import-done": "Fertig – {urls} URLs und {hits} Links als Typ {type} importiert.",
+      "compress-btn": "Komprimieren",
+      "uncompress-btn": "Dekomprimieren",
+      "compress-progress": "Wird im Hintergrund komprimiert, {percent} % fertig, deine Nutzer können die normalen Suchfunktionen währenddessen weiter verwenden",
+      "uncompress-progress": "Wird im Hintergrund dekomprimiert, {percent} % fertig, deine Nutzer können die normalen Suchfunktionen währenddessen weiter verwenden",
+      "compress-kept-by-others": "Ein anderes degoog mit derselben Datenbank hat die Komprimierung aktiviert, deshalb bleibt der Index komprimiert. Schalte sie auch dort aus, um ihn zu dekomprimieren.",
       "manage-btn": "Index verwalten",
       "manage-title": "Indexierte Ergebnisse verwalten",
       "manage-search-placeholder": "Indexierte Ergebnisse durchsuchen...",
@@ -690,6 +723,7 @@
       "restarted-flash": "Server neu gestartet. Alles ist geladen.",
       "repo-failed": "{name} wurde nicht aktualisiert",
       "repo-failed-desc": "Zeigt den letzten erfolgreichen Abruf ({ago}).",
+      "repos-failed-desc": "{names}. Zeigt den jeweils letzten erfolgreichen Abruf.",
       "manage": "Verwalten",
       "retry": "Wiederholen",
       "retrying": "Wiederhole…",
@@ -767,12 +801,10 @@
       "view-shots-many": "{count} Screenshots von {name} ansehen",
       "busy-installing": "Installiere…",
       "busy-updating": "Aktualisiere…",
-      "busy-uninstalling": "Deinstalliere…",
       "busy-deleting": "Lösche…",
       "busy-waiting": "Warte…",
       "install-failed": "Installation fehlgeschlagen",
       "update-failed": "Aktualisierung fehlgeschlagen",
-      "uninstall-failed": "Deinstallation fehlgeschlagen",
       "delete-failed": "Löschen fehlgeschlagen",
       "installed": "Installiert",
       "loads-after-restart": "lädt nach einem Neustart",
@@ -787,18 +819,16 @@
       "orphaned-note": "Das Repo führt es nicht mehr auf, daher lässt es sich nicht aktualisieren.",
       "install": "Installieren",
       "update": "Aktualisieren",
-      "uninstall": "Deinstallieren",
-      "uninstall-aria": "{name} deinstallieren",
+      "install-aria": "{name} installieren",
+      "update-aria": "{name} aktualisieren",
+      "delete-aria": "{name} löschen",
       "delete": "Löschen",
       "install-plugin-title": "Plugin installieren?",
       "install-plugin-message": "Dieses Plugin führt Code auf deinem Server aus. Installiere nur aus Quellen, denen du vertraust. Fortfahren?",
-      "uninstall-title": "{name} deinstallieren?",
-      "uninstall-message": "Dadurch wird der Eintrag ({kind}) von deinem Server entfernt und alle seine Einstellungen werden gelöscht. Das lässt sich nicht rückgängig machen.",
       "delete-title": "Löschen?",
-      "delete-message": "{name} dauerhaft von der Festplatte löschen und alle Einstellungen entfernen? Das lässt sich nicht rückgängig machen.",
+      "delete-message": "{name} dauerhaft von der Festplatte löschen, samt allen Einstellungen, die keine andere installierte Erweiterung nutzt? Das lässt sich nicht rückgängig machen.",
       "installed-flash": "{name} installiert",
       "updated-flash": "{name} auf v{version} aktualisiert",
-      "uninstalled-flash": "{name} deinstalliert",
       "deleted-flash": "{name} gelöscht",
       "updated-all-flash-one": "1 Erweiterung aktualisiert",
       "updated-all-flash-many": "{count} Erweiterungen aktualisiert",
@@ -839,14 +869,14 @@
       "remove": "Entfernen",
       "remove-aria": "{name} entfernen",
       "remove-repo-title": "{name} entfernen?",
-      "remove-repo-message": "Dieses Repository entfernen? Du musst zuvor alle installierten Elemente deinstallieren.",
+      "remove-repo-message": "Dieses Repository entfernen? Du musst zuvor alle installierten Elemente löschen.",
       "failed-remove-repo": "Repository konnte nicht entfernt werden",
       "still-failing": "Weiterhin fehlgeschlagen. Prüfe die URL oder entferne das Repo.",
       "up-to-date": "Auf dem neuesten Stand.",
       "up-to-date-updates-one": "Auf dem neuesten Stand. 1 neues Update.",
       "up-to-date-updates-many": "Auf dem neuesten Stand. {count} neue Updates.",
-      "cant-remove-one": "Entfernen noch nicht möglich. Deinstalliere zuerst die 1 installierte Erweiterung.",
-      "cant-remove-many": "Entfernen noch nicht möglich. Deinstalliere zuerst die {count} installierten Erweiterungen.",
+      "cant-remove-one": "Entfernen noch nicht möglich. Lösche zuerst die 1 installierte Erweiterung.",
+      "cant-remove-many": "Entfernen noch nicht möglich. Lösche zuerst die {count} installierten Erweiterungen.",
       "show-them": "Anzeigen",
       "added-note-one": "Hinzugefügt. 1 Erweiterung gefunden.",
       "added-note-many": "Hinzugefügt. {count} Erweiterungen gefunden.",
@@ -914,6 +944,10 @@
       "restart-button": "Tour neu starten"
     },
     "schema": {
+      "settings-gate": {
+        "label": "Für die Anmeldung bei den Einstellungen verwenden",
+        "description": "Wer die Einstellungen öffnet, meldet sich zuerst über diese Erweiterung an. Teste es in einem privaten Fenster, bevor du dieses schließt."
+      },
       "natural-language": {
         "label": "Natürliche Sprache",
         "description": "Wenn aktiviert, führt die Eingabe des Auslösers oder der Wendung ohne ! den Befehl aus und zeigt darunter Suchergebnisse an."
@@ -937,6 +971,10 @@
       "slot-search-types": {
         "label": "Suchtypen",
         "description": "Auf welchen Ergebnis-Tabs dieser Slot dargestellt wird. Bilder werden nicht unterstützt."
+      },
+      "ignore-proxy": {
+        "label": "Proxy ignorieren",
+        "description": "Verbindet sich direkt mit dem Server. Schalte das ein, wenn er in deinem eigenen Netzwerk steht."
       }
     },
     "shortcuts": {
@@ -1079,5 +1117,553 @@
   },
   "daily-logo": {
     "credit-prefix": "Dedoodle von heute von:"
+  },
+  "api-playground": {
+    "ui": {
+      "intro": "Alle HTTP-Endpunkte, auf die degoog {version} antwortet, auch die deiner Erweiterungen. Die Anfragen sind echt: Sie gehen mit deiner Einstellungssitzung an diese Instanz, und wer löscht, löscht wirklich.",
+      "options-heading": "Optionen",
+      "options-desc": "Filtere die Liste und lege fest, in wessen Namen die Anfragen gesendet werden.",
+      "filter": "Filter",
+      "filter-placeholder": "Pfad, Methode, Beschreibung oder Erweiterung",
+      "source": "Quelle",
+      "source-all": "Alles",
+      "source-core": "Kern",
+      "source-plugin": "Plugins",
+      "source-engine": "Suchmaschinen",
+      "source-plugin-desc": "Routen, die das Plugin {id} bereitstellt.",
+      "source-engine-desc": "Routen, die die Suchmaschine {id} bereitstellt.",
+      "source-uovadipasqua-desc": "Routen, die das Easter Egg {id} bereitstellt.",
+      "paesant-test": "Als Besucher senden",
+      "paesant-test-desc": "Lässt deine Einstellungssitzung und den API-Schlüssel weg, damit du siehst, was jemand ohne beides bekommt.",
+      "use-api-key": "API-Schlüssel mitsenden",
+      "use-api-key-desc": "Sendet den API-Schlüssel als Bearer-Token an Routen, die ihn akzeptieren.",
+      "access-public": "Öffentlich",
+      "access-public-desc": "Kann jeder aufrufen.",
+      "access-admin": "Admin",
+      "access-admin-desc": "Benötigt eine Einstellungssitzung.",
+      "access-api-key": "API-Schlüssel",
+      "access-api-key-desc": "Offen, sofern für diese Art von Route kein API-Schlüssel verlangt wird.",
+      "destructive": "Destruktiv",
+      "destructive-title": "Diese Anfrage senden?",
+      "destructive-confirm": "{method} {path} löscht oder überschreibt Daten auf dieser Instanz. Das lässt sich nicht rückgängig machen.",
+      "disabled": "Deaktiviert",
+      "undocumented": "Kein Schema",
+      "undocumented-desc": "Diese Erweiterung beschreibt diese Route noch nicht. Fülle die Anfrage von Hand aus.",
+      "extra-query": "Zusätzlicher Query-String",
+      "extra-query-desc": "Wird unverändert angehängt, für Parameter, die im Formular fehlen.",
+      "body": "Body",
+      "copy-curl": "Als curl kopieren",
+      "curl-copied": "curl-Befehl kopiert, Geheimnisse durch Platzhalter ersetzt",
+      "curl-copy-failed": "Der curl-Befehl konnte nicht kopiert werden",
+      "send": "Senden",
+      "stop": "Stoppen",
+      "no-matches": "Nichts passt zu diesem Filter.",
+      "no-content-type": "kein Content-Type",
+      "truncated": "Gekürzt, die Antwort ist länger.",
+      "stream-closed": "Stream geschlossen.",
+      "stream-stopped": "Stream gestoppt.",
+      "request-cancelled": "Anfrage abgebrochen.",
+      "request-failed": "Die Anfrage hat keine Antwort erhalten.",
+      "redirect-opaque": "Der Server hat mit einer Weiterleitung geantwortet. Browser verraten nicht, wohin sie führt.",
+      "empty-response": "Kein Inhalt.",
+      "binary-response": "{size} Bytes Binärdaten.",
+      "download": "Herunterladen",
+      "load-disabled": "Der API-Playground ist ausgeschaltet. Aktiviere ihn im Tab „Server“ unter „API-Schlüssel“.",
+      "load-failed": "Der API-Katalog konnte nicht geladen werden.",
+      "eggs-unlocked": "Easter Eggs freigeschaltet"
+    },
+    "groups": {
+      "search": {
+        "title": "Suche",
+        "desc": "Suchen, Wiederholungen, Streaming, Vorschläge, Tabs und Slot-Panels."
+      },
+      "commands": {
+        "title": "Befehle",
+        "desc": "Bang-Befehle wie !help, !ip und !uuid."
+      },
+      "extensions": {
+        "title": "Erweiterungen",
+        "desc": "Installierte Erweiterungen, ihre Einstellungen, Themes, Tastenkürzel und Kompatibilitätsschichten."
+      },
+      "store": {
+        "title": "Store",
+        "desc": "Repos, Installationen, Updates und Deinstallationen."
+      },
+      "indexer": {
+        "title": "Indexer",
+        "desc": "Statistiken, Durchsuchen, Export, Import und Leeren des lokalen Index."
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "desc": "Server-Einstellungen, Authentifizierung, Sicherungen, Proxys, Tastenkürzel und Neustarts."
+      },
+      "media": {
+        "title": "Medien",
+        "desc": "Signierte Proxys für Bilder und Favicons sowie Dedoodles."
+      },
+      "misc": {
+        "title": "Sonstiges",
+        "desc": "Alles, was sonst nirgends hineinpasst."
+      },
+      "easter-eggs": {
+        "title": "Easter Eggs",
+        "desc": "Du hast sie gefunden. Gut gemacht."
+      }
+    },
+    "eggs": {
+      "chucknorris-joke": "Ein zufälliger Chuck-Norris-Fakt. Vermutlich wahr."
+    },
+    "operations": {
+      "delete-settings-shortcuts-source-id": {
+        "summary": "Ein selbst geschriebenes Tastenkürzel löschen"
+      },
+      "delete-store-repos": {
+        "summary": "Ein Community-Repo aus dem Store entfernen"
+      },
+      "delete-store-untracked": {
+        "summary": "Einen Erweiterungsordner löschen, den der Store nicht verwaltet"
+      },
+      "get-command": {
+        "summary": "Einen Bang-Befehl ausführen"
+      },
+      "get-commands": {
+        "summary": "Alle Bang-Befehle und ihre Aliase auflisten"
+      },
+      "get-compat-layer-engines": {
+        "summary": "Suchmaschinen auflisten, die eine Kompatibilitätsschicht installieren kann"
+      },
+      "get-docs": {
+        "summary": "Alle API-Routen beschreiben, die dieser Aufrufer nutzen kann"
+      },
+      "get-engines": {
+        "summary": "Suchmaschinen mit ihren Standardwerten und Bang-Standardwerten auflisten"
+      },
+      "get-extensions": {
+        "summary": "Installierte Erweiterungen nach Art gruppiert auflisten"
+      },
+      "get-extensions-id-readme": {
+        "summary": "Die README einer Erweiterung lesen"
+      },
+      "get-indexer-export": {
+        "summary": "Einen Indexer-Typ als Datenbankdatei herunterladen"
+      },
+      "get-indexer-export-chunk": {
+        "summary": "Einen Chunk eines laufenden Indexer-Exports herunterladen"
+      },
+      "get-indexer-export-status": {
+        "summary": "Prüfen, ob ein Indexer-Export zum Herunterladen bereit ist"
+      },
+      "get-indexer-rows": {
+        "summary": "Indexierte Zeilen durchsuchen"
+      },
+      "get-indexer-sample": {
+        "summary": "Einige Beispielzeilen eines Indexer-Typs abrufen"
+      },
+      "get-indexer-stats": {
+        "summary": "Gesamtzahlen des Indexers und Größe der Datenbank"
+      },
+      "get-indexer-types": {
+        "summary": "Die indexierten Ergebnistypen auflisten"
+      },
+      "get-logos-image-date-id": {
+        "summary": "Das Bild eines gecachten Dedoodles ausliefern"
+      },
+      "get-lucky": {
+        "summary": "Direkt zum ersten Ergebnis springen"
+      },
+      "get-plugins-styles-css": {
+        "summary": "Kombiniertes Stylesheet aller aktivierten Plugins"
+      },
+      "get-privacy-policy": {
+        "summary": "Die Datenschutzerklärung der Instanz als Markdown"
+      },
+      "get-proxy-favicon": {
+        "summary": "Ein signiertes Favicon über den Proxy ausliefern"
+      },
+      "get-proxy-image": {
+        "summary": "Ein signiertes Bild über den Proxy ausliefern"
+      },
+      "get-rate-limit-test": {
+        "summary": "Deinen aktuellen Stand beim Ratenlimit prüfen (nur bei Debug-Logging)"
+      },
+      "get-search": {
+        "summary": "Alle aktivierten Suchmaschinen durchsuchen und zusammengeführte Ergebnisse erhalten"
+      },
+      "get-search-bar-actions": {
+        "summary": "Schaltflächen, die Erweiterungen der Suchleiste hinzufügen"
+      },
+      "get-search-retry": {
+        "summary": "Eine Suchanfrage bei einer einzelnen Suchmaschine wiederholen"
+      },
+      "get-search-stream": {
+        "summary": "Suchen und Ergebnisse streamen, sobald die einzelnen Suchmaschinen antworten"
+      },
+      "get-search-tabs": {
+        "summary": "Die Tabs der Ergebnisseite auflisten"
+      },
+      "get-server-settings": {
+        "summary": "Ob die Einrichtungstour angezeigt werden soll"
+      },
+      "get-settings-api-key": {
+        "summary": "Den API-Schlüssel lesen und was er freischaltet"
+      },
+      "get-settings-api-playground": {
+        "summary": "Der Katalog, aus dem dieser Playground aufgebaut ist"
+      },
+      "get-settings-appearance": {
+        "summary": "Das Standard-Theme der Instanz"
+      },
+      "get-settings-auth": {
+        "summary": "Ob die Einstellungen ein Passwort brauchen und ob du angemeldet bist"
+      },
+      "get-settings-auth-callback": {
+        "summary": "Rücksprungadresse für einen Login über eine Middleware"
+      },
+      "get-settings-default-engines": {
+        "summary": "Lesen, welche Suchmaschinen auf der Instanz standardmäßig aktiv sind"
+      },
+      "get-settings-export": {
+        "summary": "Eine Sicherung aller Einstellungen herunterladen"
+      },
+      "get-settings-general": {
+        "summary": "Alle Server-Einstellungen lesen"
+      },
+      "get-settings-honeypot-blocklist": {
+        "summary": "IPs, die der Honeypot gesperrt hat"
+      },
+      "get-settings-languages": {
+        "summary": "Sprachen, die in den Suchfiltern angeboten werden"
+      },
+      "get-settings-logos": {
+        "summary": "Status des heutigen Dedoodles"
+      },
+      "get-settings-restart-state": {
+        "summary": "Ob ein Neustart aussteht und warum"
+      },
+      "get-settings-shortcuts": {
+        "summary": "Tastenbelegungen und eigene Tastenkürzel"
+      },
+      "get-settings-shortcuts-scaffold": {
+        "summary": "Startvorlage für den Quellcode eines neuen eigenen Tastenkürzels"
+      },
+      "get-settings-streaming": {
+        "summary": "Einstellungen für Streaming und endloses Scrollen"
+      },
+      "get-settings-tab-order": {
+        "summary": "Reihenfolge der Ergebnis-Tabs"
+      },
+      "get-settings-update-check": {
+        "summary": "Neuestes degoog-Release auf GitHub"
+      },
+      "get-settings-valkey-status": {
+        "summary": "Status der Valkey-Verbindung"
+      },
+      "get-shortcuts-modules-file": {
+        "summary": "Ein Tastenkürzel-Modul an den Browser ausliefern"
+      },
+      "get-store-installed": {
+        "summary": "Über den Store installierte Erweiterungen"
+      },
+      "get-store-items": {
+        "summary": "Alle Einträge aus allen Store-Repos"
+      },
+      "get-store-items-reposlug": {
+        "summary": "Einträge aus einem Store-Repo"
+      },
+      "get-store-repos": {
+        "summary": "Store-Repos auflisten"
+      },
+      "get-store-repos-refresh-stream": {
+        "summary": "Alle Repos aktualisieren, mit gestreamtem Fortschritt"
+      },
+      "get-store-repos-reposlug-asset": {
+        "summary": "Ein Bild aus einem Store-Repo ausliefern"
+      },
+      "get-store-repos-status": {
+        "summary": "Für welche Repos Updates bereitstehen"
+      },
+      "get-store-screenshots-reposlug-type-item-filename": {
+        "summary": "Den Screenshot eines Store-Eintrags ausliefern"
+      },
+      "get-store-update-all-stream": {
+        "summary": "Alle Erweiterungen aktualisieren, mit gestreamtem Fortschritt"
+      },
+      "get-suggest": {
+        "summary": "Vorschläge aller Anbieter für Autovervollständigung"
+      },
+      "get-suggest-opensearch": {
+        "summary": "Autovervollständigung im OpenSearch-Format, das Browser verwenden"
+      },
+      "get-tab-search": {
+        "summary": "In einem einzelnen Plugin-Tab suchen"
+      },
+      "get-themes": {
+        "summary": "Alle Themes und das aktive Theme auflisten"
+      },
+      "get-themes-id-thumbnail": {
+        "summary": "Das Vorschaubild eines installierten Themes ausliefern"
+      },
+      "get-uovadipasqua-client-storage": {
+        "summary": "Easter Eggs, die sich im Browser etwas merken"
+      },
+      "get-uovadipasqua-match": {
+        "summary": "Welche Easter Eggs eine Suchanfrage auslöst"
+      },
+      "get-version": {
+        "summary": "Die Degoog-Version dieser Instanz"
+      },
+      "get-whodis": {
+        "summary": "Wer ist da?"
+      },
+      "patch-server-settings": {
+        "summary": "Die Einrichtungstour ein- oder ausschalten"
+      },
+      "post-cache-clear": {
+        "summary": "Einen Cache-Bereich leeren"
+      },
+      "post-command": {
+        "summary": "Einen Bang-Befehl ausführen, per JSON-Body"
+      },
+      "post-compat-layer-add": {
+        "summary": "Einer Kompatibilitätsschicht eine Suchmaschine aus Quellcode hinzufügen"
+      },
+      "post-compat-layer-install": {
+        "summary": "Eine Suchmaschine aus einer Kompatibilitätsschicht installieren"
+      },
+      "post-compat-layer-uninstall": {
+        "summary": "Eine Suchmaschine einer Kompatibilitätsschicht deinstallieren"
+      },
+      "post-compat-layer-update": {
+        "summary": "Eine Suchmaschine einer Kompatibilitätsschicht aktualisieren"
+      },
+      "post-extensions-id-options-key": {
+        "summary": "Die Optionen einer dynamischen Erweiterungseinstellung laden"
+      },
+      "post-extensions-id-settings": {
+        "summary": "Die Einstellungen einer Erweiterung speichern"
+      },
+      "post-extensions-id-upload": {
+        "summary": "Eine Datei für eine Erweiterungseinstellung hochladen"
+      },
+      "post-extensions-transports-name-test": {
+        "summary": "Einen Transport mit example.com testen"
+      },
+      "post-favicon-refresh": {
+        "summary": "Das Favicon einer Domain neu abrufen"
+      },
+      "post-indexer-clear": {
+        "summary": "Den gesamten Index leeren"
+      },
+      "post-indexer-export-end": {
+        "summary": "Eine Indexer-Exportsitzung schließen"
+      },
+      "post-indexer-export-start": {
+        "summary": "Einen Indexer-Export in Chunks starten"
+      },
+      "post-indexer-import": {
+        "summary": "Eine Indexer-Datenbankdatei in einem Rutsch importieren"
+      },
+      "post-indexer-import-chunk": {
+        "summary": "Einen Chunk eines laufenden Imports senden"
+      },
+      "post-indexer-import-complete": {
+        "summary": "Einen Import in Chunks abschließen und zusammenführen"
+      },
+      "post-indexer-import-start": {
+        "summary": "Einen Indexer-Import in Chunks starten"
+      },
+      "post-indexer-rows-delete": {
+        "summary": "Bestimmte indexierte Zeilen löschen"
+      },
+      "post-lucky": {
+        "summary": "Direkt zum ersten Ergebnis springen, per Formular"
+      },
+      "post-search": {
+        "summary": "Alle aktivierten Suchmaschinen durchsuchen, per JSON- oder Formular-Body"
+      },
+      "post-search-retry": {
+        "summary": "Eine einzelne Suchmaschine wiederholen, per JSON-Body"
+      },
+      "post-search-stream": {
+        "summary": "Gestreamte Suche, per JSON-Body"
+      },
+      "post-settings-api-key-regenerate": {
+        "summary": "Einen neuen API-Schlüssel erzeugen"
+      },
+      "post-settings-auth": {
+        "summary": "Mit einem Passwort bei den Einstellungen anmelden"
+      },
+      "post-settings-default-engines": {
+        "summary": "Speichern, welche Suchmaschinen auf der Instanz standardmäßig aktiv sind"
+      },
+      "post-settings-domain-action": {
+        "summary": "Eine Domain sperren, umleiten oder bewerten"
+      },
+      "post-settings-field": {
+        "summary": "Eine einzelne Server-Einstellung speichern"
+      },
+      "post-settings-general": {
+        "summary": "Mehrere Server-Einstellungen auf einmal speichern"
+      },
+      "post-settings-honeypot-ban": {
+        "summary": "Eine IP sperren"
+      },
+      "post-settings-honeypot-unban": {
+        "summary": "Eine IP entsperren"
+      },
+      "post-settings-import": {
+        "summary": "Einstellungen aus einer Sicherung wiederherstellen"
+      },
+      "post-settings-logos-refresh": {
+        "summary": "Das heutige Dedoodle erneut abrufen"
+      },
+      "post-settings-proxy-ping": {
+        "summary": "Proxys anpingen und ihre Exit-IPs melden"
+      },
+      "post-settings-proxy-test": {
+        "summary": "Die Proxy-Konfiguration vor dem Speichern testen"
+      },
+      "post-settings-restart": {
+        "summary": "Den Server neu starten"
+      },
+      "post-settings-shortcuts": {
+        "summary": "Tastenbelegungen speichern"
+      },
+      "post-settings-shortcuts-source": {
+        "summary": "Den Quellcode eines eigenen Tastenkürzels speichern"
+      },
+      "post-settings-sync": {
+        "summary": "Instanz-Standardwerte für Besucher veröffentlichen"
+      },
+      "post-settings-tab-order": {
+        "summary": "Die Reihenfolge der Ergebnis-Tabs speichern"
+      },
+      "post-slots": {
+        "summary": "Panels, die Plugins rund um die Ergebnisse anzeigen"
+      },
+      "post-slots-glance": {
+        "summary": "Das Überblicks-Panel über den Ergebnissen"
+      },
+      "post-store-install": {
+        "summary": "Eine Erweiterung aus dem Store installieren"
+      },
+      "post-store-repos": {
+        "summary": "Dem Store ein Community-Repo hinzufügen"
+      },
+      "post-store-repos-beta": {
+        "summary": "Dem Beta-Branch eines Repos folgen oder ihn verlassen"
+      },
+      "post-store-repos-refresh": {
+        "summary": "Ein Repo oder alle Repos aktualisieren"
+      },
+      "post-store-uninstall": {
+        "summary": "Eine Store-Erweiterung deinstallieren"
+      },
+      "post-store-update": {
+        "summary": "Eine Store-Erweiterung aktualisieren"
+      },
+      "post-store-update-all": {
+        "summary": "Alle Store-Erweiterungen aktualisieren"
+      },
+      "post-suggest": {
+        "summary": "Vorschläge der Autovervollständigung, per JSON-Body"
+      },
+      "post-tab-search": {
+        "summary": "In einem einzelnen Plugin-Tab suchen, per JSON-Body"
+      },
+      "post-theme-active": {
+        "summary": "Das aktive Theme wechseln"
+      },
+      "post-uovadipasqua-match": {
+        "summary": "Welche Easter Eggs eine Suchanfrage auslöst, per JSON-Body"
+      }
+    },
+    "fields": {
+      "bangs": "Kommagetrennte IDs der Suchmaschinen, die als Bang erlaubt sind",
+      "cache-scope": "Welcher Cache geleert werden soll",
+      "chunk-end": "Byte-Offset, an dem gestoppt wird (exklusive)",
+      "chunk-start": "Byte-Offset, an dem begonnen wird",
+      "command": "Der vollständige Befehl, einschließlich Bang",
+      "compat-code": "Code der Suchmaschine aus der Liste der Kompatibilitätsschicht",
+      "compat-layer": "Kompatibilitätsschicht",
+      "compat-source": "Quellcode oder URL der Suchmaschine",
+      "confirm": "Muss true sein, als Sicherung gegen Versehen",
+      "date-from": "Beginn eines eigenen Zeitraums",
+      "date-to": "Ende eines eigenen Zeitraums",
+      "default-engines": "Zuordnung von Suchmaschinen-ID zu Aktivstatus oder von Suchtypen zu Aktivstatus",
+      "domain": "Ein Hostname",
+      "domain-action": "Was mit der Domain geschehen soll",
+      "domain-score": "Wertung für die Domain, bei score",
+      "domain-target": "Wohin die Domain geleitet werden soll, bei replace",
+      "engine-name": "Name oder ID der Suchmaschine",
+      "engine-toggle": "Jede Suchmaschinen-ID mit dem Wert false schaltet diese Suchmaschine für diese Anfrage aus",
+      "engines": "IDs der zu verwendenden Suchmaschinen, für die Instanz-Standardwerte weglassen",
+      "extension-id": "Kanonische ID der Erweiterung, Ordner plus Art",
+      "extension-settings": "Schlüssel und Werte der Einstellungen, wie im Schema der Erweiterung definiert",
+      "extension-type": "Nur Erweiterungen dieser Art zurückgeben",
+      "folder-name": "Ordnername im Datenverzeichnis",
+      "fresh": "Auf 1 setzen, um die gecachte Antwort zu überspringen",
+      "image": "Bild, mit dem gesucht wird, als Data-URL",
+      "image-query": "Textbeschreibung des Bildes, überspringt die automatische Beschreibung",
+      "img-color": "Filter für Bildfarbe",
+      "img-layout": "Filter für Bildformat",
+      "img-size": "Filter für Bildgröße",
+      "img-type": "Filter für Bildtyp",
+      "index-chunk": "Rohe Bytes dieses Chunks",
+      "index-file": "Aus einem Indexer exportierte Datenbankdatei",
+      "index-filter": "Text, nach dem in Suchanfragen, URLs und Titeln gesucht wird",
+      "index-row-id": "Zeilen-ID",
+      "index-rows": "Zu löschende Zeilen",
+      "index-session": "Sitzungs-ID aus dem Startaufruf",
+      "index-type": "Indexierter Ergebnistyp",
+      "ip": "IPv4- oder IPv6-Adresse",
+      "item-folder": "Ordnername des Eintrags",
+      "item-path": "Pfad des Eintrags im Repo",
+      "lang": "Sprachcode",
+      "limit": "Wie viele Zeilen zurückgegeben werden",
+      "logo-date": "Tag des Dedoodles",
+      "logo-id": "ID des Dedoodles",
+      "page": "Ergebnisseite",
+      "password": "Eines der Passwörter für die Einstellungen",
+      "proxy-enabled": "Ob der Proxy aktiv ist, als true oder false",
+      "proxy-signature": "Signatur, die der Server für diese URL ausgestellt hat",
+      "proxy-url": "URL, die über den Proxy abgerufen wird",
+      "proxy-url-lines": "Proxy-URLs, eine pro Zeile",
+      "proxy-urls": "Proxy-URLs, die angepingt werden",
+      "q": "Suchanfrage",
+      "region": "Regionscode",
+      "repo-asset-path": "Dateipfad im Repo",
+      "repo-beta": "Dem Beta-Branch folgen",
+      "repo-slug": "Repo-Slug, wie in der Repo-Liste angezeigt",
+      "repo-url": "Git-URL des Repos",
+      "safe-mode": "Safe-Search-Stufe",
+      "screenshot-file": "Dateiname des Screenshots",
+      "sealed-results": "Ergebnisse aus einer Suchantwort, mit unversehrten Siegeln",
+      "search-type": "Suchtyp, zugleich der Tab",
+      "searx-format": "Im JSON-Format von SearXNG antworten, wenn die SearX-API aktiv ist",
+      "setting-key": "Schlüssel der Einstellung aus dem Schema der Erweiterung",
+      "setting-name": "Schlüssel der Server-Einstellung",
+      "setting-value": "Wert als String",
+      "settings-backup": "Eine Sicherungsdatei, wie sie exportiert wurde",
+      "settings-map": "Schlüssel und Werte der Server-Einstellungen",
+      "shortcut-bindings": "Zuordnung von Kürzel-ID zu Tastenbelegung",
+      "shortcut-id": "ID des eigenen Tastenkürzels",
+      "shortcut-module": "Moduldatei des Tastenkürzels, ID plus .js",
+      "shortcut-name": "Name für das Tastenkürzel",
+      "shortcut-source": "Quellcode des JavaScript-Moduls",
+      "slots-accept": "JSON oder einen Stream von Panels anfordern",
+      "store-type": "Art der Erweiterung",
+      "synced-defaults": "Schlüssel der Besuchereinstellungen und ihre Instanz-Standardwerte",
+      "tab-id": "Tab-ID aus der Liste der Such-Tabs",
+      "tab-order": "Tab-IDs in Anzeigereihenfolge",
+      "theme-id": "Theme-ID, null für das eingebaute Theme",
+      "installed-theme-id": "ID eines installierten Themes, wie in der Theme-Liste angegeben",
+      "time": "Zeitraum",
+      "transport-name": "Transport-ID",
+      "transport-settings": "Noch nicht gespeicherte Transport-Einstellungen für den Test",
+      "upload-file": "Die Datei",
+      "version": "Die Degoog-Version dieser Instanz",
+      "wizard": "Die Einrichtungstour anzeigen"
+    }
   }
 }

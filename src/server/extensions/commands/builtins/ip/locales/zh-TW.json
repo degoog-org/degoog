@@ -1,0 +1,21 @@
+{
+  "ip": {
+    "name": "IP 查詢",
+    "title": "IP 查詢",
+    "description": "查詢 IP 地址資訊",
+    "title-result": "IP 資訊：{ip}",
+    "detecting": "正在檢測你的 IP...",
+    "detect-failed": "無法檢測到 IP。",
+    "detect-failed-hint": "無法檢測到你的公網 IP。試試 <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "查詢失敗：{message}",
+    "fetch-failed": "獲取 IP 資料失敗，請重試。",
+    "label-ip": "IP",
+    "label-city": "城市",
+    "label-region": "地區",
+    "label-country": "國家",
+    "label-isp": "運營商",
+    "label-org": "組織",
+    "label-latlon": "經緯度",
+    "na": "無"
+  }
+}

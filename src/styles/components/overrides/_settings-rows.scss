@@ -176,8 +176,7 @@ $settings-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono
 }
 
 .settings-row .degoog-input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  @include field-line;
 }
 
 .settings-select-wrap {
@@ -204,8 +203,7 @@ $settings-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono
   box-sizing: border-box;
 
   &:focus-within {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    @include field-line;
   }
 
   .settings-num-input.degoog-input {

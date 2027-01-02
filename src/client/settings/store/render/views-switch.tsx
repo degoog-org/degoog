@@ -1,3 +1,4 @@
+import { Tabs } from "../../../../shared/ui/components/navigation/tabs";
 import { inCatalog } from "../model";
 import { st } from "../format";
 import type { StoreActions, StoreState, StoreView } from "../../../types/store-tab";
@@ -26,27 +27,17 @@ export const ViewsSwitch = ({
   };
   const failing = state.repos.some((r) => r.error);
   return (
-    <div class="store-views" role="tablist" aria-label={st("views-aria")}>
-      {(Object.keys(counts) as StoreView[]).map((view) => (
-        <button
-          key={view}
-          type="button"
-          role="tab"
-          class={state.view === view ? "store-view-btn active" : "store-view-btn"}
-          data-view={view}
-          aria-selected={String(state.view === view)}
-          onClick={() => actions.setView(view)}
-        >
-          <span class="store-view-label">{_label(view)}</span>
-          <span class="store-view-count">{counts[view].toLocaleString()}</span>
-          {view === "repos" && failing ? (
-            <i
-              class="fa-solid fa-circle-exclamation store-view-err"
-              aria-label={st("repo-error-aria")}
-            ></i>
-          ) : null}
-        </button>
-      ))}
-    </div>
+    <Tabs
+      variant="views"
+      label={st("views-aria")}
+      value={state.view}
+      onSelect={(view, focus) => actions.setView(view as StoreView, focus)}
+      tabs={(Object.keys(counts) as StoreView[]).map((view) => ({
+        value: view,
+        label: _label(view),
+        count: counts[view],
+        alert: view === "repos" && failing ? st("repo-error-aria") : undefined,
+      }))}
+    />
   );
 };

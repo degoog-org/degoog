@@ -1,3 +1,4 @@
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { RepoAddForm } from "./repo-add-form";
 import { RepoBar } from "./repo-bar";
 import { RepoGrid } from "./repo-grid";
@@ -21,7 +22,7 @@ export const ReposView = ({
       </div>
       <div class="settings-accordion-icons">
         <div class="floating-section-icon">
-          <i class="fa-solid fa-code-branch"></i>
+          <Icon name="fa-solid fa-code-branch" />
         </div>
       </div>
     </div>

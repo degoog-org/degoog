@@ -1,4 +1,8 @@
-import { idbDel, idbGet, idbSet } from "./db";
+import { idbDel, idbGet, idbGetOrThrow, idbSet } from "./db";
+import { syncJpegXlCookie } from "../app/jpeg-xl";
+import { syncLanguageCookie } from "../app/language";
+import { syncPostCookie } from "../app/post-cookie";
+import { syncThemeCookie } from "../app/theme-choice";
 import { saveSyncedDefaults } from "../settings/settings-api";
 import { getStoredToken } from "../settings/settings-token";
 import { SYNC_KEYS, isValidSyncValue } from "../../../shared/settings/sync";
@@ -9,7 +13,13 @@ declare global {
   }
 }
 
-export const applyDefaults = async (): Promise<void> => {
+const _isMissing = (key: string): Promise<boolean> =>
+  idbGetOrThrow<unknown>(key).then(
+    (value) => value === null,
+    () => false,
+  );
+
+const _fillMissing = async (): Promise<void> => {
   const defaults = window.__DEGOOG_SYNCED_DEFAULTS__;
   if (!defaults) return;
   try {
@@ -17,12 +27,20 @@ export const applyDefaults = async (): Promise<void> => {
       const value = defaults[key];
       if (value === undefined || value === null) continue;
       if (!isValidSyncValue(key, value)) continue;
-      if ((await idbGet<unknown>(key)) !== null) continue;
+      if (!(await _isMissing(key))) continue;
       await idbSet(key, value);
     }
   } catch (err) {
     console.warn("[sync] could not apply synced defaults", err);
   }
+};
+
+export const applyDefaults = async (): Promise<void> => {
+  await _fillMissing();
+  await syncJpegXlCookie();
+  await syncLanguageCookie();
+  await syncThemeCookie();
+  await syncPostCookie();
 };
 
 export const resetDefaults = async (
@@ -37,6 +55,8 @@ export const resetDefaults = async (
       await idbSet(key, value);
     }
   }
+  await syncJpegXlCookie();
+  await syncPostCookie();
 };
 
 export const saveDefaults = async (): Promise<boolean> => {

@@ -1,10 +1,7 @@
 import { access, readFile, readdir } from "fs/promises";
 import { join } from "path";
-import {
-  getActiveTheme,
-  getThemeGeneration,
-  type ThemeManifest,
-} from "../extensions/themes/registry";
+import type { LoadedTheme, ThemeManifest } from "../extensions/themes/registry";
+import { resolveThemeFile } from "../extensions/themes/theme-file";
 import { rewriteThemePaths } from "../utils/extension-support/extension-id";
 import { logger } from "../utils/logger";
 import { DEFAULT_THEME_DIR } from "../render/theme-assets";
@@ -35,11 +32,10 @@ const KNOWN_FILES = new Set(
 );
 
 const auditedThemes = new Set<string>();
-const resolved = new Map<string, string | null>();
+const DEFAULT_TEMPLATES = {};
+const resolved = new WeakMap<object, Map<string, string | null>>();
 
 let defaultManifest: ThemeManifest | null = null;
-let cachedGeneration = -1;
-let cachedTheme: string | null = null;
 
 const _exists = async (path: string): Promise<boolean> => {
   try {
@@ -119,7 +115,9 @@ const _readInherited = async (
   name: string,
 ): Promise<string | null> => {
   try {
-    const raw = await readFile(join(dir, file), "utf-8");
+    const path = themeId ? resolveThemeFile(dir, file) : join(dir, file);
+    if (!path) return null;
+    const raw = await readFile(path, "utf-8");
     return themeId ? rewriteThemePaths(raw, themeId) : raw;
   } catch (err) {
     logger.debug(
@@ -131,14 +129,17 @@ const _readInherited = async (
   }
 };
 
-const _resolve = async (name: string): Promise<string | null> => {
+const _resolve = async (
+  name: string,
+  theme: LoadedTheme | null,
+): Promise<string | null> => {
   const fileName = `${name}${HTML_SUFFIX}`;
 
-  const theme = await getActiveTheme();
   if (theme) {
     const dir = join(theme.dir, NOJS_DIR_NAME);
     await _auditOverrides(dir, theme.id);
-    const override = await _readOverride(join(dir, fileName), theme.id, fileName);
+    const path = resolveThemeFile(theme.dir, NOJS_DIR_NAME, fileName);
+    const override = path && (await _readOverride(path, theme.id, fileName));
     if (override !== null) return override;
   }
 
@@ -168,27 +169,25 @@ const _resolve = async (name: string): Promise<string | null> => {
   return inherited;
 };
 
-function _syncCache(themeId: string): void {
-  const generation = getThemeGeneration();
-  if (cachedGeneration === generation && cachedTheme === themeId) return;
-  cachedGeneration = generation;
-  cachedTheme = themeId;
-  resolved.clear();
-}
+const _resolvedFor = (theme: LoadedTheme | null): Map<string, string | null> => {
+  const owner = theme ?? DEFAULT_TEMPLATES;
+  const known = resolved.get(owner) ?? new Map<string, string | null>();
+  resolved.set(owner, known);
+  return known;
+};
 
 export const loadNojsTemplate = async (
   name: string,
+  theme: LoadedTheme | null,
 ): Promise<string | null> => {
   if (!SAFE_NAME_RE.test(name)) return null;
 
-  const theme = await getActiveTheme();
-  _syncCache(theme?.id ?? "");
-
-  const hit = resolved.get(name);
+  const cached = _resolvedFor(theme);
+  const hit = cached.get(name);
   if (hit !== undefined) return hit;
 
-  const html = await _resolve(name);
+  const html = await _resolve(name, theme);
   const template = html === null ? null : await sanitizeTemplate(html);
-  resolved.set(name, template);
+  cached.set(name, template);
   return template;
 };

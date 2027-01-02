@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "List all available bang commands",
+    "name": "Help",
+    "category-builtin": "Built-in",
+    "category-plugins": "Plugins",
+    "category-engines": "Engine shortcuts",
+    "engine-name": "{engine} only",
+    "engine-description": "Search only {engine}",
     "title": "Available Commands",
     "search-placeholder": "Search commands...",
     "aliases": "Aliases: {aliases}",

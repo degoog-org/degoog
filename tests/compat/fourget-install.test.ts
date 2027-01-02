@@ -98,10 +98,10 @@ describe("4get catalogue", () => {
 
   test("urls point at the upstream gitea raw paths", () => {
     expect(scraperUrl("ddg")).toBe(
-      "https://git.lolcat.ca/lolcat/4get/raw/branch/master/scraper/ddg.php",
+      "https://git.4rpa.net/lolcat/4get/raw/branch/master/scraper/ddg.php",
     );
     expect(sharedUrl("backend")).toBe(
-      "https://git.lolcat.ca/lolcat/4get/raw/branch/master/lib/backend.php",
+      "https://git.4rpa.net/lolcat/4get/raw/branch/master/lib/backend.php",
     );
   });
 });

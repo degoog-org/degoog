@@ -33,9 +33,7 @@ export const openSearchStream = (
       );
 
 export const streamsProgressively = (config: SearchUiConfig, type: string): boolean =>
-  config.enabled &&
-  !config.disabledTypes.includes(type) &&
-  (!state.postMethodEnabled || !!currentSearchImage());
+  config.enabled && !config.disabledTypes.includes(type);
 
 export const canStreamPages = (): boolean =>
   !state.currentBangQuery && !isTabType(state.currentType);

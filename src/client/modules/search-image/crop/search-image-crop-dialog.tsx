@@ -1,3 +1,5 @@
+import { Button } from "../../../../shared/ui/components/primitives/button";
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 import type { EventHandler } from "../../../../shared/ui/tribute/types";
 
 export const CROP_HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
@@ -65,25 +67,32 @@ export const SearchImageCropDialog = ({
         </div>
       </div>
       <div class="degoog-search-image-crop-actions">
-        <button type="button" class="degoog-btn degoog-search-image-crop-reset" onClick={onReset}>
-          <i class="fa-solid fa-rotate-left"></i>
-          {resetLabel}
-        </button>
-        <button
+        <Button
           type="button"
-          class="degoog-btn degoog-btn--secondary degoog-search-image-crop-cancel"
+          variant="bare"
+          class="degoog-search-image-crop-reset"
+          onClick={onReset}
+        >
+          <Icon name="fa-solid fa-rotate-left" />
+          {resetLabel}
+        </Button>
+        <Button
+          type="button"
+          variant="bare-secondary"
+          class="degoog-search-image-crop-cancel"
           onClick={onCancel}
         >
           {cancelLabel}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          class="degoog-btn degoog-btn--primary degoog-search-image-crop-search"
+          variant="bare-primary"
+          class="degoog-search-image-crop-search"
           onClick={onSearch}
         >
-          <i class="fa-solid fa-magnifying-glass"></i>
+          <Icon name="fa-solid fa-magnifying-glass" />
           {searchLabel}
-        </button>
+        </Button>
       </div>
     </div>
   </dialog>

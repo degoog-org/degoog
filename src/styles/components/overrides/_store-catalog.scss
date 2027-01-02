@@ -1,0 +1,206 @@
+$store-trash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -16 528 528'%3E%3Cpath d='M136.7 5.9C141.1-7.2 153.3-16 167.1-16l113.9 0c13.8 0 26 8.8 30.4 21.9L320 32 416 32c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 96C14.3 96 0 81.7 0 64S14.3 32 32 32l96 0 8.7-26.1zM32 144l384 0 0 304c0 35.3-28.7 64-64 64L96 512c-35.3 0-64-28.7-64-64l0-304zm88 64c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24zm104 0c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24zm104 0c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24z'/%3E%3C/svg%3E");
+$store-download-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -24 528 528'%3E%3Cpath d='M256 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 210.7-41.4-41.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 242.7 256 32zM64 320c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-46.9 0-56.6 56.6c-31.2 31.2-81.9 31.2-113.1 0L110.9 320 64 320zm304 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z'/%3E%3C/svg%3E");
+$store-arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-72 -8 528 528'%3E%3Cpath d='M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3 160 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-370.7 105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z'/%3E%3C/svg%3E");
+
+.store {
+  .store-results {
+    margin-top: 1rem;
+  }
+
+  .store-group + .store-group {
+    margin-top: 2.5rem;
+  }
+
+  .store-group-head {
+    margin-bottom: 0.875rem;
+  }
+
+  .store-group-more {
+    color: var(--text-link);
+    text-decoration: none;
+  }
+
+  .store-group-more:hover {
+    text-decoration: underline;
+  }
+
+  .store-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .store-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--store-card-radius, 0.5rem);
+    background: var(--bg-light);
+  }
+
+  .store-thumb {
+    flex: none;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-light));
+    font-size: 2rem;
+  }
+
+  .store-thumb-count {
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
+  }
+
+  button.store-thumb:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .store-card .store-card-text {
+    flex: 1;
+    padding: 0 1rem;
+  }
+
+  .store-card-name {
+    position: relative;
+    align-self: flex-start;
+    max-width: calc(100% + 1rem);
+    margin: -1.125rem 0 0;
+    margin-inline-start: -1rem;
+    padding: 0.5rem 1rem 0;
+    border-start-end-radius: var(--store-card-radius, 0.5rem);
+    background: var(--bg-light);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .store-card-meta {
+    margin: 0;
+    opacity: 0.8;
+    font-size: 0.75rem;
+  }
+
+  .store-card-desc {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .store-note--restart::first-letter {
+    text-transform: uppercase;
+  }
+
+  .store-desc-toggle {
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+
+  .store-desc-toggle:hover {
+    text-decoration: underline;
+  }
+
+  .store-card-foot {
+    padding: 1rem 1rem 0.875rem;
+  }
+
+  .store-card-source {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 4rem;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .store-card-version,
+  .store-card-source .store-ver {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .store-card-source .store-ver {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .store-card-repo {
+    max-width: 100%;
+    @include truncate;
+  }
+
+  .store-actions {
+    flex: 0 1 auto;
+    gap: 0;
+    min-width: 0;
+    height: 2rem;
+    border-radius: var(--store-control-radius, 0.5rem);
+    background: var(--bg);
+  }
+
+  .store-actions .store-state {
+    margin-inline: 0.625rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .store-actions .store-state:last-child {
+    margin-inline-end: 0.625rem;
+  }
+
+  .store-actions .store-icon-btn {
+    border-radius: var(--store-control-radius, 0.5rem);
+  }
+
+  .store-actions .store-icon-btn .fa-solid {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .store-actions .store-icon-btn .fa-trash-can {
+    @include fa-mask($store-trash-mask);
+  }
+
+  .store-actions .store-icon-btn .fa-download {
+    @include fa-mask($store-download-mask);
+  }
+
+  .store-actions .store-icon-btn .fa-arrow-up {
+    @include fa-mask($store-arrow-mask);
+  }
+
+  .store-actions .store-icon-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  .store-actions .store-icon-btn--go:hover:not(:disabled) {
+    background: var(--primary);
+    color: var(--white);
+  }
+
+  .store-actions .store-icon-btn--danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: var(--white);
+  }
+
+  .store-keys .store-keycap {
+    min-width: 2rem;
+    height: 2.125rem;
+    font-size: 0.875rem;
+  }
+}
+
+@container settings-main (max-width: 760px) {
+  .store .store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container settings-main (max-width: 460px) {
+  .store .store-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

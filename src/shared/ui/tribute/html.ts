@@ -1,17 +1,21 @@
 import { escapeAttribute, escapeHtml } from "./escape";
 import type { Props, VNode } from "./types";
 import { SKIPPED_PROPS, isEventProp } from "./props";
+import { childrenOf, goesInside } from "./value";
 
 const VOID_TAGS = new Set([
   "area", "base", "br", "col", "embed", "hr", "img", "input",
   "link", "meta", "param", "source", "track", "wbr",
 ]);
 
-const _attributes = (props: Props): string => {
+const EATS_FIRST_LINE_BREAK = new Set(["textarea", "pre"]);
+const FIRST_LINE_BREAK = /^\r?\n/;
+
+const _attributes = (tag: string, props: Props): string => {
   let out = "";
   for (const name of Object.keys(props)) {
     if (SKIPPED_PROPS.has(name)) continue;
-    if (isEventProp(name)) continue;
+    if (isEventProp(name) || goesInside(tag, name)) continue;
 
     const value = props[name];
     if (value == null || value === false) continue;
@@ -36,9 +40,13 @@ export const renderHtml = (node: VNode | VNode[]): string => {
     case "frag":
       return node.children.map(renderHtml).join("");
     case "el": {
-      const attrs = _attributes(node.props);
+      const attrs = _attributes(node.tag, node.props);
       if (VOID_TAGS.has(node.tag)) return `<${node.tag}${attrs}>`;
-      const inner = node.children.map(renderHtml).join("");
+      const content = childrenOf(node).map(renderHtml).join("");
+      const inner =
+        EATS_FIRST_LINE_BREAK.has(node.tag) && FIRST_LINE_BREAK.test(content)
+          ? `\n${content}`
+          : content;
       return `<${node.tag}${attrs}>${inner}</${node.tag}>`;
     }
   }

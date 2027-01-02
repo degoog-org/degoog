@@ -28,7 +28,12 @@ import { extensionReadmeExists } from "../../utils/extension-support/extension-d
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
-import { outgoingTransportField } from "../engines/setting-fields";
+import {
+  outgoingTransportField,
+  PROXY_OVERRIDE_ENABLED_FIELD,
+  PROXY_OVERRIDE_URLS_FIELD,
+} from "../engines/setting-fields";
+import { withoutSearches } from "../known-secrets";
 
 interface PluginEntry {
   id: string;
@@ -75,6 +80,13 @@ const OUTGOING_TRANSPORT_FIELD = outgoingTransportField(
   "The outgoing HTTP client to use for this autocomplete provider.",
 );
 
+const CORE_FIELD_KEYS = new Set([
+  OUTGOING_TRANSPORT_SETTING_KEY,
+  "score",
+  PROXY_OVERRIDE_ENABLED_FIELD.key,
+  PROXY_OVERRIDE_URLS_FIELD.key,
+]);
+
 const SCORE_FIELD: SettingField = {
   key: "score",
   label: "Score",
@@ -111,7 +123,7 @@ export async function getSuggestionsFromProviders(query: string): Promise<
   if (cached) {
     logger.debug(
       "autocomplete",
-      `cache hit key="${cacheKey}" qLen=${query.length} suggestions=${cached.length}`,
+      `cache hit qLen=${query.length} suggestions=${cached.length}`,
     );
     return signSuggestionThumbnails(cached);
   }
@@ -162,20 +174,23 @@ export async function getSuggestionsFromProviders(query: string): Promise<
     }),
   );
 
-  const providerResults = settled.map((result, i) => {
-    if (result.status === "rejected") {
-      logger.warn("autocomplete", `${active[i].name} failed`, result.reason);
-      return { results: [], name: active[i].name };
-    }
-    return result.value;
-  });
+  const providerResults = await Promise.all(
+    settled.map(async (result, i) => {
+      if (result.status === "rejected") {
+        logger.warn(
+          "autocomplete",
+          `${active[i].name} failed`,
+          await withoutSearches(result.reason),
+        );
+        return { results: [], name: active[i].name };
+      }
+      return result.value;
+    }),
+  );
 
   const merged = mergeSuggestions(providerResults, query);
 
-  logger.debug(
-    "autocomplete",
-    `merged ${merged.length} suggestion(s) for "${query}"`,
-  );
+  logger.debug("autocomplete", `merged ${merged.length} suggestion(s)`);
 
   if (merged.length > 0) await autocompleteCache.set(cacheKey, merged);
   return signSuggestionThumbnails(merged);
@@ -188,9 +203,7 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
 
   for (const p of _all()) {
     const providerSchema: SettingField[] = p.instance.settingsSchema ?? [];
-    const userSchema = providerSchema.filter(
-      (f) => f.key !== OUTGOING_TRANSPORT_SETTING_KEY && f.key !== "score",
-    );
+    const userSchema = providerSchema.filter((f) => !CORE_FIELD_KEYS.has(f.key));
     const transportDefault =
       providerSchema.find((f) => f.key === OUTGOING_TRANSPORT_SETTING_KEY)?.default ??
       OUTGOING_TRANSPORT_FIELD.default;
@@ -208,7 +221,20 @@ export async function getAutocompleteExtensionMeta(): Promise<ExtensionMeta[]> {
 
     const scoreField: SettingField = { ...SCORE_FIELD, default: scoreDefault };
 
-    const schema: SettingField[] = [scoreField, transportField, ...userSchema];
+    const proxyUrlsField: SettingField = {
+      ...PROXY_OVERRIDE_URLS_FIELD,
+      secret: providerSchema.some(
+        (f) => f.key === PROXY_OVERRIDE_URLS_FIELD.key && f.secret,
+      ),
+    };
+
+    const schema: SettingField[] = [
+      scoreField,
+      transportField,
+      PROXY_OVERRIDE_ENABLED_FIELD,
+      proxyUrlsField,
+      ...userSchema,
+    ];
     const rawSettings = await getSettings(p.id);
     const maskedSettings = maskSecrets(rawSettings, schema);
 

@@ -11,6 +11,7 @@ import {
   ensurePageTimings,
   recordPageTimings,
 } from "../../utils/search/engine-stats/page-timings";
+import { slashlessUrl } from "../../utils/search/streaming/page-rows";
 import { RESULTS_READY } from "../renderer/media/result-ranking";
 
 let mediaObserver: IntersectionObserver | null = null;
@@ -108,8 +109,8 @@ export async function loadMoreMedia(type: string): Promise<void> {
       renderMediaTimingsRef?.(state.currentData.engineTimings);
     }
     const fetched = raw.results ?? [];
-    const seen = new Set(state.currentResults.map((r) => r.url));
-    const data = { results: fetched.filter((r) => !seen.has(r.url)) };
+    const seen = new Set(state.currentResults.map((r) => slashlessUrl(r.url)));
+    const data = { results: fetched.filter((r) => !seen.has(slashlessUrl(r.url))) };
     if (fetched.length === 0) {
       state.imageLastPage = page;
     } else if (data.results.length === 0) {

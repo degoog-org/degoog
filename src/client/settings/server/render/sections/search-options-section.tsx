@@ -1,23 +1,26 @@
+import { Textarea } from "../../../../../shared/ui/components/primitives/textarea";
+import { Select } from "../../../../../shared/ui/components/primitives/select";
+import { Input } from "../../../../../shared/ui/components/primitives/input";
+import { Section } from "../../../../../shared/ui/components/layout/section";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { ENGINE_ORIGIN_DISPLAY_VALUES } from "../../../../../shared/engines/engine-origins";
+import { RESULT_COMPRESSION_VALUES } from "../../../../../shared/result-compression";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingNum } from "../../../shared/rows/setting-num";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { SettingSelect } from "../../../shared/rows/setting-select";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 export const SearchOptionsSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-search-options"
-    heading="settings-page.server.search-options-heading"
+    heading={t("settings-page.server.search-options-heading")}
     icon="fa-solid fa-arrow-down-1-9"
-    desc="settings-page.server.search-options-desc"
+    desc={t("settings-page.server.search-options-desc")}
+    collapsible={true}
   >
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-infinite-scroll-enabled"
         label={t("settings-page.server.infinite-scroll-enable")}
         desc={t("settings-page.server.infinite-scroll-enable-desc")}
@@ -30,62 +33,67 @@ export const SearchOptionsSection = (): JSX.Element => (
         desc={t("settings-page.server.engine-origins-desc")}
         forId="settings-engine-origin-display"
       >
-        <SettingSelect id="settings-engine-origin-display">
+        <Select id="settings-engine-origin-display" variant="settings">
           {ENGINE_ORIGIN_DISPLAY_VALUES.map((value) => (
             <option value={value}>{t(`settings-page.server.engine-origins-${value}`)}</option>
           ))}
-        </SettingSelect>
+        </Select>
       </SettingRow>
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-languages-enabled"
         label={t("settings-page.server.languages-toggle")}
         desc={t("settings-page.server.languages-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         label={t("settings-page.server.languages-codes-label")}
         desc={t("settings-page.server.one-per-line")}
         forId="settings-languages"
         dep="settings-languages-enabled"
       >
-        <textarea
+        <Textarea
           id="settings-languages"
           data-save-key="languages"
-          class="degoog-input settings-textarea settings-textarea--mono"
+          mono={true}
           rows={5}
           spellcheck="false"
           placeholder={"en\nit\nde"}
-        ></textarea>
-      </SettingStackRow>
+        ></Textarea>
+      </SettingRow>
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-streaming-enabled"
         label={t("settings-page.server.streaming-enable")}
         desc={t("settings-page.server.streaming-desc")}
         main={true}
       />
-      <SettingStackRow
+      <SettingRow
+        variant="stack"
         id="settings-streaming-types-row"
         label={t("settings-page.server.streaming-types-label")}
         desc={<span id="settings-streaming-types-count"></span>}
         dep="settings-streaming-enabled"
       >
         <span class="settings-filter" id="settings-streaming-types-filter-wrap" hidden={true}>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input
+          <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
+          <Input
             type="search"
-            class="degoog-input"
+            variant="settings"
             id="settings-streaming-types-filter"
             placeholder={t("settings-page.server.streaming-types-filter")}
             aria-label={t("settings-page.server.streaming-types-filter")}
           />
         </span>
         <div id="settings-streaming-type-checks" class="settings-type-grid"></div>
-      </SettingStackRow>
-      <SettingSwitchRow
+      </SettingRow>
+      <SettingRow
+        variant="switch"
         id="settings-streaming-auto-retry"
         label={t("settings-page.server.streaming-auto-retry")}
         dep="settings-streaming-enabled"
@@ -95,7 +103,14 @@ export const SearchOptionsSection = (): JSX.Element => (
         forId="settings-streaming-max-retries"
         dep="settings-streaming-auto-retry"
       >
-        <SettingNum id="settings-streaming-max-retries" saveKey="streamingMaxRetries" min={1} max={5} placeholder="2" />
+        <Input
+          type="number"
+          id="settings-streaming-max-retries"
+          data-save-key="streamingMaxRetries"
+          min={1}
+          max={5}
+          placeholder="2"
+        />
       </SettingRow>
       <SettingRow
         label={t("settings-page.server.streaming-panels-max-wait-label")}
@@ -103,9 +118,10 @@ export const SearchOptionsSection = (): JSX.Element => (
         forId="settings-streaming-panels-max-wait"
         dep="settings-streaming-enabled"
       >
-        <SettingNum
+        <Input
+          type="number"
           id="settings-streaming-panels-max-wait"
-          saveKey="streamingPanelsMaxWaitMs"
+          data-save-key="streamingPanelsMaxWaitMs"
           unit="ms"
           min={0}
           max={60000}
@@ -113,5 +129,18 @@ export const SearchOptionsSection = (): JSX.Element => (
         />
       </SettingRow>
     </SettingGroup>
-  </ServerSection>
+    <SettingGroup>
+      <SettingRow
+        label={t("settings-page.server.result-compression-label")}
+        desc={t("settings-page.server.result-compression-desc")}
+        forId="settings-result-compression"
+      >
+        <Select id="settings-result-compression" variant="settings">
+          {RESULT_COMPRESSION_VALUES.map((value) => (
+            <option value={value}>{t(`settings-page.server.result-compression-${value}`)}</option>
+          ))}
+        </Select>
+      </SettingRow>
+    </SettingGroup>
+  </Section>
 );

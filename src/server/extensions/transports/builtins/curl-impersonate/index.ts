@@ -16,6 +16,9 @@ import {
 import { withCurlBodyArgs } from "../../utils/curl-body-file";
 import { killOnAbort } from "../../utils/kill-on-abort";
 import { curlFailure } from "../../../../utils/net/curl-failure";
+import { curlProxyArgs } from "../../../../utils/net/curl-proxy";
+import { hideProxy } from "../../../../utils/net/proxy-url";
+import { SentinelBreach, THREAT_LEVEL } from "../../../../utils/security/sentinel";
 import { DIRECT_EGRESS } from "../../../../utils/net/proxy-bench";
 import { impersonateAvailable, impersonateFetch } from "../../../../utils/net/impersonate";
 
@@ -49,6 +52,24 @@ function _resolveBinary(): string | null {
   return null;
 }
 
+let _binary: string | null = null;
+
+const _knownBinary = (): string | null => (_binary ??= _resolveBinary());
+
+function _forgetBinary(binary: string): void {
+  if (_binary === binary) _binary = null;
+}
+
+const _spawnCurl = (binary: string, args: string[]) => {
+  try {
+    return Bun.spawn([binary, ...args], { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+  } catch (err) {
+    logger.warn("transport:curl-impersonate", `${binary} could not start, the next request looks for another binary`, err);
+    _forgetBinary(binary);
+    throw err;
+  }
+};
+
 function _buildCurlArgs(
   url: string,
   options: TransportFetchOptions,
@@ -65,7 +86,7 @@ function _buildCurlArgs(
 
   appendCurlCookieStdoutDelimiters(args, STATUS_DELIMITER, COOKIE_DELIMITER);
 
-  if (proxyUrl?.trim()) args.push("--proxy", proxyUrl.trim());
+  args.push(...curlProxyArgs(proxyUrl));
   if (method !== "GET" && method !== "HEAD") args.push("-X", method);
   args.push(...bodyArgs);
 
@@ -92,14 +113,10 @@ async function _run(
   args: string[],
   cookieJarText: string,
   signal: AbortSignal | undefined,
-  proxied: boolean,
+  proxyUrl: string | undefined,
 ): Promise<CurlRunResult> {
   signal?.throwIfAborted();
-  const proc = Bun.spawn([binary, ...args], {
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const proc = _spawnCurl(binary, args);
   const release = killOnAbort(proc, signal);
 
   const stdin = proc.stdin;
@@ -121,10 +138,11 @@ async function _run(
 
   signal?.throwIfAborted();
   if (exitCode !== 0) {
+    _forgetBinary(binary);
     throw curlFailure(
       exitCode,
-      stderrText.trim() || `curl-impersonate failed (${exitCode})`,
-      proxied,
+      hideProxy(stderrText.trim(), proxyUrl) || `curl-impersonate failed (${exitCode})`,
+      Boolean(proxyUrl),
     );
   }
 
@@ -176,10 +194,10 @@ const _viaLibrary = (context: TransportContext): Send => async (url, options, ja
 };
 
 const _viaBinary = (binary: string, context: TransportContext): Send => {
-  const proxied = Boolean(context.proxyUrl?.trim());
+  const proxyUrl = context.proxyUrl?.trim();
   return (url, options, jar) =>
     withCurlBodyArgs(options, (bodyArgs) =>
-      _run(binary, _buildCurlArgs(url, options, context.proxyUrl, bodyArgs), jar, options.signal, proxied),
+      _run(binary, _buildCurlArgs(url, options, context.proxyUrl, bodyArgs), jar, options.signal, proxyUrl),
     );
 };
 
@@ -220,7 +238,7 @@ export class CurlImpersonateTransport implements Transport {
     "Uses curl-impersonate to mimic Firefox TLS fingerprints. Helps with endpoints that block based on TLS fingerprinting. With libcurl-impersonate installed it also keeps connections open per proxy like a browser does, instead of starting a new connection for every request.";
 
   async available() {
-    return _resolveBinary() !== null || (await impersonateAvailable());
+    return _knownBinary() !== null || (await impersonateAvailable());
   }
 
   async fetch(
@@ -229,9 +247,10 @@ export class CurlImpersonateTransport implements Transport {
     context: TransportContext,
   ): Promise<Response> {
     const viaLibrary = await impersonateAvailable();
-    const binary = viaLibrary ? null : _resolveBinary();
+    const binary = viaLibrary ? null : _knownBinary();
     if (!viaLibrary && !binary) {
-      throw new Error(
+      throw new SentinelBreach(
+        THREAT_LEVEL.NETWORK,
         "No curl-impersonate found. Install libcurl-impersonate or the curl-impersonate binaries.",
       );
     }

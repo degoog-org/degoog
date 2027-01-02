@@ -41,25 +41,27 @@ export const ShortcutCard = ({
         >
           {label}
         </Button>
-        <button
+        <Button
           type="button"
-          class="degoog-icon-btn shortcut-reset"
+          variant="icon"
+          class="shortcut-reset"
           data-action={action.id}
           aria-label={t("settings-page.shortcuts.reset")}
           onClick={onReset}
         >
           <Icon name="fa-solid fa-rotate-left" />
-        </button>
+        </Button>
         {action.editable ? (
-          <button
+          <Button
             type="button"
-            class="degoog-icon-btn shortcut-delete"
+            variant="icon"
+            class="shortcut-delete"
             data-action={action.id}
             aria-label={t("settings-page.shortcuts.delete")}
             onClick={onDelete}
           >
             <Icon name="fa-solid fa-trash" />
-          </button>
+          </Button>
         ) : null}
         {canDisable ? <ShortcutToggle action={action} onChange={onToggle} /> : null}
       </div>

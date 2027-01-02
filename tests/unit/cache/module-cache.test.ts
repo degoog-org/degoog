@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { pathToFileURL } from "url";
@@ -19,7 +19,7 @@ const load = async (
   evict: boolean,
 ): Promise<Record<string, unknown>> => {
   const file = join(root, rel);
-  await refreshModules(file, join(root, scopeRel), evict);
+  await refreshModules([file], join(root, scopeRel), evict);
   return (await import(pathToFileURL(file).href)) as Record<string, unknown>;
 };
 
@@ -43,6 +43,26 @@ describe("utils/module-cache", () => {
 
     expect(mod.v).toBe("new-longer");
     expect(mod.helper).toBe("helper-new-longer");
+  });
+
+  test("re-imports a changed extension that sits behind a symlink", async () => {
+    const home = await mkdtemp(join(await realpath(tmpdir()), "degoog-module-cache-link-"));
+    try {
+      const actual = join(home, "actual", "index.ts");
+      const linked = join(home, "extension", "index.ts");
+      await mkdir(join(home, "actual"));
+      await symlink(join(home, "actual"), join(home, "extension"));
+      const reload = async (body: string): Promise<unknown> => {
+        await writeFile(actual, body);
+        await refreshModules([linked], join(home, "extension"), true);
+        return ((await import(pathToFileURL(linked).href)) as Record<string, unknown>).v;
+      };
+
+      expect(await reload("export const v = 'old';")).toBe("old");
+      expect(await reload("export const v = 'new-longer';")).toBe("new-longer");
+    } finally {
+      await rm(home, { recursive: true, force: true });
+    }
   });
 
   test("keeps the same module instance when the entry did not change", async () => {
@@ -81,7 +101,11 @@ describe("utils/module-cache", () => {
 
   test("ignores entries that no longer exist", async () => {
     await expect(
-      refreshModules(join(root, "missing/index.ts"), join(root, "missing"), true),
+      refreshModules(
+        [join(root, "missing/index.ts")],
+        join(root, "missing"),
+        true,
+      ),
     ).resolves.toBeUndefined();
   });
 });

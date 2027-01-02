@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { logger } from "../logger";
+import { getBasePath } from "../net/base-url";
 
 export type ExtensionKind =
   | "slot"
@@ -25,6 +26,9 @@ export const makeExtID = (
   const suffix = `-${kind}`;
   return lower.endsWith(suffix) ? lower : `${lower}${suffix}`;
 };
+
+export const isSameExtID = (a: string | undefined, b: string): boolean =>
+  a?.toLowerCase() === b.toLowerCase();
 
 export const folderFromExtID = (id: string, kind: ExtensionKind): string => {
   const suffix = `-${kind}`;
@@ -74,14 +78,32 @@ export const folderNameForItem = (
   return `${author}-${name}-${slugifyIdPart(itemFolder)}`;
 };
 
-export const rewriteThemePaths = (content: string, id: string): string =>
-  content
-    .replace(/__THEME_PATH__/g, `/themes/${id}`)
-    .replace(/(["'(`\s])\/themes\/[\w-]+\//g, `$1/themes/${id}/`)
-    .replace(
-      /url\(\s*(['"]?)(?!https?:|\/|data:)([^'"\s)]+)\1\s*\)/g,
-      `url($1/themes/${id}/$2$1)`,
+const _DATA_URL =
+  /url\(\s*(?:"data:[^"\\]*(?:\\[\s\S][^"\\]*)*"\s*|'data:[^'\\]*(?:\\[\s\S][^'\\]*)*'\s*|data:[^()\\]*(?:(?:\\[\s\S]|\([^()]*\))[^()\\]*)*)\)/;
+const _RELATIVE_URL = /url\(\s*(['"]?)(?!https?:|\/|data:|#)([^'"\s)]+)\1\s*\)/;
+const _THEME_URLS = new RegExp(`${_DATA_URL.source}|${_RELATIVE_URL.source}`, "g");
+const _SHORT_IMPORTS = new RegExp(
+  `${_DATA_URL.source}|@import\\s*(["'])([^"'\\n]+)\\1`,
+  "gi",
+);
+
+export const rewriteThemePaths = (content: string, id: string, basePath = ""): string => {
+  const root = `${basePath}/themes/${id}`;
+  return content
+    .replace(/(["'(`\s])\/themes\/[\w-]+\//g, (_match, before: string) => `${before}${root}/`)
+    .replace(/__THEME_PATH__/g, () => root)
+    .replace(_THEME_URLS, (match, quote: string, path?: string) =>
+      path ? `url(${quote}${root}/${path}${quote})` : match,
     );
+};
+
+export const spellOutImports = (css: string): string =>
+  css.replace(_SHORT_IMPORTS, (match, quote: string, path?: string) =>
+    path ? `@import url(${quote}${path}${quote})` : match,
+  );
+
+export const rewriteThemeCss = (css: string, id: string): string =>
+  rewriteThemePaths(css, id, getBasePath());
 
 export const rewritePluginPaths = (code: string, id: string): string =>
   code

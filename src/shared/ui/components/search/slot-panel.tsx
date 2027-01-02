@@ -8,6 +8,8 @@ export const SLOT_BODY_CLASS =
   "results-slot-panel-body degoog-panel--slot-body degoog-panel--slot-body-padded";
 export const DEFAULT_SLOT_GRID = 4;
 
+export type SlotPanelVariant = "command";
+
 export interface SlotPanelProps {
   id?: string;
   title?: string;
@@ -20,11 +22,20 @@ export const SlotPanel = ({
   title,
   html,
   grid,
-}: SlotPanelProps): JSX.Element => (
-  <div class={SLOT_PANEL_CLASS} data-slot={id} data-grid={grid ?? undefined}>
-    {title ? <div class={SLOT_TITLE_CLASS}>{title}</div> : null}
-    <div class={SLOT_BODY_CLASS}>
-      <RawDogIt html={html} />
+  variant,
+}: SlotPanelProps & { variant?: SlotPanelVariant }): JSX.Element => {
+  const command = variant === "command";
+  return (
+    <div
+      class={command ? `nojs-command ${SLOT_PANEL_CLASS}` : SLOT_PANEL_CLASS}
+      data-slot={command ? null : id}
+      data-command={command ? id : null}
+      data-grid={grid}
+    >
+      {title ? <div class={SLOT_TITLE_CLASS}>{title}</div> : null}
+      <div class={SLOT_BODY_CLASS}>
+        <RawDogIt html={html} />
+      </div>
     </div>
-  </div>
-);
+  );
+};

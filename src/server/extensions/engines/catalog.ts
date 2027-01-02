@@ -8,6 +8,7 @@ import {
   asBoolean,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
+import { isSameExtID } from "../../utils/extension-support/extension-id";
 import { defaultEnginesFile } from "../../utils/paths";
 import { readFileSync } from "fs";
 import { ENGINE_BANGS_FIELD } from "../../../shared/settings/sync";
@@ -24,6 +25,7 @@ import {
   type EngineCatalogEntry,
 } from "./entries";
 import { allEngineEntries } from "./loader";
+import { manifestFieldsFor } from "../shared-settings";
 import {
   configureEngine,
   engineRequiresConfig,
@@ -50,7 +52,7 @@ export const reconfigureManifestEngines = async (
   for (const entry of allEngineEntries()) {
     const manifest = manifestOf(entry);
     if (!manifest) continue;
-    if (manifest.id !== settingsId && entry.id !== settingsId) continue;
+    if (!isSameExtID(manifest.id, settingsId) && entry.id !== settingsId) continue;
     try {
       await configureEngine(entry);
     } catch (err) {
@@ -66,23 +68,15 @@ export const reconfigureManifestEngines = async (
 export const getEngineByManifestId = (
   manifestId: string,
 ): SearchEngine | null =>
-  allEngineEntries().find((e) => manifestOf(e)?.id === manifestId)?.instance ??
+  allEngineEntries().find((e) => isSameExtID(manifestOf(e)?.id, manifestId))?.instance ??
   null;
 
-export const manifestEngineSchema = (manifestId: string): SettingField[] => {
-  const seen = new Set<string>();
-  const out: SettingField[] = [];
-  for (const entry of allEngineEntries()) {
-    const manifest = manifestOf(entry);
-    if (manifest?.id !== manifestId) continue;
-    for (const field of manifest.settingsSchema ?? []) {
-      if (seen.has(field.key)) continue;
-      seen.add(field.key);
-      out.push(field);
-    }
-  }
-  return out;
-};
+export const manifestEngineSchema = (manifestId: string): SettingField[] =>
+  allEngineEntries()
+    .filter((entry) => manifestOf(entry)?.id === manifestId)
+    .flatMap((entry) =>
+      manifestFieldsFor(entry.instance.settingsSchema ?? [], manifestOf(entry)),
+    );
 
 const isEngineEnabled = (
   id: string,

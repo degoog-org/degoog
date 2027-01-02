@@ -220,7 +220,7 @@ Alternatives are what make the internet a fun place, let me share a few other ag
 | name       | repo                                 |
 | :--------- | :----------------------------------- |
 | searxng    | https://github.com/searxng/searxng   |
-| 4get       | https://git.lolcat.ca/lolcat/4get    |
+| 4get       | https://git.4rpa.net/lolcat/4get     |
 | OmniSearch | https://git.bwaaa.monster/omnisearch |
 | LibreY     | https://github.com/Ahwxorg/LibreY    |
 

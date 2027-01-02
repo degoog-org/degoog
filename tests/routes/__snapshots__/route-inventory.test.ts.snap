@@ -29,6 +29,10 @@ exports[`every mounted router exposes the routes it did before extensions route 
   "GET /api/extensions",
   "GET /api/extensions/:id/readme",
   "GET /api/plugins/styles.css",
+  "GET /extensions/:folder/:name{.+\\.client\\.js}",
+  "GET /extensions/degoog.js",
+  "GET /extensions/page.css",
+  "GET /extensions/styles.css",
   "POST /api/extensions/:id/options/:key",
   "POST /api/extensions/:id/settings",
   "POST /api/extensions/:id/upload",
@@ -167,6 +171,7 @@ exports[`every mounted router exposes the routes it did before indexer route lis
 [
   "GET /api/indexer/export",
   "GET /api/indexer/export/chunk",
+  "GET /api/indexer/export/status",
   "GET /api/indexer/rows",
   "GET /api/indexer/sample",
   "GET /api/indexer/stats",
@@ -394,6 +399,7 @@ exports[`every mounted router exposes the routes it did before teapot route list
 exports[`every mounted router exposes the routes it did before themes route list is unchanged 1`] = `
 [
   "GET /api/themes",
+  "GET /api/themes/:id/thumbnail",
   "GET /theme/style.css",
   "POST /api/theme/active",
 ]
@@ -427,7 +433,7 @@ exports[`the admin path is operator-defined, not hardcoded DEGOOG_SETTINGS_PATH 
 
 exports[`route shape invariants the mounted surface totals stay put 1`] = `
 {
-  "totalHandlers": 448,
-  "unique": 262,
+  "totalHandlers": 463,
+  "unique": 268,
 }
 `;

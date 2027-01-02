@@ -8,8 +8,15 @@ import type { HelpRowCommand } from "./row";
 export const renderTabButtons = (
   categories: string[],
   groups: Record<string, HelpRowCommand[]>,
+  categoryLabel: (category: string) => string,
 ): string =>
-  renderHtml(<HelpTabButtons categories={categories} groups={groups} />);
+  renderHtml(
+    <HelpTabButtons
+      categories={categories}
+      groups={groups}
+      categoryLabel={categoryLabel}
+    />,
+  );
 
 export const renderPanels = (
   categories: string[],

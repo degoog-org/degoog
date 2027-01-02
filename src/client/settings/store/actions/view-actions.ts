@@ -19,11 +19,11 @@ type ViewActions = Omit<
   StoreActions,
   | "update"
   | "install"
-  | "uninstall"
-  | "deleteOrphan"
+  | "delete"
   | "updateAll"
   | "restart"
   | "refreshRepo"
+  | "retryFailed"
   | "refreshBehind"
   | "refreshAll"
   | "setRepoBeta"
@@ -71,7 +71,10 @@ export const createViewActions = (ctx: StoreContext): ViewActions => {
   };
 
   return {
-    setView: (view) => setView(view),
+    setView: (view, focus = false) => {
+      setView(view);
+      if (focus) ctx.focus(`[data-view="${view}"]`);
+    },
     toggleUpdates: () => {
       state.updatesOpen = !state.updatesOpen;
       ctx.render();

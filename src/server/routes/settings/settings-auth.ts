@@ -1,12 +1,25 @@
 import { Hono, type Context } from "hono";
 import { readObjectBody } from "../../utils/net/hono";
 import { randomBytes } from "node:crypto";
+import { startOldLogin } from "../../extensions/deprecated/login";
 import { getMiddleware } from "../../extensions/middleware/registry";
-import { asString, getSettings, isDisabled } from "../../utils/settings/plugin-settings";
-import { getAdminPath, isPublicInstance } from "../../utils/runtime/public-instance";
+import {
+  GATE_KEY,
+  GATE_SETTINGS_ID,
+} from "../../extensions/middleware/settings-gate";
+import {
+  asString,
+  getSettings,
+  isDisabled,
+} from "../../utils/settings/plugin-settings";
+import {
+  getAdminPath,
+  isPublicInstance,
+} from "../../utils/runtime/public-instance";
 import { envTruthy } from "../../utils/runtime/env";
 import { logger } from "../../utils/logger";
 import { getBasePath } from "../../utils/net/base-url";
+import { getPublicUrl } from "../../utils/net/public-url";
 import { getClientIp, isHttpsRequest } from "../../utils/net/request";
 import {
   TOKEN_TTL_MS,
@@ -26,13 +39,12 @@ import {
   ANSI_YELLOW,
 } from "../../utils/ansi";
 import { apiDoc } from "../../utils/api-docs/api-doc";
+import { openPage } from "./open-page";
 import { AUTH_STATE_RESPONSE, LOGIN_BODY, LOGIN_RESPONSE } from "../../utils/api-docs/shapes/misc";
 
 const router = new Hono();
 
 const COOKIE_NAME = "settings-token";
-const MIDDLEWARE_SETTINGS_ID = "middleware";
-const SETTINGS_GATE_KEY = "settingsGate";
 const GENERATED_PASSWORD = randomBytes(24).toString("base64url");
 
 export const isDangerouslyNoPassword = (): boolean =>
@@ -106,7 +118,7 @@ const buildSessionCookie = (token: string, secure: boolean): string => {
   return attrs.join("; ");
 };
 
-const adminSettingsPath = (): string => {
+export const adminSettingsPath = (): string => {
   const base = getBasePath();
   const admin = getAdminPath();
   return base ? `${base}/${admin}` : `/${admin}`;
@@ -152,6 +164,8 @@ export function canBalrogPass(c: Context): string | undefined {
 }
 
 const CROSS_SITE = "cross-site";
+const LOGIN_ANSWER = "login";
+const REFUSED = "refused";
 
 const _isCrossSite = (c: Context): boolean =>
   c.req.header("sec-fetch-site") === CROSS_SITE;
@@ -175,6 +189,39 @@ export async function guardSettingsRoute(
   }
   return null;
 }
+
+const _refusedPath = (): string =>
+  `${adminSettingsPath()}?${LOGIN_ANSWER}=${REFUSED}`;
+
+const _callbackUrl = (c: Context): string =>
+  `${getPublicUrl(c)}/api/settings/auth/callback`;
+
+const _signIn = (c: Context, response: Response): Response => {
+  tokenStore.pruneExpired();
+  const sessionToken = generateSettingsToken();
+  tokenStore.set(sessionToken, Date.now() + TOKEN_TTL_MS);
+  response.headers.append(
+    "Set-Cookie",
+    buildSessionCookie(sessionToken, isHttpsRequest(c)),
+  );
+  return response;
+};
+
+export type SettingsLoginStart = Response | "password" | "refused";
+
+export const startSettingsLogin = async (
+  c: Context,
+): Promise<SettingsLoginStart> => {
+  const middleware = await getSelectedMiddlewareForSettingsGate();
+  if (!middleware) return "password";
+  if (c.req.query(LOGIN_ANSWER) === REFUSED) return REFUSED;
+  /** @deprecated old extension system */
+  if (!middleware.login)
+    return (await startOldLogin(middleware, c.req.raw)) ?? "password";
+  const answer = await middleware.login.url(c.req.raw, _callbackUrl(c));
+  if (answer === null) return REFUSED;
+  return answer instanceof Response ? answer : c.redirect(answer);
+};
 
 export async function shouldServeSettingsGate(c: Context): Promise<boolean> {
   const required = await isAuthRequired();
@@ -222,19 +269,20 @@ export async function gandalf(token: string | undefined): Promise<boolean> {
 async function getSelectedMiddlewareForSettingsGate(): Promise<
   ReturnType<typeof getMiddleware>
 > {
-  const settings = await getSettings(MIDDLEWARE_SETTINGS_ID);
-  const value = asString(settings[SETTINGS_GATE_KEY]).trim();
+  const settings = await getSettings(GATE_SETTINGS_ID);
+  const value = asString(settings[GATE_KEY]).trim();
   if (!value.startsWith("plugin:")) return null;
   const id = value.slice(7);
   const m = getMiddleware(id);
-  if (!m || (await isDisabled(m.settingsId ?? id))) return null;
-  return m;
+  if (!m) return null;
+  const switchId = m.login?.cardId() ?? m.settingsId ?? id;
+  return (await isDisabled(switchId)) ? null : m;
 }
 
 async function isAuthRequired(): Promise<boolean> {
   if (isPasswordRequired()) return true;
-  const settings = await getSettings(MIDDLEWARE_SETTINGS_ID);
-  const gate = asString(settings[SETTINGS_GATE_KEY]).trim();
+  const settings = await getSettings(GATE_SETTINGS_ID);
+  const gate = asString(settings[GATE_KEY]).trim();
   return !!gate;
 }
 
@@ -261,7 +309,7 @@ router.get(
       if (isPasswordRequired()) return c.json({ required: true, valid: false });
       logger.warn(
         "settings-auth",
-        "settingsGate references a middleware that is not loaded; refusing to grant access",
+        "the login for Settings is not loaded or switched off, so nobody can log in",
       );
       return c.json({
         required: true,
@@ -270,6 +318,12 @@ router.get(
       });
     }
 
+    if (m.login)
+      return c.json({
+        required: true,
+        valid: false,
+        loginUrl: adminSettingsPath(),
+      });
     const result = await m.handle(c.req.raw, { route: "settings-auth" });
     if (result instanceof Response) return result;
     return c.json({ required: true, valid: false });
@@ -282,23 +336,22 @@ router.get(
   async (c) => {
     const m = await getSelectedMiddlewareForSettingsGate();
     if (!m) return c.redirect(adminSettingsPath());
+    if (m.login) {
+      const answer = await m.login.check(c.req.raw, _callbackUrl(c));
+      if (answer === true) return _signIn(c, openPage(adminSettingsPath()));
+      if (answer instanceof Response) return answer;
+      return c.redirect(_refusedPath());
+    }
     const result = await m.handle(c.req.raw, { route: "settings-auth-callback" });
     if (
       result !== null &&
       !(result instanceof Response) &&
       "redirect" in result
     ) {
-      tokenStore.pruneExpired();
-      const sessionToken = generateSettingsToken();
-      tokenStore.set(sessionToken, Date.now() + TOKEN_TTL_MS);
-      const cookie = buildSessionCookie(sessionToken, isHttpsRequest(c));
-      return new Response(null, {
-        status: 302,
-        headers: { Location: result.redirect, "Set-Cookie": cookie },
-      });
+      return _signIn(c, openPage(result.redirect));
     }
     if (result instanceof Response) return result;
-    return c.redirect(adminSettingsPath());
+    return c.redirect(_refusedPath());
   },
 );
 

@@ -5,15 +5,17 @@
  * Info: https://tardis.fandom.com/wiki/Translation_circuit
  */
 
-import { pathToFileURL } from "bun";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type {
+  FindText,
   Translate,
   TranslationRecord,
   TranslationVars,
 } from "../../types/extension";
 import { logger } from "../logger";
+
+type LocateFile = (dir: string, ...parts: string[]) => string | null;
 
 const BASELINE_LANGS = ["en-us", "en-gb", "en"] as const;
 
@@ -32,6 +34,11 @@ const getBaseline = (langs: string[]): string | undefined => {
   return english.slice().sort()[0];
 };
 
+const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)(-|$)/;
+
+const sameScript = (a: string, b: string): boolean =>
+  TRADITIONAL_CHINESE.test(a) === TRADITIONAL_CHINESE.test(b);
+
 const syncScore = (requested: string, candidate: string): number => {
   const reqTag = tagOf(requested);
   const reqBase = baseOf(requested);
@@ -39,7 +46,7 @@ const syncScore = (requested: string, candidate: string): number => {
   const candBase = baseOf(candidate);
 
   if (candTag === reqTag) return 300;
-  if (candBase === reqBase) return 200;
+  if (candBase === reqBase) return sameScript(reqTag, candTag) ? 250 : 200;
   if (reqTag.startsWith(candBase) || candTag.startsWith(reqBase)) return 100;
   return 0;
 };
@@ -80,9 +87,12 @@ export const matchField = (
 };
 
 /**
- * Imports raw language banks dynamically from local json files.
+ * Reads raw language banks from local json files.
  */
-const loadBanks = async (path: string): Promise<TranslationRecord> => {
+const loadBanks = async (
+  path: string,
+  locate: LocateFile,
+): Promise<TranslationRecord> => {
   const dir = join(path, "locales");
   const files = await readdir(dir).catch(() => {
     logger.translation(
@@ -98,11 +108,11 @@ const loadBanks = async (path: string): Promise<TranslationRecord> => {
     if (!file.endsWith(".json")) continue;
 
     const lang = file.slice(0, -5);
-    const url = pathToFileURL(join(dir, file)).href;
+    const source = locate(path, "locales", file);
+    if (!source) continue;
 
     try {
-      const mod = await import(url);
-      const translation = mod.default ?? mod;
+      const translation = await Bun.file(source).json();
 
       if (typeof translation === "object" && translation !== null) {
         translations[lang] = translation;
@@ -124,10 +134,7 @@ const loadBanks = async (path: string): Promise<TranslationRecord> => {
   return translations;
 };
 
-const queryMatrix = (
-  source: unknown,
-  keys: string[],
-): TranslationVars | undefined => {
+export const queryMatrix: FindText = (source, keys) => {
   let cur: unknown = source;
   for (const k of keys) {
     if (typeof cur !== "object" || cur === null || !(k in cur))
@@ -153,10 +160,12 @@ const hydrateVars = (
 /**
  * Boots up the active translation circuit hook and returns a translator function.
  */
-const bootCircuit = (
+export const bootCircuit = (
   translations: TranslationRecord,
   defaultLocale = "en",
+  find?: FindText,
 ): Translate => {
+  const read = find ?? queryMatrix;
   const langs = Object.keys(translations);
 
   const t = ((key, vars, locale) => {
@@ -171,14 +180,14 @@ const bootCircuit = (
     }
 
     const keys = key.split(".");
-    let value = queryMatrix(translations[primary], keys);
+    let value = read(translations[primary], keys);
 
     if (value === undefined || typeof value === "object") {
       const fallback = matchField(
         "en",
         langs.filter((l) => l !== primary),
       );
-      if (fallback) value = queryMatrix(translations[fallback], keys);
+      if (fallback) value = read(translations[fallback], keys);
     }
 
     if (value === undefined || typeof value === "object") {
@@ -195,6 +204,7 @@ const bootCircuit = (
 
   t.translations = translations;
   t.defaultLocale = defaultLocale;
+  t.find = find;
   return t;
 };
 
@@ -204,9 +214,21 @@ const bootCircuit = (
 export const bootCircuitFromPath = async (
   path: string,
   defaultLocale = "en",
+  find?: FindText,
+  locate: LocateFile = join,
 ): Promise<Translate> => {
-  const translations = await loadBanks(path);
-  return bootCircuit(translations, defaultLocale);
+  const translations = await loadBanks(path, locate);
+  return bootCircuit(translations, defaultLocale, find);
+};
+
+export const tuneCircuit = (
+  t: Translate,
+  locale = t.defaultLocale,
+): Translate => {
+  const spoken = Object.entries(t.translations).filter(([lang]) =>
+    [baseOf(locale), "en"].includes(baseOf(lang)),
+  );
+  return bootCircuit(Object.fromEntries(spoken), locale, t.find);
 };
 
 /**
@@ -262,7 +284,7 @@ export const syncVortexSignal = (
   );
 };
 
-function fuseMatrices(
+export function fuseMatrices(
   target: Record<string, unknown>,
   source: Record<string, unknown>,
 ): Record<string, unknown> {

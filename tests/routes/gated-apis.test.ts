@@ -47,6 +47,7 @@ const GATED_APIS: Array<{ method: Method; path: string; routerKey: RouterKey; bo
   { method: "GET", path: "/api/indexer/rows", routerKey: "indexer" },
   { method: "GET", path: "/api/indexer/export", routerKey: "indexer" },
   { method: "GET", path: "/api/indexer/export/chunk", routerKey: "indexer" },
+  { method: "GET", path: "/api/indexer/export/status", routerKey: "indexer" },
   { method: "POST", path: "/api/indexer/rows/delete", routerKey: "indexer" },
   { method: "POST", path: "/api/indexer/import", routerKey: "indexer" },
   { method: "POST", path: "/api/indexer/export/start", routerKey: "indexer" },

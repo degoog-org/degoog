@@ -1,8 +1,8 @@
-import { FilterSearch } from "./filter-search";
+import { FilterBar } from "./filter-bar";
 import { FilterSelect } from "./filter-select";
 import { FilterSummary } from "./filter-summary";
-import { FilterTabs } from "./filter-tabs";
-import { FilterToggle } from "./filter-toggle";
+import { Tabs } from "../../../../shared/ui/components/navigation/tabs";
+import { ALL_ICON } from "./filter-tabs";
 import { extMatches, isFiltered, type IsOn } from "./ext-filter";
 import type {
   ExtFilter,
@@ -61,42 +61,40 @@ export const ExtFilterBar = ({
     filter.status === "all" ? "" : ft(`sub-${filter.status}`),
   ].filter(Boolean);
   return (
-    <div class="filter-bar-wrap">
-      <div class={filter.open ? "filter-bar filter-bar--open" : "filter-bar"}>
-        <div class="filter-bar-top">
-          <FilterSearch
-            id={ids.search}
-            placeholder={ft(`search-${noun}`)}
-            clearLabel={ft("search-clear-aria")}
-            value={filter.q}
-            onInput={actions.setQuery}
-            onClear={actions.clearQuery}
+    <FilterBar
+      search={{
+        id: ids.search,
+        placeholder: ft(`search-${noun}`),
+        clearLabel: ft("search-clear-aria"),
+        value: filter.q,
+        onInput: actions.setQuery,
+        onClear: actions.clearQuery,
+      }}
+      selects={{
+        id: ids.selects,
+        label: ft("filters"),
+        active: filter.status === "all" ? 0 : 1,
+        open: filter.open,
+        onToggle: actions.toggleOpen,
+        content: (
+          <FilterSelect
+            label={ft("status-aria")}
+            value={filter.status}
+            isSet={filter.status !== "all"}
+            onChange={(value) => actions.setStatus(value as ExtStatusFilter)}
+            options={[
+              { value: "all", label: ft("status-any") },
+              { value: "on", label: ft("status-on", { count: on.toLocaleString() }) },
+              {
+                value: "off",
+                label: ft("status-off", { count: (inType.length - on).toLocaleString() }),
+              },
+            ]}
           />
-          <FilterToggle
-            label={ft("filters")}
-            active={filter.status === "all" ? 0 : 1}
-            open={filter.open}
-            controls={ids.selects}
-            onToggle={actions.toggleOpen}
-          />
-          <div class="filter-selects" id={ids.selects}>
-            <FilterSelect
-              label={ft("status-aria")}
-              value={filter.status}
-              isSet={filter.status !== "all"}
-              onChange={(value) => actions.setStatus(value as ExtStatusFilter)}
-              options={[
-                { value: "all", label: ft("status-any") },
-                { value: "on", label: ft("status-on", { count: on.toLocaleString() }) },
-                {
-                  value: "off",
-                  label: ft("status-off", { count: (inType.length - on).toLocaleString() }),
-                },
-              ]}
-            />
-          </div>
-        </div>
-        <FilterTabs
+        ),
+      }}
+      tabs={
+        <Tabs
           id={ids.tabs}
           label={ft("types-aria")}
           value={filter.type}
@@ -105,17 +103,25 @@ export const ExtFilterBar = ({
             {
               value: "all",
               label: ft("all"),
+              icon: groups.some((g) => g.icon) ? ALL_ICON : undefined,
               count: groups.reduce((n, g) => n + typeCount(g), 0),
             },
-            ...groups.map((g) => ({ value: g.key, label: g.label, count: typeCount(g) })),
+            ...groups.map((g) => ({
+              value: g.key,
+              label: g.label,
+              icon: g.icon,
+              count: typeCount(g),
+            })),
           ]}
         />
-        {isFiltered(filter) ? (
+      }
+      summary={
+        isFiltered(filter) ? (
           <FilterSummary clearLabel={ft("clear")} onClear={actions.clear}>
             {[_count(noun, shown), parts.join(", ")].join(" ")}
           </FilterSummary>
-        ) : null}
-      </div>
-    </div>
+        ) : null
+      }
+    />
   );
 };

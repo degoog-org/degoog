@@ -2,7 +2,8 @@ import { state } from "../../state";
 import { getBase } from "../../utils/net/base-url";
 import { performSearch } from "../../utils/search/actions/search-actions-perform";
 import { getEnabledSearchTypes } from "../../utils/search/engines";
-import { isBangTabVisible } from "../../utils/navigation/navigation";
+import { isBangTabVisible, setActiveTab } from "../../utils/navigation/navigation";
+import { makePressable } from "../../utils/dom/press-keys";
 import { performTabSearch } from "./tab-search";
 import { getTabOrder, applyTabOrder } from "../../utils/settings/tab-order";
 import { TAB_ORDER_SAVED } from "../../constants";
@@ -28,6 +29,7 @@ let tabsReady: Promise<void> | null = null;
 
 export function initTabs(): void {
   document.querySelectorAll<HTMLElement>(".results-tab").forEach((tab) => {
+    makePressable(tab, "button");
     tab.addEventListener("click", () => {
       const type = tab.dataset.type;
       if (state.currentQuery && type) {
@@ -117,6 +119,8 @@ function _renderPluginTabs(): void {
   const toolsWrap = document.getElementById("tools-bar");
   if (!tabsContainer || !toolsWrap) return;
 
+  const activeType = tabsContainer.querySelector<HTMLElement>(".results-tab.active")?.dataset.type;
+
   tabsContainer
     .querySelectorAll(".results-tab[data-plugin-tab]")
     .forEach((el) => el.remove());
@@ -127,6 +131,7 @@ function _renderPluginTabs(): void {
     el.dataset.type = toTabType(tab.id);
     el.dataset.pluginTab = "true";
     el.textContent = _tabLabel(tab);
+    makePressable(el, "button");
 
     const bangVisible = isBangTabVisible(el.dataset.type);
     if (bangVisible !== undefined) {
@@ -144,6 +149,9 @@ function _renderPluginTabs(): void {
       }
     });
   }
+
+  const wanted = activeType ?? (state.currentBangQuery ? undefined : state.currentType);
+  if (wanted) setActiveTab(wanted);
 }
 
 export const getPluginTabIds = async (): Promise<Set<string>> => {

@@ -1,0 +1,21 @@
+{
+  "ip": {
+    "name": "Pencarian IP",
+    "title": "Pencarian IP",
+    "description": "Cari informasi alamat IP",
+    "title-result": "Info IP: {ip}",
+    "detecting": "Mendeteksi IP Anda...",
+    "detect-failed": "IP tidak dapat dideteksi.",
+    "detect-failed-hint": "IP publik Anda tidak dapat dideteksi. Coba <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "Pencarian gagal: {message}",
+    "fetch-failed": "Gagal mengambil data IP. Silakan coba lagi.",
+    "label-ip": "IP",
+    "label-city": "Kota",
+    "label-region": "Wilayah",
+    "label-country": "Negara",
+    "label-isp": "ISP",
+    "label-org": "Organisasi",
+    "label-latlon": "Lintang/Bujur",
+    "na": "T/A"
+  }
+}

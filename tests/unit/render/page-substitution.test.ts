@@ -10,7 +10,10 @@ const DOLLAR_PATTERNS = "price $& then $$ and $' plus $` end";
 
 describe("page placeholder substitution", () => {
   test("a themed page containing replacement patterns survives intact", async () => {
-    const html = await buildThemedLayoutPage(`<p id="probe">${DOLLAR_PATTERNS}</p>`);
+    const html = await buildThemedLayoutPage(`<p id="probe">${DOLLAR_PATTERNS}</p>`, {
+      locale: "en",
+      theme: null,
+    });
     expect(html).toContain(`<p id="probe">${DOLLAR_PATTERNS}</p>`);
     expect(html).not.toContain("__PAGE_CONTENT__");
   });

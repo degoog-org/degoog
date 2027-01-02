@@ -1,6 +1,6 @@
 import { render } from "../../../shared/ui/tribute/dom";
 import { PluginCard } from "./plugin-card";
-import type { AllExtensions, ExtensionMeta } from "../../types/extension";
+import type { AllExtensions, ExtensionMeta, PluginType } from "../../types/extension";
 import { getBase } from "../../utils/net/base-url";
 import { jsonHeaders } from "../../utils/net/request";
 import { getStoredToken } from "../../utils/settings/settings-token";
@@ -16,6 +16,7 @@ import {
   settingsIsOn,
 } from "../shared/filter/ext-filter";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import type { ExtFilterGroup } from "../../types/ext-filter";
 
 const _priority = (plugin: ExtensionMeta): number => {
@@ -44,17 +45,26 @@ const _savePriorities = async (group: HTMLElement): Promise<void> => {
   window.dispatchEvent(new CustomEvent("extensions-saved"));
 };
 
-const _kind = (plugin: ExtensionMeta): string =>
-  plugin.id.slice(plugin.id.lastIndexOf("-") + 1);
-
-const _groups = (all: ExtensionMeta[]): ExtFilterGroup[] => {
-  const kinds = [...new Set(all.map(_kind))];
-  return kinds.map((kind) => ({
-    key: kind,
-    label: subtypeLabel("plugin", kind),
-    items: all.filter((plugin) => _kind(plugin) === kind),
-  }));
+const TYPE_ICONS: Record<PluginType, string> = {
+  command: "fa-terminal",
+  slot: "fa-table-cells-large",
+  interceptor: "fa-shuffle",
+  "search-result-tab": "fa-window-maximize",
+  searchBarAction: "fa-magnifying-glass",
+  login: "fa-key",
+  route: "fa-link",
+  page: "fa-file-code",
 };
+
+const PLUGIN_TYPES = Object.keys(TYPE_ICONS) as PluginType[];
+
+const _groups = (all: ExtensionMeta[]): ExtFilterGroup[] =>
+  PLUGIN_TYPES.map((type) => ({
+    key: type,
+    label: subtypeLabel("plugin", type),
+    icon: TYPE_ICONS[type],
+    items: all.filter((plugin) => plugin.pluginType === type),
+  })).filter((group) => group.items.length > 0);
 
 const _sortByDom = (cards: HTMLElement, all: ExtensionMeta[]): void => {
   const order = Array.from(cards.querySelectorAll<HTMLElement>(".ext-card")).map(
@@ -115,6 +125,7 @@ export function initPluginsTab(allExtensions: AllExtensions): void {
       container,
     );
     revealActiveTab(ids.tabs);
+    watchStuckBar(ids.tabs);
   }
 
   paint();

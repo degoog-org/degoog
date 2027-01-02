@@ -86,6 +86,10 @@ export class FakeElement extends FakeNode {
     this.attributes.delete(name);
   }
 
+  matches(_selector: string): boolean {
+    return false;
+  }
+
   addEventListener(type: string, fn: (event: unknown) => void): void {
     this.listeners.push({ type, fn });
   }
@@ -184,7 +188,8 @@ export const innerHtmlOf = (el: FakeElement): string =>
 export const installFakeDom = (): (() => void) => {
   const saved = (globalThis as { document?: unknown }).document;
   (globalThis as { document?: unknown }).document = {
-    createElement: (tag: string): FakeElement => new FakeElement(tag),
+    querySelectorAll: () => [],
+      createElement: (tag: string): FakeElement => new FakeElement(tag),
     createElementNS: (ns: string, tag: string): FakeElement => new FakeElement(tag, ns),
     createTextNode: (value: string): FakeText => new FakeText(value),
   };

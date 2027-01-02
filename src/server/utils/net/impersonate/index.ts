@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { logger } from "../../logger";
 import { curlFailure } from "../curl-failure";
+import { withRemoteDns } from "../proxy-url";
 import { MAX_RESPONSE_BYTES } from "../response-limits";
 import type { WorkerCancel, WorkerFetch, WorkerReply } from "./protocol";
 
@@ -12,7 +13,6 @@ const LIB_NAMES = ["libcurl-impersonate.so", "libcurl-impersonate.dylib"];
 const LIB_DIRS = ["/usr/local/lib", "/usr/lib", "/opt/homebrew/lib", join(homedir(), ".local", "lib")];
 const DEFAULT_TARGET = "firefox135";
 const DEFAULT_TIMEOUT_MS = 30_000;
-const TIMEOUT_EXIT_CODE = 28;
 const DECODED_HEADERS = ["content-encoding", "content-length", "transfer-encoding"];
 const BODILESS = new Set([204, 205, 304]);
 const DECODABLE_ENCODINGS = new Set(["gzip", "deflate", "br", "zstd", "identity"]);
@@ -48,6 +48,7 @@ interface Pending {
 
 let worker: Worker | null = null;
 let ready: Promise<boolean> | null = null;
+let missingLogged = false;
 let nextId = 1;
 const pending = new Map<number, Pending>();
 
@@ -63,13 +64,8 @@ export const findImpersonateLibrary = (): string | null => {
   return null;
 };
 
-const _boot = (): Promise<boolean> => {
-  const libPath = findImpersonateLibrary();
-  if (!libPath) {
-    logger.debug(NS, "libcurl-impersonate not found, curl-impersonate keeps using the binaries");
-    return Promise.resolve(false);
-  }
-  return new Promise((resolve) => {
+const _boot = (libPath: string): Promise<boolean> =>
+  new Promise((resolve) => {
     const spawned = new Worker(new URL("./worker.ts", import.meta.url).href);
     (spawned as Worker & { unref(): void }).unref();
     spawned.onmessage = (event: MessageEvent<WorkerReply>) => {
@@ -103,10 +99,22 @@ const _boot = (): Promise<boolean> => {
     };
     spawned.postMessage({ type: "init", libPath });
   });
-};
 
-export const impersonateAvailable = (): Promise<boolean> => {
-  ready ??= _boot();
+export const impersonateAvailable = async (): Promise<boolean> => {
+  if (ready) return ready;
+  const libPath = findImpersonateLibrary();
+  if (!libPath) {
+    if (!missingLogged) {
+      logger.debug(NS, "libcurl-impersonate not found, curl-impersonate keeps using the binaries");
+    }
+    missingLogged = true;
+    return false;
+  }
+  ready = _boot(libPath).catch((err: unknown) => {
+    logger.warn(NS, "impersonation worker could not start, curl-impersonate keeps using the binaries", err);
+    ready = null;
+    return false;
+  });
   return ready;
 };
 
@@ -136,12 +144,6 @@ const _parseHead = (head: string): { statusText: string; headers: Headers } => {
   return { statusText, headers };
 };
 
-const _failure = (reply: { code: number; message: string }, proxied: boolean): Error => {
-  const err = curlFailure(reply.code, reply.message, proxied);
-  if (reply.code === TIMEOUT_EXIT_CODE) err.name = "TimeoutError";
-  return err;
-};
-
 const _abortError = (signal: AbortSignal): Error =>
   signal.reason instanceof Error
     ? signal.reason
@@ -163,7 +165,7 @@ export const impersonateFetch: ImpersonateFetch = async (request) => {
     method: request.method ?? "GET",
     headers: _headerPairs(request.headers),
     body,
-    proxyUrl: request.proxyUrl,
+    proxyUrl: request.proxyUrl && withRemoteDns(request.proxyUrl),
     egressKey: request.egressKey,
     followRedirects: request.followRedirects ?? true,
     timeoutMs: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
@@ -190,7 +192,7 @@ export const impersonateFetch: ImpersonateFetch = async (request) => {
     signal?.addEventListener("abort", onAbort, { once: true });
     live.postMessage(message);
   });
-  if (reply.type === "failed") throw _failure(reply, Boolean(request.proxyUrl));
+  if (reply.type === "failed") throw curlFailure(reply.code, reply.message, Boolean(request.proxyUrl));
   if (reply.type !== "done") throw new Error("impersonated request was cancelled");
   const { statusText, headers } = _parseHead(reply.head);
   const status = reply.status >= 200 && reply.status <= 599 ? reply.status : BAD_GATEWAY;

@@ -348,7 +348,7 @@
     transition: box-shadow $transition-fast;
 
     &:focus {
-      box-shadow: inset 0 0 0 2px var(--primary);
+      box-shadow: inset 0 0 0 0.0625rem $field-line;
     }
 
     &:disabled {
@@ -461,7 +461,6 @@
       background: var(--bg-hover);
 
       &:focus {
-        box-shadow: inset 0 0 0 1px var(--border-light), 0 0 0 3px rgba($primary, 0.5);
         outline: none;
       }
     }
@@ -491,8 +490,6 @@
     display: flex;
     flex-direction: column;
     gap: $space-2;
-    max-height: 50vh;
-    overflow-y: auto;
   }
 
   &-row {
@@ -568,6 +565,10 @@
 
   &-add {
     align-self: flex-start;
+  }
+
+  .settings-show-all[hidden] {
+    display: none;
   }
 }
 

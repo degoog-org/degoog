@@ -1,8 +1,6 @@
-import { jsonHeaders } from "../../utils/net/request";
-import { getBase } from "../../utils/net/base-url";
 import { render as renderNodes } from "../../../shared/ui/tribute/dom";
 import { fetchRestartState } from "../shared/restart-state";
-import { fetchBehind, fetchItems, fetchRepos } from "./api";
+import { fetchItems, fetchRepos } from "./api";
 import { createStoreState } from "./state";
 import { hasUpdate } from "./model";
 import { StoreRoot } from "./render/store-root";
@@ -10,14 +8,14 @@ import { REPO_GRID_ID } from "./render/repos/repo-grid";
 import { syncClampedDescs } from "./render/card/card-desc";
 import { KIND_TABS_ID } from "./render/catalog/kind-tabs";
 import { revealActiveTab } from "../shared/filter/filter-tabs";
+import { watchStuckBar } from "../shared/filter/stuck-bar";
 import { REPO_FILTER_CLASS } from "./render/catalog/repo-filter";
 import { UPDATES_MENU_CLASS } from "./render/attention/updates-menu";
 import { maybeShowRestartNotice } from "./overlays/restart-notice";
 import { createViewActions } from "./actions/view-actions";
 import {
-  deleteOrphan,
+  deleteItem,
   installItem,
-  uninstallItem,
   updateAllItems,
   updateItem,
 } from "./actions/item-actions";
@@ -25,8 +23,10 @@ import {
   addRepo,
   refreshAllRepos,
   refreshBehind,
+  refreshOnOpen,
   refreshRepo,
   removeRepo,
+  retryFailedRepos,
   setRepoBeta,
 } from "./actions/repo-actions";
 import { restartServer } from "./actions/restart";
@@ -52,8 +52,6 @@ export async function initStoreTab(
   const isVisible = (): boolean =>
     !!container.closest(".settings-tab-panel")?.classList.contains("active");
 
-  let statusRun = 0;
-
   const ctx: StoreContext = {
     state,
     getToken,
@@ -71,14 +69,6 @@ export async function initStoreTab(
       if (items) state.items = items;
       if (!state.updatingAll && !state.items.some(hasUpdate)) state.updatesOpen = false;
       if (restart) state.restartReasons = restart.pending ? restart.reasons : [];
-    },
-    reloadStatus: () => {
-      const run = ++statusRun;
-      void fetchBehind(getToken).then((behind) => {
-        if (!behind || run !== statusRun) return;
-        state.behind = behind;
-        paint();
-      });
     },
     focus: (selector) => {
       const el = container.querySelector<HTMLElement>(selector);
@@ -100,11 +90,11 @@ export async function initStoreTab(
     ...createViewActions(ctx),
     install: (item) => void installItem(ctx, item),
     update: (item) => void updateItem(ctx, item),
-    uninstall: (item) => void uninstallItem(ctx, item),
-    deleteOrphan: (item) => void deleteOrphan(ctx, item),
+    delete: (item) => void deleteItem(ctx, item),
     updateAll: () => void updateAllItems(ctx),
     restart: () => void restartServer(ctx),
     refreshRepo: (url) => void refreshRepo(ctx, url),
+    retryFailed: () => void retryFailedRepos(ctx),
     refreshBehind: () => refreshBehind(ctx),
     refreshAll: () => void refreshAllRepos(ctx),
     setRepoBeta: (url, beta) => void setRepoBeta(ctx, url, beta),
@@ -115,6 +105,7 @@ export async function initStoreTab(
   function paint(): void {
     renderNodes(<StoreRoot state={state} actions={actions} />, container);
     revealActiveTab(KIND_TABS_ID);
+    watchStuckBar(KIND_TABS_ID);
     const cols = _gridCols();
     if (cols && cols !== state.repoCols) {
       state.repoCols = cols;
@@ -164,14 +155,7 @@ export async function initStoreTab(
   const refreshRemoteIfVisible = async (): Promise<void> => {
     if (remoteRefreshed || !isVisible()) return;
     remoteRefreshed = true;
-    await fetch(`${getBase()}/api/store/repos/refresh`, {
-      method: "POST",
-      headers: jsonHeaders(getToken),
-      body: JSON.stringify({}),
-    }).catch((err) => console.debug("[store] background refresh failed", err));
-    await ctx.reload();
-    paint();
-    ctx.reloadStatus();
+    await refreshOnOpen(ctx);
   };
 
   try {

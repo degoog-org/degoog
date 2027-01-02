@@ -7,6 +7,8 @@ export interface IndexerConfig {
   fuzzyEnabled: boolean;
   fuzzyMinTermRatio: number;
   queryLimit: number;
+  searchWorkers: number;
+  isCompressed: boolean;
   rankingWindow: number;
   domainAllowlist: Set<string>;
   domainBlocklist: Set<string>;

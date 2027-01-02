@@ -1,5 +1,6 @@
 {
   "speedtest": {
+    "name": "Test de débit",
     "title": "Test de débit",
     "description": "Lancer un test de débit internet",
     "download": "Téléchargement (Mbps)",

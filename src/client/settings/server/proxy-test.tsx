@@ -4,6 +4,7 @@ import {
   applyProxyResults,
   currentProxyRows,
   markProxiesPending,
+  onProxiesChanged,
   PROXY_PING_BATCH,
 } from "./proxies/proxy-state";
 import { getBase } from "../../utils/net/base-url";
@@ -21,10 +22,17 @@ const _reportClass = (data: ProxyTestResult): string => {
     : "proxy-test-result--ok";
 };
 
-function renderResult(el: HTMLElement, data: ProxyTestResult, rows: ProxyRow[]): void {
+function renderResult(
+  el: HTMLElement,
+  data: ProxyTestResult,
+  rows: ProxyRow[],
+  switchedOn: boolean,
+): void {
   if (!data.enabled) {
     el.className = "proxy-test-result proxy-test-result--warn";
-    el.textContent = t("settings-page.proxy-test.not-enabled");
+    el.textContent = t(
+      switchedOn ? "settings-page.server.proxy-none-valid" : "settings-page.proxy-test.not-enabled",
+    );
     return;
   }
 
@@ -56,6 +64,10 @@ export function initProxyTest(getToken: () => string | null): void {
 
   const labelTest = t("settings-page.server.proxy-test");
   const labelTesting = t("settings-page.server.proxy-testing");
+
+  onProxiesChanged(() => {
+    resultEl.hidden = true;
+  });
 
   btn.addEventListener("click", async () => {
     btn.disabled = true;
@@ -92,7 +104,7 @@ export function initProxyTest(getToken: () => string | null): void {
       }
       const data = (await res.json()) as ProxyTestResult;
       applyProxyResults(targets, data.proxies, data.directIp);
-      renderResult(resultEl, data, targets);
+      renderResult(resultEl, data, targets, enabled);
       resultEl.hidden = false;
     } catch {
       applyProxyResults(targets, []);

@@ -1,8 +1,8 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { SettingGroup } from "../../../shared/rows/setting-group";
-import { SettingStackRow } from "../../../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../../../shared/rows/setting-switch-row";
-import { ServerSection } from "../server-section";
+import { SettingRow } from "../../../shared/rows/setting-row";
 
 const t = window.scopedT("core");
 
@@ -17,54 +17,66 @@ const API_KEY_ACTIONS = [
 ] as const;
 
 export const ApiKeySection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-api-key"
-    heading="settings-page.server.api-key-heading"
+    heading={t("settings-page.server.api-key-heading")}
     icon="fa-solid fa-key"
-    desc="settings-page.server.api-key-desc"
+    desc={t("settings-page.server.api-key-desc")}
+    collapsible={true}
   >
     <SettingGroup>
-      <SettingStackRow label={t("settings-page.server.api-key-label")}>
-        <div id="settings-api-key-controls" class="settings-key" style="display:none">
+      <SettingRow
+        variant="stack"
+        label={t("settings-page.server.api-key-label")}
+      >
+        <div
+          id="settings-api-key-controls"
+          class="settings-key"
+          style="display:none"
+        >
           <code id="settings-api-key-value" class="settings-key-value"></code>
           <span class="settings-key-actions">
             {API_KEY_ACTIONS.map((action, i) => (
-              <button
+              <Button
                 type="button"
-                class="degoog-icon-btn settings-icon-btn"
+                variant="icon"
+                class="settings-icon-btn"
                 id={action.id}
                 aria-label={t(action.label)}
                 data-tooltip={t(action.label)}
                 data-tooltip-end={i === API_KEY_ACTIONS.length - 1 ? true : undefined}
               >
                 <Icon name={action.icon} />
-              </button>
+              </Button>
             ))}
           </span>
         </div>
         <p id="settings-api-key-locked" class="settings-row-desc" hidden={true}>
           {t("settings-page.server.api-key-no-password")}
         </p>
-      </SettingStackRow>
+      </SettingRow>
     </SettingGroup>
     <SettingGroup id="settings-api-key-toggles" hidden={true}>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-key-search-enabled"
         label={t("settings-page.server.api-key-search-enable")}
         desc={t("settings-page.server.api-key-search-tooltip")}
       />
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-key-suggest-enabled"
         label={t("settings-page.server.api-key-suggest-enable")}
         desc={t("settings-page.server.api-key-suggest-tooltip")}
       />
     </SettingGroup>
     <SettingGroup>
-      <SettingSwitchRow
+      <SettingRow
+        variant="switch"
         id="settings-api-playground-enabled"
         label={t("settings-page.server.api-playground-enable")}
         desc={t("settings-page.server.api-playground-desc")}
       />
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

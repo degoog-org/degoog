@@ -23,6 +23,9 @@ export const PaginationPages = ({
             key={page}
             class="pagination-link"
             data-page={page}
+            role="link"
+            tabindex="0"
+            data-press
             aria-label={t("search-templates.pagination.page", { page: String(page) })}
           >
             {page}

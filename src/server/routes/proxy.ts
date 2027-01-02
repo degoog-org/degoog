@@ -1,6 +1,7 @@
 import { Hono } from "hono";
-import { outgoingFetch } from "../utils/net/outgoing";
+import { goesThroughProxy, outgoingFetch } from "../utils/net/outgoing";
 import { verifyFaviconSig, verifyProxyUrl } from "../utils/net/proxy-sign";
+import { mayAskForJpegXl } from "../utils/net/jpeg-xl";
 import { readWithin } from "../utils/net/read-body";
 import { localImageAccess } from "../utils/security/local-image-access";
 import { isFaviconHost } from "../extensions/favicon/host";
@@ -25,6 +26,7 @@ const CONTENT_TYPE_EXT: Record<string, string> = {
   "image/webp": ".webp",
   "image/svg+xml": ".svg",
   "image/avif": ".avif",
+  "image/jxl": ".jxl",
   "image/x-icon": ".ico",
 };
 
@@ -100,6 +102,7 @@ const ALLOWED_CONTENT_TYPES = [
   "image/webp",
   "image/svg+xml",
   "image/avif",
+  "image/jxl",
   "image/x-icon",
 ];
 
@@ -129,9 +132,10 @@ router.get(
     if (!sig || !verifyProxyUrl(url, sig)) {
       return c.body("Invalid or missing signature", 403);
     }
+    const jxl = (await mayAskForJpegXl(c)) ? "image/jxl," : "";
     const headers: Record<string, string> = {
       "User-Agent": getRandomHintlessUserAgent(),
-      Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      Accept: `${jxl}image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8`,
       "Accept-Language": "en-US,en;q=0.9",
       "Sec-Fetch-Dest": "image",
       "Sec-Fetch-Mode": "no-cors",
@@ -161,7 +165,7 @@ router.get(
             outgoingFetch,
             url,
             { signal: controller.signal, headers },
-            await localImageAccess(),
+            { access: await localImageAccess(), viaProxy: await goesThroughProxy() },
           );
       clearTimeout(timeout);
 
@@ -186,6 +190,7 @@ router.get(
       return c.body(body, 200, {
         "Content-Type": contentType,
         "Cache-Control": "public, max-age=86400",
+        Vary: "Accept",
         "X-Content-Type-Options": "nosniff",
         [CSP_HEADER]: SANDBOXED_IMAGE_CSP,
         "Content-Disposition": `inline; filename="${getProxyFilename(url, contentType)}"`,

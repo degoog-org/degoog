@@ -74,3 +74,15 @@ export const rowSummary = (row: ListRow, itemSchema: SettingField[]): string => 
     .slice(0, 2);
   return parts.length ? parts.join(" · ") : "…";
 };
+
+export const FIRST_CLIPPED_ROW = 8;
+const FULL_LIST_MAX_ROWS = 10;
+
+export const isListClippable = (count: number): boolean =>
+  count > FULL_LIST_MAX_ROWS;
+
+export const isRowClipped = (
+  at: number,
+  count: number,
+  open: boolean,
+): boolean => !open && isListClippable(count) && at >= FIRST_CLIPPED_ROW;

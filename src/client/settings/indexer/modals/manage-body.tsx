@@ -1,12 +1,16 @@
+import { Table } from "../../../../shared/ui/components/layout/table";
+import { Input } from "../../../../shared/ui/components/primitives/input";
+import { Button } from "../../../../shared/ui/components/primitives/button";
+import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { tr } from "../i18n";
 
 export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
   <>
     <div class="degoog-manage-filters">
-      <input
+      <Input
         type="search"
         id="indexer-manage-search"
-        class="degoog-input"
+        variant="settings"
         placeholder={tr("manage-search-placeholder")}
       />
       <select id="indexer-manage-type" class="degoog-input">
@@ -18,48 +22,31 @@ export const ManageBody = ({ types }: { types: string[] }): JSX.Element => (
         ))}
       </select>
     </div>
-    <table class="degoog-manage-table">
-      <thead>
-        <tr>
-          <th>
-            <label class="degoog-checkbox-wrap">
-              <input
-                type="checkbox"
-                id="indexer-manage-selectall"
-                class="settings-toggle"
-                aria-label={tr("manage-select-all-aria")}
-              />
-              <span class="degoog-checkbox">
-                <i class="fa-solid fa-check"></i>
-              </span>
-            </label>
-          </th>
-          <th data-col="query">{tr("manage-col-query")}</th>
-          <th data-col="type">{tr("manage-col-type")}</th>
-          <th data-col="title">{tr("manage-col-title")}</th>
-          <th data-col="score">{tr("manage-col-score")}</th>
-          <th data-col="actions"></th>
-        </tr>
-      </thead>
-      <tbody id="indexer-manage-tbody"></tbody>
-    </table>
+    <Table
+      variant="manage"
+      bodyId="indexer-manage-tbody"
+      columns={[
+        <Checkbox
+          id="indexer-manage-selectall"
+          class="settings-toggle"
+          aria-label={tr("manage-select-all-aria")}
+        />,
+        { "data-col": "query", label: tr("manage-col-query") },
+        { "data-col": "type", label: tr("manage-col-type") },
+        { "data-col": "title", label: tr("manage-col-title") },
+        { "data-col": "score", label: tr("manage-col-score") },
+        { "data-col": "actions" },
+      ]}
+    />
     <p id="indexer-manage-empty" class="settings-desc" hidden={true}></p>
     <div class="degoog-action-row degoog-manage-pager">
-      <button
-        type="button"
-        class="btn btn--secondary degoog-btn degoog-btn--secondary"
-        id="indexer-manage-prev"
-      >
+      <Button type="button" variant="secondary" id="indexer-manage-prev">
         {tr("manage-prev")}
-      </button>
+      </Button>
       <span id="indexer-manage-pageinfo" class="settings-desc"></span>
-      <button
-        type="button"
-        class="btn btn--secondary degoog-btn degoog-btn--secondary"
-        id="indexer-manage-next"
-      >
+      <Button type="button" variant="secondary" id="indexer-manage-next">
         {tr("manage-next")}
-      </button>
+      </Button>
     </div>
   </>
 );

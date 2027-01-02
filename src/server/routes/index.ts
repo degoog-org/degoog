@@ -4,7 +4,7 @@ import apiDocs from "./api-docs";
 import { cssCheckOn, isBlocked } from "../utils/security/bot-trap";
 import { hasPinged, strike } from "../utils/security/link-token";
 import { getClientIp } from "../utils/net/request";
-import { getLocale } from "../utils/net/hono";
+import { getPageView } from "../extensions/themes/page-view";
 import commands from "./extensions/commands";
 import health from "./health";
 import honeypot from "./security/honeypot";
@@ -49,8 +49,7 @@ globalRouter.route("/", health);
 globalRouter.use("*", async (c, next) => {
   const ip = getClientIp(c);
   if (ip && (await isBlocked(ip))) {
-    const locale = getLocale(c);
-    return c.html(await buildGandalf(locale), 403);
+    return c.html(await buildGandalf(await getPageView(c)), 403);
   }
   if (
     ip &&

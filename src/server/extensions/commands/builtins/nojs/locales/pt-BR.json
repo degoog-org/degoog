@@ -1,0 +1,11 @@
+{
+  "nojs": {
+    "name": "Página sem JavaScript",
+    "title": "Página sem JavaScript",
+    "description": "Abre a página sem JavaScript ou faz a busca nela, se houver um texto de busca",
+    "disabled": "A página sem JavaScript está desativada neste servidor.",
+    "redirecting": "Abrindo a página sem JavaScript...",
+    "open-link": "Abrir a página sem JavaScript",
+    "search-link": "Buscar \"{query}\" sem JavaScript"
+  }
+}

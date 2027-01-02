@@ -1,3 +1,4 @@
+import { syncResultsClearButton } from "../results-clear-button";
 import { clear, render } from "../../../../shared/ui/tribute/dom";
 import { announceSettled } from "../../../modules/renderer/media/result-ranking";
 import { LoadingDots } from "../../../../shared/ui/components/feedback/loading-dots";
@@ -42,12 +43,10 @@ import {
 } from "../../../modules/search-image/search-image";
 import { triggerUovadipasqua } from "../../app/uovadipasqua";
 import {
-  enabledIds,
-  getEngineBangs,
   getEngines,
   getKnownSearchTypePrefixes,
+  getRegistry,
 } from "../engines";
-import { ENGINE_BANGS_FIELD } from "../../../../shared/settings/sync";
 import { setActiveTab, setTabsForBang } from "../../navigation/navigation";
 import { Pagination } from "../../pagination/pagination";
 import {
@@ -60,6 +59,7 @@ import {
   abortStreamingSearch,
   performStreamingSearch,
 } from "../streaming/streaming-search";
+import { isSearchTaken } from "../search-start";
 import { fetchCommand, fetchSearch } from "../../net/url";
 import { getBase } from "../../net/base-url";
 import { onWindowEvent } from "../../dom/window-event";
@@ -76,24 +76,20 @@ import {
 
 const t = window.scopedT("themes/degoog");
 
-let commandsCache: { key: string; commands: Command[] } | null = null;
+let commandsCache: Command[] | null = null;
 
 onWindowEvent("extensions-saved", () => {
   commandsCache = null;
 });
 
 const _fetchCommands = async (): Promise<Command[]> => {
-  const bangs = await getEngineBangs();
-  const key = new URLSearchParams({
-    [ENGINE_BANGS_FIELD]: enabledIds(bangs).join(","),
-  }).toString();
-  if (commandsCache?.key === key) return commandsCache.commands;
+  if (commandsCache) return commandsCache;
   try {
-    const res = await fetch(`${getBase()}/api/commands?${key}`, { cache: "no-store" });
+    const res = await fetch(`${getBase()}/api/commands`, { cache: "no-store" });
     if (res.ok) {
       const body = (await res.json()) as { commands?: Command[] };
-      commandsCache = { key, commands: body.commands || [] };
-      return commandsCache.commands;
+      commandsCache = body.commands || [];
+      return commandsCache;
     }
   } catch (err) {
     console.debug("[search] commands fetch failed", err);
@@ -110,6 +106,7 @@ export async function performSearch(
   const resolvedType = type || state.currentType || DEFAULT_SEARCH_TYPE;
   const image = currentSearchImage();
   if (!query.trim() && !image) return;
+  if (!image && isSearchTaken(query, resolvedType)) return;
   destroyMediaObserver();
   teardownInfinite();
   abortStreamingSearch();
@@ -120,6 +117,9 @@ export async function performSearch(
     ({ syncImgFilters }) => syncImgFilters(resolvedType),
   );
   void triggerUovadipasqua(query);
+  getRegistry().catch((err: unknown) => {
+    console.debug("[search] engine registry prefetch failed", err);
+  });
 
   const isInit = state.isInitialLoad;
 
@@ -137,28 +137,29 @@ export async function performSearch(
       const knownTypes = await getKnownSearchTypePrefixes();
       if (!isCurrentSearch(seq)) return;
       if (knownTypes.has(prefix)) {
-        const { performTabSearch } =
+        const { runTabSearch } =
           await import("../../../modules/tabs/tab-search");
-        return performTabSearch(actualQuery, toEngineTabId(prefix), page);
+        return runTabSearch(actualQuery, toEngineTabId(prefix), page);
       }
     }
   }
 
   if (!image && isTabType(resolvedType)) {
-    const { performTabSearch } = await import("../../../modules/tabs/tab-search");
-    return performTabSearch(query, stripTabTypePrefix(resolvedType), page);
+    const { runTabSearch } = await import("../../../modules/tabs/tab-search");
+    return runTabSearch(query, stripTabTypePrefix(resolvedType), page);
   }
 
   state.isInitialLoad = false;
 
-  const commands = image ? [] : await _fetchCommands();
+  const [commands, streamingConfig] = await Promise.all([
+    image ? [] : _fetchCommands(),
+    fetchStreamingConfig(),
+  ]);
   if (!isCurrentSearch(seq)) return;
   const naturalBangQuery = commands.length
     ? getNaturalLanguageBangQuery(query, commands)
     : null;
 
-  const streamingConfig = await fetchStreamingConfig();
-  if (!isCurrentSearch(seq)) return;
   if (!naturalBangQuery) {
     return performStreamingSearch(
       query,
@@ -314,6 +315,7 @@ async function _performBangCommand(
     resultsInput.value = query;
     resultsInput.defaultValue = query;
   }
+  syncResultsClearButton(query);
   const resultsMeta = document.getElementById("results-meta");
   if (resultsMeta) resultsMeta.textContent = t("search-templates.status.running-command");
   const glanceEl = document.getElementById(GLANCE_CONTAINER_ID);

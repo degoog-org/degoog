@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "سرد كل أوامر Bang المتاحة",
+    "name": "مساعدة",
+    "category-builtin": "مدمجة",
+    "category-plugins": "الإضافات",
+    "category-engines": "اختصارات المحركات",
+    "engine-name": "{engine} فقط",
+    "engine-description": "البحث في {engine} فقط",
     "title": "الأوامر المتاحة",
     "search-placeholder": "ابحث في الأوامر...",
     "aliases": "الأسماء المستعارة: {aliases}",

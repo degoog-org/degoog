@@ -1,0 +1,16 @@
+{
+  "help": {
+    "description": "列出所有可用的 Bang 命令",
+    "name": "帮助",
+    "category-builtin": "内置",
+    "category-plugins": "插件",
+    "category-engines": "引擎快捷命令",
+    "engine-name": "仅 {engine}",
+    "engine-description": "仅搜索 {engine}",
+    "title": "可用命令",
+    "search-placeholder": "搜索命令...",
+    "aliases": "别名：{aliases}",
+    "prefix-hint": "用类型前缀搜索：{types}",
+    "category-other": "其他"
+  }
+}

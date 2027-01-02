@@ -72,20 +72,24 @@ const _txOnce = async <T>(
   });
 };
 
-const _runTx = async <T>(
+const _retryTx = async <T>(
   mode: IDBTransactionMode,
   exec: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T | null> => {
   try {
     return await _txOnce(mode, exec);
   } catch {
-    try {
-      return await _txOnce(mode, exec);
-    } catch {
-      return null;
-    }
+    return _txOnce(mode, exec);
   }
 };
+
+const _runTx = <T>(
+  mode: IDBTransactionMode,
+  exec: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T | null> => _retryTx(mode, exec).catch(() => null);
+
+export const idbGetOrThrow = <T>(key: string): Promise<T | null> =>
+  _retryTx<T>("readonly", (store) => store.get(key) as IDBRequest<T>);
 
 export const idbGet = <T>(key: string): Promise<T | null> =>
   _runTx<T>("readonly", (store) => store.get(key) as IDBRequest<T>);

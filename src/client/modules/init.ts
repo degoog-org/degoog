@@ -6,7 +6,6 @@ import {
   HIDE_URL_PARAMS,
   INLINE_GIF_PLAYBACK,
   OPEN_IN_NEW_TAB_KEY,
-  POST_METHOD_ENABLED,
   POST_PAGE_KEY,
   POST_QUERY_KEY,
   POST_TYPE_KEY,
@@ -16,12 +15,13 @@ import {
 } from "../constants";
 import { state, defaultImageFilter } from "../state";
 import { normalizeRegion } from "../../shared/region";
-import { initAutocomplete } from "../utils/autocomplete/autocomplete";
+import { hideAcDropdown, initAutocomplete } from "../utils/autocomplete/autocomplete";
 import { idbGet } from "../utils/storage/db";
 import { recordSettingsReturn, showHome } from "../utils/navigation/navigation";
 import { performSearch } from "../utils/search/actions/search-actions-perform";
 import { applyUovaStorage } from "../utils/app/uovadipasqua";
 import { initTheme } from "../utils/app/theme";
+import { exposeThemesApi } from "../utils/app/theme-choice";
 import { applyDefaults } from "../utils/storage/sync";
 import { initOptionsDropdown } from "../utils/options-dropdown/time-filter";
 import { initImgFilters } from "./filters/image-filters";
@@ -29,13 +29,22 @@ import { initMediaPreview } from "./media/media-preview";
 import { onOverlayPop } from "../utils/navigation/overlay-history";
 import { performTabSearch } from "./tabs/tab-search";
 import { initTabs } from "./tabs/tabs";
+import { initRegions } from "./layout/regions";
+import { initRegionEvents } from "./layout/region-events";
+import { initHomeCards } from "./layout/home-cards";
+import { initPressKeys } from "../utils/dom/press-keys";
+import { initSwitchTabs } from "../utils/dom/switch-tabs";
 
 import { copyTextToClipboard } from "../utils/dom/clipboard";
+import { initChartKeys } from "../utils/dom/chart-keys";
+import { initCopyButtons } from "../utils/dom/copy-buttons";
+import { initPluginFields } from "../utils/dom/plugin-fields";
 import { initInstallPrompt } from "../utils/app/install-prompt";
 import { initLeakWatch } from "../utils/app/leak-watch";
 import { initPrivacyPolicyLink } from "./modals/privacy-modal/privacy-modal";
 import { initKeyboardShortcuts } from "../shortcuts/keyboard-shortcuts";
 import { initShortcuts } from "../shortcuts/init";
+import { isSearchTaken } from "../utils/search/search-start";
 import { initSearchBarActions } from "../utils/search/search-bar-actions";
 import { renderPageTemplates } from "./renderer/render-page";
 import { readDailyLogo, renderDailyLogo } from "./daily-logo";
@@ -43,6 +52,12 @@ import { initResultActions } from "./result-actions";
 import { exposeResultsApi } from "./renderer/media/result-ranking";
 import { initHomeWizard } from "./wizard/wizard";
 import { getBase } from "../utils/net/base-url";
+import { takeCaughtSearch } from "../utils/net/caught-search";
+import {
+  hideSearchFromAddress,
+  loadPostMethod,
+  refreshPostMethod,
+} from "../utils/net/post-method";
 import {
   RESULTS_CLEAR_BUTTON_ID,
   syncResultsClearButton,
@@ -79,6 +94,11 @@ type DegoogHistoryState = {
 };
 
 const _navigateToSearch = (query: string, type?: string): void => {
+  if (
+    type !== IMAGE_SEARCH_TYPE &&
+    isSearchTaken(query, type ?? DEFAULT_SEARCH_TYPE)
+  )
+    return;
   if (state.postMethodEnabled) {
     // Little hack to ensure we do not send the query in the URL
     sessionStorage.setItem(POST_QUERY_KEY, query);
@@ -120,10 +140,20 @@ const _search = (query: string, type?: string): void => {
 
 export async function init(): Promise<void> {
   initLeakWatch();
+  exposeThemesApi();
   await applyDefaults();
+  await loadPostMethod();
 
   const dailyLogo = await readDailyLogo();
   renderPageTemplates();
+  initRegions();
+  initRegionEvents();
+  initHomeCards();
+  initPressKeys();
+  initSwitchTabs();
+  initChartKeys();
+  initCopyButtons();
+  initPluginFields();
   if (dailyLogo) renderDailyLogo(dailyLogo, _search);
   initPrivacyPolicyLink();
   void applyUovaStorage();
@@ -164,6 +194,8 @@ export async function init(): Promise<void> {
     if (resultsInput) {
       resultsInput.value = "";
       syncResultsClearButton("");
+      hideAcDropdown(document.getElementById("ac-dropdown-results"));
+      resultsInput.focus();
     }
   });
 
@@ -300,9 +332,6 @@ export async function init(): Promise<void> {
     });
   });
 
-  const postMethodEnabled = await idbGet<boolean>(POST_METHOD_ENABLED);
-  if (postMethodEnabled !== null) state.postMethodEnabled = postMethodEnabled;
-
   state.currentRegion = normalizeRegion(await idbGet<string>(REGION_KEY));
 
   const hideUrlParams = await idbGet<boolean>(HIDE_URL_PARAMS);
@@ -312,7 +341,7 @@ export async function init(): Promise<void> {
   void initSearchImage();
   const restoredImage = restoreSearchImage(_historyImageId());
 
-  const params = new URLSearchParams(window.location.search);
+  const params = (await takeCaughtSearch()) ?? new URLSearchParams(window.location.search);
   const q = params.get("q");
   const postQuery = sessionStorage.getItem(POST_QUERY_KEY);
   const postType = sessionStorage.getItem(POST_TYPE_KEY);
@@ -333,6 +362,19 @@ export async function init(): Promise<void> {
     : Math.max(page, loadedPage);
 
   if (isImageSearchType(type)) state.imageFilter = readImageFilter(params);
+
+  if (state.postMethodEnabled && q) {
+    state.currentQuery = q;
+    hideSearchFromAddress({
+      ...(history.state as DegoogHistoryState | null),
+      degoog: true,
+      query: q,
+      type,
+      page,
+      loaded: loadedPage,
+      imageFilter: isImageSearchType(type) ? { ...state.imageFilter } : undefined,
+    } satisfies DegoogHistoryState);
+  }
 
   if (restoredImage) {
     state.isInitialLoad = true;
@@ -363,7 +405,12 @@ export async function init(): Promise<void> {
     }
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refreshPostMethod();
+  });
+
   window.addEventListener("pageshow", async () => {
+    await refreshPostMethod();
     state.currentRegion = normalizeRegion(await idbGet<string>(REGION_KEY));
     const restoredParams = new URLSearchParams(window.location.search);
     const restoredQ = restoredParams.get("q");

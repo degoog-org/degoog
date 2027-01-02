@@ -9,6 +9,7 @@ import {
 import { logger } from "../../utils/logger";
 import { bumpPluginRegistryReload } from "../registry-factory";
 import { STORE_TYPE_SPECS } from "./store-types";
+import { warnSharedIdClashes } from "../shared-ids";
 
 export enum ReloadMode {
   Bump = "bump",
@@ -39,6 +40,9 @@ export const parseReloadKey = (key?: string): ReloadTarget | null => {
 const runReload = async ({ type, mode }: ReloadTarget): Promise<void> => {
   if (mode === ReloadMode.Bump) bumpPluginRegistryReload();
   await STORE_TYPE_SPECS[type].reload(mode !== ReloadMode.Refresh);
+  await warnSharedIdClashes().catch((err) =>
+    logger.warn(NS, "could not check for shared plugin ids", err),
+  );
 };
 
 export const reloadSync = async (

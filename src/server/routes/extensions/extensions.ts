@@ -1,14 +1,38 @@
 import { proxyMarkdownImages } from "../../utils/net/proxy-sign";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { canBalrogPass, gandalf } from "../settings/settings-auth";
+import {
+  cardValues,
+  lookupValues,
+  saveCardSettings,
+  sharedOnCard,
+} from "../../extensions/card-settings";
+import {
+  withSharedFields,
+  withSharedValues,
+} from "../../extensions/shared-settings";
 import {
   getSettings,
   setSettings,
   mergeSecrets,
   type SettingValue,
 } from "../../utils/settings/plugin-settings";
-import { getEnabledPluginCss } from "../../utils/extension-support/plugin-assets";
+import { toolkitScript } from "../../extensions/toolkit/browser-toolkit";
+import {
+  CLIENT_SCRIPT_PATH,
+  findClientScript,
+  TOOLKIT_SCRIPT_PATH,
+} from "../../render/toolkit-scripts";
+import {
+  TOOLKIT_PAGE_STYLES_PATH,
+  TOOLKIT_STYLES_PATH,
+} from "../../render/toolkit-styles";
+import {
+  getEnabledPluginCss,
+  getPluginSettingsIds,
+  getToolkitStyles,
+} from "../../utils/extension-support/plugin-assets";
 import {
   cssVersion,
   versionedCacheControl,
@@ -19,8 +43,14 @@ import { readFile } from "fs/promises";
 import { extensionReadmeExists } from "../../utils/extension-support/extension-docs";
 import { getInstalledItems } from "../../extensions/store/item-lifecycle";
 import { reloadAfterAction } from "../../extensions/store/item-specs";
-import { makeExtID, folderFromExtID } from "../../utils/extension-support/extension-id";
-import { readObjectBody } from "../../utils/net/hono";
+import { makeExtID } from "../../utils/extension-support/extension-id";
+import { getCommandFolder } from "../../extensions/commands/registry";
+import { getLoginByCard } from "../../extensions/middleware/registry";
+import {
+  GATE_SWITCH,
+  switchSettingsGate,
+} from "../../extensions/middleware/settings-gate";
+import { getLocale, readObjectBody } from "../../utils/net/hono";
 import { isVersionAtLeast, getAppVersion } from "../../../shared/utils/version";
 import { savePluginUpload } from "../../utils/extension-support/plugin-uploads";
 import { logger } from "../../utils/logger";
@@ -193,8 +223,11 @@ router.get(
   "/api/extensions",
   apiDoc({ access: "public", query: EXTENSIONS_QUERY, response: "json" }),
   async (c) => {
+    const authenticated = await gandalf(canBalrogPass(c));
     const [groups, installedItems] = await Promise.all([
-      getExtensionMetaGroups(),
+      getLocale(c).then((locale) =>
+        getExtensionMetaGroups(locale, authenticated),
+      ),
       getInstalledItems(),
     ]);
     const {
@@ -204,6 +237,7 @@ router.get(
       interceptors,
       searchBar,
       tabs,
+      partless,
       themes,
       transports,
       autocomplete,
@@ -220,6 +254,7 @@ router.get(
                 makeExtID(i.installedAs, "slot"),
                 makeExtID(i.installedAs, "middleware"),
                 makeExtID(i.installedAs, "tab"),
+                ...getPluginSettingsIds(i.installedAs),
               ]
             : i.type === ExtensionStoreType.Theme
               ? [makeExtID(i.installedAs, "theme")]
@@ -242,13 +277,19 @@ router.get(
       }
     }
 
-    const authenticated = await gandalf(canBalrogPass(c));
     const redact = (items: ExtensionMeta[]): ExtensionMeta[] =>
       authenticated ? items : items.map((m) => ({ ...m, settings: {} }));
 
     const full = {
       engines: redact(engines),
-      plugins: redact([...plugins, ...slots, ...interceptors, ...searchBar, ...tabs]),
+      plugins: redact([
+        ...plugins,
+        ...slots,
+        ...interceptors,
+        ...searchBar,
+        ...tabs,
+        ...partless,
+      ]),
       themes: redact(themes),
       transports: redact(transports),
       autocomplete: redact(autocomplete),
@@ -314,11 +355,12 @@ router.post(
       }
     }
 
-    const existing = await getSettings(id);
+    const shared = sharedOnCard(ext);
+    const existing = await cardValues(id, shared);
     const merged = mergeSecrets(filtered, existing, ext.settingsSchema);
     const wasDisabled = existing.disabled === "true";
     const nowDisabled = merged.disabled === "true";
-    await setSettings(id, merged);
+    await saveCardSettings(id, merged, filtered, shared);
 
     if (wasDisabled !== nowDisabled) {
       const storeType = Object.values(ExtensionStoreType).includes(
@@ -333,12 +375,18 @@ router.post(
       }
     }
 
+    const gate = getLoginByCard(id)?.id;
+    if (gate && GATE_SWITCH in filtered) {
+      await switchSettingsGate(gate, filtered[GATE_SWITCH] === "true");
+    }
+
+    const commandFolder = getCommandFolder(id);
     if (
-      id.endsWith("-command") &&
+      !gate &&
+      commandFolder &&
       ext.settingsSchema.some((f) => f.key === "useAsSettingsGate")
     ) {
-      const slug = folderFromExtID(id, "command");
-      const middlewareId = makeExtID(slug, "middleware");
+      const middlewareId = makeExtID(commandFolder, "middleware");
       const gateValue = `plugin:${middlewareId}`;
       const mid = await getSettings("middleware");
       const useGate = mid.settingsGate;
@@ -378,10 +426,10 @@ router.post(
     const field = _optionsFieldByKey(ext.settingsSchema, key);
     if (!field) return c.json({ error: "Field has no options source" }, 400);
 
-    const provider = findOptionsProvider(id);
+    const provider = findOptionsProvider(id, key, await getLocale(c));
     if (!provider) return c.json({ error: "Extension cannot list options" }, 400);
 
-    const stored = await getSettings(id);
+    const stored = await lookupValues(ext);
     const values = mergeSecrets(
       _schemaValues(body, ext.settingsSchema),
       stored,
@@ -478,8 +526,13 @@ router.post(
 
     const body = await readObjectBody<Record<string, string>>(c);
     if (body && transport.configure) {
+      const manifest = transport.pluginManifest;
       transport.configure(
-        mergeSecrets(body, await getSettings(name), transport.settingsSchema ?? []),
+        mergeSecrets(
+          body,
+          await withSharedValues(name, manifest),
+          withSharedFields(transport.settingsSchema ?? [], manifest),
+        ),
       );
     }
 
@@ -492,7 +545,7 @@ router.post(
       return c.json({ ok: false, message: msg });
     } finally {
       if (body && transport.configure) {
-        const saved = await getSettings(name);
+        const saved = await withSharedValues(name, transport.pluginManifest);
         transport.configure(saved);
       }
     }
@@ -522,18 +575,50 @@ router.get(
   },
 );
 
+const _sendCss = (c: Context, css: string): Response => {
+  c.header("Content-Type", "text/css");
+  c.header(
+    "Cache-Control",
+    versionedCacheControl(c.req.query("v"), cssVersion(css)),
+  );
+  return c.body(css);
+};
+
 router.get(
   "/api/plugins/styles.css",
   apiDoc({ access: "public", response: "css" }),
   async (c) => {
-    const css = await getEnabledPluginCss();
-    c.header("Content-Type", "text/css");
-    c.header(
-      "Cache-Control",
-      versionedCacheControl(c.req.query("v"), cssVersion(css)),
-    );
-    return c.body(css);
+    return _sendCss(c, await getEnabledPluginCss());
   },
 );
+
+router.get(TOOLKIT_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.own ?? ""),
+);
+
+router.get(TOOLKIT_PAGE_STYLES_PATH, async (c) =>
+  _sendCss(c, (await getToolkitStyles())?.page ?? ""),
+);
+
+const _sendScript = (
+  c: Context,
+  { code, version }: { code: string; version: string },
+): Response => {
+  c.header("Content-Type", "application/javascript");
+  c.header("Cache-Control", versionedCacheControl(c.req.query("v"), version));
+  return c.body(code);
+};
+
+router.get(TOOLKIT_SCRIPT_PATH, async (c) =>
+  _sendScript(c, await toolkitScript()),
+);
+
+router.get(CLIENT_SCRIPT_PATH, async (c) => {
+  const script = await findClientScript(
+    c.req.param("folder"),
+    c.req.param("name"),
+  );
+  return script ? _sendScript(c, script) : c.notFound();
+});
 
 export default router;

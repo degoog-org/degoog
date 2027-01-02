@@ -11,7 +11,9 @@ import {
   startsWithDoctype,
 } from "../utils/parsing/html-text";
 import { snippetDate, isPublishDate } from "../utils/parsing/snippet-date";
-import { cleanUrl, normalizeUrl, urlIsGif } from "./url-normalize";
+import { resultUrls, urlIsGif } from "./url-normalize";
+
+const AGREEMENT_BONUS = 5;
 
 const _cleanText = (raw: string, source: string): string =>
   decodeEntities(
@@ -39,18 +41,17 @@ const _mergeIntoMap = (
   multiplier = 1,
   visual = false,
 ): void => {
+  const listed = new Set<string>();
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
-    const normalized = normalizeUrl(r.url);
+    const { cleaned, normalized } = resultUrls(r);
     const insecure = normalized.startsWith("http://");
     const positionScore = Math.max(10 - i, 1) * multiplier;
 
     if (urlMap.has(normalized)) {
       const existing = urlMap.get(normalized)!;
-      existing.score += positionScore + 5;
-      if (!existing.sources.includes(r.source)) {
-        existing.sources.push(r.source);
-      }
+      if (!listed.has(normalized)) existing.score += positionScore + AGREEMENT_BONUS;
+      if (!existing.sources.includes(r.source)) existing.sources.push(r.source);
       const incoming = _readSnippet(r.snippet, r.source, r.publishedAt);
       if (incoming.text.length > existing.snippet.length) {
         existing.snippet = incoming.text;
@@ -77,7 +78,7 @@ const _mergeIntoMap = (
         title: _cleanText(r.title, r.source),
         snippet: fresh.text,
         publishedAt: fresh.publishedAt,
-        url: cleanUrl(r.url),
+        url: cleaned,
         score: positionScore,
         sources: [r.source],
         insecure,
@@ -85,6 +86,7 @@ const _mergeIntoMap = (
         ...(visual ? { visual: true } : {}),
       });
     }
+    listed.add(normalized);
   }
 };
 

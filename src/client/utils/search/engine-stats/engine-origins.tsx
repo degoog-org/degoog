@@ -81,9 +81,9 @@ const _glyph = (origin: EngineOrigin): HTMLElement => {
 const _image = (slot: HTMLElement, src: string): HTMLElement => {
   const icon = document.createElement("img");
   icon.className = "engine-origin-icon";
+  icon.loading = "lazy";
   icon.src = src;
   icon.alt = "";
-  icon.loading = "lazy";
   icon.addEventListener("error", () => slot.remove());
   return icon;
 };

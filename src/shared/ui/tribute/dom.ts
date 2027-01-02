@@ -5,12 +5,14 @@
 import type {
   ElementNode,
   EventHandler,
+  PropValue,
   Props,
   RawNode,
   TextNode,
   VNode,
 } from "./types";
 import { SKIPPED_PROPS, isEventProp } from "./props";
+import { childrenOf, goesInside, innerValue } from "./value";
 
 type Concrete = ElementNode | TextNode | RawNode;
 
@@ -43,6 +45,12 @@ const _setAttribute = (el: Element, name: string, value: unknown): void => {
   el.setAttribute(name, value === true ? "" : String(value));
 };
 
+const _loadingFirst = (props: Props): string[] => {
+  const names = Object.keys(props);
+  if (!("loading" in props)) return names;
+  return ["loading", ...names.filter((name) => name !== "loading")];
+};
+
 const _applyProps = (
   el: Element,
   oldProps: Props,
@@ -64,8 +72,9 @@ const _applyProps = (
     el.removeAttribute(name);
   }
 
-  for (const name of Object.keys(newProps)) {
+  for (const name of _loadingFirst(newProps)) {
     if (SKIPPED_PROPS.has(name)) continue;
+    if (goesInside(el.localName, name)) continue;
     const value = newProps[name];
 
     if (isEventProp(name)) {
@@ -95,6 +104,11 @@ const _applyProps = (
   }
 };
 
+const _followValue = (el: Element, before: PropValue, now: PropValue): void => {
+  if (Object.is(before, now)) return;
+  (el as HTMLSelectElement | HTMLTextAreaElement).value = String(now ?? "");
+};
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const _element = (tag: string, parent?: Element): Element =>
@@ -119,7 +133,7 @@ const _create = (vnode: Concrete, parent?: Element): Instance => {
   const el = _element(vnode.tag, parent);
   const handlers = new Map<string, EventListener>();
   _applyProps(el, {}, vnode.props, handlers);
-  const children = _patchChildren(el, [], _flatten(vnode.children));
+  const children = _patchChildren(el, [], _flatten(childrenOf(vnode)));
   return { vnode, nodes: [el], children, handlers };
 };
 
@@ -171,8 +185,9 @@ const _patch = (instance: Instance, next: Concrete): Instance => {
   instance.children = _patchChildren(
     el,
     instance.children ?? [],
-    _flatten(nextEl.children),
+    _flatten(childrenOf(nextEl)),
   );
+  _followValue(el, innerValue(previousEl), innerValue(nextEl));
   instance.vnode = next;
   return instance;
 };

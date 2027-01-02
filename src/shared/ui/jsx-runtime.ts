@@ -1,13 +1,19 @@
+import { NODE, isNode } from "./tribute/mark";
 import type {
   Child,
   Component,
   ElementNode,
   FragmentNode,
   Props,
+  TextNode,
   VNode,
 } from "./tribute/types";
 
+const NOT_A_NODE =
+  "[ui] Left out an object that is not a component, a tag, text or raw()";
+
 export const Fragment = (props: { children?: Child }): FragmentNode => ({
+  [NODE]: true,
   k: "frag",
   children: normalizeChildren(props.children),
 });
@@ -18,6 +24,8 @@ export const normalizeChildren = (child: Child): VNode[] => {
   return out;
 };
 
+const _text = (value: string): TextNode => ({ [NODE]: true, k: "text", value });
+
 const _pushChild = (out: VNode[], child: Child): void => {
   if (child == null || child === true || child === false) return;
   if (Array.isArray(child)) {
@@ -25,11 +33,15 @@ const _pushChild = (out: VNode[], child: Child): void => {
     return;
   }
   if (typeof child === "string") {
-    if (child !== "") out.push({ k: "text", value: child });
+    if (child !== "") out.push(_text(child));
     return;
   }
   if (typeof child === "number") {
-    out.push({ k: "text", value: String(child) });
+    out.push(_text(String(child)));
+    return;
+  }
+  if (!isNode(child)) {
+    console.warn(NOT_A_NODE);
     return;
   }
   out.push(child);
@@ -50,6 +62,7 @@ export const jsx = (
 
   const { children, static: isStatic, ...rest } = props;
   const node: ElementNode = {
+    [NODE]: true,
     k: "el",
     tag,
     props: rest as Props,

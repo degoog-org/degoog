@@ -1,0 +1,21 @@
+{
+  "ip": {
+    "name": "IP 查询",
+    "title": "IP 查询",
+    "description": "查询 IP 地址信息",
+    "title-result": "IP 信息：{ip}",
+    "detecting": "正在检测你的 IP...",
+    "detect-failed": "无法检测到 IP。",
+    "detect-failed-hint": "无法检测到你的公网 IP。试试 <strong>!ip 8.8.8.8</strong>",
+    "lookup-failed": "查询失败：{message}",
+    "fetch-failed": "获取 IP 数据失败，请重试。",
+    "label-ip": "IP",
+    "label-city": "城市",
+    "label-region": "地区",
+    "label-country": "国家",
+    "label-isp": "运营商",
+    "label-org": "组织",
+    "label-latlon": "经纬度",
+    "na": "无"
+  }
+}

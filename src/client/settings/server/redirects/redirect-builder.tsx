@@ -1,5 +1,6 @@
-import { buttonClass } from "../../../../shared/ui/components/primitives/button";
-import { Icon } from "../../../../shared/ui/components/primitives/icon";
+import { Input } from "../../../../shared/ui/components/primitives/input";
+import { Button } from "../../../../shared/ui/components/primitives/button";
+import { Checkbox } from "../../../../shared/ui/components/primitives/checkbox";
 import { runRule, sampleLink } from "../../../../shared/redirects/redirect-builder";
 import type { BuilderView } from "./redirect-state";
 import type { RedirectActions, RedirectBuilderState } from "./redirect-types";
@@ -32,10 +33,10 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
         <label class="settings-redirect-pair-label" for="settings-redirect-gen-before">
           {_gen("before-label")}
         </label>
-        <input
+        <Input
           id="settings-redirect-gen-before"
           type="url"
-          class="degoog-input settings-redirect-input"
+          class="settings-redirect-input"
           value={builder.before}
           placeholder="https://golf.happygilmore.com/swing/tips"
           spellcheck="false"
@@ -45,10 +46,10 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
         <label class="settings-redirect-pair-label" for="settings-redirect-gen-after">
           {_gen("after-label")}
         </label>
-        <input
+        <Input
           id="settings-redirect-gen-after"
           type="url"
-          class="degoog-input settings-redirect-input"
+          class="settings-redirect-input"
           value={builder.after}
           placeholder="https://billymadison.com/golf/swing/tips"
           spellcheck="false"
@@ -63,30 +64,20 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
 
       {view ? (
         <div key="choices" class="settings-redirect-choices">
-          <label class="degoog-checkbox-wrap">
-            <input
-              type="checkbox"
-              class="settings-toggle"
-              checked={view.choices.allSubdomains}
-              onChange={actions.builderSubdomains}
-            />
-            <span class="degoog-checkbox">
-              <Icon name="fa-solid fa-check" />
-            </span>
+          <Checkbox
+            class="settings-toggle"
+            checked={view.choices.allSubdomains}
+            onChange={actions.builderSubdomains}
+          >
             <span class="settings-toggle-label">{_gen("all-subdomains")}</span>
-          </label>
-          <label class="degoog-checkbox-wrap">
-            <input
-              type="checkbox"
-              class="settings-toggle"
-              checked={view.choices.keepRest}
-              onChange={actions.builderKeepRest}
-            />
-            <span class="degoog-checkbox">
-              <Icon name="fa-solid fa-check" />
-            </span>
+          </Checkbox>
+          <Checkbox
+            class="settings-toggle"
+            checked={view.choices.keepRest}
+            onChange={actions.builderKeepRest}
+          >
             <span class="settings-toggle-label">{_gen("keep-rest")}</span>
-          </label>
+          </Checkbox>
         </div>
       ) : null}
 
@@ -118,14 +109,14 @@ export const RedirectBuilder = ({ builder, view, actions }: RedirectBuilderProps
 
       {view ? (
         <div key="actions" class="settings-redirect-builder-actions">
-          <button
+          <Button
             type="button"
-            class={buttonClass("primary")}
+            variant="primary"
             disabled={!view.reproduces}
             onClick={actions.builderAdd}
           >
             {_gen("use")}
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

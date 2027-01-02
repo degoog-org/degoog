@@ -1,3 +1,4 @@
+import { Switch } from "../../../../../shared/ui/components/primitives/switch";
 import type { Child } from "../../../../../shared/ui/tribute/types";
 
 export interface AdvancedSectionProps {
@@ -14,10 +15,7 @@ export const AdvancedSection = ({
   <div class="ext-advanced-section">
     <label class="ext-field-toggle-row ext-advanced-header">
       <span class="ext-field-label">{label}</span>
-      <label class="engine-toggle degoog-toggle-wrap degoog-toggle-wrap--transparent">
-        <input type="checkbox" class="ext-advanced-toggle" checked={expanded} />
-        <span class="toggle-slider degoog-toggle"></span>
-      </label>
+      <Switch class="ext-advanced-toggle" checked={expanded} />
     </label>
     <div class="ext-advanced-body" hidden={!expanded}>
       {children}

@@ -61,7 +61,8 @@ describe("proxy ids", () => {
   test("nothing about a proxy is written to disk", async () => {
     await useProxies(["http://user:secret@10.0.0.3:8080"]);
     await pickBatter(undefined, "disk.test");
-    expect(readdirSync(dir).filter((name) => name !== "server-settings.json")).toEqual([]);
+    const settingsFiles = ["server-settings.json", "server-settings.json.lock"];
+    expect(readdirSync(dir).filter((name) => !settingsFiles.includes(name))).toEqual([]);
   });
 });
 

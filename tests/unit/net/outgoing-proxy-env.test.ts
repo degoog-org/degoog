@@ -60,6 +60,26 @@ describe("proxy env placeholders", () => {
     );
   });
 
+  test("masks a proxy line whose login is not where a url has it", () => {
+    expect(maskProxy("user:pass@proxy.example:8080")).toBe("***");
+    expect(maskProxy("http://user:12/34@proxy.example:8080")).toBe("***");
+    for (const split of ["/", "?", "#"]) {
+      expect(maskProxy(`http://user:pa@ss${split}word@proxy.example:8080`)).toBe("***");
+    }
+    for (const login of ["user:pa%40ss%2Fword", "user:pa@ss"]) {
+      expect(maskProxy(`http://${login}@proxy.example:8080`)).toBe(
+        "http://***:***@proxy.example:8080/",
+      );
+    }
+    expect(maskProxy("http://proxy.example:8080/path")).toBe("http://proxy.example:8080/path");
+  });
+
+  test("a very long proxy line does not hold up the server", () => {
+    const started = performance.now();
+    maskProxy(`http://proxy.example${"/".repeat(100_000)}`);
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
   test("never leaks resolved credentials from a malformed proxy url", () => {
     process.env.DEGOOG_PROXY_ENV_ALLOWLIST = "REPLIT_*";
     process.env.REPLIT_PROXY_SECRET = "s3cr3t";

@@ -1,10 +1,9 @@
+import { Select } from "../../../shared/ui/components/primitives/select";
+import { Input } from "../../../shared/ui/components/primitives/input";
+import { Section } from "../../../shared/ui/components/layout/section";
 import { Desc } from "../../../shared/ui/components/forms/desc";
-import { ServerSection } from "../server/render/server-section";
 import { SettingGroup } from "../shared/rows/setting-group";
 import { SettingRow } from "../shared/rows/setting-row";
-import { SettingSelect } from "../shared/rows/setting-select";
-import { SettingStackRow } from "../shared/rows/setting-stack-row";
-import { SettingSwitchRow } from "../shared/rows/setting-switch-row";
 import { GroupSection, type PlaygroundGroup } from "./group-section";
 
 const t = window.scopedT("core");
@@ -24,38 +23,50 @@ const SOURCE_FILTERS = ["all", "core", "plugin", "engine"] as const;
 export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]; version: string }): JSX.Element => (
   <>
     <Desc text={t("api-playground.ui.intro", { version })} />
-    <ServerSection
-      heading="api-playground.ui.options-heading"
+    <Section
+      heading={t("api-playground.ui.options-heading")}
       icon="fa-solid fa-sliders"
-      desc="api-playground.ui.options-desc"
-      collapsible={false}
+      desc={t("api-playground.ui.options-desc")}
     >
       <SettingGroup>
-        <SettingStackRow label={t("api-playground.ui.filter")} forId={PLAYGROUND_IDS.filter}>
-          <input
+        <SettingRow
+          variant="stack"
+          label={t("api-playground.ui.filter")}
+          forId={PLAYGROUND_IDS.filter}
+        >
+          <Input
             type="search"
             id={PLAYGROUND_IDS.filter}
-            class="degoog-input"
+            variant="settings"
             autocomplete="off"
             placeholder={t("api-playground.ui.filter-placeholder")}
           />
-        </SettingStackRow>
-        <SettingRow label={t("api-playground.ui.source")} forId={PLAYGROUND_IDS.source}>
-          <SettingSelect id={PLAYGROUND_IDS.source} label={t("api-playground.ui.source")}>
+        </SettingRow>
+        <SettingRow
+          label={t("api-playground.ui.source")}
+          forId={PLAYGROUND_IDS.source}
+        >
+          <Select
+            id={PLAYGROUND_IDS.source}
+            variant="settings"
+            aria-label={t("api-playground.ui.source")}
+          >
             {SOURCE_FILTERS.map((source) => (
               <option value={source}>{t(`api-playground.ui.source-${source}`)}</option>
             ))}
-          </SettingSelect>
+          </Select>
         </SettingRow>
       </SettingGroup>
       <SettingGroup>
-        <SettingSwitchRow
+        <SettingRow
+          variant="switch"
           id={PLAYGROUND_IDS.paesantTest}
           label={t("api-playground.ui.paesant-test")}
           desc={t("api-playground.ui.paesant-test-desc")}
         />
         <div id={PLAYGROUND_IDS.apiKeyRow} hidden={true}>
-          <SettingSwitchRow
+          <SettingRow
+            variant="switch"
             id={PLAYGROUND_IDS.apiKey}
             label={t("api-playground.ui.use-api-key")}
             desc={t("api-playground.ui.use-api-key-desc")}
@@ -63,7 +74,7 @@ export const PlaygroundShell = ({ groups, version }: { groups: PlaygroundGroup[]
           />
         </div>
       </SettingGroup>
-    </ServerSection>
+    </Section>
     <div id={PLAYGROUND_IDS.groups}>
       {groups.map((group) => (
         <GroupSection group={group} />

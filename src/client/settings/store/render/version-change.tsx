@@ -1,17 +1,9 @@
-import { FaIcon } from "./fa-icon";
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
 
-export const VersionChange = ({
-  from,
-  to,
-  class: cls = "store-ver",
-}: {
-  from: string;
-  to: string;
-  class?: string;
-}): JSX.Element => (
-  <span class={cls}>
+export const VersionChange = ({ from, to }: { from: string; to: string }): JSX.Element => (
+  <span class="store-ver">
     <span>{`v${from}`}</span>
-    <FaIcon name="fa-arrow-right" />
+    <Icon name="fa-solid fa-arrow-right" hidden={true} />
     <b>{`v${to}`}</b>
   </span>
 );

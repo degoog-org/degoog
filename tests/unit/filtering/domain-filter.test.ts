@@ -12,6 +12,7 @@ process.env.DEGOOG_SEARCH_LISTS_FILE = listsFile;
 
 import {
   applyDomainReplacements,
+  applyDomainScores,
   filterBlockedDomains,
 } from "../../../src/server/utils/filtering/domain-filter";
 import { writeDomainList } from "../../../src/server/utils/filtering/domain-lists";
@@ -21,6 +22,7 @@ import {
   publishInvalidate,
 } from "../../../src/server/utils/cache/cache-valkey";
 import type { ScoredResult } from "../../../src/shared/search-types";
+import { splitScoreLine } from "../../../src/shared/settings/score-line";
 
 const result = (url: string): ScoredResult =>
   ({ title: "t", url, snippet: "", source: "test", score: 1 }) as ScoredResult;
@@ -208,5 +210,106 @@ describe("domain replacements", () => {
 
     expect(out).toHaveLength(1);
     expect(new URL(out[0].url).hostname).toBe("ok.example");
+  });
+});
+
+describe("domain scores", () => {
+  test("drops an unparseable regex entry instead of the whole list", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/[unclosed/|50\nboost.example|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["boost.example", 11],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("keeps an empty regex entry matching every host", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "//|10");
+
+    const out = await applyDomainScores([result("https://ok.example/x")]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["ok.example", 11],
+    ]);
+  });
+
+  test("matches a domain written with capital letters", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "Boost.Example|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://www.boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["www.boost.example", 11],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("treats a lone slash as a domain, not a match-all regex", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/|50\nBoost.Example.|10");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://boost.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["boost.example", 11],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("scores regex patterns containing alternation pipes", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList(
+      "domainScoreList",
+      "/\\.(edu|gov)$/|10\n/^(spam|junk)\\.example$/|-5",
+    );
+
+    const out = await applyDomainScores([
+      result("https://spam.example/x"),
+      result("https://ok.example/x"),
+      result("https://mit.edu/x"),
+      result("https://nasa.gov/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["mit.edu", 11],
+      ["nasa.gov", 11],
+      ["ok.example", 1],
+      ["spam.example", -4],
+    ]);
+  });
+
+  test("does not treat a numeric alternation branch as the score", async () => {
+    await seedSettings({ domainScoreEnabled: true, domainScoreList: "" });
+    await writeDomainList("domainScoreList", "/foo|10|bar/|5");
+
+    const out = await applyDomainScores([
+      result("https://ok.example/x"),
+      result("https://bar.example/x"),
+    ]);
+
+    expect(out.map((r) => [new URL(r.url).hostname, r.score])).toEqual([
+      ["bar.example", 6],
+      ["ok.example", 1],
+    ]);
+  });
+
+  test("splits domain score lines on the last separator", () => {
+    expect(splitScoreLine("/\\.(edu|gov)$/|10")).toEqual(["/\\.(edu|gov)$/", "10"]);
+    expect(splitScoreLine("example.com | -3")).toEqual(["example.com", "-3"]);
+    expect(splitScoreLine("example.com")).toEqual(["example.com", ""]);
   });
 });

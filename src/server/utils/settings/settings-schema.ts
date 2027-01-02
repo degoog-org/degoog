@@ -6,6 +6,14 @@ import {
   DEFAULT_FAVICON_SHAPE,
   FAVICON_SHAPE_VALUES,
 } from "../../../shared/favicon-shapes";
+import {
+  BROWSER_LANGUAGE,
+  INSTANCE_LANGUAGE_VALUES,
+} from "../../../shared/settings/instance-language";
+import {
+  DEFAULT_RESULT_COMPRESSION,
+  RESULT_COMPRESSION_VALUES,
+} from "../../../shared/result-compression";
 import { asBoolean, asString, type SettingValue } from "./plugin-settings";
 
 type SettingKind = "string" | "boolean" | "number" | "lines";
@@ -27,6 +35,7 @@ export const SETTINGS_SCHEMA = {
   proxyHostGroups:              { kind: "lines",   default: "" },
   imageProxyAllowLocal:         { kind: "boolean", default: false },
   imageProxyAllowList:          { kind: "lines",   default: "" },
+  imageProxyJpegXl:             { kind: "boolean", default: true },
   blockClientLeaks:             { kind: "boolean", default: false },
   privacyPolicy:                { kind: "string",  default: "" },
   rateLimitEnabled:             { kind: "boolean", default: false },
@@ -49,6 +58,7 @@ export const SETTINGS_SCHEMA = {
   streamingMaxRetries:          { kind: "number",  default: "2" },
   streamingDisabledTypes:       { kind: "lines",   default: "" },
   streamingPanelsMaxWaitMs:     { kind: "number",  default: "4000", min: 0, max: 60000 },
+  resultCompression:            { kind: "string",  default: DEFAULT_RESULT_COMPRESSION, values: RESULT_COMPRESSION_VALUES },
   postMethodEnabled:            { kind: "boolean", default: false },
   defaultTheme:                 { kind: "string",  default: "system" },
   domainBlockEnabled:           { kind: "boolean", default: false },
@@ -77,8 +87,10 @@ export const SETTINGS_SCHEMA = {
   degoogIndexerMaxAgeDays:      { kind: "number",  default: "0" },
   degoogIndexerPruneEnabled:    { kind: "boolean", default: true },
   degoogIndexerFuzzyEnabled:       { kind: "boolean", default: true },
-  degoogIndexerFuzzyMinTermRatio:  { kind: "number",  default: "0.6" },
+  degoogIndexerFuzzyMinTermRatio:  { kind: "number",  default: "0.5" },
   degoogIndexerQueryLimit:         { kind: "number",  default: "100" },
+  degoogIndexerSearchWorkers:      { kind: "number",  default: "4" },
+  degoogIndexerCompressed:         { kind: "boolean", default: true },
   degoogIndexerRankingWindow:      { kind: "number",  default: "20" },
   degoogIndexerDomainAllowlist: { kind: "lines",   default: "" },
   degoogIndexerDomainBlocklist: { kind: "lines",   default: "" },
@@ -91,6 +103,7 @@ export const SETTINGS_SCHEMA = {
   engineOriginDisplay:          { kind: "string",  default: DEFAULT_ENGINE_ORIGIN_DISPLAY, values: ENGINE_ORIGIN_DISPLAY_VALUES },
   faviconShape:                 { kind: "string",  default: DEFAULT_FAVICON_SHAPE, values: FAVICON_SHAPE_VALUES },
   logosEnabled:                 { kind: "boolean", default: true },
+  instanceLanguage:             { kind: "string",  default: BROWSER_LANGUAGE, values: INSTANCE_LANGUAGE_VALUES },
 } satisfies Record<string, SettingDef>;
 
 export type SettingKey = keyof typeof SETTINGS_SCHEMA;

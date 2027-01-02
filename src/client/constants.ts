@@ -7,6 +7,7 @@ export {
   DISPLAY_SEARCH_SUGGESTIONS,
   POST_METHOD_ENABLED,
   INLINE_GIF_PLAYBACK,
+  JPEG_XL_IMAGES,
   STICKY_SIDEBAR,
   CENTERED_MODE,
   HIDE_URL_PARAMS,
@@ -17,9 +18,8 @@ export {
   TAB_ORDER_SAVED,
 } from "../shared/settings/sync";
 
-export const DB_NAME = "degoog";
-export const DB_VERSION = 2;
-export const STORE_NAME = "settings";
+export { DB_NAME, DB_VERSION, STORE_NAME } from "../shared/browser-store";
+
 export const MAX_PAGE = 10;
 export const LEAK_REPORT_URL = "https://github.com/degoog-org/degoog/issues";
 export const POST_QUERY_KEY = "degoog-post-query";

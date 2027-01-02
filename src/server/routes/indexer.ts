@@ -12,7 +12,6 @@ import { importFromBuffer, importFromFile } from "../indexer/import/importer";
 import { buildSqliteExportFile, exportStream } from "../indexer/export/builder";
 import { isSqliteWalEnabled } from "../indexer/adapters/sqlite/journal";
 import {
-  openExportSession,
   getExportSession,
   touchExport,
   closeExportSession,
@@ -23,6 +22,8 @@ import {
   removeImportSession,
   dropImportSession,
 } from "../indexer/transfer/sessions";
+import { dropPreparing, isPreparing, prepareExport, preparingState } from "../indexer/transfer/prepare";
+import { letItTakeItsTime } from "../utils/runtime/server-lifecycle";
 import { indexerDbForType } from "../utils/paths";
 import { isIndexerOn } from "../indexer/config/load";
 import { guardSettingsRoute } from "./settings/settings-auth";
@@ -44,6 +45,8 @@ import {
   INDEX_SESSION_HEADERS,
   INDEX_SESSION_RESPONSE,
   INDEX_STATS_RESPONSE,
+  INDEX_STATUS_QUERY,
+  INDEX_STATUS_RESPONSE,
   INDEX_TYPE_BODY,
   INDEX_TYPE_QUERY,
 } from "../utils/api-docs/shapes/indexer";
@@ -51,6 +54,7 @@ import {
 const router = new Hono();
 
 const EXPORT_COOLDOWN_MS = 60_000;
+const EXPORT_START_WAIT_MS = 10_000;
 const MAX_ROWS_LIMIT = 100;
 const MAX_IMPORT_BYTES = 500 * 1024 * 1024;
 const MAX_CHUNK_IMPORT_BYTES = 8 * 1024 * 1024 * 1024;
@@ -71,7 +75,7 @@ const _cooldownLeft = (key: string, now: number): number | null => {
 const _exportSource = async (
   type: string,
 ): Promise<{ path: string; temporary: boolean; hold: string }> => {
-  if (isPostgresMode() || !isSqliteWalEnabled()) {
+  if (isPostgresMode() || !isSqliteWalEnabled() || !getAdapter().isPlainFile(type)) {
     return { path: await buildSqliteExportFile(type), temporary: true, hold: "" };
   }
   const hold = getAdapter().holdExport(type);
@@ -211,6 +215,7 @@ router.get(
       return c.json({ error: `Cooldown active. Retry in ${retryIn}s` }, 429);
     }
 
+    letItTakeItsTime(c.req.raw);
     let hold = "";
     try {
       const source = await _exportSource(type);
@@ -303,20 +308,46 @@ router.post(
       return c.json({ error: `Cooldown active. Retry in ${retryIn}s` }, 429);
     }
 
-    let hold = "";
-    try {
-      const source = await _exportSource(type);
-      hold = source.hold;
-      const { path, temporary: cleanup } = source;
-      const size = statSync(path).size;
-      _exportCooldown.set(key, now);
-      const sessionId = openExportSession({ path, size, cleanup, type, hold });
-      return c.json({ sessionId, size });
-    } catch (err) {
-      if (hold) getAdapter().freeExport(hold);
-      logger.error("indexer", `export start failed for type=${type}`, err);
+    if (isPreparing(type)) return c.json({ error: "This download is already being prepared" }, 409);
+
+    _exportCooldown.set(key, now);
+    const { id: sessionId, done } = prepareExport(type, async () => {
+      try {
+        const { path, temporary: cleanup, hold } = await _exportSource(type);
+        return { path, cleanup, type, hold, size: statSync(path).size };
+      } catch (err) {
+        _exportCooldown.delete(key);
+        throw err;
+      }
+    });
+    const isBuilt = await Promise.race([done, Bun.sleep(EXPORT_START_WAIT_MS)]);
+    if (isBuilt === false) {
+      dropPreparing(sessionId);
       return c.json({ error: "Export failed" }, 500);
     }
+    return c.json({ sessionId, size: getExportSession(sessionId)?.size });
+  },
+);
+
+router.get(
+  "/api/indexer/export/status",
+  apiDoc({
+    access: "admin",
+    query: INDEX_STATUS_QUERY,
+    response: "json",
+    responseSchema: INDEX_STATUS_RESPONSE,
+  }),
+  async (c) => {
+    const denied = await guardIndexer(c, "GET /api/indexer/export/status");
+    if (denied) return denied;
+
+    const session = c.req.query("session")?.trim() ?? "";
+    const ready = getExportSession(session);
+    if (ready) return c.json({ isReady: true, size: ready.size });
+    const state = preparingState(session);
+    if (state === "preparing") return c.json({ isReady: false });
+    dropPreparing(session);
+    return state ? c.json({ error: "Export failed" }, 500) : c.json({ error: "Unknown session" }, 404);
   },
 );
 
@@ -367,7 +398,10 @@ router.post(
 
     const body = (await readObjectBody<{ session?: unknown }>(c)) ?? {};
     const session = typeof body.session === "string" ? body.session : "";
-    if (session) closeExportSession(session);
+    if (session) {
+      dropPreparing(session);
+      closeExportSession(session);
+    }
     return c.json({ ok: true });
   },
 );

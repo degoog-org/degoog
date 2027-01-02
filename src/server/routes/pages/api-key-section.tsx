@@ -1,3 +1,4 @@
+import { Icon } from "../../../shared/ui/components/primitives/icon";
 import { Button } from "../../../shared/ui/components/primitives/button";
 
 const ACTIONS = [
@@ -21,7 +22,7 @@ export const ApiKeySection = (): JSX.Element => (
           id={action.id}
           aria-label={`{{t:settings-page.server.${action.labelKey}}}`}
         >
-          <i class={`fa-solid ${action.icon} fa-lg`}></i>
+          <Icon name={`fa-solid ${action.icon} fa-lg`} />
         </Button>
       ))}
     </div>

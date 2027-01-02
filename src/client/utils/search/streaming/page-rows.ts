@@ -10,6 +10,8 @@ const _dedupeKey = (url: string): string => {
   }
 };
 
+export const slashlessUrl = (url: string): string => url.replace(/\/+$/, "");
+
 export const shownKeys = (results: ScoredResult[]): Set<string> =>
   new Set(results.map((r) => _dedupeKey(r.url)));
 

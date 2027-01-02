@@ -1,4 +1,3 @@
-import { getEngineDefaultTransport } from "../extensions/engines/catalog";
 import { noteEngineHost } from "../extensions/engines/engine-hosts";
 import type { PageCounter } from "./page-counter";
 import type {
@@ -12,23 +11,24 @@ import {
   sentinel,
   type ThreatLevel,
 } from "../utils/security/sentinel";
+import { logger } from "../utils/logger";
 import { extractImageUrl } from "../utils/parsing/extract-image";
 import type { CachedEngineRun } from "../utils/cache/cache";
 import { getRandomUserAgent } from "../utils/net/user-agents";
 import {
+  hasPinchHitter,
   outgoingFetch,
-  parseOutgoingTransport,
+  type OutgoingProxyOptions,
 } from "../utils/net/outgoing";
 import { fetchPastAnubis } from "../utils/net/challenges/anubis";
 import { jerseyFor } from "../utils/net/proxy-bench";
 import { isProxyConnectError } from "../utils/net/proxy-error";
-import { resolveTransport } from "../extensions/transports/registry";
 import {
   ENGINE_CHALLENGE,
   type EngineChallenge,
   type TransportFetchOptions,
 } from "../types/extension";
-import { asString, getSettings } from "../utils/settings/plugin-settings";
+import { asString, getSettings, type SettingValue } from "../utils/settings/plugin-settings";
 import { buildSignedProxyUrl } from "../utils/net/proxy-sign";
 import { engineRouteUrl } from "../extensions/engines/engine-routes";
 import {
@@ -36,6 +36,7 @@ import {
   SESSION_CLOSED_MESSAGE,
   type EngineSession,
 } from "./engine-session";
+import { pickEngineTransport, transportHandlesChallenges } from "./engine-transport";
 
 const _buildRegionalAcceptLanguage = (lang: string, region: string): string =>
   lang === "en"
@@ -74,16 +75,45 @@ interface EngineContextOptions {
   searchType?: SearchType;
   pageCounter?: PageCounter;
   challenges?: readonly EngineChallenge[];
+  handlesChallenges?: boolean;
   engineName?: string;
   routeBase?: string;
   firstPage?: Pick<CachedEngineRun, "proxyId" | "carry"> | null;
+  struckOut?: readonly string[];
   emit?: EngineContext["emit"];
 }
 
 export interface BoxScore {
   proxyId?: string;
+  host?: string;
   carry?: Record<string, string>;
 }
+
+const _proxyOptions = (settings: Record<string, SettingValue>): OutgoingProxyOptions => ({
+  proxyOverrideEnabled: _asBool(asString(settings.proxyOverrideEnabled)),
+  proxyOverrideUrls: asString(settings.proxyOverrideUrls),
+});
+
+export const canSwitchProxy = async (
+  engineSettingsId: string | undefined,
+  { host, proxyId }: BoxScore,
+  refusal: string,
+  struckOut: readonly string[] = [],
+): Promise<boolean> => {
+  if (!host) return false;
+  try {
+    const settings = engineSettingsId === undefined ? {} : await getSettings(engineSettingsId);
+    return await hasPinchHitter(
+      _proxyOptions(settings),
+      host,
+      proxyId ? [...struckOut, proxyId] : struckOut,
+      refusal,
+    );
+  } catch (err) {
+    logger.warn("engine", "could not look for another proxy after a refusal", err);
+    return false;
+  }
+};
 
 const CARRY_MAX_KEYS = 16;
 const CARRY_MAX_CHARS = 4096;
@@ -103,16 +133,19 @@ const _solvesAnubis = (
   transport: string,
 ): boolean =>
   !!challenges?.includes(ENGINE_CHALLENGE.ANUBIS) &&
-  resolveTransport(transport).handlesChallenges !== true;
+  !transportHandlesChallenges(transport);
 
 const _runSessions = new WeakMap<EngineContext, EngineSession>();
 const _runCarry = new WeakMap<EngineContext, Record<string, string>>();
 
 export const boxScore = async (context: EngineContext): Promise<BoxScore> => {
-  const proxyId = await _runSessions.get(context)?.whoBatted();
+  const session = _runSessions.get(context);
+  const proxyId = await session?.whoBatted();
+  const host = session?.whereTo();
   const carry = _runCarry.get(context);
   return {
     ...(proxyId ? { proxyId } : {}),
+    ...(host ? { host } : {}),
     ...(carry ? { carry } : {}),
   };
 };
@@ -142,9 +175,11 @@ export const createSearchEngineContext = (
     searchType,
     pageCounter,
     challenges,
+    handlesChallenges,
     engineName: engineLabel,
     routeBase,
     firstPage,
+    struckOut,
     emit,
   } = options;
   const resolvedLang =
@@ -154,29 +189,23 @@ export const createSearchEngineContext = (
       .split(/[-_]/)[0]
       .toLowerCase() ||
     undefined;
-  const session = openSession(firstPage?.proxyId);
+  const session = openSession(firstPage?.proxyId, struckOut);
   const carried = _cleanCarry(firstPage?.carry);
   const context: EngineContext = {
     signal,
     fetch: async (url, init) => {
       noteEngineHost(engineSettingsId, typeof url === "string" ? url : String(url));
-      let raw: string | undefined;
+      let settings: Record<string, SettingValue> = {};
       let customUa = "";
-      let proxyOverrideEnabled = false;
-      let proxyOverrideUrls = "";
+      let proxyOptions = _proxyOptions({});
       if (engineSettingsId !== undefined) {
-        const settings = await getSettings(engineSettingsId);
-        raw = asString(settings.outgoingTransport) || undefined;
+        settings = await getSettings(engineSettingsId);
         customUa = _pickRandomUserAgentFromTextarea(
           asString(settings.customUserAgents) || undefined,
         );
-        proxyOverrideEnabled = _asBool(asString(settings.proxyOverrideEnabled));
-        proxyOverrideUrls = asString(settings.proxyOverrideUrls);
+        proxyOptions = _proxyOptions(settings);
       }
-      if (!raw && engineSettingsId !== undefined) {
-        raw = getEngineDefaultTransport(engineSettingsId) ?? undefined;
-      }
-      const transport = parseOutgoingTransport(raw);
+      const transport = pickEngineTransport(engineSettingsId, settings);
       const baseInit = { ...(init ?? {}) };
       if (signal && !baseInit.signal) baseInit.signal = signal;
       const requestInit = customUa
@@ -184,7 +213,6 @@ export const createSearchEngineContext = (
         : baseInit;
       const target = typeof url === "string" ? url : String(url);
       const host = new URL(target).hostname;
-      const proxyOptions = { proxyOverrideEnabled, proxyOverrideUrls };
       const pinnedProxy = await session.batterFor(proxyOptions, host);
       if (!session.touch(transport)) throw new Error(SESSION_CLOSED_MESSAGE);
       const outgoing = {
@@ -221,6 +249,7 @@ export const createSearchEngineContext = (
       : {}),
     imageFilter,
     ...(image ? { image } : {}),
+    ...(handlesChallenges === undefined ? {} : { handlesChallenges }),
     sentinel: (response, engineName) =>
       sentinel(response, engineName ?? engineSettingsId ?? "engine"),
     engineError: (status, message, opts) =>

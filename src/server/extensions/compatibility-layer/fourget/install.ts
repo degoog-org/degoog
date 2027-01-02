@@ -17,6 +17,7 @@ import {
 import { isHttpRedirect } from "./follow";
 import { fourgetEngineId, scrapersDir, sharedLibDir, stagingRoot } from "./paths";
 import { purgeEngineSettings } from "../../engines/engine-purge";
+import { storeFetch } from "../../store/store-proxy";
 import { EXT_PACKAGES, phpStatus } from "./php-runtime";
 
 const NS = "4get-compat";
@@ -55,7 +56,7 @@ const _download = async (url: string): Promise<string> => {
   let current = url;
   const signal = AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS);
   for (let hop = 0; hop <= MAX_DOWNLOAD_REDIRECTS; hop++) {
-    const resp = await fetch(current, { signal, redirect: "manual" });
+    const resp = await storeFetch(current, { signal, redirect: "manual" });
     if (isHttpRedirect(resp.status)) {
       const loc = resp.headers.get("location");
       if (!loc) throw new Error(`Download failed with HTTP ${resp.status}`);

@@ -1,3 +1,4 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { render } from "../../../../../shared/ui/tribute/dom";
 import { initDragOrder } from "../../../../utils/dom/drag-order";
 import { initFileUpload } from "../../../../utils/file-upload/file-upload";
@@ -20,6 +21,7 @@ import {
 import type { ExtensionMeta } from "../../../../types/extension";
 import { isFieldVisible } from "../../../../../shared/settings/visible-when";
 import type { SettingField } from "../../../../../shared/settings/setting-field";
+import { initListClip } from "./list-clip";
 
 const t = window.scopedT("core");
 
@@ -50,6 +52,7 @@ export const ListField = ({
             <ListFieldRow key={String(at)} row={row} itemSchema={itemSchema} />
           ))}
         </div>
+        <Button type="button" variant="show-all" hidden={true} />
         <button
           type="button"
           class="ext-list-add btn btn--secondary degoog-btn degoog-btn--secondary"
@@ -187,10 +190,13 @@ const _initOne = (fieldEl: HTMLElement, extId: string): void => {
   const itemSchema = _readSchema(fieldEl);
   const rowsEl = fieldEl.querySelector<HTMLElement>(".ext-list-rows");
   const addBtn = fieldEl.querySelector<HTMLElement>(".ext-list-add");
+  const link = fieldEl.querySelector<HTMLButtonElement>(".settings-show-all");
   const hidden = fieldEl.querySelector<HTMLInputElement>(
     ".ext-field-list-value",
   );
-  if (!rowsEl || !addBtn || !hidden) return;
+  if (!rowsEl || !addBtn || !link || !hidden) return;
+
+  const clip = initListClip(rowsEl, link);
 
   const sync = (): void => {
     const rows = [...rowsEl.querySelectorAll<HTMLElement>(".ext-list-row")].map(
@@ -227,6 +233,7 @@ const _initOne = (fieldEl: HTMLElement, extId: string): void => {
       ?.addEventListener("click", () => {
         rowEl.remove();
         sync();
+        clip.refresh();
       });
     const rowChanged = (): void => {
       updateSummary(rowEl);
@@ -264,8 +271,10 @@ const _initOne = (fieldEl: HTMLElement, extId: string): void => {
     if (!rowEl) return;
     const editor = rowEl.querySelector<HTMLElement>(".ext-list-row-editor");
     if (editor) editor.hidden = false;
+    clip.open();
     rowsEl.appendChild(rowEl);
     bindRow(rowEl);
+    clip.refresh();
     sync();
     rowEl.querySelector<HTMLElement>(".ext-list-subfield")?.focus();
   });

@@ -34,6 +34,7 @@ import {
   COMMAND_QUERY,
   COMMAND_RESPONSE,
 } from "../../utils/api-docs/shapes/search";
+import { withoutSearches } from "../../extensions/known-secrets";
 
 const router = new Hono();
 
@@ -119,7 +120,7 @@ const _runCommand = async (
 
   const t0 = performance.now();
 
-  const language = getLocale(c);
+  const language = await getLocale(c);
 
   let result: CommandResult;
   try {
@@ -134,7 +135,11 @@ const _runCommand = async (
       authenticated: await gandalfAtTheGate(c),
     });
   } catch (err) {
-    logger.error("plugin", `command ${match.commandId} failed`, err);
+    logger.error(
+      "plugin",
+      `command ${match.commandId} failed`,
+      await withoutSearches(err),
+    );
     return c.json({ error: "Command failed" }, 500);
   }
   logger.debug(

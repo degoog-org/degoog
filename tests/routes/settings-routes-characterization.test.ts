@@ -293,6 +293,16 @@ describe("POST /api/settings/domain-action hostname handling", () => {
     expect((await domainLists.readDomainLists()).domainScoreList).toBe("a.com|-1");
   });
 
+  test("a score replaces an entry written with capital letters", async () => {
+    await domainLists.writeDomainList("domainScoreList", "A.com|10");
+    await post("/api/settings/domain-action", {
+      kind: "score",
+      source: "a.com",
+      score: 5,
+    });
+    expect((await domainLists.readDomainLists()).domainScoreList).toBe("a.com|5");
+  });
+
   test("a non-numeric score is refused", async () => {
     const res = await post("/api/settings/domain-action", {
       kind: "score",
@@ -616,6 +626,18 @@ describe("POST /api/settings/proxy-test", () => {
     });
     expect(res.status).toBe(200);
     expect((await res.json()).directIp).toBeNull();
+  });
+
+  test("proxies on with an empty list asks nobody for an ip", async () => {
+    let asked = 0;
+    globalThis.fetch = (async () => {
+      asked++;
+      return new Response("{}");
+    }) as unknown as typeof fetch;
+
+    const res = await post("/api/settings/proxy-test", { proxyEnabled: "true", proxyUrls: " \n" });
+    expect(await res.json()).toEqual({ enabled: false, directIp: null, proxies: [] });
+    expect(asked).toBe(0);
   });
 });
 

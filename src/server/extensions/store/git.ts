@@ -3,9 +3,9 @@ import { rm, realpath, stat, writeFile } from "fs/promises";
 import { join, relative, isAbsolute } from "path";
 import { logger } from "../../utils/logger";
 import { maskProxy, pickBatter } from "../../utils/net/outgoing";
-import { getInstanceSettings } from "../../utils/settings/server-settings";
-import { asBoolean } from "../../utils/settings/plugin-settings";
+import { withRemoteDns } from "../../utils/net/proxy-url";
 import { getStoreDir } from "./persistence";
+import { storeProxied } from "./store-proxy";
 
 const CLONE_TIMEOUT_MS = 60_000;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -16,10 +16,10 @@ const KILL_GRACE_MS = 5_000;
 const PRUNE_RETRY_BACKOFF_MS = 60 * 60_000;
 const BETA_BRANCH = "develop";
 const FALLBACK_DEFAULT_BRANCHES = ["main", "master"];
+const LS_REMOTE = ["-c", "protocol.version=0", "ls-remote"];
 const SAFE_BRANCH_NAME = /^[A-Za-z0-9._/-]+$/;
 const STALE_LOCK_FILES = ["shallow.lock", "index.lock"];
 const PRUNE_MARKER = "degoog-prune-pending";
-const SOCKS_LOCAL_DNS = /^socks(4|5)?:\/\//i;
 const URL_USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/]+@/gi;
 const SSH_REMOTE = /^(ssh|git\+ssh|ssh\+git):\/\/|^[^\s/:@]+@[^\s/:]+:/i;
 const SSH_BEHIND_STORE_PROXY =
@@ -97,12 +97,6 @@ const runGit = async (
   }
 };
 
-const _remoteDns = (proxyUrl: string): string => {
-  const match = proxyUrl.match(SOCKS_LOCAL_DNS);
-  if (!match) return proxyUrl;
-  return `${match[1] === "4" ? "socks4a" : "socks5h"}://${proxyUrl.slice(match[0].length)}`;
-};
-
 const _httpHost = (url: string): string | null => {
   try {
     const parsed = new URL(url);
@@ -124,20 +118,15 @@ const _withGitConfig = (entries: Record<string, string>): GitEnv => {
   return env;
 };
 
-const _storeProxied = async (): Promise<boolean> => {
-  const settings = await getInstanceSettings();
-  return asBoolean(settings.proxyEnabled) && asBoolean(settings.proxyStoreEnabled);
-};
-
 const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
-  if (!(await _storeProxied())) return undefined;
+  if (!(await storeProxied())) return undefined;
   if (SSH_REMOTE.test(url)) throw new Error(SSH_BEHIND_STORE_PROXY);
   const host = _httpHost(url);
   if (!host) return undefined;
   const proxy = await pickBatter(undefined, host);
   if (!proxy) return undefined;
   logger.debug("store:repo", `git via proxy=${maskProxy(proxy.url)} host=${host}`);
-  const proxyUrl = _remoteDns(proxy.url);
+  const proxyUrl = withRemoteDns(proxy.url);
   const env = _withGitConfig({
     "http.proxy": proxyUrl,
     [`http.${url}.proxy`]: proxyUrl,
@@ -149,7 +138,7 @@ const _proxyEnv = async (url: string): Promise<GitEnv | undefined> => {
 };
 
 const _originProxyEnv = async (repoPath: string): Promise<GitEnv | undefined> => {
-  if (!(await _storeProxied())) return undefined;
+  if (!(await storeProxied())) return undefined;
   const origin = await runGit(["-C", repoPath, "remote", "get-url", "origin"], {
     timeoutMs: LOCAL_TIMEOUT_MS,
   });
@@ -256,7 +245,7 @@ const isSafeBranchName = (name: string): boolean =>
   SAFE_BRANCH_NAME.test(name) && !name.startsWith("-") && !name.includes("..");
 
 const remoteDefaultBranch = async (repoPath: string): Promise<string | null> => {
-  const run = await runGit(["-C", repoPath, "ls-remote", "--symref", "origin", "HEAD"], {
+  const run = await runGit(["-C", repoPath, ...LS_REMOTE, "--symref", "origin", "HEAD"], {
     timeoutMs: FETCH_TIMEOUT_MS,
     env: await _originProxyEnv(repoPath),
   });
@@ -282,7 +271,9 @@ export const syncBranch = async (repoPath: string, beta = false): Promise<void> 
   const current = await headBranch(repoPath);
   if (wantsBeta(beta)) {
     if (current === BETA_BRANCH) return;
-    const result = await switchBranch(repoPath, BETA_BRANCH);
+    const result = (await lacksBetaBranch(repoPath))
+      ? { ok: false, notFound: true }
+      : await switchBranch(repoPath, BETA_BRANCH);
     if (!result.ok) {
       if (result.notFound) {
         logger.debug(
@@ -304,7 +295,7 @@ export const syncBranch = async (repoPath: string, beta = false): Promise<void> 
 };
 
 export const lacksBetaBranch = async (repoPath: string): Promise<boolean> => {
-  const run = await runGit(["-C", repoPath, "ls-remote", "--heads", "origin", BETA_BRANCH], {
+  const run = await runGit(["-C", repoPath, ...LS_REMOTE, "--heads", "origin", BETA_BRANCH], {
     timeoutMs: FETCH_TIMEOUT_MS,
     env: await _originProxyEnv(repoPath),
   });
@@ -412,17 +403,57 @@ export const marieKondo = async (repoPath: string, tracked: string): Promise<voi
   }
 };
 
-export const behindCount = async (repoPath: string, remoteRef: string): Promise<number> => {
-  const run = await runGit(["-C", repoPath, "rev-list", "--count", `HEAD..${remoteRef}`], {
-    timeoutMs: LOCAL_TIMEOUT_MS,
+type RemoteCheck = { sha: string; error: "" } | { sha: null; error: string };
+
+const checkRemote = async (repoPath: string, branch: string): Promise<RemoteCheck> => {
+  const ref = `refs/heads/${branch}`;
+  const run = await runGit(["-C", repoPath, ...LS_REMOTE, "origin", ref], {
+    timeoutMs: FETCH_TIMEOUT_MS,
+    env: await _originProxyEnv(repoPath),
   });
   if (run.exit !== 0) {
-    const reason = run.timedOut ? "timed out" : sanitizeGitError(run.stderr);
-    logger.warn("store:repo", `behind count failed for ${remoteRef}: ${reason}`);
-    return 0;
+    const reason = run.timedOut ? "Update check timed out" : sanitizeGitError(run.stderr);
+    logger.warn("store:repo", `new commit check failed for ${branch}: ${reason}`);
+    return { sha: null, error: reason || `Update check failed for ${branch}` };
   }
-  const n = parseInt(run.stdout.trim(), 10);
-  return Number.isNaN(n) ? 0 : Math.max(0, n);
+  const sha = run.stdout.split("\n").find((line) => line.endsWith(`\t${ref}`))?.split("\t")[0];
+  return sha
+    ? { sha, error: "" }
+    : { sha: null, error: `The branch "${branch}" no longer exists in this repository.` };
+};
+
+const fetchedSha = async (repoPath: string, branch: string): Promise<string | null> => {
+  const run = await runGit(
+    ["-C", repoPath, "rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}^{commit}`],
+    { timeoutMs: LOCAL_TIMEOUT_MS },
+  );
+  return run.exit === 0 ? run.stdout.trim() : null;
+};
+
+export const fetchIfNew = async (
+  repoPath: string,
+  branch: string,
+): Promise<{ ok: boolean; error: string }> => {
+  const [remote, fetched] = await Promise.all([
+    checkRemote(repoPath, branch),
+    fetchedSha(repoPath, branch),
+  ]);
+  if (!remote.sha) return { ok: false, error: remote.error };
+  if (remote.sha === fetched) return { ok: true, error: "" };
+  return fetchRef(repoPath, branch);
+};
+
+export const hasNewCommit = async (repoPath: string, branch: string): Promise<boolean> => {
+  const [head, { sha: remote }] = await Promise.all([
+    headSha(repoPath),
+    checkRemote(repoPath, branch),
+  ]);
+  if (!remote || !head || remote === head) return false;
+  const hasRemote = await runGit(["-C", repoPath, "merge-base", "--is-ancestor", remote, "HEAD"], {
+    timeoutMs: LOCAL_TIMEOUT_MS,
+  });
+  if (hasRemote.exit === 0 || (await headSha(repoPath)) !== head) return false;
+  return (await headBranch(repoPath)) === branch;
 };
 
 export const cloneRepo = async (url: string, dest: string): Promise<void> => {
@@ -430,7 +461,7 @@ export const cloneRepo = async (url: string, dest: string): Promise<void> => {
   const useBeta =
     isGlobalBetaStore() &&
     (
-      await runGit(["ls-remote", "--heads", url, BETA_BRANCH], { timeoutMs: FETCH_TIMEOUT_MS, env })
+      await runGit([...LS_REMOTE, "--heads", url, BETA_BRANCH], { timeoutMs: FETCH_TIMEOUT_MS, env })
     ).stdout.trim().length > 0;
   const run = await runGit(
     ["clone", "--depth", "1", ...(useBeta ? ["--branch", BETA_BRANCH] : []), url, dest],

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import type { EngineTiming } from "../../../src/shared/search-types";
 import type { SearchEventSource } from "../../../src/client/utils/search/streaming/fetch-event-stream";
 import { state } from "../../../src/client/state";
@@ -27,6 +27,7 @@ let performStreamingSearch: (
 ) => Promise<void>;
 let source: SearchEventSource & { fire: (type: string, data: unknown) => void };
 let renderedTimings: EngineTiming[][] = [];
+let failures: string[] = [];
 let modules: Record<string, Record<string, unknown>>;
 
 const pageTiming = (resultCount: number): EngineTiming => ({
@@ -60,6 +61,7 @@ beforeAll(async () => {
         if (id === "results-meta") return { textContent: "" };
         return null;
       },
+      createElement: () => ({ firstElementChild: null }),
       querySelector: () => null,
       querySelectorAll: () => [],
     },
@@ -95,8 +97,8 @@ beforeAll(async () => {
     loadSidebarSuggestions: () => {},
     prepareResultsUi: () => {},
     pushSearchHistory: () => {},
-    searchFailureMessage: () => "",
-    showSearchFailure: () => {},
+    searchFailureMessage: () => "failed",
+    showSearchFailure: (message: string) => failures.push(message),
   }));
   mock.module(IMG_FILTERS_MOD, () => ({
     ...modules[IMG_FILTERS_MOD],
@@ -126,6 +128,7 @@ beforeAll(async () => {
 afterEach(() => {
   source = fakeSource();
   renderedTimings = [];
+  failures = [];
 });
 
 afterAll(() => {
@@ -160,5 +163,75 @@ describe("image stream completion (production path)", () => {
     const rendered = renderedTimings.at(-1)?.find((t) => t.id === "beta");
     expect(rendered?.time).toBe(20);
     expect(rendered?.resultCount).toBe(7);
+  });
+
+  test("keeps the results it has when the stream drops", async () => {
+    source = fakeSource();
+    await performStreamingSearch("cats", "images", () => {}, false, 1, { progressive: true });
+    const cat = {
+      title: "Cat",
+      url: "https://example.test/cat",
+      snippet: "",
+      source: "Beta",
+      sources: ["Beta"],
+      score: 1,
+    };
+
+    source.fire("engine-result", {
+      engine: "Beta",
+      timing: pageTiming(1),
+      results: [cat],
+      retry: false,
+      attempt: 0,
+    });
+    source.fire("error", {});
+
+    expect(failures).toEqual([]);
+    expect(state.currentData?.results).toEqual([cat]);
+    expect(state.currentData?.engineTimings.map((row) => row.id)).toEqual(["beta"]);
+  });
+
+  test("still says the search failed when nothing arrived", async () => {
+    source = fakeSource();
+    await performStreamingSearch("cats", "images", () => {}, false, 1, { progressive: true });
+
+    source.fire("error", {});
+
+    expect(failures).toEqual(["failed"]);
+  });
+});
+
+describe("web results stream", () => {
+  test("keeps the placeholders until an engine has a result", async () => {
+    source = fakeSource();
+    let cleared = 0;
+    const list = {
+      addEventListener: () => {},
+      appendChild: () => {},
+      children: [],
+      querySelectorAll: () => [],
+      replaceChildren: () => cleared++,
+    };
+    const lookup = spyOn(document, "getElementById").mockImplementation(
+      (id) => (id === "results-list" ? (list as unknown as HTMLElement) : null),
+    );
+    state.currentType = "web";
+    await performStreamingSearch("cats", "web", () => {}, false, 1, { progressive: true });
+    const answer = (results: unknown[]): void =>
+      source.fire("engine-result", {
+        engine: "Beta",
+        timing: pageTiming(results.length),
+        results,
+        retry: false,
+        attempt: 0,
+      });
+
+    cleared = 0;
+    answer([]);
+    expect(cleared).toBe(0);
+
+    answer([{ title: "Cat", url: "https://example.test/cat", snippet: "", source: "Beta", sources: ["Beta"], score: 1 }]);
+    expect(cleared).toBe(1);
+    lookup.mockRestore();
   });
 });

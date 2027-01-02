@@ -1,18 +1,19 @@
+import { Section } from "../../../../../shared/ui/components/layout/section";
 import { Button } from "../../../../../shared/ui/components/primitives/button";
 import { SettingGroup } from "../../../shared/rows/setting-group";
 import { SettingRow } from "../../../shared/rows/setting-row";
-import { ServerSection } from "../server-section";
 
 const t = window.scopedT("core");
 
 const CACHE_SCOPES = ["search", "autocomplete", "extensions", "all"] as const;
 
 export const CacheSection = (): JSX.Element => (
-  <ServerSection
+  <Section
     id="settings-section-cache"
-    heading="settings-page.server.cache-heading"
+    heading={t("settings-page.server.cache-heading")}
     icon="fa-solid fa-memory"
-    desc="settings-page.server.cache-desc"
+    desc={t("settings-page.server.cache-desc")}
+    collapsible={true}
   >
     <SettingGroup>
       {CACHE_SCOPES.map((scope) => (
@@ -26,5 +27,5 @@ export const CacheSection = (): JSX.Element => (
         </SettingRow>
       ))}
     </SettingGroup>
-  </ServerSection>
+  </Section>
 );

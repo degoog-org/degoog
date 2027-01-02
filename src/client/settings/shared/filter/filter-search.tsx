@@ -1,3 +1,6 @@
+import { Input } from "../../../../shared/ui/components/primitives/input";
+import { Icon } from "../../../../shared/ui/components/primitives/icon";
+
 export const FilterSearch = ({
   id,
   placeholder,
@@ -14,10 +17,10 @@ export const FilterSearch = ({
   onClear: () => void;
 }): JSX.Element => (
   <label class="filter-search">
-    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    <input
+    <Icon name="fa-solid fa-magnifying-glass" hidden={true} />
+    <Input
       type="search"
-      class="degoog-input"
+      variant="settings"
       id={id}
       placeholder={placeholder}
       autocomplete="off"
@@ -38,7 +41,7 @@ export const FilterSearch = ({
       hidden={!value}
       onClick={onClear}
     >
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      <Icon name="fa-solid fa-xmark" hidden={true} />
     </button>
   </label>
 );

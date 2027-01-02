@@ -1,6 +1,12 @@
 {
   "help": {
     "description": "Lister toutes les commandes bang disponibles",
+    "name": "Aide",
+    "category-builtin": "Intégrées",
+    "category-plugins": "Plugins",
+    "category-engines": "Raccourcis de moteurs",
+    "engine-name": "{engine} uniquement",
+    "engine-description": "Rechercher uniquement sur {engine}",
     "title": "Commandes disponibles",
     "search-placeholder": "Rechercher des commandes...",
     "aliases": "Alias : {aliases}",

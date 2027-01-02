@@ -1,5 +1,5 @@
 import { RepoAvatar } from "../repo-avatar";
-import { FaIcon } from "../fa-icon";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { isOfficial, repoBehind, repoItems, repoKey } from "../../model";
 import { counted, st } from "../../format";
 import type { RepoInfo, StoreActions, StoreState } from "../../../../types/store-tab";
@@ -49,7 +49,10 @@ export const RepoTile = ({
           </span>
           <span class={`store-repo-sub${sub.cls}`}>{sub.text}</span>
         </span>
-        <FaIcon name="fa-chevron-down" class="store-repo-chevron" />
+        <Icon
+          name="fa-solid fa-chevron-down store-repo-chevron"
+          hidden={true}
+        />
       </button>
     </div>
   );

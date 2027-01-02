@@ -34,6 +34,8 @@ export const resolveRealChild = (
   }
 };
 
+export const UPLOADS_SUBDIR = "uploads";
+
 export const dataDir = (): string =>
   process.env.DEGOOG_DATA_DIR ?? join(process.cwd(), "data");
 

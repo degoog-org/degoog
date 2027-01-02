@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
+  existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -10,7 +12,12 @@ import {
 } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { updateItem } from "../../src/server/extensions/store/item-lifecycle";
+import { stageItemDir } from "../../src/server/extensions/store/item-files";
+import {
+  uninstallItem,
+  updateAllItems,
+  updateItem,
+} from "../../src/server/extensions/store/item-lifecycle";
 import { ExtensionStoreType } from "../../src/server/types/extension";
 
 const DIR_LINK_TYPE = process.platform === "win32" ? "junction" : "dir";
@@ -115,5 +122,66 @@ describe("updateItem staging", () => {
     );
     expect(readReposJson().installed[0].version).toBe("2.0.0");
     expect(readdirSync(join(tempDir!, "engines"))).toEqual([installedAs]);
+  });
+
+  const text = (...parts: string[]): string =>
+    readFileSync(join(...parts), "utf-8");
+
+  const put = (dir: string, name: string, body: string): void => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, name), body);
+  };
+
+  test.each([
+    ["update", () => updateItem(repoUrl, "engines/demo", ExtensionStoreType.Engine)],
+    ["update all", () => updateAllItems()],
+  ])("keeps uploads through %s, and uninstall removes them", async (_, run) => {
+    const { repoItemDir, installedDir } = seedDataDir();
+    put(join(installedDir, "uploads", "deep"), "cat.png", "mine");
+    put(join(installedDir, "uploads"), "logo.png", "mine");
+    put(join(repoItemDir, "uploads"), "logo.png", "shipped");
+    put(join(repoItemDir, "uploads"), "extra.png", "shipped");
+
+    await run();
+
+    expect(text(installedDir, "index.js")).toBe("export const version = 2;");
+    expect(text(installedDir, "uploads", "deep", "cat.png")).toBe("mine");
+    expect(text(installedDir, "uploads", "logo.png")).toBe("mine");
+    expect(text(installedDir, "uploads", "extra.png")).toBe("shipped");
+    expect(readdirSync(join(tempDir!, "engines"))).toEqual([installedAs]);
+
+    await uninstallItem(repoUrl, "engines/demo", ExtensionStoreType.Engine);
+
+    expect(existsSync(installedDir)).toBe(false);
+  });
+
+  test("keeps a linked uploads folder as a link and writes nothing through it", async () => {
+    const { repoItemDir, installedDir } = seedDataDir();
+    const elsewhere = join(tempDir!, "elsewhere");
+    put(elsewhere, "logo.png", "mine");
+    linkDir(elsewhere, join(installedDir, "uploads"));
+    put(join(repoItemDir, "uploads"), "logo.png", "shipped");
+    put(join(repoItemDir, "uploads"), "extra.png", "shipped");
+
+    await updateItem(repoUrl, "engines/demo", ExtensionStoreType.Engine);
+
+    expect(lstatSync(join(installedDir, "uploads")).isSymbolicLink()).toBe(true);
+    expect(text(installedDir, "uploads", "logo.png")).toBe("mine");
+    expect(readdirSync(elsewhere)).toEqual(["logo.png"]);
+  });
+
+  test("puts the old folder back when the new one cannot be moved in", async () => {
+    const { repoItemDir, installedDir } = seedDataDir();
+    const engines = join(tempDir!, "engines");
+    put(join(installedDir, "uploads"), "logo.png", "mine");
+    put(join(engines, "taken"), "index.js", "in the way");
+
+    await expect(
+      stageItemDir(repoItemDir, engines, "taken", [installedAs]),
+    ).rejects.toThrow();
+
+    expect(text(installedDir, "index.js")).toBe("export const version = 1;");
+    expect(text(installedDir, "uploads", "logo.png")).toBe("mine");
+    expect(readdirSync(engines).sort()).toEqual([installedAs, "taken"]);
   });
 });

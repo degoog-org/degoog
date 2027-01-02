@@ -1,3 +1,5 @@
+import { Button } from "../../../../../shared/ui/components/primitives/button";
+import { Icon } from "../../../../../shared/ui/components/primitives/icon";
 import { copy } from "./copy";
 import type { CompatCatalogItem } from "../../../../../shared/engines/compat-layers";
 
@@ -42,12 +44,9 @@ export const CompatUpdateButton = ({
       ? COMPAT_UPDATE_ICON_BUSY
       : COMPAT_UPDATE_ICON;
   return (
-    <button
-      class={
-        done
-          ? "degoog-icon-btn degoog-icon-btn--padded compat-btn-update compat-btn-update--done"
-          : "degoog-icon-btn degoog-icon-btn--padded compat-btn-update"
-      }
+    <Button
+      variant="icon"
+      class={`degoog-icon-btn--padded compat-btn-update${done ? " compat-btn-update--done" : ""}`}
       type="button"
       data-code={item.code}
       data-tooltip={label}
@@ -57,7 +56,7 @@ export const CompatUpdateButton = ({
       disabled={busy}
       aria-busy={busy ? "true" : undefined}
     >
-      <i class={icon}></i>
-    </button>
+      <Icon name={icon} />
+    </Button>
   );
 };

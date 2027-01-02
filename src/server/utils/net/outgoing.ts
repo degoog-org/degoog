@@ -13,6 +13,11 @@
 
 import { fetch as bunFetch } from "bun";
 import { resolveTransport } from "../../extensions/transports/registry";
+import {
+  PROXY_ENV_PLACEHOLDER_RE,
+  readsAsProxy,
+  withProxyScheme,
+} from "../../../shared/settings/proxy-line";
 import type {
   ProxyAwareFetch,
   Transport,
@@ -26,9 +31,15 @@ import { logger } from "../logger";
 import { fetchViaSocks, isSocksProxy } from "./socks-fetch";
 import { getInstanceSettings } from "../settings/server-settings";
 import { asBoolean } from "../settings/plugin-settings";
+import { OutgoingError } from "./outgoing-error";
 import { rosterIdFor } from "./proxy-roster";
+import { MASKED_PROXY, parseProxy, refuseSpilledLogin, withRemoteDns } from "./proxy-url";
 import { impersonateAvailable, impersonateFetch } from "./impersonate";
-import { benchedUntil, jerseyFor } from "./proxy-bench";
+import { benchedUntil, getsBenched, jerseyFor } from "./proxy-bench";
+import { SentinelBreach, THREAT_LEVEL } from "../security/sentinel";
+
+const NO_VALID_PROXY = "Proxies are on, but the list has no valid proxy";
+
 export function parseOutgoingTransport(raw: string | undefined): string {
   return raw?.trim() || "fetch";
 }
@@ -80,8 +91,6 @@ export const isUrlAllowedForOutgoing = (
 
 let proxyIndex = 0;
 
-const PROXY_ENV_PLACEHOLDER_RE = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
-
 function envNameOk(name: string): boolean {
   const allowlist = process.env.DEGOOG_PROXY_ENV_ALLOWLIST ?? "";
   return allowlist
@@ -102,13 +111,11 @@ export function proxyEnv(value: string): string {
   });
 }
 
-const MASKED_PROXY = "***";
-
 export function maskProxy(proxyUrl: string): string {
   try {
-    const parsed = new URL(proxyUrl);
-    if (parsed.username) parsed.username = "***";
-    if (parsed.password) parsed.password = "***";
+    const parsed = parseProxy(proxyUrl);
+    if (parsed.username) parsed.username = MASKED_PROXY;
+    if (parsed.password) parsed.password = MASKED_PROXY;
     return parsed.toString();
   } catch {
     return MASKED_PROXY;
@@ -120,8 +127,8 @@ function parseProxyUrlsList(rawList: string[]): string[] {
   for (const raw of rawList) {
     if (typeof raw !== "string") continue;
     for (const line of raw.split("\n")) {
-      const trimmed = proxyEnv(line.trim());
-      if (trimmed) out.push(trimmed);
+      const trimmed = proxyEnv(line).trim();
+      if (trimmed) out.push(withProxyScheme(trimmed));
     }
   }
   return out;
@@ -134,7 +141,7 @@ const _asList = (value: unknown): string[] =>
       ? [value]
       : [];
 
-function _buildProxyFetch(
+export function buildProxyFetch(
   proxyUrl?: string,
   timeoutMs?: number,
   reuseKey?: string,
@@ -174,41 +181,70 @@ export interface Batter {
   id: string;
 }
 
-const _proxyUrls = async (opts?: OutgoingProxyOptions): Promise<string[]> => {
+export const savedProxyUrls = (value: unknown): string[] =>
+  parseProxyUrlsList(_asList(value));
+
+interface Lineup {
+  urls: string[];
+  direct: boolean;
+}
+
+const _lineup = async (opts?: OutgoingProxyOptions): Promise<Lineup> => {
   if (opts?.proxyOverrideEnabled === true) {
-    return parseProxyUrlsList(_asList(opts.proxyOverrideUrls));
+    const urls = opts.proxyOverrideUrls;
+    return { urls: savedProxyUrls(urls), direct: !_asList(urls).join("").trim() };
   }
   const settings = await getInstanceSettings();
-  if (!asBoolean(settings.proxyEnabled)) return [];
-  return parseProxyUrlsList(_asList(settings.proxyUrls));
+  if (!asBoolean(settings.proxyEnabled)) return { urls: [], direct: true };
+  return { urls: savedProxyUrls(settings.proxyUrls), direct: false };
 };
 
-export const lineupUrls = (): Promise<string[]> => _proxyUrls();
+export const goesThroughProxy = async (opts?: OutgoingProxyOptions): Promise<boolean> =>
+  !(await _lineup(opts)).direct;
+
+export const lineupUrls = async (): Promise<string[]> => (await _lineup()).urls;
 
 const _firstOffTheBench = (untils: number[]): number =>
   untils.indexOf(Math.min(...untils));
 
 const _suitUp = (url: string): Batter => ({ url, id: rosterIdFor(url) });
 
+export const hasPinchHitter = async (
+  opts: OutgoingProxyOptions,
+  host: string,
+  struckOut: readonly string[],
+  trigger: string,
+): Promise<boolean> => {
+  const ids = (await _lineup(opts)).urls.map(rosterIdFor);
+  const eligible = (await getsBenched(trigger))
+    ? ids.filter((id) => !struckOut.includes(id))
+    : ids;
+  const untils = await Promise.all(eligible.map((id) => benchedUntil(id, host)));
+  return untils.includes(0);
+};
+
 export async function pickBatter(
   opts?: OutgoingProxyOptions,
   host?: string,
   preferredId?: string,
+  struckOut: readonly string[] = [],
 ): Promise<Batter | undefined> {
-  const urls = await _proxyUrls(opts);
-  if (urls.length === 0) return undefined;
+  const { urls, direct } = await _lineup(opts);
+  if (direct) return undefined;
+  if (!urls.some(readsAsProxy)) throw new SentinelBreach(THREAT_LEVEL.NO_VALID_PROXY, NO_VALID_PROXY);
+  const isFresh = (url: string): boolean => !struckOut.includes(rosterIdFor(url));
   const preferred = preferredId
-    ? urls.find((url) => rosterIdFor(url) === preferredId)
+    ? urls.find((url) => rosterIdFor(url) === preferredId && isFresh(url))
     : undefined;
   if (preferred && (!host || (await benchedUntil(preferredId!, host)) === 0)) {
     return _suitUp(preferred);
   }
   const start = proxyIndex++;
   const ordered = urls.map((_, i) => urls[(start + i) % urls.length]);
-  if (!host) return _suitUp(ordered[0]);
+  if (!host) return _suitUp(ordered.find(isFresh) ?? ordered[0]);
   const untils = await Promise.all(ordered.map((url) => benchedUntil(rosterIdFor(url), host)));
-  const free = untils.indexOf(0);
-  return _suitUp(ordered[free >= 0 ? free : _firstOffTheBench(untils)]);
+  const free = ordered.filter((_, i) => untils[i] === 0);
+  return _suitUp(free.find(isFresh) ?? free[0] ?? ordered[_firstOffTheBench(untils)]);
 }
 
 async function buildTransportContext(
@@ -220,24 +256,25 @@ async function buildTransportContext(
     opts?.pinnedProxy !== undefined
       ? opts.pinnedProxy ?? undefined
       : await pickBatter(opts, host);
+  if (proxy) refuseSpilledLogin(proxy.url);
   const transport = resolveTransport(transportName);
   const egressKey = await jerseyFor(proxy?.id, host);
   const impersonate: TransportImpersonate | undefined = (await impersonateAvailable())
     ? (request) =>
         impersonateFetch({
           ...request,
-          proxyUrl: request.proxyUrl ?? proxy?.url,
+          proxyUrl: request.proxyUrl || proxy?.url,
           egressKey: request.egressKey ?? egressKey,
         })
     : undefined;
   return {
     transport,
     context: {
-      proxyUrl: proxy?.url,
+      proxyUrl: proxy && withRemoteDns(proxy.url),
       egressKey,
       engineId: opts?.engineId,
       sessionKey: opts?.sessionKey,
-      fetch: _buildProxyFetch(proxy?.url, transport.timeoutMs, proxy ? egressKey : undefined),
+      fetch: buildProxyFetch(proxy?.url, transport.timeoutMs, proxy ? egressKey : undefined),
       ...(impersonate ? { impersonate } : {}),
       useCache,
     },
@@ -252,7 +289,7 @@ const _assertAllowed = (url: string, allowed: string[] | null): void => {
   const parsed = new URL(url);
   const host = parsed.hostname || parsed.protocol;
   logger.warn("outgoing", `${ALLOWED_HOSTS_ENV} refused -> ${host}`);
-  throw new Error(`Outgoing host not allowed: ${host}`);
+  throw new OutgoingError(`Outgoing host not allowed: ${host}`);
 };
 
 const _nextHopOptions = (
@@ -294,7 +331,7 @@ export const fetchWithinAllowlist = async (
     const res = await transport.fetch(current, hopOptions, context);
     const location = res.headers.get("location");
     if (!REDIRECT_STATUSES.has(res.status) || !location) return res;
-    if (hop >= MAX_REDIRECTS) throw new Error(`Too many redirects: ${url}`);
+    if (hop >= MAX_REDIRECTS) throw new OutgoingError(`Too many redirects: ${url}`);
     const next = new URL(location, current).href;
     _assertAllowed(next, allowed);
     await res.body?.cancel().catch(() => {});
