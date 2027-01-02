@@ -18,8 +18,6 @@ import {
   setSettings,
 } from "../../utils/settings/plugin-settings";
 
-const THEME_SETTINGS_ID = "theme";
-
 export interface ThemeManifest {
   name: string;
   author?: string;
@@ -65,6 +63,7 @@ import {
   spellOutImports,
 } from "../../utils/extension-support/extension-id";
 import { cssVersion } from "../../utils/net/cache-control";
+import { THEME_SETTINGS_ID } from "../../utils/settings/core-settings-ids";
 
 let themes: LoadedTheme[] = [];
 

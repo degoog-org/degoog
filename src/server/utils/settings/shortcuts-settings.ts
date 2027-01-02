@@ -11,12 +11,11 @@ import {
   type ShortcutBinding,
   type ShortcutActionMeta,
 } from "../../../shared/shortcuts";
+import { SHORTCUTS_SETTINGS_ID } from "./core-settings-ids";
 
 interface ShortcutsSettings {
   bindings: Record<string, ShortcutBinding>;
 }
-
-const SETTINGS_ID = "shortcuts";
 
 let cache: ShortcutsSettings | null = null;
 
@@ -29,7 +28,7 @@ export const clearShortcutsSettingsCache = (): void => {
 
 export const readShortcutsSettings = async (): Promise<ShortcutsSettings> => {
   if (cache) return cache;
-  const stored = await getSettings(SETTINGS_ID);
+  const stored = await getSettings(SHORTCUTS_SETTINGS_ID);
   const bindings: Record<string, ShortcutBinding> = {};
   for (const [id, raw] of Object.entries(stored)) {
     if (typeof raw !== "string") continue;
@@ -52,12 +51,12 @@ export const writeShortcutsSettings = async (
   for (const [id, binding] of Object.entries(settings.bindings)) {
     stored[id] = JSON.stringify(binding);
   }
-  await setSettings(SETTINGS_ID, stored);
+  await setSettings(SHORTCUTS_SETTINGS_ID, stored);
   cache = settings;
 };
 
 export const forgetShortcutBindings = async (ids: string[]): Promise<void> => {
-  await removeSettingKeys(SETTINGS_ID, ids);
+  await removeSettingKeys(SHORTCUTS_SETTINGS_ID, ids);
   cache = null;
 };
 
