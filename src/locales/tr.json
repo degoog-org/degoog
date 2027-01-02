@@ -823,7 +823,7 @@
       "install-plugin-title": "Eklenti kurulsun mu?",
       "install-plugin-message": "Bu eklenti sunucunuzda kod çalıştırır. Yalnızca güvendiğiniz kaynaklardan kurun.",
       "delete-title": "Silinsin mi?",
-      "delete-message": "{name} sunucunuzdan kalıcı olarak silinsin ve tüm ayarları temizlensin mi? Bu işlem geri alınamaz.",
+      "delete-message": "{name}, başka hiçbir kurulu uzantının kullanmadığı ayarlarıyla birlikte sunucunuzdan kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
       "installed-flash": "{name} kuruldu",
       "updated-flash": "{name}, v{version} sürümüne güncellendi",
       "deleted-flash": "{name} silindi",

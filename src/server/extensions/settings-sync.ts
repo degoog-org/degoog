@@ -14,6 +14,7 @@ import {
 import type { PluginManifest } from "../types/extension";
 import type { SettingField } from "../../shared/settings/setting-field";
 import { reconfigureManifestEngines } from "./engines/catalog";
+import { reconfigureManifestTransports } from "./transports/registry";
 import { engineFullSchema } from "./engines/engine-settings";
 import { hasPanelCard } from "./deprecated/panel-card";
 import { everyVersion, onSide } from "./deprecated/side";
@@ -74,7 +75,7 @@ const applyExtSettings = async (
   const hooks = onSide("new", () => _hooksOf(id));
   for (const hook of hooks) _withDefaults(hook, settings);
   await _configureOld(id, settings, hooks);
-  resolved.transport?.configure?.(settings);
+  if (!resolved.transport?.pluginManifest) resolved.transport?.configure?.(settings);
   _withDefaults(resolved.autocomplete, settings);
   if (resolved.favicon) applyFaviconSettings(id, settings);
 
@@ -93,12 +94,14 @@ export const syncExtSettings = async (
 ): Promise<void> => {
   await applyExtSettings(id, settings);
   await reconfigureManifestEngines(id);
+  await reconfigureManifestTransports(id);
   await publishInvalidate(INVALIDATE_SCOPE.EXTENSION_SETTINGS, id);
 };
 
 export const reapplyStored = async (id: string): Promise<void> => {
   await applyExtSettings(id, await getSettings(id));
   await reconfigureManifestEngines(id);
+  await reconfigureManifestTransports(id);
 };
 
 export const palantir = (payload: InvalidatePayload): void => {

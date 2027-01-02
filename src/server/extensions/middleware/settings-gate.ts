@@ -6,8 +6,9 @@ import {
   setSettings,
 } from "../../utils/settings/plugin-settings";
 import { getLoginByCard } from "./registry";
+import { GATE_SETTINGS_ID } from "../../utils/settings/core-settings-ids";
 
-export const GATE_SETTINGS_ID = "middleware";
+export { GATE_SETTINGS_ID };
 export const GATE_KEY = "settingsGate";
 export const GATE_SWITCH = "useAsSettingsGate";
 

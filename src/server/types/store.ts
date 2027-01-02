@@ -13,6 +13,7 @@ export interface InstalledItem {
   installedAt: string;
   version: string;
   minDegoogVersion?: string;
+  dependencies?: string[];
 }
 
 export interface ReposData {

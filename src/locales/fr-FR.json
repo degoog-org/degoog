@@ -826,7 +826,7 @@
       "install-plugin-title": "Installer le plugin ?",
       "install-plugin-message": "Ce plugin exécutera du code sur votre serveur. N'installez que depuis des sources de confiance. Continuer ?",
       "delete-title": "Supprimer ?",
-      "delete-message": "Supprimer définitivement {name} du disque et effacer tous ses réglages ? Cette action est irréversible.",
+      "delete-message": "Supprimer définitivement {name} du disque, avec les réglages qu'aucune autre extension installée n'utilise ? Cette action est irréversible.",
       "installed-flash": "{name} installé",
       "updated-flash": "{name} mis à jour en v{version}",
       "deleted-flash": "{name} supprimé",

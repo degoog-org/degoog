@@ -9,6 +9,7 @@ import { cardOfPanel } from "./deprecated/panel-card";
 import { engineFullSchema } from "./engines/engine-settings";
 import { PROXY_OVERRIDE_URLS_FIELD } from "./engines/setting-fields";
 import { resolveExtension } from "./resolve";
+import { manifestTransportSchema } from "./transports/registry";
 import { withoutAddresses } from "./toolkit/errors";
 
 type Settings = Record<string, SettingValue>;
@@ -29,6 +30,7 @@ const _ownSchemaOf = (id: string): SettingField[] => {
       ..._listed(target?.settingsSchema),
       ..._listed(_manifestSchema(target)),
     ]),
+    ...manifestTransportSchema(id),
   ];
 };
 

@@ -19,9 +19,14 @@ import { fieldOptionsIn, isToolkitPart } from "./toolkit/parts";
 import { withProxySwitch } from "./toolkit/ignore-proxy";
 import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
+import { cardFieldsOf } from "./shared-settings";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
 import { getThemeExtensionMeta } from "./themes/registry";
-import { getTransportExtensionMeta, getTransport } from "./transports/registry";
+import {
+  getTransportExtensionMeta,
+  getTransport,
+  getTransportByManifestId,
+} from "./transports/registry";
 import {
   getAutocompleteExtensionMeta,
   getAutocompleteProviderById,
@@ -108,33 +113,31 @@ export const getExtensionMetaGroups = async (
   isOwner = false,
 ) => {
   const coreT = await getCoreTranslator();
-  const [
-    engines,
-    plugins,
-    slots,
-    interceptors,
-    searchBar,
-    tabs,
-    partless,
-    themes,
-    transports,
-    autocomplete,
-    shortcuts,
-    favicon,
-  ] = await Promise.all([
-    getEngineExtensionMeta(coreT, locale),
+  const [plugins, slots, interceptors, searchBar, tabs, partless] = await Promise.all([
     getPluginExtensionMeta(coreT, locale),
     getSlotExtensionMeta(coreT, locale),
     getInterceptorMeta(locale),
     getSearchBarActionExtensionMeta(),
     getSearchResultTabExtensionMeta(locale),
     getPartlessMeta(locale),
-    getThemeExtensionMeta(),
-    getTransportExtensionMeta(),
-    getAutocompleteExtensionMeta(),
-    getShortcutExtensionMeta(),
-    getFaviconProviderMetas(),
   ]);
+  const pluginCards = cardFieldsOf([
+    ...plugins,
+    ...slots,
+    ...interceptors,
+    ...searchBar,
+    ...tabs,
+    ...partless,
+  ]);
+  const [engines, themes, transports, autocomplete, shortcuts, favicon] =
+    await Promise.all([
+      getEngineExtensionMeta(coreT, locale, pluginCards),
+      getThemeExtensionMeta(),
+      getTransportExtensionMeta(pluginCards),
+      getAutocompleteExtensionMeta(),
+      getShortcutExtensionMeta(),
+      getFaviconProviderMetas(),
+    ]);
   const withSwitches = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
     Promise.all(
       metas.map(async (meta) => {
@@ -197,7 +200,9 @@ export const resolveExtension = (id: string): ResolvedExtension => ({
   interceptor: getInterceptorBySettingsId(id),
   tab: findTabBySettingsId(id),
   partless: getPartlessBySettingsId(id),
-  transport: id.endsWith(TRANSPORT_SUFFIX) ? (getTransport(id) ?? null) : null,
+  transport:
+    (id.endsWith(TRANSPORT_SUFFIX) ? getTransport(id) : null) ??
+    getTransportByManifestId(id),
   autocomplete: id.endsWith(AUTOCOMPLETE_SUFFIX)
     ? (getAutocompleteProviderById(id) ?? null)
     : null,

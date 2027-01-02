@@ -823,7 +823,7 @@
       "install-plugin-title": "Pasang plugin?",
       "install-plugin-message": "Plugin ini akan menjalankan kode di server Anda. Pasang hanya dari sumber yang Anda percayai.",
       "delete-title": "Hapus?",
-      "delete-message": "Hapus {name} secara permanen dari server Anda beserta semua setelannya? Tindakan ini tidak dapat diurungkan.",
+      "delete-message": "Hapus {name} secara permanen dari server Anda, beserta setelan yang tidak dipakai ekstensi terpasang lain? Tindakan ini tidak dapat diurungkan.",
       "installed-flash": "{name} dipasang",
       "updated-flash": "{name} diperbarui ke v{version}",
       "deleted-flash": "{name} dihapus",

@@ -8,7 +8,6 @@ import {
 import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asBoolean,
-  getSettings,
   getTypeOverride,
   maskSecrets,
 } from "../../utils/settings/plugin-settings";
@@ -19,7 +18,14 @@ import { DEGOOG_ENGINE_ID } from "./builtins/degoog";
 import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
-import { manifestKeys } from "./entries";
+import { manifestOf } from "./entries";
+import {
+  secretFieldsOf,
+  sharedKeysShownOn,
+  withSharedFields,
+  withSharedValues,
+  type CardFields,
+} from "../shared-settings";
 import { translateSchema } from "../extension-meta";
 import { allEngineEntries } from "./loader";
 import {
@@ -41,6 +47,7 @@ import {
 export const getEngineExtensionMeta = async (
   coreT?: Translate,
   locale?: string,
+  pluginCards: CardFields = new Map(),
 ): Promise<ExtensionMeta[]> => {
   const items = allEngineEntries();
   const engineMap = getEngineMap();
@@ -114,13 +121,14 @@ export const getEngineExtensionMeta = async (
       : baseScoreField;
 
     const pluginT = entry.instance.t;
-    const sharedKeys = manifestKeys(entry);
-    const engineSchemaFiltered = engineSchema.filter(
+    const manifest = manifestOf(entry);
+    const onPluginCard = sharedKeysShownOn(manifest, pluginCards);
+    const engineSchemaFiltered = withSharedFields(engineSchema, manifest).filter(
       (f) =>
+        !onPluginCard.has(f.key) &&
         f.key !== OUTGOING_TRANSPORT_SETTING_KEY &&
         f.key !== "score" &&
-        f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY &&
-        !sharedKeys.has(f.key),
+        f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY,
     );
     const translatedEngineSchema = translateSchema(entry.id, engineSchemaFiltered, pluginT, locale);
 
@@ -148,8 +156,11 @@ export const getEngineExtensionMeta = async (
       typeOverrideField,
       ...translatedEngineSchema,
     ];
-    const rawSettings = await getSettings(entry.id);
-    const maskedSettings = maskSecrets(rawSettings, schema);
+    const rawSettings = await withSharedValues(entry.id, manifest, onPluginCard);
+    const maskedSettings = maskSecrets(rawSettings, [
+      ...secretFieldsOf(engineSchema, manifest),
+      ...schema,
+    ]);
     const { exists } = await extensionReadmeExists(entry.id);
 
     results.push({

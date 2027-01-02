@@ -826,7 +826,7 @@
       "install-plugin-title": "Installare il plugin?",
       "install-plugin-message": "Questo plugin eseguirà codice sul server. Installa solo da fonti attendibili. Continuare?",
       "delete-title": "Eliminare?",
-      "delete-message": "Eliminare definitivamente {name} dal disco e cancellare tutte le sue impostazioni? Non si può annullare.",
+      "delete-message": "Eliminare definitivamente {name} dal disco, insieme alle impostazioni che nessun'altra estensione installata usa? Non si può annullare.",
       "installed-flash": "{name} installato",
       "updated-flash": "{name} aggiornato alla v{version}",
       "deleted-flash": "{name} eliminato",

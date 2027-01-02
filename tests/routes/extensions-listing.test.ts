@@ -22,7 +22,7 @@ const lifecycleReal = { ...(await import(LIFECYCLE_MOD)) };
 const savedNoPassword = process.env.DEGOOG_DANGEROUSLY_NO_PASSWORD;
 
 const meta = (id: string): ExtensionMeta =>
-  ({ id, displayName: id, settings: { secret: "s" } }) as unknown as ExtensionMeta;
+  ({ id, displayName: id, settings: { secret: "s" }, settingsSchema: [] }) as unknown as ExtensionMeta;
 
 let router: { request: (req: string) => Response | Promise<Response> };
 

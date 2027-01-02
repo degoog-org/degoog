@@ -826,9 +826,11 @@
       "install-plugin-title": "Install plugin?",
       "install-plugin-message": "This plugin will run code on your server. Only install from sources you trust.",
       "delete-title": "Delete?",
-      "delete-message": "Permanently delete {name} from your server and erase all of its settings? This can't be undone.",
+      "delete-message": "Permanently delete {name} from your server, along with any settings no other installed extension uses? This can't be undone.",
       "installed-flash": "{name} installed",
       "updated-flash": "{name} updated to v{version}",
+      "dependencies-added": "Also installed {names}",
+      "dependencies-missing": "Could not install {names}",
       "deleted-flash": "{name} deleted",
       "updated-all-flash-one": "1 extension updated",
       "updated-all-flash-many": "{count} extensions updated",
@@ -1579,6 +1581,8 @@
       }
     },
     "fields": {
+      "dependencies-added": "Extensions installed along with this one",
+      "dependencies-missing": "Dependencies that could not be installed",
       "bangs": "Comma separated engine IDs allowed as engine bangs",
       "cache-scope": "Which cache to clear",
       "chunk-end": "Byte offset to stop at, exclusive",

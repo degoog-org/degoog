@@ -39,37 +39,57 @@ import { purgeItemSettings } from "./item-purge";
 
 const _installingSet = new Set<string>();
 
-async function installDependencies(dependencies: string[]): Promise<void> {
+export interface DependencyReport {
+  added: string[];
+  missing: string[];
+}
+
+const _emptyReport = (): DependencyReport => ({ added: [], missing: [] });
+
+const _nonEmpty = ({ added, missing }: DependencyReport): Partial<DependencyReport> => ({
+  ...(added.length ? { added } : {}),
+  ...(missing.length ? { missing } : {}),
+});
+
+const installDependencies = async (
+  dependencies: string[],
+  report: DependencyReport,
+): Promise<string[]> => {
+  const met: string[] = [];
   for (const depUrl of dependencies) {
     const parsed = parseDependencyUrl(depUrl);
-    if (!parsed) continue;
+    if (!parsed) {
+      logger.warn("store:item", `unreadable dependency ${depUrl}`);
+      report.missing.push(depUrl);
+      continue;
+    }
     const normalizedPath = parsed.itemPath.replace(/\/$/, "");
     const depKey = `${normalizeRepoUrl(parsed.repoUrl)}::${parsed.type}::${normalizedPath}`;
-    if (_installingSet.has(depKey)) continue;
     const data = await readReposData();
-    const isInstalled = data.installed.some(
-      (i) =>
-        normalizeRepoUrl(i.repoUrl) === normalizeRepoUrl(parsed.repoUrl) &&
-        i.type === parsed.type &&
-        i.itemPath === normalizedPath,
-    );
-    if (isInstalled) continue;
-    let repo = getRepoByUrl(data, parsed.repoUrl);
-    if (!repo) {
-      try {
-        repo = await _addRepo(parsed.repoUrl);
-      } catch (err) {
-        logger.warn("store:item", `failed to add repo ${parsed.repoUrl}`, err);
-        continue;
-      }
+    const isPresent =
+      _installingSet.has(depKey) ||
+      data.installed.some(
+        (i) =>
+          normalizeRepoUrl(i.repoUrl) === normalizeRepoUrl(parsed.repoUrl) &&
+          i.type === parsed.type &&
+          i.itemPath === normalizedPath,
+      );
+    if (isPresent) {
+      met.push(depUrl);
+      continue;
     }
     try {
-      await _installItem(parsed.repoUrl, parsed.itemPath, parsed.type);
+      if (!getRepoByUrl(data, parsed.repoUrl)) await _addRepo(parsed.repoUrl);
+      const name = await _installItem(parsed.repoUrl, parsed.itemPath, parsed.type, report);
+      if (name) report.added.push(name);
+      met.push(depUrl);
     } catch (err) {
       logger.warn("store:item", `install failed for ${parsed.itemPath}`, err);
+      report.missing.push(normalizedPath);
     }
   }
-}
+  return met;
+};
 
 const _loadSourceItem = async (
   repoLocalPath: string,
@@ -108,37 +128,40 @@ const _noteRestart = async (destDir: string, reason: string): Promise<void> => {
   if (await readNeedsAppRestart(destDir)) markRestartPending(reason);
 };
 
-export function installItem(
+export const installItem = (
   repoUrl: string,
   itemPath: string,
   type: ExtensionStoreType,
-): Promise<void> {
-  return runStoreExclusive(() => _installItem(repoUrl, itemPath, type));
-}
+): Promise<Partial<DependencyReport>> =>
+  runStoreExclusive(async () => {
+    const report = _emptyReport();
+    await _installItem(repoUrl, itemPath, type, report);
+    return _nonEmpty(report);
+  });
 
-async function _installItem(
+const _installItem = async (
   repoUrl: string,
   itemPath: string,
   type: ExtensionStoreType,
-): Promise<void> {
+  report: DependencyReport,
+): Promise<string | null> => {
   const data = await readReposData();
   const repo = getRepoByUrl(data, repoUrl);
   if (!repo) throw new Error("Repository not found.");
   const normalizedPath = itemPath.replace(/\/$/, "");
   const key = `${normalizeRepoUrl(repoUrl)}::${type}::${normalizedPath}`;
-  if (_installingSet.has(key)) return;
+  if (_installingSet.has(key)) return null;
   if (
     data.installed.some(
       (i) => `${normalizeRepoUrl(i.repoUrl)}::${i.type}::${i.itemPath}` === key,
     )
   )
-    return;
+    return null;
   _installingSet.add(key);
   try {
     const { srcDir, manifest } = await _loadSourceItem(repo.localPath, normalizedPath, type);
     if (!manifest) throw new Error("Item not listed in package.json.");
-    if (manifest.dependencies?.length)
-      await installDependencies(manifest.dependencies);
+    const met = await installDependencies(manifest.dependencies ?? [], report);
     const freshData = await readReposData();
     const folderName = canonicalInstalledFolder(
       type,
@@ -166,14 +189,16 @@ async function _installItem(
       ...(manifest.minDegoogVersion
         ? { minDegoogVersion: manifest.minDegoogVersion }
         : {}),
+      ...(met.length ? { dependencies: met } : {}),
     });
     await writeReposData(freshData);
     await _noteRestart(destDir, `${type} "${manifest.name ?? folderName}" was installed`);
     await reloadAfterAction(type);
+    return manifest.name ?? folderName;
   } finally {
     _installingSet.delete(key);
   }
-}
+};
 
 export function uninstallItem(
   repoUrl: string,
@@ -199,19 +224,46 @@ async function _uninstallItem(
   await reloadAfterAction(type);
 }
 
-export function updateItem(
+export const updateItem = (
   repoUrl: string,
   itemPath: string,
   type: ExtensionStoreType,
-): Promise<void> {
-  return runStoreExclusive(() => _updateItem(repoUrl, itemPath, type));
-}
+): Promise<Partial<DependencyReport>> =>
+  runStoreExclusive(async () => _nonEmpty(await _updateItem(repoUrl, itemPath, type)));
 
-async function _updateItem(
+const _dependencyKey = (depUrl: string): string => {
+  const parsed = parseDependencyUrl(depUrl);
+  return parsed
+    ? `${normalizeRepoUrl(parsed.repoUrl)}::${parsed.type}::${parsed.itemPath}`
+    : depUrl;
+};
+
+const _installNewDependencies = async (
+  repoUrl: string,
+  type: ExtensionStoreType,
+  itemPath: string,
+  declared: string[],
+): Promise<DependencyReport> => {
+  const report = _emptyReport();
+  const before = _findInstalled(await readReposData(), repoUrl, type, itemPath);
+  const recorded = new Set((before.dependencies ?? []).map(_dependencyKey));
+  const isRecorded = (url: string): boolean => recorded.has(_dependencyKey(url));
+  const fresh = declared.filter((url) => !isRecorded(url));
+  const met = await installDependencies(fresh, report);
+  const data = await readReposData();
+  const inst = _findInstalled(data, repoUrl, type, itemPath);
+  const kept = declared.filter((url) => isRecorded(url) || met.includes(url));
+  if (kept.length) inst.dependencies = kept;
+  else delete inst.dependencies;
+  await writeReposData(data);
+  return report;
+};
+
+const _updateItem = async (
   repoUrl: string,
   itemPath: string,
   type: ExtensionStoreType,
-): Promise<void> {
+): Promise<DependencyReport> => {
   const data = await readReposData();
   const repo = getRepoByUrl(data, repoUrl);
   if (!repo) throw new Error("Repository not found.");
@@ -230,8 +282,12 @@ async function _updateItem(
     inst.minDegoogVersion = manifest.minDegoogVersion;
   await writeReposData(data);
   await _noteRestart(destDir, `${type} "${manifest?.name ?? inst.installedAs}" was updated`);
+  const report = manifest
+    ? await _installNewDependencies(repoUrl, type, normalizedPath, manifest.dependencies ?? [])
+    : _emptyReport();
   await reloadAfterAction(type);
-}
+  return report;
+};
 
 interface UpdateItemProgress {
   repoUrl: string;
@@ -246,13 +302,14 @@ interface UpdateItemProgress {
 
 export async function updateAllItems(
   onProgress?: (p: UpdateItemProgress) => void,
-): Promise<{ updated: number; failed: number }> {
+): Promise<{ updated: number; failed: number } & Partial<DependencyReport>> {
   return runStoreExclusive(async () => {
     const items = await listRepoItems();
     const updatable = items.filter((i) => i.updateAvailable);
     const total = updatable.length;
     let updated = 0;
     let failed = 0;
+    const totals = _emptyReport();
     for (let idx = 0; idx < total; idx++) {
       const item = updatable[idx];
       const base = {
@@ -265,8 +322,10 @@ export async function updateAllItems(
       };
       onProgress?.({ ...base, phase: "start" });
       try {
-        await _updateItem(item.repoUrl, item.path, item.type);
+        const report = await _updateItem(item.repoUrl, item.path, item.type);
         updated++;
+        totals.added.push(...report.added);
+        totals.missing.push(...report.missing);
         onProgress?.({ ...base, phase: "ok" });
       } catch (err) {
         failed++;
@@ -275,7 +334,7 @@ export async function updateAllItems(
         onProgress?.({ ...base, phase: "failed", error: message });
       }
     }
-    return { updated, failed };
+    return { updated, failed, ..._nonEmpty(totals) };
   });
 }
 

@@ -48,6 +48,7 @@ import { impersonateAvailable } from "./utils/net/impersonate";
 import { dropStrayNoProxy } from "./utils/net/curl-proxy";
 import { drainServer, registerServerHandle } from "./utils/runtime/server-lifecycle";
 import { tellLoaded } from "./extensions/toolkit/news";
+import { warnSharedIdClashes } from "./extensions/shared-ids";
 import { watchSaves } from "./extensions/toolkit/watch";
 import { getTransportWsHandlers } from "./extensions/transports/ws-registry";
 import {
@@ -210,6 +211,9 @@ const initExtensionRegistries = async (): Promise<void> => {
   await initPlugins();
   await initPluginRoutes();
   tellLoaded();
+  await warnSharedIdClashes().catch((err) =>
+    logger.warn("server", "could not check for shared plugin ids", err),
+  );
 };
 
 const shutdown = (signal: string): void => {
