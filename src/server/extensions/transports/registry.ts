@@ -10,11 +10,11 @@ import { AutoTransport } from "./builtins/auto";
 import { getSettings } from "../../utils/settings/plugin-settings";
 import { isPluginManifest } from "../plugin-manifest";
 import {
-  isOnPluginCard,
   secretFieldsOf,
-  sharedKeysOf,
+  sharedKeysShownOn,
   withSharedFields,
   withSharedValues,
+  type CardFields,
 } from "../shared-settings";
 import { isSameExtID } from "../../utils/extension-support/extension-id";
 import { logger } from "../../utils/logger";
@@ -161,17 +161,16 @@ export const getTransportSettingsId = (t: Pick<Transport, "name">): string =>
   t.name;
 
 export async function getTransportExtensionMeta(
-  pluginCards: ReadonlySet<string> = new Set(),
+  pluginCards: CardFields = new Map(),
 ): Promise<ExtensionMeta[]> {
   const results: ExtensionMeta[] = [];
   for (const t of _all()) {
     const own = t.settingsSchema ?? [];
     const manifest = t.pluginManifest;
-    const onPluginCard = isOnPluginCard(manifest, pluginCards);
-    const sharedKeys = sharedKeysOf(manifest);
-    const schema = onPluginCard
-      ? own.filter((f) => !sharedKeys.has(f.key))
-      : withSharedFields(own, manifest);
+    const onPluginCard = sharedKeysShownOn(manifest, pluginCards);
+    const schema = withSharedFields(own, manifest).filter(
+      (f) => !onPluginCard.has(f.key),
+    );
     const id = getTransportSettingsId(t);
     results.push(
       await buildExtensionMeta({
@@ -180,9 +179,7 @@ export async function getTransportExtensionMeta(
         description: t.description ?? "",
         type: ExtensionStoreType.Transport,
         schema,
-        rawSettings: onPluginCard
-          ? await getSettings(id)
-          : await withSharedValues(id, manifest),
+        rawSettings: await withSharedValues(id, manifest, onPluginCard),
         hiddenSecrets: secretFieldsOf(own, manifest),
         extra: { needsAppRestart: isExtensionRestartFlagVisible(t.needsAppRestart) },
       }),

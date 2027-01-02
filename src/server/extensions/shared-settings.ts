@@ -1,5 +1,5 @@
 import type { SettingField } from "../../shared/settings/setting-field";
-import type { PluginManifest } from "../types/extension";
+import type { ExtensionMeta, PluginManifest } from "../types/extension";
 import { getSettings, type SettingValue } from "../utils/settings/plugin-settings";
 
 export const sharedKeysOf = (manifest: PluginManifest | undefined): Set<string> =>
@@ -20,21 +20,37 @@ export const secretFieldsOf = (
 ): SettingField[] =>
   [...own, ...(manifest?.settingsSchema ?? [])].filter((field) => field.secret);
 
-export const isOnPluginCard = (
+export type CardFields = ReadonlyMap<string, ReadonlySet<string>>;
+
+export const cardFieldsOf = (cards: ExtensionMeta[]): CardFields => {
+  const fields = new Map<string, Set<string>>();
+  for (const { id, settingsSchema } of cards) {
+    const keys = fields.get(id.toLowerCase()) ?? new Set<string>();
+    for (const { key } of settingsSchema) keys.add(key);
+    fields.set(id.toLowerCase(), keys);
+  }
+  return fields;
+};
+
+export const sharedKeysShownOn = (
   manifest: PluginManifest | undefined,
-  pluginCards: ReadonlySet<string>,
-): boolean => !!manifest && pluginCards.has(manifest.id.toLowerCase());
+  cards: CardFields,
+): Set<string> => {
+  const shown = cards.get(manifest?.id.toLowerCase() ?? "");
+  return new Set([...sharedKeysOf(manifest)].filter((key) => shown?.has(key)));
+};
 
 export const withSharedValues = async (
   ownId: string,
   manifest: PluginManifest | undefined,
+  skip: ReadonlySet<string> = new Set(),
 ): Promise<Record<string, SettingValue>> => {
   const own = await getSettings(ownId);
   if (!manifest) return own;
   const shared = await getSettings(manifest.id);
   const picked: Record<string, SettingValue> = {};
   for (const key of sharedKeysOf(manifest)) {
-    if (key in shared) picked[key] = shared[key];
+    if (key in shared && !skip.has(key)) picked[key] = shared[key];
   }
   return { ...own, ...picked };
 };

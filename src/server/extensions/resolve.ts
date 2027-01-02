@@ -19,6 +19,7 @@ import { fieldOptionsIn, isToolkitPart } from "./toolkit/parts";
 import { withProxySwitch } from "./toolkit/ignore-proxy";
 import { getPartlessBySettingsId, getPartlessMeta } from "./toolkit/partless";
 import { withGateSwitch } from "./middleware/settings-gate";
+import { cardFieldsOf } from "./shared-settings";
 import { getSearchBarActionExtensionMeta } from "./search-bar/registry";
 import { getThemeExtensionMeta } from "./themes/registry";
 import {
@@ -112,34 +113,31 @@ export const getExtensionMetaGroups = async (
   isOwner = false,
 ) => {
   const coreT = await getCoreTranslator();
-  const [plugins, slots] = await Promise.all([
+  const [plugins, slots, interceptors, searchBar, tabs, partless] = await Promise.all([
     getPluginExtensionMeta(coreT, locale),
     getSlotExtensionMeta(coreT, locale),
-  ]);
-  const pluginCards = new Set([...plugins, ...slots].map(({ id }) => id.toLowerCase()));
-  const [
-    engines,
-    interceptors,
-    searchBar,
-    tabs,
-    partless,
-    themes,
-    transports,
-    autocomplete,
-    shortcuts,
-    favicon,
-  ] = await Promise.all([
-    getEngineExtensionMeta(coreT, locale, pluginCards),
     getInterceptorMeta(locale),
     getSearchBarActionExtensionMeta(),
     getSearchResultTabExtensionMeta(locale),
     getPartlessMeta(locale),
-    getThemeExtensionMeta(),
-    getTransportExtensionMeta(pluginCards),
-    getAutocompleteExtensionMeta(),
-    getShortcutExtensionMeta(),
-    getFaviconProviderMetas(),
   ]);
+  const pluginCards = cardFieldsOf([
+    ...plugins,
+    ...slots,
+    ...interceptors,
+    ...searchBar,
+    ...tabs,
+    ...partless,
+  ]);
+  const [engines, themes, transports, autocomplete, shortcuts, favicon] =
+    await Promise.all([
+      getEngineExtensionMeta(coreT, locale, pluginCards),
+      getThemeExtensionMeta(),
+      getTransportExtensionMeta(pluginCards),
+      getAutocompleteExtensionMeta(),
+      getShortcutExtensionMeta(),
+      getFaviconProviderMetas(),
+    ]);
   const withSwitches = (metas: ExtensionMeta[]): Promise<ExtensionMeta[]> =>
     Promise.all(
       metas.map(async (meta) => {

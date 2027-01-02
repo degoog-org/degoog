@@ -8,7 +8,6 @@ import {
 import type { SettingField } from "../../../shared/settings/setting-field";
 import {
   asBoolean,
-  getSettings,
   getTypeOverride,
   maskSecrets,
 } from "../../utils/settings/plugin-settings";
@@ -20,12 +19,12 @@ import {
   isExtensionRestartFlagVisible,
 } from "../../utils/extension-support/restart-state";
 import { manifestOf } from "./entries";
-import { mergedSettings } from "./engine-settings";
 import {
-  isOnPluginCard,
   secretFieldsOf,
-  sharedKeysOf,
+  sharedKeysShownOn,
   withSharedFields,
+  withSharedValues,
+  type CardFields,
 } from "../shared-settings";
 import { translateSchema } from "../extension-meta";
 import { allEngineEntries } from "./loader";
@@ -48,7 +47,7 @@ import {
 export const getEngineExtensionMeta = async (
   coreT?: Translate,
   locale?: string,
-  pluginCards: ReadonlySet<string> = new Set(),
+  pluginCards: CardFields = new Map(),
 ): Promise<ExtensionMeta[]> => {
   const items = allEngineEntries();
   const engineMap = getEngineMap();
@@ -123,13 +122,10 @@ export const getEngineExtensionMeta = async (
 
     const pluginT = entry.instance.t;
     const manifest = manifestOf(entry);
-    const onPluginCard = isOnPluginCard(manifest, pluginCards);
-    const sharedKeys = sharedKeysOf(manifest);
-    const cardFields = onPluginCard
-      ? engineSchema.filter((f) => !sharedKeys.has(f.key))
-      : withSharedFields(engineSchema, manifest);
-    const engineSchemaFiltered = cardFields.filter(
+    const onPluginCard = sharedKeysShownOn(manifest, pluginCards);
+    const engineSchemaFiltered = withSharedFields(engineSchema, manifest).filter(
       (f) =>
+        !onPluginCard.has(f.key) &&
         f.key !== OUTGOING_TRANSPORT_SETTING_KEY &&
         f.key !== "score" &&
         f.key !== SEARCH_TYPE_OVERRIDE_SETTING_KEY,
@@ -160,9 +156,7 @@ export const getEngineExtensionMeta = async (
       typeOverrideField,
       ...translatedEngineSchema,
     ];
-    const rawSettings = onPluginCard
-      ? await getSettings(entry.id)
-      : await mergedSettings(entry);
+    const rawSettings = await withSharedValues(entry.id, manifest, onPluginCard);
     const maskedSettings = maskSecrets(rawSettings, [
       ...secretFieldsOf(engineSchema, manifest),
       ...schema,

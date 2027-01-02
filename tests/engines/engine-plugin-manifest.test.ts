@@ -229,7 +229,11 @@ describe("engines paired with a plugin manifest", () => {
       { [SHARED_ID]: { baseUrl: "https://shared.example" } },
       async () => {
         await bootEngines();
-        const meta = await getEngineExtensionMeta(undefined, undefined, new Set([SHARED_ID]));
+        const meta = await getEngineExtensionMeta(
+          undefined,
+          undefined,
+          new Map([[SHARED_ID, new Set(["baseUrl", "apiToken"])]]),
+        );
 
         const card = meta.find((m) => m.id === PAIRED_ID);
         expect(card).toBeTruthy();

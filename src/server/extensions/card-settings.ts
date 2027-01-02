@@ -50,8 +50,13 @@ export const sharedOnCard = (ext: ExtensionMeta): SharedOnCard | null => {
 export const cardValues = (
   id: string,
   shared: SharedOnCard | null,
-): Promise<Record<string, SettingValue>> =>
-  shared ? withSharedValues(id, shared.manifest) : getSettings(id);
+): Promise<Record<string, SettingValue>> => {
+  if (!shared) return getSettings(id);
+  const elsewhere = [...sharedKeysOf(shared.manifest)].filter(
+    (key) => !shared.keys.includes(key),
+  );
+  return withSharedValues(id, shared.manifest, new Set(elsewhere));
+};
 
 export async function saveCardSettings(
   id: string,

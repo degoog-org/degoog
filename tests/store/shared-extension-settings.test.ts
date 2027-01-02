@@ -53,7 +53,12 @@ const installedPaths = (): string[] =>
 
 const dep = (path: string): string => `${repo}/${path}`;
 
-const publish = (path: string, source: string, extra: Partial<Item> = {}): void => {
+const publish = (
+  path: string,
+  source: string,
+  extra: Partial<Item> = {},
+  entryFile = "index.js",
+): void => {
   const repoDir = join(dataDir, "store", "made-up");
   const file = join(repoDir, "package.json");
   const pkg: Manifest = existsSync(file)
@@ -65,7 +70,7 @@ const publish = (path: string, source: string, extra: Partial<Item> = {}): void 
   if (at === -1) bucket.push(entry);
   else bucket[at] = entry;
   mkdirSync(join(repoDir, path), { recursive: true });
-  writeFileSync(join(repoDir, path, "index.js"), source);
+  writeFileSync(join(repoDir, path, entryFile), source);
   writeFileSync(file, JSON.stringify(pkg));
 };
 
@@ -199,6 +204,96 @@ describe("an engine whose shared fields have no plugin card", () => {
 
     await save(engineId("solo"), { disabled: "true" });
     expect(stored("solo-slot")).toEqual({ url: "http://new", token: "from-before" });
+  });
+});
+
+describe("a toolkit plugin that shares settings", () => {
+  const COLOUR_FIELD = { key: "colour", label: "Colour", type: "text" };
+  const COMMAND = `command: { trigger: "kit", execute: () => "a" }`;
+
+  const toolkit = (fields: object[], part: string, id?: string): string =>
+    `import { extension } from "degoog";
+export default extension({ ${id ? `id: "${id}", ` : ""}name: "Kit", settingsSchema: ${JSON.stringify(fields)}, ${part} });\n`;
+
+  const commandId = (name: string): string => `${prefix}-${name}-command`;
+
+  const pair = async (
+    name: string,
+    sharedId: string,
+    fields: object[],
+    part = COMMAND,
+    id?: string,
+  ): Promise<void> => {
+    publish(`engines/${name}`, engineSource([], manifestSource(sharedId, [URL_FIELD, TOKEN_FIELD])));
+    publish(`plugins/${name}`, toolkit(fields, part, id), {}, "index.jsx");
+    await install(`engines/${name}`).add();
+    await install(`plugins/${name}`).add();
+  };
+
+  test("without an id leaves the fields it does not declare on the engine card", async () => {
+    await pair("bare", commandId("bare"), [COLOUR_FIELD]);
+
+    expect(await keysOf(commandId("bare"))).toEqual(["colour"]);
+    expect(await keysOf(engineId("bare"))).toEqual(expect.arrayContaining(["url", "token"]));
+
+    await save(engineId("bare"), { url: "http://kit", token: "k1t" });
+
+    expect(stored(commandId("bare"))).toEqual({ url: "http://kit", token: "k1t" });
+    expect(engineSeen("bare")).toMatchObject({ url: "http://kit", token: "k1t" });
+    expect((await card(engineId("bare"))).settings).toMatchObject({ url: "http://kit", token: "__SET__" });
+  });
+
+  test("splits the fields between the two cards", async () => {
+    await pair("half", commandId("half"), [URL_FIELD]);
+    await save(commandId("half"), { url: "http://plugin" });
+
+    expect(await keysOf(engineId("half"))).toContain("token");
+    expect(await keysOf(engineId("half"))).not.toContain("url");
+    expect((await card(engineId("half"))).settings).not.toHaveProperty("url");
+
+    await save(engineId("half"), { token: "h4lf" });
+
+    expect(stored(commandId("half"))).toEqual({ url: "http://plugin", token: "h4lf" });
+    expect(stored(engineId("half")) ?? {}).not.toHaveProperty("url");
+    expect(stored(engineId("half")) ?? {}).not.toHaveProperty("token");
+    expect(engineSeen("half")).toMatchObject({ url: "http://plugin", token: "h4lf" });
+  });
+
+  test("with an id shows the shared fields on its own card only", async () => {
+    await pair("whole", "whole-kit", [COLOUR_FIELD], COMMAND, "whole-kit");
+
+    expect(await keysOf("whole-kit")).toEqual(["colour", "url", "token"]);
+    expect(await keysOf(engineId("whole"))).not.toContain("url");
+    expect(await keysOf(engineId("whole"))).not.toContain("token");
+  });
+
+  test.each([
+    ["an interceptor", "inter", `interceptor: { intercept: (query) => ({ query }) }`, "interceptor"],
+    ["a tab", "tabbed", `tab: { executeSearch: async () => ({ results: [] }) }`, "tab"],
+    ["routes", "routed", `routes: [{ method: "get", path: "/a", handler: () => "a" }]`, "command"],
+  ])("with only %s keeps its field off the engine card", async (_, name, part, kind) => {
+    const sharedId = kind === "interceptor" ? `interceptor-${prefix}-${name}` : `${prefix}-${name}-${kind}`;
+    await pair(name, sharedId, [URL_FIELD], part);
+
+    expect(await keysOf(sharedId)).toContain("url");
+    expect(await keysOf(engineId(name))).not.toContain("url");
+    expect(await keysOf(engineId(name))).toContain("token");
+  });
+
+  test("splits them on a transport card too", async () => {
+    publish("transports/tube", transportSource(manifestSource(commandId("tube"), [URL_FIELD, TOKEN_FIELD])));
+    publish("plugins/tube", toolkit([URL_FIELD], COMMAND), {}, "index.jsx");
+    await install("transports/tube").add();
+    await install("plugins/tube").add();
+    await save(commandId("tube"), { url: "http://plugin" });
+
+    expect(await keysOf(transportId("tube"))).toEqual(["limit", "token"]);
+
+    await save(transportId("tube"), { token: "tub3", limit: "2" });
+
+    expect(stored(commandId("tube"))).toEqual({ url: "http://plugin", token: "tub3" });
+    expect(stored(transportId("tube"))).toEqual({ limit: "2" });
+    expect(transportSeen("tube")).toEqual({ limit: "2", url: "http://plugin", token: "tub3" });
   });
 });
 
