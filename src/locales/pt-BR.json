@@ -826,7 +826,7 @@
       "install-plugin-title": "Instalar o plugin?",
       "install-plugin-message": "Este plugin executará código no seu servidor. Instale somente a partir de fontes confiáveis.",
       "delete-title": "Excluir?",
-      "delete-message": "Excluir {name} permanentemente do servidor e apagar todas as configurações? A operação não pode ser desfeita.",
+      "delete-message": "Excluir {name} permanentemente do servidor, junto com as configurações que nenhuma outra extensão instalada usa? A operação não pode ser desfeita.",
       "installed-flash": "Instalação concluída: {name}",
       "updated-flash": "Atualização concluída: {name}, v{version}",
       "deleted-flash": "Exclusão concluída: {name}",

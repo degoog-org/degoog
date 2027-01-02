@@ -826,7 +826,7 @@
       "install-plugin-title": "تثبيت الإضافة؟",
       "install-plugin-message": "ستشغّل هذه الإضافة شيفرة على خادمك. ثبّت فقط من مصادر تثق بها.",
       "delete-title": "حذف؟",
-      "delete-message": "هل تريد حذف {name} نهائيًا من القرص ومسح كل إعداداته؟ لا يمكن التراجع عن ذلك.",
+      "delete-message": "هل تريد حذف {name} نهائيًا من القرص، مع الإعدادات التي لا تستخدمها أي إضافة مثبّتة أخرى؟ لا يمكن التراجع عن ذلك.",
       "installed-flash": "تم تثبيت {name}",
       "updated-flash": "تم تحديث {name} إلى v{version}",
       "deleted-flash": "تم حذف {name}",

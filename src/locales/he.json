@@ -826,7 +826,7 @@
       "install-plugin-title": "להתקין תוסף?",
       "install-plugin-message": "תוסף זה יריץ קוד על השרת שלך. התקן רק ממקורות שאתה סומך עליהם. להמשיך?",
       "delete-title": "למחוק?",
-      "delete-message": "למחוק את {name} לצמיתות מהדיסק ולמחוק את כל ההגדרות שלו? אי אפשר לבטל.",
+      "delete-message": "למחוק את {name} לצמיתות מהדיסק, יחד עם ההגדרות ששום הרחבה מותקנת אחרת לא משתמשת בהן? אי אפשר לבטל.",
       "installed-flash": "{name} הותקן",
       "updated-flash": "{name} עודכן ל-v{version}",
       "deleted-flash": "{name} נמחק",

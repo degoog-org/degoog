@@ -826,7 +826,7 @@
       "install-plugin-title": "Plugin installieren?",
       "install-plugin-message": "Dieses Plugin führt Code auf deinem Server aus. Installiere nur aus Quellen, denen du vertraust. Fortfahren?",
       "delete-title": "Löschen?",
-      "delete-message": "{name} dauerhaft von der Festplatte löschen und alle Einstellungen entfernen? Das lässt sich nicht rückgängig machen.",
+      "delete-message": "{name} dauerhaft von der Festplatte löschen, samt allen Einstellungen, die keine andere installierte Erweiterung nutzt? Das lässt sich nicht rückgängig machen.",
       "installed-flash": "{name} installiert",
       "updated-flash": "{name} auf v{version} aktualisiert",
       "deleted-flash": "{name} gelöscht",

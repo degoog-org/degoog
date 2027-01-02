@@ -826,7 +826,7 @@
       "install-plugin-title": "安装插件？",
       "install-plugin-message": "该插件会在你的服务器上运行代码。请只从你信任的来源安装。",
       "delete-title": "删除？",
-      "delete-message": "要从磁盘上永久删除 {name} 并清除它的所有设置吗？此操作无法撤销。",
+      "delete-message": "要从磁盘上永久删除 {name}，并清除其他已安装扩展未使用的设置吗？此操作无法撤销。",
       "installed-flash": "{name} 已安装",
       "updated-flash": "{name} 已更新到 v{version}",
       "deleted-flash": "{name} 已删除",

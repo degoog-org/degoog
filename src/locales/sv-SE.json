@@ -826,7 +826,7 @@
       "install-plugin-title": "Installera insticksprogram?",
       "install-plugin-message": "Detta insticksprogram kommer att köra kod på din server. Installera bara från källor du litar på.",
       "delete-title": "Ta bort?",
-      "delete-message": "Ta bort {name} från disken permanent och radera alla dess inställningar? Detta kan inte ångras.",
+      "delete-message": "Ta bort {name} från disken permanent, tillsammans med de inställningar som inget annat installerat tillägg använder? Detta kan inte ångras.",
       "installed-flash": "{name} installerad",
       "updated-flash": "{name} uppdaterad till v{version}",
       "deleted-flash": "{name} borttagen",

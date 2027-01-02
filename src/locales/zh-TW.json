@@ -826,7 +826,7 @@
       "install-plugin-title": "安裝外掛？",
       "install-plugin-message": "該外掛會在你的伺服器上執行程式碼。請只從你信任的來源安裝。",
       "delete-title": "刪除？",
-      "delete-message": "要從磁碟上永久刪除 {name} 並清除它的所有設定嗎？此操作無法撤銷。",
+      "delete-message": "要從磁碟上永久刪除 {name}，並清除其他已安裝擴充套件未使用的設定嗎？此操作無法撤銷。",
       "installed-flash": "{name} 已安裝",
       "updated-flash": "{name} 已更新到 v{version}",
       "deleted-flash": "{name} 已刪除",

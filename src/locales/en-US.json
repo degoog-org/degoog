@@ -826,7 +826,7 @@
       "install-plugin-title": "Install plugin?",
       "install-plugin-message": "This plugin will run code on your server. Only install from sources you trust.",
       "delete-title": "Delete?",
-      "delete-message": "Permanently delete {name} from your server and erase all of its settings? This can't be undone.",
+      "delete-message": "Permanently delete {name} from your server, along with any settings no other installed extension uses? This can't be undone.",
       "installed-flash": "{name} installed",
       "updated-flash": "{name} updated to v{version}",
       "dependencies-added": "Also installed {names}",
